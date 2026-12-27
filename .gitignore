@@ -2,3 +2,5 @@
 # Rebuilt by tools/build_living_room.gd
 environments/living_room.scn
 __pycache__/
+# Made by tools/build_app.sh
+build/

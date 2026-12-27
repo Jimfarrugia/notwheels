@@ -59,7 +59,7 @@ At 02:18:31 on 28 December 2026, about three minutes into a high-quality light b
 
 Code: <https://github.com/Jimfarrugia/notwheels>, public, so keep private details out of it.
 
-Not installed: Godot's export templates (needed to make the apps, and Jim has approved the download), and a software Vulkan driver (one way to bake without the GPU).
+Of Godot's export templates, only the one for 64-bit Linux is installed, in `~/.local/share/godot/export_templates/4.8.stable/`. Not installed: a software Vulkan driver (one way to bake without the GPU).
 
 ## How it fits together
 
@@ -80,6 +80,9 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/autopilot.gd` | A robot driver: the rival in Single Player, the cars behind the main menu, and the driver in tests and speed measurements |
 | `tools/test_driving.gd` | Headless test of the speed, corner, loop and race rules |
 | `tools/test_two_pcs.py`, `tools/two_pcs_player.gd` | Races two headless copies against each other over private test networks: clean, bad Wi-Fi, cut off, quitting and coming back |
+| `tools/build_app.sh`, `export_presets.cfg` | Builds the Linux app, and says what stays out of it. `tools/godot_license.gd` writes the licences that must go with Godot |
+| `tools/app/` | Goes into the app's folder as it is: the menu entry script and the icon |
+| `tools/run_app.sh` | Runs the built app in place of Godot, for the hidden display |
 | `tools/build_logo.gd` | Draws `assets/logo.svg` from the game's own typeface. **Edit this, not the `.svg`** |
 | `scripts/track.gd` | A closed track: an evenly sampled centre line, plus the plastic built around it. `pose(s, offset)` gives the position at any distance, `bend_at(s)` how sharply it curves. The racing rules use the same line |
 | `scripts/living_room_layout.gd` | The living room's track path. The single and dual tracks both come from it |
@@ -142,6 +145,15 @@ tools/offscreen.sh -- --shots=/absolute/existing/folder
 # True GPU load of the game while it is running
 tools/gpu_load.py
 
+# Build the Linux app into build/. No GPU. Imports and rebuilds the room first: about 15 seconds, or a minute in a fresh clone
+tools/build_app.sh
+
+# Speed test the built app. Works for stills too
+GODOT=tools/run_app.sh tools/offscreen.sh -- --perf
+
+# Race two copies of the built app. No GPU
+APP=build/NotWheels/NotWheels tools/test_two_pcs.py
+
 # Bake bounced light. ASK JIM FIRST
 tools/bake.sh
 
@@ -151,9 +163,15 @@ python3 tools/fetch_assets.py
 
 A bake is needed after changing baked objects, the track shape or the sun. Moving probe-lit props doesn't need one.
 
+### Putting the app on a PC
+
+`tools/build_app.sh` leaves a folder, `build/NotWheels/`, and the same folder packed as `build/NotWheels.tar.zst`. Copy either to the PC and unpack it where it should stay. Run `NotWheels` to play, or `install.sh` once to add it to the app menu. If the menu already has a Not Wheels that starts something else, `install.sh` leaves it alone and says how to replace it. Settings are shared with the project version.
+
 ## Performance: where it stands and what we learned
 
 At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4 ms when uncapped. Real GPU load was a steady 48% in Jim's own window. In the game with two cars, a lap averages 60 FPS (slowest single frame 20.5 ms). So do crashes with both cars exploding, and the replay (slowest 17.2 ms). The main menu averages 60 FPS too. How much is left over during an explosion hasn't been measured.
+
+The built app is as fast as the project version: 60 FPS throughout, slowest frame 24 ms in a lap, the same GPU load, and the same picture.
 
 On Dad's R9 380, with the same settings at 1080p: 58–59 FPS over a lap, 60 in the menu, crashes and replay. Slowest frame about 20 ms, apart from one of 60 ms the first time it ever ran. It peaked at 64°C and 121 W. High is right at the limit of his card.
 
