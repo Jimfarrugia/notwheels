@@ -3,7 +3,7 @@ extends Control
 ## The main menu, every choice before a race, and the screens over a paused one.
 ## Arrow keys and space, or the mouse. Escape goes back.
 
-signal online(hosting: bool)   # look for the other PC
+signal online(hosting: bool)   # look for the other PCs
 signal offline
 signal ready_to_race           # everything is chosen
 signal leave                   # quit the race
@@ -21,7 +21,7 @@ var car := 0
 
 var title := ""
 var showing_car := false    # look at one car, not the whole room
-var looking := false        # for the other PC
+var looking := false        # for the PC hosting a race
 var pausing := false        # the player opened the pause menu, so only they can close it
 var _back := Callable()
 var _list := VBoxContainer.new()
@@ -52,13 +52,13 @@ func _ready() -> void:
 	add_child(_blips)
 
 
-## The other PC is there, so go on from looking for it.
+## A race is there to join, so go on from looking for it.
 func found() -> void:
 	if looking:
 		_choose_car()
 
 
-## While looking for the other PC, say what's wrong if something is.
+## While looking for a race, say what's wrong if something is.
 func look(problem := "") -> void:
 	var heading := problem if problem else "Looking for a race..."
 	if looking and title != heading:
@@ -77,10 +77,14 @@ func pause() -> void:
 	pausing = true
 
 
-## Over a race that is waiting for the other PC. Someone tapping space to drive mustn't quit by accident.
-func wait(why: String) -> void:
-	if title != why or not visible:
-		_open(why, [["Quit race", leave.emit]], leave.emit, -1, "{esc} Quit race")
+## Over a race that is waiting for another PC. Someone tapping space to drive mustn't quit by accident.
+## If the race could go on without someone, `missing` names them.
+func wait(why: String, missing := "", carry_on := Callable()) -> void:
+	var choices := [["Quit race", leave.emit]]
+	if missing:
+		choices.push_front(["Carry on without " + missing, carry_on])
+	if title != why or not visible or _list.get_child_count() != choices.size() + 1:
+		_open(why, choices, leave.emit, -1, "{esc} Quit race")
 
 
 func close() -> void:

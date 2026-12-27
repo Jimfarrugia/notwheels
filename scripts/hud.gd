@@ -1,31 +1,28 @@
 class_name Hud
 extends Control
-## Everything written on the screen: prompts, the countdown, the race corner and the results.
+## Everything written on the screen: prompts, the countdown, who has joined, the race corner and the results.
 
 var me := 0
-var rival := "Robot"
+var names := []   # of each car's driver
 var said := ""
 var _low := Style.fade(Vector2(0, 1), Vector2(0, 0), 0.8)
 var _side := Style.fade(Vector2(0, 0), Vector2(1, 0), 0.9)
 var _count := Style.label("", 300, 800, 8)
 var _prompt: HBoxContainer
-var _corner: RaceCorner
+var _corner := RaceCorner.new()
 var _results := Results.new()
-
-
-func _init(track: Track) -> void:
-	mouse_filter = MOUSE_FILTER_IGNORE
-	_corner = RaceCorner.new(track)
+var _players := Players.new()
+var _tags := Tags.new()
 
 
 func _ready() -> void:
+	mouse_filter = MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	for part: Control in [_low, _side, _corner, _results, _count]:
+	for part: Control in [_tags, _low, _side, _corner, _results, _players, _count]:
 		add_child(part)
 	_low.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
 	_low.offset_top = -430
 	_side.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE)
-	_side.offset_right = 900
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_count.add_theme_color_override("font_shadow_color", Color(Style.FADE, 0.35))
 	_count.add_theme_constant_override("shadow_outline_size", 24)
@@ -34,7 +31,13 @@ func _ready() -> void:
 	_count.position.y -= 300   # above the cars
 	_corner.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
 	_results.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
-	hide_panels()
+	_players.set_anchors_and_offsets_preset(PRESET_CENTER_LEFT)
+	_show(null)
+
+
+## The track to draw in the corner.
+func show_track(track: Track) -> void:
+	_corner.use(track)
 
 
 ## One line at the bottom of the screen: in the middle, or on the left under the results.
@@ -55,32 +58,94 @@ func say(text: String, count := "") -> void:
 	_prompt.alignment = BoxContainer.ALIGNMENT_BEGIN if _results.visible else BoxContainer.ALIGNMENT_CENTER
 
 
-## Which parts to show: neither race nor results while waiting for the first race.
+## Who has joined the race about to start: for each, the car's model, the name and what they're doing.
+func show_players(rows: Array) -> void:
+	_show(_players if rows else null)
+	if _players.rows != rows:
+		_players.rows = rows
+		_players.queue_redraw()
+
+
 func show_race(race: Race) -> void:
-	_show(true, false)
+	_show(_corner)
 	_corner.show_race(race, me)
 
 
 func show_results(race: Race) -> void:
-	_show(false, true)
-	_results.show_race(race, verdict(race), range(race.cars.size()).map(func(car: int) -> String: return "You" if car == me else rival))
+	_show(_results)
+	_results.show_race(race, verdict(race), names)
 
 
 func verdict(race: Race) -> String:
 	if race.cars.size() == 1:
 		return "Finished"
-	return "You win" if race.winner == me else rival + " wins"
+	if race.winner == me:
+		return "You win"
+	return names[race.winner] + " wins" if race.cars.size() == 2 else "You're " + ordinal(race.place(me))
 
 
-func hide_panels() -> void:
-	_show(false, false)
+static func ordinal(n: int) -> String:
+	return str(n) + ["st", "nd", "rd", "th"][n - 1]
 
 
-func _show(race: bool, results: bool) -> void:
-	_corner.visible = race
-	_low.visible = not results
-	_results.visible = results
-	_side.visible = results
+## Write names over the cars if there are more than two to tell apart. Your own only needs one when the camera isn't behind it.
+func tag(racers: Array[Racer], mine_too: bool) -> void:
+	_tags.names = {}
+	for car in racers.size():
+		if racers.size() > 2 and racers[car].visible and (mine_too or car != me):
+			_tags.names[racers[car]] = names[car]
+
+
+## Which part to show, if any.
+func _show(part: Control) -> void:
+	for each: Control in [_corner, _results, _players]:
+		each.visible = each == part
+	_low.visible = part != _results
+	_side.visible = part in [_results, _players]
+	_side.offset_right = 900 if names.size() < 3 or part == _players else 1500
+
+
+## Names that follow the cars around the screen.
+class Tags extends Control:
+	var names := {}   # by Racer
+	var _font := Style.font(700)
+
+	func _process(_delta: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		var cam := get_viewport().get_camera_3d()
+		var taken: Array[Rect2] = []
+		for car: Racer in names:
+			var at := car.get_global_transform_interpolated().origin + Vector3.UP * 0.4
+			if not cam.is_position_behind(at):
+				var spot := cam.unproject_position(at) - Vector2(150, 0)
+				while taken.any(func(other: Rect2) -> bool: return other.intersects(Rect2(spot, Vector2(130, 32)))):
+					spot.y -= 8   # stack names up when cars are close together
+				taken.append(Rect2(spot, Vector2(130, 32)))
+				draw_string_outline(_font, spot, names[car], HORIZONTAL_ALIGNMENT_CENTER, 300, 30, 10, Color(Style.FADE, 0.6))
+				draw_string(_font, spot, names[car], HORIZONTAL_ALIGNMENT_CENTER, 300, 30, Style.TEXT)
+
+
+## Everyone who has joined, a line each.
+class Players extends Control:
+	const ROW := 84
+	var rows := []
+	var _title := Style.font(800, 3)
+	var _name := Style.font(700, 1)
+	var _plain := Style.font(500)
+
+	func _draw() -> void:
+		var top := -ROW * (Link.MOST + 1) / 2.0   # stays put as others join
+		draw_string(_title, Vector2(Style.EDGE - 4, top), "Players", HORIZONTAL_ALIGNMENT_LEFT, -1, 92, Style.TEXT)
+		for i in Link.MOST:
+			var y := top + 60 + ROW * (i + 0.6)
+			if i < rows.size():
+				draw_circle(Vector2(Style.EDGE + 14, y - 16), 14, Style.CARS[rows[i][0]], true, -1, true)
+				draw_string(_name, Vector2(Style.EDGE + 52, y), rows[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Style.TEXT)
+				draw_string(_plain, Vector2(Style.EDGE + 320, y), rows[i][2], HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Style.QUIET)
+			elif i == rows.size():
+				draw_string(_plain, Vector2(Style.EDGE + 52, y), "Room for %d more" % (Link.MOST - i), HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color(Style.TEXT, 0.5))
 
 
 ## The track from above, filling in as you go round, with your place and lap beside it.
@@ -97,8 +162,10 @@ class RaceCorner extends Control:
 	var _suffix_font := Style.font(700, 1)
 	var _lap_font := Style.font(500)
 
-	func _init(track: Track) -> void:
+	func use(track: Track) -> void:
 		_track = track
+		_path.clear()
+		_along.clear()
 		var box := Rect2(Vector2(track.pos[0].x, track.pos[0].z) * SCALE, Vector2.ZERO)
 		for p in track.pos:
 			box = box.expand(Vector2(p.x, p.z) * SCALE)
@@ -130,7 +197,7 @@ class RaceCorner extends Control:
 		var line := _path[0]
 		draw_line(line + Vector2(0, -14), line + Vector2(0, 14), Style.TEXT, 5, true)
 		for i in _race.cars.size():
-			if i != _me:
+			if i != _me and i not in _race.out:
 				_dot(i, 9)
 		_dot(_me, 11)
 
@@ -141,17 +208,21 @@ class RaceCorner extends Control:
 		var place := str(_race.place(_me))
 		draw_string(_place_font, Vector2(left, -126), place, HORIZONTAL_ALIGNMENT_LEFT, -1, 132, Style.TEXT)
 		var wide := _place_font.get_string_size(place, HORIZONTAL_ALIGNMENT_LEFT, -1, 132).x
-		draw_string(_suffix_font, Vector2(left + wide, -126), "st" if place == "1" else "nd", HORIZONTAL_ALIGNMENT_LEFT, -1, 58, Style.TEXT)
+		draw_string(_suffix_font, Vector2(left + wide, -126), Hud.ordinal(_race.place(_me)).right(2), HORIZONTAL_ALIGNMENT_LEFT, -1, 58, Style.TEXT)
 
+	## With more than two cars, the others' dots have their player's number in them.
 	func _dot(car: int, radius: float) -> void:
 		var at := _at(_race.cars[car].dist)
+		var numbered := _race.cars.size() > 2 and car != _me
 		draw_circle(at, radius + 4, Style.TEXT, true, -1, true)
-		draw_circle(at, radius, Style.CARS[_race.cars[car].model], true, -1, true)
+		draw_circle(at, radius + (1 if numbered else 0), Style.CARS[_race.cars[car].model], true, -1, true)
+		if numbered:
+			draw_string(_place_font, at + Vector2(-10, 6), str(car + 1), HORIZONTAL_ALIGNMENT_CENTER, 20, 17, Style.INK)
 
 
 ## Who won, and every lap time.
 class Results extends Control:
-	const COLUMNS := [360.0, 610.0]   # right-hand edge of each car's times
+	const COLUMNS := [360.0, 610.0, 860.0, 1110.0]   # right-hand edge of each car's times
 	var _race: Race
 	var _verdict := ""
 	var _names := []
@@ -171,18 +242,23 @@ class Results extends Control:
 		var size := mini(40, int(row * 0.8))
 		var top := -338 - row * (_race.laps - 1)
 		draw_string(_title, Vector2(left - 5, top - 190), _verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, 116, Style.TEXT)
-		for car in _names.size():
-			var wide := _right(_plain, _names[car], COLUMNS[car], top - 78, 40, Style.TEXT)
-			draw_circle(Vector2(COLUMNS[car] - wide - 26, top - 92), 12, Style.CARS[_race.cars[car].model], true, -1, true)
+		var order := range(_names.size())   # with more than two cars, from first to last
+		if order.size() > 2:
+			order.sort_custom(func(a: int, b: int) -> bool: return _race.place(a) < _race.place(b))
+		for column in order.size():
+			var car: int = order[column]
+			var edge: float = COLUMNS[column]
+			var wide := _right(_plain, _names[car], edge, top - 78, 40, Style.TEXT)
+			draw_circle(Vector2(edge - wide - 26, top - 92), 12, Style.CARS[_race.cars[car].model], true, -1, true)
+			for lap: int in _race.crossings[car].size():
+				_right(_plain, _clock(_race.lap_time(car, lap)), edge, top + lap * row, size, Style.TEXT)
+			_right(_total, _clock(_race.total_time(car)) if _race.finished(car) else "Left", edge, -226, 52, Style.TEXT)
+			if order.size() > 2 and _race.finished(car):
+				_right(_plain, Hud.ordinal(_race.place(car)), edge, -172, 36, Style.QUIET)
 		for lap in _race.laps:
-			var y := top + lap * row
-			draw_string(_plain, Vector2(left, y), "Lap %d" % (lap + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, size, Style.QUIET)
-			for car in _names.size():
-				_right(_plain, _clock(_race.lap_time(car, lap)), COLUMNS[car], y, size, Style.TEXT)
+			draw_string(_plain, Vector2(left, top + lap * row), "Lap %d" % (lap + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, size, Style.QUIET)
 		draw_line(Vector2(left, -302), Vector2(COLUMNS[_names.size() - 1], -302), Color(1, 1, 1, 0.3), 3)
 		draw_string(_plain, Vector2(left, -226), "Total", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Style.QUIET)
-		for car in _names.size():
-			_right(_total, _clock(_race.total_time(car)), COLUMNS[car], -226, 52, Style.TEXT)
 
 	func _right(with: Font, text: String, edge: float, y: float, size: int, color: Color) -> float:
 		var wide := with.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x

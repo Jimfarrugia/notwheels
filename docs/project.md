@@ -32,7 +32,7 @@ Jim wants something he and his dad can enjoy together. His dad is a PC gamer but
 | Dad's PC | Arch Linux (KDE, Wayland), Ryzen 5 2600, 16 GB RAM, Radeon R9 380 4 GB by Gigabyte, 1080p monitor. Current Mesa driver with Vulkan 1.4. Confirmed on his PC on 28 December 2026 |
 | Controls | Space only while racing. Dad can also manage 1 to 3 on the number pad, for the abilities planned after the base game. Menus must be simple too: big buttons, nothing to type if possible |
 | Performance | Three graphics levels. High is the approved look test: 60 FPS at 1080p on the RX 580. Low must hold a steady 30 FPS on the laptop |
-| Network | Two PCs on one home network, one of them possibly a laptop on Wi-Fi. No internet play needed |
+| Network | Two to four PCs on one home network, some of them possibly laptops on Wi-Fi. No internet play needed |
 | Delivery | A downloaded app for each PC. Not a web page |
 | Pace | Jim is happy for this to take a long time. Quality matters more than speed |
 
@@ -69,14 +69,14 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 
 | File | What it does |
 |---|---|
-| `game.gd`, `game.tscn` | The game, and the main scene: puts together the menu, the race, the other PC, cameras and the replay, and has the `--shots` and `--perf` tools |
+| `game.gd`, `game.tscn` | The game, and the main scene: puts together the menu, the race, the other PCs, cameras and the replay, and has the `--shots` and `--perf` tools |
 | `scripts/menu.gd` | The main menu, every choice before a race, and the screens over a paused one. Holds what was chosen |
-| `scripts/link.gd` | The other PC: finds it on the home network and swaps reports with it. See "How two PCs race" below |
+| `scripts/link.gd` | The other PCs: finds them on the home network and swaps reports with each of them. See "How two to four PCs race" below |
 | `scripts/race_car.gd` | **The racing rules for one car, with nothing drawn**, so tests can run it. Speed, grip, tipping, loops, wrecks and returns. All the driving numbers to tune are at the top |
 | `scripts/race.gd` | The race rules, also with nothing drawn: countdown, laps, pauses and their count-in, winner, rematch |
 | `scripts/replay.gd` | Records every car's position 60 times a second during a race, and plays it back |
 | `scripts/style.gd` | The look of everything written on the screen: font, colours, text, prompts with the drawn space bar, and the dark fades. **Build menus from it** |
-| `scripts/hud.gd` | What is written on the screen: prompts, countdown, the race corner with the track map, and the results |
+| `scripts/hud.gd` | What is written on the screen: prompts, countdown, who has joined, names over the cars, the race corner with the track map, and the results |
 | `scripts/racer.gd` | One car in the room. Shows what the rules decide, and hands the car to the physics engine (Jolt) when it leaves the track |
 | `scripts/explosion.gd`, `effects/puff.gdshader` | The explosion. One shader draws both fire and smoke |
 | `scripts/car_sound.gd` | What one car sounds like: engine with gears, wheels, tyre squeal, and knocks in a crash. Worked out from its `RaceCar`, so it needs nothing extra from the other PC |
@@ -86,7 +86,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `tools/test_driving.gd` | Headless test of the speed, corner, loop and race rules, in every lane of every track |
 | `tools/test_tracks.gd` | Headless test of the built room: lanes of equal length, and nothing in a car's way |
 | `tools/track_shots.gd` | Saves stills of any of the tracks, with a car in every lane |
-| `tools/test_two_pcs.py`, `tools/two_pcs_player.gd` | Races two headless copies against each other over private test networks: clean, bad Wi-Fi, cut off, quitting and coming back |
+| `tools/test_two_pcs.py`, `tools/two_pcs_player.gd` | Races two to four headless copies against each other over private test networks: clean, bad Wi-Fi, cut off, quitting and coming back, carrying on without someone. Can also draw one of them, for stills and speed |
 | `tools/build_app.sh`, `export_presets.cfg` | Builds the Linux app, and says what stays out of it. `tools/godot_license.gd` writes the licences that must go with Godot |
 | `tools/app/` | Goes into the app's folder as it is: the menu entry script and the icon |
 | `tools/run_app.sh` | Runs the built app in place of Godot, for the hidden display |
@@ -103,17 +103,20 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `look_test.gd`, `look_test.tscn` | The self-driving demo Jim approved, kept to compare against |
 | `look_test_stills/` | Renders of the current look |
 
-### How two PCs race
+### How two to four PCs race
 
-- Each PC runs its own player's car completely, so pressing space is instant for both. Nothing waits for the network.
-- 60 times a second, each sends the other a report with everything about its car and race (UDP port 47810). A lost report doesn't matter: the next one replaces it.
-- Each PC times its own laps from its own GO, so a slow network can't cost anyone time. The best total wins.
-- The other car is drawn where it must be by now, worked out from its last report's position, speed and clock.
-- To find each other, each calls out to the whole network twice a second. Nobody types an address. This assumes the network's addresses only differ in the last number, as on nearly every home network.
-- After 1 second of silence the race pauses on both. If a player quit and comes back, the waiting PC tells them where their car was. They restart from there, standing still.
-- Both PCs need the same version of the game. If they differ, it says so.
+- Each PC runs its own player's car completely, so pressing space is instant for everyone. Nothing waits for the network.
+- 60 times a second, each PC sends every other PC a report with everything it knows about the race (UDP port 47810). A lost report doesn't matter: the next one replaces it.
+- **No PC is in the middle.** The host only decides who is in the next race, which lane each gets, and when it starts. If the host drops out during a race, the others can finish it without them.
+- Each PC times its own laps from its own GO, so a slow network can't cost anyone time. The best total wins. Reports carry everyone's lap times, so all PCs end up with the same results even if one missed something.
+- The other cars are drawn where they must be by now, worked out from the last report's position, speed and clock.
+- To find each other, each PC calls out to the whole network twice a second. Nobody types an address. This assumes the network's addresses only differ in the last number, as on nearly every home network.
+- After 1 second of silence from one PC, the race pauses on all of them.
+- If a player quits and comes back, the waiting PCs say where their car was. They restart from there, standing still. They're recognised by their PC's address on the network, so if that changes between quitting and coming back, they can't get back into that race.
+- If three or more were racing, those left can carry on. Whoever is left out hears of it from the others and waits for the next race.
+- All PCs need the same version of the game. If they differ, it says so.
 - A firewall must let UDP port 47810 in. Neither Jim's PC nor Dad's has one running.
-- **Keep `run/delta_smoothing` off** in `project.godot`. With it on, the game on Dad's PC ran up to 2% fast whenever his frame times wobbled, so the two races drifted 0.3 seconds apart in one lap and the other car was drawn 18 cm out of place. With it off, it's within about 4 cm.
+- **Keep `run/delta_smoothing` off** in `project.godot`. With it on, the game on Dad's PC ran up to 2% fast whenever his frame times wobbled, so the two PCs' races drifted 0.3 seconds apart in one lap and the other car was drawn 18 cm out of place. With it off, it's within about 4 cm.
 
 ### Sound and music
 
@@ -159,8 +162,13 @@ For a second checkout on the same PC, copying `.godot` and `environments/living_
 # Stills of the track with 1 to 4 lanes, on a hidden display (about 15 seconds)
 tools/offscreen.sh -s tools/track_shots.gd -- 4 /absolute/existing/folder
 
-# Test two PCs racing. No GPU, about 35 seconds. Add names from the script to run only some, and VERBOSE=1 for details
+# Test two to four PCs racing. No GPU, about 70 seconds. Add names from the script to run only some, and VERBOSE=1 for details.
+# Don't run it in two checkouts at once: they slow each other down, and tests fail that shouldn't
 tools/test_two_pcs.py
+
+# Speed of a race between four, each crashing once, and stills of one. One copy is drawn on a hidden display (about a minute each)
+tools/test_two_pcs.py speed
+SHOTS=/absolute/existing/folder tools/test_two_pcs.py shots
 
 # Test the sound. No GPU, silent, about 40 seconds. Add "-- --record=/absolute/file.wav" to save a sample race instead
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_sound.gd
@@ -192,7 +200,7 @@ tools/build_app.sh
 # Speed test the built app. Works for stills too
 GODOT=tools/run_app.sh tools/offscreen.sh -- --perf
 
-# Race two copies of the built app. No GPU
+# Race copies of the built app against each other. No GPU
 APP=build/NotWheels/NotWheels tools/test_two_pcs.py
 
 # Bake bounced light for the track with 1 to 4 lanes. Rebuilds the room before and after. ASK JIM FIRST
@@ -214,7 +222,7 @@ A bake is needed after changing baked objects, the track shape or the sun. Baked
 
 ## Performance: where it stands and what we learned
 
-At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4 ms when uncapped. Real GPU load was a steady 48% in Jim's own window. In the game with two cars, a lap averages 60 FPS (slowest single frame 20.5 ms). So do crashes with both cars exploding, and the replay (slowest 17.2 ms). The main menu averages 60 FPS too. How much is left over during an explosion hasn't been measured. A lap of the four-lane track with four cars also holds 60 FPS (slowest 16.7 ms), without explosions or the race screen.
+At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4 ms when uncapped. Real GPU load was a steady 48% in Jim's own window. In the game with two cars, a lap averages 60 FPS (slowest single frame 20.5 ms). So do crashes with both cars exploding, and the replay (slowest 17.2 ms). The main menu averages 60 FPS too. How much is left over during an explosion hasn't been measured. A lap of the four-lane track with four cars also holds 60 FPS (slowest 16.7 ms), without explosions or the race screen. A whole race of four over the network, with every car crashing once and the race screen showing, averages 60 FPS (slowest 18.5 ms), and so does its replay (slowest 21.4 ms).
 
 The built app is as fast as the project version: 60 FPS throughout, slowest frame 24 ms in a lap, the same GPU load, and the same picture.
 

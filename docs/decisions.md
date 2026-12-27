@@ -40,6 +40,7 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | Collection shows the cars and abilities the player has unlocked | Jim's request |
 | If a player quits or loses the network mid-race, the race pauses with "Opponent is reconnecting..." and a button to quit. When they're back, a count-in runs before it resumes | Jim's own version, chosen over a robot taking the car |
 | With two PCs, both players press space to start a race or a rematch | So nobody is caught out while watching the replay |
+| With three or four players, if one is gone for good, anyone left can click "Carry on without Player 2". That car explodes and is out of the race. If they come back, they join the next one. With two players, the race waits as before | Jim's choice, over carrying on by itself after 20 seconds or always waiting |
 | The Delorean is called "Great Scoot" | Jim's name for it |
 | Multiplayer should support up to 4 players, each with their own lane | Jim's request. Not started: see the backlog |
 | No Godot splash at launch, just a near-black screen | Jim's request |
@@ -185,10 +186,29 @@ Made by Claude on 28 December 2026. Jim has approved all three shapes from rende
 | All the tracks live in one room file, each with its own light file | Swapping takes an eighth of a second. Separate room files would repeat all the furniture |
 | Every mesh in the room has a steady name | The bake finds meshes by name. Automatic names shifted whenever anything was added, which would have broken the light |
 
+## Choices made while building races for three and four
+
+Made by Claude on 28 December 2026. Jim hasn't tried any of it yet.
+
+| Choice | Why |
+|---|---|
+| The race starts when everyone who has joined has pressed space. The host waits to press until everyone is there | Keeps Jim's rule for two players, and the host needs no extra button or step |
+| If someone joins or leaves, the host has to press space again | The host always knows who will be in the race |
+| The waiting screen lists who has joined and what they're doing, and each new player's car rolls up in its own lane | Everyone can see who they're waiting for. The track is swapped as players join |
+| Lanes go by order of arrival, with the host on the left | Nothing to choose |
+| Players are called "Player 1" to "Player 4" by lane. With two, the other one is still "Opponent" | Nothing to type. Several players may pick the same car, so its colour isn't enough |
+| With three or four, each car has its player's name over it, and the others' dots on the map have numbers. In the replay your own car says "You" | So it's clear which car is yours, whatever cars are picked |
+| Results list the players from first to last, and the heading gives your own place | "Player 3 wins" would leave the others to work out how they did |
+| With four players, the results cover the left part of the track in the replay | Four columns of times need the room. Two columns still leave the whole track clear |
+| Someone who arrives during a race waits for the next one | Joining halfway would be unfair or need a special start |
+| Reports go straight from each PC to every other, not through the host | One player's bad connection or quitting doesn't affect the rest, and it's no slower than with two |
+| If the host leaves between races, one of the others has to host a new one | Rare, and handing over the job could leave two hosts after a short Wi-Fi drop |
+| A dead heat goes to the car further left | Somebody has to be first, and every PC must agree |
+
 ## Proposed, not agreed or built
 
 Starting points for the build. None of this has been discussed with Jim.
 
-- **Oil and the cat over the network:** one PC has to decide these, because every player sees the result. The host is the natural choice.
+- **Oil and the cat over the network:** one PC has to decide these, because every player sees the result. The host is the natural choice, but a race can now carry on without the host, so it should be whoever is in the first lane still racing.
 - **Typing an address** as a fallback, if the PCs ever fail to find each other.
 - **Race length:** a clean lap takes about 11 seconds, so 3 laps are over in 35 to 40. If that feels short, consider a longer or slower track.

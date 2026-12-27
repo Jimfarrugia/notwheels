@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Races two copies of the game against each other without graphics, each on its own private network, so finding each
-other, dropped connections and bad Wi-Fi are real. No GPU and no admin rights. The scenarios run side by side: about 45 s.
+"""Races two to four copies of the game against each other without graphics, each on its own private network, so finding
+each other, dropped connections and bad Wi-Fi are real. No GPU and no admin rights. The scenarios run side by side.
 
 Usage: tools/test_two_pcs.py [scenario ...]    name one several times to repeat it
+"speed" measures a race of four on the graphics card, and "SHOTS=/existing/folder tools/test_two_pcs.py shots" saves stills of one
 Set APP=build/NotWheels/NotWheels to race the built app instead of the project
 """
-import json, os, pathlib, shutil, subprocess, sys, tempfile, threading, time
+import json, os, pathlib, re, shutil, subprocess, sys, tempfile, threading, time
 
 GODOT = os.environ.get("GODOT", os.path.expanduser("~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64"))
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
 WIFI = "delay 15ms 10ms loss 8%"
+SPARE = int(re.search(r"MemAvailable: +(\d+)", open("/proc/meminfo").read())[1]) / 1e6 - 4   # GB, leaving some for everything else
+MOST_AT_ONCE = max(5, min(2 * os.cpu_count(), int(SPARE / 0.45)))   # copies of the game, each about 0.4 GB and a quarter of a processor core
 PCS = []
 APP = os.environ.get("APP")
 # The app can't be given a script to run, but it does read settings from a file beside it: so start in a scene that puts the player in charge.
@@ -29,7 +32,7 @@ class PC:
     """A private network with one copy of the game on it at a time."""
 
     def __init__(self):
-        self.net = subprocess.Popen(["unshare", "-n", "sleep", "300"])
+        self.net = subprocess.Popen(["unshare", "-n", "sleep", "600"])
         self.lines, self.game = [], None
         PCS.append(self)
 
@@ -39,6 +42,8 @@ class PC:
     def play(self, **opts):
         args = [f"{k}={v}" for k, v in opts.items()]
         game = [APP, "--headless"] if APP else [GODOT, "--headless", "--path", str(PROJECT), "-s", "tools/two_pcs_player.gd"]
+        if "shots" in opts or "drawn" in opts:
+            game = ["env", "LIMIT=150", str(PROJECT / "tools/offscreen.sh"), "-s", "tools/two_pcs_player.gd"]
         self.game = subprocess.Popen(["nsenter", "-t", str(self.net.pid), "-n", *game, "--", *args],
                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         threading.Thread(target=self._read, args=(self.game,), daemon=True).start()
@@ -55,6 +60,7 @@ class PC:
             for line in lines[lines.index(after) if after else 0:]:
                 if text in line:
                     return line
+            assert not any("SCRIPT ERROR" in line for line in lines), "script error"
             time.sleep(0.05)
         raise AssertionError(f"never saw '{text}'")
 
@@ -82,44 +88,57 @@ def app_with_player(app):
     return str(folder / app.name)
 
 
-def pair(wifi=None):
-    a, b = PC(), PC()
+def network(count, wifi=None):
+    """A home network with this many PCs plugged into one switch."""
+    pcs = [PC() for _ in range(count)]
     time.sleep(0.3)
-    name = f"v{a.net.pid}"
-    subprocess.run(["ip", "link", "add", name, "type", "veth", "peer", "name", name + "b"], check=True)
-    for pc, end, address in [(a, name, "10.0.0.1/24"), (b, name + "b", "10.0.0.2/24")]:
-        subprocess.run(["ip", "link", "set", end, "netns", str(pc.net.pid)], check=True)
+    switch = f"s{pcs[0].net.pid}"
+    subprocess.run(["ip", "link", "add", switch, "type", "bridge"], check=True)
+    subprocess.run(["ip", "link", "set", switch, "up"], check=True)
+    for i, pc in enumerate(pcs):
+        pc.port = f"v{pc.net.pid}"
+        end = pc.port + "b"
+        for command in [f"ip link add {pc.port} type veth peer name {end}", f"ip link set {pc.port} master {switch} up", f"ip link set {end} netns {pc.net.pid}"]:
+            subprocess.run(command.split(), check=True)
         pc.sh(f"ip link set {end} name lan")
-        pc.sh(f"ip addr add {address} dev lan")
+        pc.sh(f"ip addr add 10.0.0.{i + 1}/24 dev lan")
         pc.sh("ip link set lan up")
         if wifi:
             pc.sh(f"tc qdisc add dev lan root netem {wifi}")
-    return a, b
+    return pcs
 
 
-def agree(a, b, races=1):
-    """Both PCs saw the same race. Returns how far off each saw the other's car at worst."""
-    ra, rb = a.results(), b.results()
-    assert len(ra) == races and len(rb) == races, f"finished {len(ra)} and {len(rb)} races, not {races}"
-    for x, y in zip(ra, rb):
-        assert x["me"] == 0 and y["me"] == 1, "both think they're the same car"
-        assert x["times"] == y["times"], f"different times: {x['times']} and {y['times']}"
-        assert x["won"] != y["won"], "both or neither won"
-        gap = max(abs(list(z["seen"].values())[-1][4]) for z in (x, y))
-        assert gap < 0.2, f"the race clocks ended {gap:.1f} s apart"
-        assert x["models"] == y["models"] == [0, 1], f"wrong cars: {x['models']} {y['models']}"
+def agree(*pcs, races=1):
+    """Every PC saw the same race. Returns what each saw, and how far off any of them saw another's car at worst."""
+    results = [pc.results() for pc in pcs]
+    assert all(len(r) == races for r in results), f"finished {[len(r) for r in results]} races, not {races}"
+    for seen in zip(*results):
+        same_race(seen)
     off = 0
-    for mine, other in [(ra[-1], rb[-1]), (rb[-1], ra[-1])]:
-        for half, (dist, _, state, *_) in mine["seen"].items():
-            if half in other["seen"]:
-                _, shown, _, shown_state, *_ = other["seen"][half]
-                if state == 0 and shown_state == 0:
-                    off = max(off, abs(dist - shown))
-    return ra, rb, off
+    for mine in (r[-1] for r in results):
+        for other in (r[-1] for r in results):
+            for half, (dists, states, _) in mine["seen"].items():
+                if other is not mine and dists and other["seen"].get(half, [[]])[0]:
+                    shown, shown_states, _ = other["seen"][half]
+                    if states[mine["me"]] == shown_states[mine["me"]] == 0:
+                        off = max(off, abs(dists[mine["me"]] - shown[mine["me"]]))
+    return *results, off
+
+
+def same_race(seen):
+    """These results, one from each PC, all tell the same story."""
+    for what in ("times", "places", "out", "models"):
+        told = [x[what] for x in seen]
+        assert all(t == told[0] for t in told), f"different {what}: {told}"
+    assert len({x["me"] for x in seen}) == len(seen), "two think they're the same car"
+    assert seen[0]["models"] == [0] + [1] * (len(seen[0]["models"]) - 1), f"wrong cars: {seen[0]['models']}"
+    assert sum(x["won"] for x in seen) == 1 and all(x["won"] == (x["places"][x["me"]] == 1) for x in seen), "not one winner"
+    gap = max(list(x["seen"].values())[-1][2] for x in seen)
+    assert gap < 0.2, f"the race clocks ended {gap:.1f} s apart"
 
 
 def pause():
-    a, b = pair()
+    a, b = network(2)
     a.play(role="host", pause=60, care=0.6)
     b.play(role="join")
     b.wait_for("SCREEN Opponent has paused")
@@ -130,7 +149,7 @@ def pause():
 
 
 def rematch():
-    a, b = pair()
+    a, b = network(2)
     a.play(role="host", races=3, skip=150, care=0.6)
     b.play(role="join", races=3, skip=150)
     agree(a, b, races=3)
@@ -138,7 +157,7 @@ def rematch():
 
 
 def bad_wifi():
-    a, b = pair(WIFI)
+    a, b = network(2, WIFI)
     a.play(role="host")
     b.play(role="join", crash=1)
     ra, _, off = agree(a, b)
@@ -148,28 +167,30 @@ def bad_wifi():
     return f"{WIFI}: same times, crash seen, cars shown within {off * 10:.1f} cm, worst hop {ra[0]['hop'] * 10:.1f} cm"
 
 
-def cut():
-    a, b = pair()
-    a.play(role="host")
-    b.play(role="join", care=0.7)
+def cut(count=2):
+    pcs = network(count)
+    a, b = pcs[0], pcs[-1]
+    a.play(role="host", players=count)
+    for i, pc in enumerate(pcs[1:]):
+        pc.play(role="join", players=count, care=0.7 + 0.05 * i)
     a.wait_past(60)
     b.sh("ip link set lan down")
-    paused = [pc.wait_for("SCREEN Opponent is reconnecting") for pc in (a, b)]
+    paused = [pc.wait_for("SCREEN Opponent is reconnecting") for pc in pcs] if count == 2 else [pc.wait_for("reconnecting") for pc in pcs]
     time.sleep(2)
     b.sh("ip link set lan up")
-    for pc, stop in zip((a, b), paused):
+    for pc, stop in zip(pcs, paused):
         back = pc.wait_for("SCREEN count-in", after=stop)
         go = pc.wait_for("SCREEN clear", after=back)
         moved = float(go.split("my car ")[1].split(",")[0]) - float(stop.split("my car ")[1].split(",")[0])
         assert abs(moved) < 0.5, f"moved {moved} while paused"   # it's on its way again by the time it says so
-        hop = abs(float(back.split("theirs ")[1]) - float(go.split("theirs ")[1]))
-        assert hop < 1.5, f"the other car hopped {hop:.1f} when the race carried on"
-    agree(a, b)
-    return "both froze while disconnected, counted back in, and finished with the same times"
+        hop = max(abs(float(x) - float(y)) for x, y in zip(back.split("theirs ")[1].split(), go.split("theirs ")[1].split()))
+        assert hop < 1.5, f"another car hopped {hop:.1f} when the race carried on"
+    agree(*pcs)
+    return f"all {count} froze while one was disconnected, counted back in, and finished with the same times"
 
 
 def quit_and_return(role="join"):
-    a, b = pair()
+    a, b = network(2)
     a.play(role="host")
     b.play(role="join", quit=80)
     b.wait_for("QUIT")
@@ -178,7 +199,7 @@ def quit_and_return(role="join"):
     b.play(role=role)
     back = b.wait_for("REJOINED")
     a.wait_for("SCREEN count-in")
-    assert 50 < float(back.split()[-1]) <= 85, back
+    assert 50 < float(back.split()[3]) <= 85, back
     agree(a, b)
     return f"quit at 80, came back as '{role}' and {back[2:].lower()}, and the race finished with the same times"
 
@@ -188,7 +209,7 @@ def wrong_button():
 
 
 def host_quits():
-    a, b = pair()
+    a, b = network(2)
     a.play(role="host", quit=80)
     b.play(role="join")
     a.wait_for("QUIT")
@@ -202,7 +223,7 @@ def host_quits():
 
 def same_button():
     for role, plea in (("host", "SAYS Both PCs chose to host. One of you needs to join"), ("join", "SCREEN Both PCs chose to join. One of you needs to host")):
-        a, b = pair()
+        a, b = network(2)
         for pc in (a, b):
             pc.play(role=role)
         for pc in (a, b):
@@ -212,6 +233,156 @@ def same_button():
     return "both told to choose differently"
 
 
+def join(pcs, count=None, **opts):
+    """The first PC hosts and the rest join, one after another so that everyone's lane is known. Options may be a list, one for each PC."""
+    for i, pc in enumerate(pcs):
+        if i:
+            pcs[i - 1].wait_for("SAYS")   # it's on the start line
+        pc.play(**{"role": "join" if i else "host", "players": count or len(pcs), "care": 0.9 - 0.05 * i, **{k: v[i] if isinstance(v, list) else v for k, v in opts.items()}})
+
+
+def three():
+    pcs = network(3)
+    join(pcs, races=3, skip=150, pause=[0, 160, 0])
+    pcs[0].wait_for("SCREEN Player 2 has paused")
+    agree(*pcs, races=3)
+    return "a race with a pause and two rematches between three, same times and places on all"
+
+
+def four_on_bad_wifi():
+    pcs = network(4, WIFI)
+    join(pcs, crash=[0, 1, 0, 1])
+    *results, off = agree(*pcs)
+    assert results[0][0]["blasts"] >= 2, "the host didn't see both crashed cars explode"
+    hop = max(r[0]["hop"] for r in results)
+    assert off < 0.8 and hop < 1.0, f"saw another car {off:.2f} from its true place, or hop {hop:.2f}"
+    return f"{WIFI}: same times and places on all four, crashes seen, cars shown within {off * 10:.1f} cm, worst hop {hop * 10:.1f} cm"
+
+
+def one_of_four_cut():
+    return cut(4)
+
+
+def come_back(quitters, count=4):
+    """These players of a race quit halfway, and come back in the opposite order."""
+    pcs = network(count)
+    join(pcs, quit=[80 if i in quitters else 0 for i in range(count)])
+    for i in quitters:
+        pcs[i].wait_for("QUIT")
+        pcs[i].game.wait(10)
+    stayed = [pc for i, pc in enumerate(pcs) if i not in quitters]
+    for pc in stayed:
+        pc.wait_for("reconnecting")
+    for i in reversed(quitters):
+        pcs[i].play(role="join" if i else "host", players=count)
+    for i in quitters:
+        back = pcs[i].wait_for("REJOINED")
+        assert back.endswith(f"Player {i + 1}") and 50 < float(back.split()[3]) <= 85, back
+    agree(*pcs)
+    return f"Player {' and '.join(str(i + 1) for i in quitters)} of {count} quit, came back in their own place, and all finished with the same times"
+
+
+def one_of_four_quits():
+    return come_back([2])
+
+
+def two_of_four_quit():
+    return come_back([1, 3])
+
+
+def host_of_four_quits():
+    return come_back([0])
+
+
+def host_gone_for_good():
+    pcs = network(4)
+    join(pcs, quit=[80, 0, 0, 0], carry=[0, 2, 0, 0])
+    pcs[0].wait_for("QUIT")
+    left = pcs[1:]
+    *results, _ = agree(*left)
+    assert results[0][0]["out"] == [0] and results[0][0]["places"][0] == 4, results[0][0]
+    return "the host quit for good, one of the others chose to carry on, and all three finished with the same times and places"
+
+
+def back_too_late():
+    pcs = network(3)
+    join(pcs, races=[2, 2, 1], carry=[2, 0, 0], care=0.6, skip=150, full=1, limit=50)
+    pcs[0].wait_past(60)
+    pcs[2].sh("ip link set lan down")
+    pcs[0].wait_for("SCREEN count-in")
+    time.sleep(1)
+    pcs[2].sh("ip link set lan up")
+    pcs[2].wait_for("SAYS A race is under way")
+    a, b, c = (pc.results() for pc in pcs)
+    assert a[0]["out"] == [2] and len(a) == len(b) == 2 and len(c) == 1, f"{len(a)}, {len(b)} and {len(c)} races"
+    same_race([a[0], b[0]])
+    same_race([a[1], b[1], c[0]])
+    return "one was cut off, the others carried on, and all three raced again once it was back"
+
+
+def late_arrival():
+    pcs = network(3)
+    join(pcs[:2], races=2, skip=150, full=1)
+    pcs[0].wait_past(60)
+    pcs[2].play(role="join", players=3, skip=150)
+    pcs[2].wait_for("SAYS A race is under way")
+    a, b, c = (pc.results() for pc in pcs)
+    same_race([a[0], b[0]])
+    assert len(a[1]["times"]) == 3, "the late player wasn't in the second race"
+    same_race([a[1], b[1], c[0]])
+    return "a third player arrived during a race between two, waited, and was in the next one"
+
+
+def two_cannot_hear_each_other():
+    pcs = network(3)
+    join(pcs)
+    pcs[0].wait_past(60)
+    for on in ("on", "off"):
+        for pc in pcs[1:]:
+            subprocess.run(["bridge", "link", "set", "dev", pc.port, "isolated", on], check=True)
+        if on == "on":
+            for pc in pcs:
+                pc.wait_for("reconnecting")
+            time.sleep(1)
+    agree(*pcs)
+    return "the connection between two of three broke, all paused, and all finished with the same times"
+
+
+def fifth_player():
+    pcs = network(5)
+    join(pcs[:4], count=5)   # so nobody presses space
+    pcs[3].wait_for("SAYS Press")
+    pcs[4].play(role="join")
+    pcs[4].wait_for("SAYS This race is full")
+    for pc in pcs:
+        pc.game.kill()
+    return "a fifth player is told the race is full"
+
+
+def drawn(leaver=0, **how):
+    """Four players race, and the host's screen is drawn on the graphics card. Only runs when asked for by name."""
+    pcs = network(4)
+    pcs[0].play(role="host", players=4, limit=140, **how)
+    for i, pc in enumerate(pcs[1:]):   # these find the host whenever it gets its turn on the card
+        pc.play(role="join", players=4, limit=400, crash=1, care=0.85 - 0.1 * i, laps=how.get("laps", 1), quit=leaver if i == 2 else 0)
+    pcs[0].game.wait(500)
+    time.sleep(0.2)
+    for pc in pcs:
+        pc.game.kill()
+    seen = [line[2:] for line in pcs[0].lines if "FRAMES" in line]
+    assert seen, "\n".join(pcs[0].lines[-8:])
+    return "\n      ".join(["four players", *seen])
+
+
+def speed():
+    return drawn(drawn=1, crash=1)
+
+
+def shots():
+    folder = os.path.abspath(os.environ["SHOTS"])
+    return drawn(leaver=300, shots=folder, laps=3, carry=2)
+
+
 def main():
     if "--inside" not in sys.argv:   # become root of a private network of our own, not of the PC
         os.execvp("unshare", ["unshare", "-Urn", "--kill-child", sys.executable, __file__, "--inside", *sys.argv[1:]])
@@ -219,9 +390,16 @@ def main():
     if APP:
         APP = app_with_player(APP)
     wanted = [a for a in sys.argv[1:] if a != "--inside"]
-    everything = (pause, rematch, bad_wifi, cut, quit_and_return, wrong_button, host_quits, same_button)
-    scenarios = [s for name in wanted for s in everything if s.__name__ == name] or everything
+    by_name = {speed: 4, shots: 4}
+    everything = {   # and how many PCs each needs
+        fifth_player: 5, four_on_bad_wifi: 4, one_of_four_cut: 4, one_of_four_quits: 4, two_of_four_quit: 4, host_of_four_quits: 4, host_gone_for_good: 4,
+        back_too_late: 3, late_arrival: 3, three: 3, two_cannot_hear_each_other: 3,
+        rematch: 2, quit_and_return: 2, wrong_button: 2, host_quits: 2, same_button: 4, pause: 2, bad_wifi: 2, cut: 2}
+    scenarios = [s for name in wanted for s in [*everything, *by_name] if s.__name__ == name] or list(everything)
+    everything |= by_name
     failed = []
+
+    seats, free = threading.Condition(), [MOST_AT_ONCE]
 
     def run(scenario):
         try:
@@ -229,9 +407,15 @@ def main():
         except Exception as problem:
             failed.append(scenario.__name__)
             print(f"FAIL  {scenario.__name__}: {problem}", flush=True)
+        with seats:
+            free[0] += everything[scenario]
+            seats.notify_all()
 
     threads = [threading.Thread(target=run, args=(s,)) for s in scenarios]
-    for t in threads:
+    for t, scenario in zip(threads, scenarios):
+        with seats:
+            seats.wait_for(lambda: free[0] >= everything[scenario])
+            free[0] -= everything[scenario]
         t.start()
         time.sleep(0.4)
     for t in threads:
@@ -248,7 +432,7 @@ def main():
             print("\n".join(["-----"] + [line[:200] for line in pc.lines]))
     if APP:
         shutil.rmtree(pathlib.Path(APP).parent)
-    print("FAILED" if failed else "All two-PC checks passed")
+    print("FAILED" if failed else "All network checks passed")
     sys.exit(bool(failed))
 
 
