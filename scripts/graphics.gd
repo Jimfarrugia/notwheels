@@ -88,5 +88,7 @@ static func _apply() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL   # split shadows lose whatever is far from the camera here
 	var screen := _room.get_viewport()
 	screen.msaa_3d = Viewport.MSAA_2X   # TAA needs the other renderer
-	screen.scaling_3d_scale = 0.75      # the writing stays sharp
-	Engine.max_fps = 30                 # the laptop manages 37 to 48, and an even 30 looks smoother
+	screen.scaling_3d_scale = 0.67      # the writing stays sharp
+	screen.mesh_lod_threshold = 4       # simpler shapes for what's small on the screen
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW)
+	Engine.max_fps = 30                 # the laptop manages little more in the menu, and an even 30 looks smoother

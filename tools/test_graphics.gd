@@ -12,6 +12,8 @@ func _initialize() -> void:
 	_check(Graphics.pick(RenderingDevice.DEVICE_TYPE_DISCRETE_GPU, "AMD Radeon R9 380 Series (RADV TONGA)") == "Medium", "an R9 380 gets Medium")
 	_check(Graphics.pick(RenderingDevice.DEVICE_TYPE_DISCRETE_GPU, "AMD Radeon RX 580 Series (RADV POLARIS10)") == "High", "an RX 580 gets High")
 
+	_check(String(ProjectSettings.get_setting("rendering/driver/depth_prepass/disable_for_vendors")).contains("Intel"), "Intel graphics skip the depth pass that made white flashes")
+
 	var game: Node = (load("res://game.tscn") as PackedScene).instantiate()
 	root.add_child(game)
 	await process_frame

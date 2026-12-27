@@ -192,8 +192,8 @@ Made by Claude on 28 December 2026. Jim hasn't seen them in the game yet.
 | Choice | Why |
 |---|---|
 | Low uses Godot's Compatibility renderer | About five times faster than High on the laptop, and still close to the approved look. The Mobile renderer was three to four times slower than Compatibility there |
-| Low is capped at 30 FPS | The laptop manages 37 to 48 uncapped. An even 30 looks smoother than a rate that wobbles, and keeps it cooler. Jim had said a steady 30 is acceptable |
-| Low draws the 3D at 75% resolution, and the writing at full | The biggest saving there was: a third of each frame |
+| Low is capped at 30 FPS | The laptop manages little more than that in the menu and replay. An even 30 looks smoother than a rate that wobbles, and keeps it cooler. Jim had said a steady 30 is acceptable |
+| Low draws the 3D at 67% resolution, and the writing at full | The biggest saving there was. It was 75% until curing the white flashes on Intel graphics made the whole-room views slower |
 | Medium only drops the floor's reflections of the room and the blur behind the car | They cost the most and are missed the least. Everything stays at full sharpness |
 | The first run picks the level from the graphics card's name | Dad never has to open Settings. Only three PCs matter, so a benchmark would be more than is needed |
 | The button says "Low after a restart", with "Restart now" under it | The renderer can only be chosen as the game starts. It doesn't restart by itself, because Low comes between Medium and High on the button |

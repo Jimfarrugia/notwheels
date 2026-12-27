@@ -132,12 +132,13 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 |---|---|---|---|
 | Renderer | Forward+ | Forward+ | Compatibility |
 | Left out | Nothing | Reflections of the room on the floor, blur behind the car | Those, plus fine contact shading, sunlit haze and dust |
-| Different | | | 3D drawn at 75% resolution, one shadow map instead of four, a plain haze, a softer sun, 30 FPS cap |
+| Different | | | 3D drawn at 67% resolution, one simpler shadow map instead of four, simpler shapes far away, a plain haze, a softer sun, 30 FPS cap |
 
 - All three keep the baked light, and the writing is always full resolution.
 - The level is remembered in `user://settings.cfg`. Godot reads the renderer from the same file as it starts (`project_settings_override` in `project.godot`), so going to or from Low needs a restart. The game offers one.
 - On the first run, built-in graphics get Low, older Radeons ("Radeon R9" and so on) get Medium, and anything else gets High. A PC that needs Low restarts itself once.
 - To try a level without saving it, add `--graphics=Medium` after the `--`. For Low, put `--rendering-method gl_compatibility` before the `--`. Both work with the speed test and stills.
+- **Keep Intel in `depth_prepass/disable_for_vendors`** in `project.godot`. Without it, white patches flash over the furniture in Low on the laptop. It only shows on Intel graphics, so look at Low on the laptop itself, in motion or in consecutive frames.
 - **Check anything new in Low too**, especially shaders. Explosions had no fire or smoke there until `effects/puff.gdshader` learned how that renderer stores depth.
 
 ### Four tracks in one room
@@ -252,12 +253,12 @@ The three levels, over a lap, two crashes and their replay (28 December 2026):
 | High | Dad's R9 380 | 58 FPS over the lap, 60 elsewhere | 99% |
 | Medium | Dad's R9 380 | 60 FPS throughout, slowest frame 26 ms | 70% |
 | Low | RX 580 | 30 FPS (its cap) | 5% |
-| Low | Laptop | 30 FPS (its cap), 99% of frames within 38 ms, slowest 63 ms | Not measured |
+| Low | Laptop | 30 FPS (its cap), 99% of frames within 37 ms, slowest 68 ms | Not measured |
 
 On Dad's PC, Medium peaked at 68°C and 112 W, and High at 72°C and 125 W. Four cars haven't been timed on Medium or Low. The laptop's longest test was about two and a half minutes.
 
 - **The first race on Low stutters once.** With nothing cached, the laptop froze a few times for up to half a second, and once for 1.7 seconds. Compatibility builds each shader when it's first needed, then keeps it on disk. It can happen again after a graphics driver update. Setting off a hidden explosion and looking round the room at launch didn't help, so that was taken out.
-- **What Low is up against:** the laptop runs High at 5 to 7 FPS and Godot's Mobile renderer at 7 to 18, but Compatibility at 26 to 31 before any cuts. After that it's nearly all pixels: 75% resolution took a frame from 30 to 21 ms.
+- **What Low is up against:** the laptop runs High at 5 to 7 FPS and Godot's Mobile renderer at 7 to 18, but Compatibility at 26 to 31 before any cuts. After that it's nearly all pixels: 75% resolution took a frame from 30 to 21 ms. Curing the white flashes cost several of those in views of the whole room, so it went down to 67%. The heaviest view, the menu, now takes about 30 ms: there's nothing to spare for more in the room.
 - **What High spends on the RX 580,** out of 9.4 ms a frame behind the car: background blur 1.4, floor reflections 1.1, TAA 1.0, glow 0.4, haze 0.3, contact shading 0.3.
 - **Split shadows go missing in Compatibility** near the camera when what casts them is far away, like the window wall. Low uses a single shadow map.
 - **Time whole laps by the clock.** An early figure of "70–90 FPS" came from Godot's own GPU timer. A real drive averaged 54 FPS, with drops to about 33.
