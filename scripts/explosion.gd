@@ -14,6 +14,7 @@ var _speed: Vector3
 func _init(racer: Racer, speed: Vector3) -> void:
 	_racer = racer
 	_speed = speed
+	process_mode = PROCESS_MODE_PAUSABLE
 	add_to_group("explosions")
 
 

@@ -5,7 +5,7 @@ A 3D toy car racing game for Jim and his dad to play together, each on their own
 - What has been agreed, and why: [decisions.md](decisions.md)
 - What is left to do: [backlog.md](backlog.md)
 
-**Status, 28 December 2026:** one player can race a robot over 3 laps of the living room with the space bar, one lane each. Cars lean, tip, fly off, explode and come back. After a race, it replays on a loop from up in the corner of the room, with lap times. Jim has raced it: driving "feels great" and the robot's difficulty "seems good". There is no second player, networking, sound or menu. The look is the one Jim approved in the look test ("very impressive", "quite satisfied with the look").
+**Status, 28 December 2026:** the game opens on a main menu. One player can race a robot or the clock, and two PCs can race each other over the home network, one lane each, with the space bar. **The two-PC mode has only been tested as two copies on Jim's PC, never on two real PCs.** Cars lean, tip, fly off, explode and come back. After a race, it replays on a loop from up in the corner of the room, with lap times. Jim has raced the robot: driving "feels great" and its difficulty "seems good". He hasn't tried the menu, the new writing on the screen or the two-PC mode yet. There is no sound, and Settings only has full screen. The look is the one Jim approved in the look test ("very impressive", "quite satisfied with the look").
 
 ## Why we're building it
 
@@ -66,25 +66,40 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 
 | File | What it does |
 |---|---|
-| `game.gd`, `game.tscn` | The game, and the main scene: space bar, cameras, the robot rival, the replay, and the `--shots` and `--perf` tools |
-| `scripts/race_car.gd` | **The racing rules for one car, with nothing drawn**, so a host can run one per player. Speed, grip, tipping, loops, wrecks and returns. All the driving numbers to tune are at the top |
-| `scripts/race.gd` | The race rules, also with nothing drawn: countdown, laps, winner, rematch. `LAPS` is the one place the number of laps is set |
+| `game.gd`, `game.tscn` | The game, and the main scene: puts together the menu, the race, the other PC, cameras and the replay, and has the `--shots` and `--perf` tools |
+| `scripts/menu.gd` | The main menu, every choice before a race, and the screens over a paused one. Holds what was chosen |
+| `scripts/link.gd` | The other PC: finds it on the home network and swaps reports with it. See "How two PCs race" below |
+| `scripts/race_car.gd` | **The racing rules for one car, with nothing drawn**, so tests can run it. Speed, grip, tipping, loops, wrecks and returns. All the driving numbers to tune are at the top |
+| `scripts/race.gd` | The race rules, also with nothing drawn: countdown, laps, pauses and their count-in, winner, rematch |
 | `scripts/replay.gd` | Records every car's position 60 times a second during a race, and plays it back |
 | `scripts/style.gd` | The look of everything written on the screen: font, colours, text, prompts with the drawn space bar, and the dark fades. **Build menus from it** |
 | `scripts/hud.gd` | What is written on the screen: prompts, countdown, the race corner with the track map, and the results |
 | `scripts/racer.gd` | One car in the room. Shows what the rules decide, and hands the car to the physics engine (Jolt) when it leaves the track |
 | `scripts/explosion.gd`, `effects/puff.gdshader` | The explosion. One shader draws both fire and smoke |
-| `scripts/autopilot.gd` | A robot driver: the rival, until there's a second PC, and the driver in tests and speed measurements |
+| `scripts/autopilot.gd` | A robot driver: the rival in Single Player, the cars behind the main menu, and the driver in tests and speed measurements |
 | `tools/test_driving.gd` | Headless test of the speed, corner, loop and race rules |
+| `tools/test_two_pcs.py`, `tools/two_pcs_player.gd` | Races two headless copies against each other over private test networks: clean, bad Wi-Fi, cut off, quitting and coming back |
+| `tools/build_logo.gd` | Draws `assets/logo.svg` from the game's own typeface. **Edit this, not the `.svg`** |
 | `scripts/track.gd` | A closed track: an evenly sampled centre line, plus the plastic built around it. `pose(s, offset)` gives the position at any distance, `bend_at(s)` how sharply it curves. The racing rules use the same line |
 | `scripts/living_room_layout.gd` | The living room's track path. The single and dual tracks both come from it |
-| `scripts/toy_car.gd` | Builds the car, its paint and its contact shadow, and cuts it into the pieces an explosion throws |
+| `scripts/toy_car.gd` | Builds the car, its paint (`PAINTS` lists the cars to choose from) and its contact shadow, and cuts it into the pieces an explosion throws |
 | `blender/living_room.py` | Models walls, windows, curtains, skirting and rug into `assets/room/room.glb` |
 | `tools/build_living_room.gd` | Places furniture, track, lights and collision shapes, and saves `environments/living_room.scn`. **Edit this, not the `.scn`: rebuilding overwrites it** |
 | `environments/living_room.lmbake`, `.exr` | Baked bounce light |
 | `addons/bake_cli/` | Presses the editor's bake button, because Godot has no command-line bake |
 | `look_test.gd`, `look_test.tscn` | The self-driving demo Jim approved, kept to compare against |
 | `look_test_stills/` | Renders of the current look |
+
+### How two PCs race
+
+- Each PC runs its own player's car completely, so pressing space is instant for both. Nothing waits for the network.
+- 60 times a second, each sends the other a report with everything about its car and race (UDP port 47810). A lost report doesn't matter: the next one replaces it.
+- Each PC times its own laps from its own GO, so a slow network can't cost anyone time. The best total wins.
+- The other car is drawn where it must be by now, worked out from its last report's position, speed and clock.
+- To find each other, each calls out to the whole network twice a second. Nobody types an address. This assumes the network's addresses only differ in the last number, as on nearly every home network.
+- After 1 second of silence the race pauses on both. If a player quit and comes back, the waiting PC tells them where their car was. They restart from there, standing still.
+- Both PCs need the same version of the game. If they differ, it says so.
+- A firewall must let UDP port 47810 in. Jim's PC has none running.
 
 The room is lit by one real-time sun with shadows. Bounced light is baked. Small and leafy props take light from probes instead of the bake.
 
@@ -93,7 +108,7 @@ The room is lit by one real-time sun with shadows. Bounced light is baked. Small
 Run these from the project folder. From anywhere else, replace `--path .` with `--path ~/Projects/notwheels`, or Godot opens its project manager instead. `environments/living_room.scn` isn't in git because every rebuild rewrites 38 MB. After a fresh clone, run the import command and then the rebuild command before starting the game. Rebuild after pulling a change to the build script too: without collision shapes, crashed cars fall through the floor.
 
 ```bash
-# Play (hold Space to go, Escape quits)
+# Play (arrows and Space in the menu, hold Space to go, Escape pauses)
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --path .
 
 # Run the look test instead (Space changes view, Escape quits)
@@ -102,6 +117,12 @@ Run these from the project folder. From anywhere else, replace `--path .` with `
 # Test the driving rules. No GPU, about a second
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_driving.gd
 
+# Test two PCs racing. No GPU, about 35 seconds. Add names from the script to run only some, and VERBOSE=1 for details
+tools/test_two_pcs.py
+
+# Redraw the logo. No GPU. Then import
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/build_logo.gd
+
 # Rebuild the room after changing the build script or track. No GPU, about 6 seconds
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/build_living_room.gd
 
@@ -109,7 +130,7 @@ Run these from the project folder. From anywhere else, replace `--path .` with `
 ~/.local/opt/blender-5.2.2-linux-x64/blender -b --factory-startup -P blender/living_room.py
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . --import
 
-# Speed test (a lap, two crashes and their replay), and stills of a race and its replay, on a hidden display (under a minute each).
+# Speed test (the menu, a lap, two crashes and their replay), and stills of a race and its replay, on a hidden display (under a minute each).
 # Put look_test.tscn before the "--" to do the same for the look test
 tools/offscreen.sh -- --perf
 tools/offscreen.sh -- --shots=/absolute/existing/folder
@@ -128,7 +149,7 @@ A bake is needed after changing baked objects, the track shape or the sun. Movin
 
 ## Performance: where it stands and what we learned
 
-At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4 ms when uncapped. Real GPU load was a steady 48% in Jim's own window. In the game with two cars, a lap averages 60 FPS (slowest single frame 20.5 ms). So do crashes with both cars exploding, and the replay (slowest 17.2 ms). How much is left over during an explosion hasn't been measured.
+At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4 ms when uncapped. Real GPU load was a steady 48% in Jim's own window. In the game with two cars, a lap averages 60 FPS (slowest single frame 20.5 ms). So do crashes with both cars exploding, and the replay (slowest 17.2 ms). The main menu averages 60 FPS too. How much is left over during an explosion hasn't been measured.
 
 - **Time whole laps by the clock.** An early figure of "70–90 FPS" came from Godot's own GPU timer. A real drive averaged 54 FPS, with drops to about 33.
 - **Don't trust snapshot load graphs.** The card is at 100% while drawing each frame and 0% while waiting for the next, so btop shows false waves of 100%. `tools/gpu_load.py` reads the driver's exact counter.

@@ -33,13 +33,17 @@ static func label(text: String, size: int, weight: int, tighten := 0) -> Label:
 	return l
 
 
-## A line of text where {space} is drawn as the key itself.
+## A line of text where {space}, or any other key in brackets, is drawn as the key itself. A | leaves a gap.
 static func prompt(text: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	for part in text.split(" ", false):
-		if part == "{space}":
-			row.add_child(_key("Space"))
+		if part.begins_with("{"):
+			row.add_child(_key(part.trim_prefix("{").trim_suffix("}").capitalize()))
+		elif part == "|":
+			var gap := Control.new()
+			gap.custom_minimum_size.x = 24
+			row.add_child(gap)
 		elif row.get_child_count() and row.get_child(-1) is Label:
 			row.get_child(-1).text += " " + part
 		else:
@@ -81,3 +85,29 @@ static func fade(from: Vector2, to: Vector2, strength: float) -> TextureRect:
 	rect.texture = wash
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	return rect
+
+
+## A big line of text to choose from a list. The one that's chosen lights up, with an orange bar beside it.
+static func choice(text: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_font_override("font", font(700, 1))
+	b.add_theme_font_size_override("font_size", 60)
+	b.add_theme_color_override("font_color", QUIET)
+	for state in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(state, TEXT)
+	var plain := StyleBoxEmpty.new()
+	plain.content_margin_left = 36
+	plain.content_margin_right = 36
+	for state in ["normal", "hover", "pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(state, plain)
+	var bar := StyleBoxFlat.new()
+	bar.draw_center = false
+	bar.border_color = TRACK
+	bar.border_width_left = 10
+	b.add_theme_stylebox_override("focus", bar)
+	b.mouse_entered.connect(func() -> void:
+		if b.focus_mode != Control.FOCUS_NONE:
+			b.grab_focus())
+	return b

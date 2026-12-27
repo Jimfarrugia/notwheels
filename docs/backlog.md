@@ -4,21 +4,19 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Questions for Jim
 
-- Are 3 laps (35 to 40 seconds) long enough?
-- Once two PCs work, should the robot stay, for playing alone?
+- How do the menu, the logo and the new writing on the screen feel?
+- What else should Settings have, besides full screen and the graphics levels below?
+- Are 3 laps (35 to 40 seconds) a good default?
 
-## Start here: two PCs
+## Start here: try it on two real PCs
 
-One player can race a robot. Replace the robot with the other PC: see "Two PCs" below and the networking notes in [decisions.md](decisions.md#proposed-not-agreed-or-built). `RaceCar` and `Race` have nothing drawn in them, so the host can run them for both cars. Try it first as two headless copies on Jim's PC (never two copies with graphics), then on the real PCs.
-
-Before that, or alongside it, **try the game on Dad's PC and the laptop**, because both could change the plan. Ask first.
+The main menu and the two-PC mode are built and tested as two copies on Jim's PC. Next, **run them on Dad's PC and the laptop**, because speed and Wi-Fi there could change the plan. Ask Jim before copying to or running anything on Dad's PC. Check for a firewall there first: UDP port 47810 must be let in.
 
 ## 1. Base game
 
 - [ ] **Single-lane mode**, with ramming. The track model exists but is hidden, and has never been looked at. It also isn't in the light bake (only the dual track is), so its shading won't match. The two tracks occupy the same space, so they need separate bakes or another way to light them.
-- [ ] **Two PCs:** (the race waits for both cars to finish, so decide what happens if a player leaves) host and join on the home network without typing an address. Either PC can host. Test on the real PCs, including the laptop on Wi-Fi.
-- [ ] **Menus and display:** build them from `scripts/style.gd`, in the "Clear" style. Big, simple buttons for mode, host and join. Lap and position already show during the race; speed doesn't.
-- [ ] **Graphics settings:** Low, Medium and High, changed in the game and remembered on each PC. See the next section.
+- [ ] **Two PCs, on real PCs:** built, see "Start here". Test on Dad's PC and on the laptop over Wi-Fi.
+- [ ] **Graphics settings:** Low, Medium and High, changed in the game under Settings and remembered on each PC (`user://settings.cfg` already remembers full screen). See the next section.
 - [ ] **Sound:** motor, rolling wheels, squeal, crash, explosion. (Not discussed with Jim yet.)
 - [ ] **Apps for each PC:** one Linux app should cover both desktops and the ThinkPad, since all three run Arch Linux. Jim has approved downloading Godot's export templates: `Godot_v4.8-stable_export_templates.tpz`, 1.35 GB, from [Godot's official release](https://github.com/godotengine/godot/releases/tag/4.8-stable). Check it against the release's `SHA512-SUMS.txt`. Leave `addons/bake_cli` out.
 - [ ] **Test on Dad's PC early.** Nothing has run on his R9 380 yet. It's also Linux with an AMD card, so `tools/offscreen.sh` and `tools/gpu_load.py` should work there. Ask before running anything on his PC. If it struggles, lower the render resolution first, then reflections and light haze.
@@ -65,8 +63,7 @@ To settle with Jim: how often it crosses, and whether players get a warning, suc
 - [ ] **Custom toy race cars** in Blender, with separate wheels that turn. The current car is one solid piece. Give each player a distinct car. Jim's own designs are in section 6.
 - [ ] **Garage workshop:** track over workbenches, toolboxes and paint cans, with moody overhead lamps and a concrete floor.
 - [ ] **Backyard:** track over a patio, garden beds and a paddling pool in late sun. Grass and plants are the hardest on older cards.
-- [ ] **Choose the number of laps** at the start of a game. The default stays 3.
-- [ ] **Environment choice** in the menu, once there is more than one.
+- [ ] **More maps in the menu:** the step is there (`MAPS` in `scripts/menu.gd`) but doesn't do anything yet, and the choice isn't sent to the other PC. Finish it with the second map.
 - [ ] **Jumps** in a track.
 - [ ] **Tidy up:** remove the look test once the game replaces it, and delete downloaded art nobody uses. Unused so far: `desk_lamp_arm_01`, `hanging_picture_frame_01`, `standing_picture_frame_01`, `plank_flooring_02`, `quatrefoil_jacquard_fabric`, `oak_veneer_01`, `lythwood_room`.
 
@@ -82,6 +79,10 @@ Each can be used once per race, with 1 to 3. Both sets of keys must work: Dad wi
 - [ ] **Sticky Tyres:** for a few seconds the car can't come off the track.
 - [ ] **Oil Slick:** puts oil on the other player's track at this spot. For a few seconds they slow down much less when they let go.
 
+### Collection
+
+- [ ] The screen is built and shows the two cars there are. It needs the new cars, locked and unlocked, and the abilities.
+
 ### Single-player progression
 
 - [ ] Beat the robot on a map to earn a new car, an ability, or both.
@@ -91,7 +92,7 @@ Each can be used once per race, with 1 to 3. Both sets of keys must work: Dad wi
 They should look as described here.
 
 - [ ] **Not Rod:** a black hot rod with flames painted on the sides and a ridiculously large exhaust system poking out of the back. Lots of pipes: from behind, the exhaust should be most of what you see.
-- [ ] **Doc's Delorean** (name for now, Jim would like some wordplay like "Not Rod"): the one from *Back to the Future*. Near top speed it leaves a trail of blue flames behind the wheels, with blue and white lightning or sparks around them.
+- [ ] **Great Scoot:** the Delorean from *Back to the Future*. Near top speed it leaves a trail of blue flames behind the wheels, with blue and white lightning or sparks around them.
 - [ ] **Kind Man Van:** a dirty white panel van with "Free Candy" crudely painted on both sides and a bloody handprint on the rear.
 - [ ] **Match Box:** literally a box of matches, with toothpicks for axles and buttons for wheels. The match heads are at the rear of the box and look like they're igniting near top speed.
 
@@ -103,9 +104,10 @@ They should look as described here.
 
 ## Done
 
+- [x] **Main menu and two-PC racing** (28 December 2026), as Jim asked: Single Player (robot or solo), Multiplayer (host or join), Collection and Settings, the logo, a moving view of the room behind it, and a choice of map, laps and car. Pauses and counts back in when a player drops out. Checked with two headless copies over simulated networks, including bad Wi-Fi, a cut connection and quitting, and with renders. Not yet tried by Jim, or on two PCs.
 - [x] **Race replay, lap times and corner panel** (28 December 2026), as Jim asked: the race replays from the full-room angle until the next one starts, with lap times and totals. Track map, position and lap sit bottom left during a race, and messages bottom centre. Checked with headless tests, renders, and 60 FPS in the replay. Jim: "Looks fine", apart from the style of the text and panels.
 - [x] Both cars finish and get a total time (28 December 2026).
-- [x] "Clear" style for everything written on the screen (28 December 2026). Checked in renders. Not yet tried by Jim. **Repeat the speed test on a quiet PC:** the last two ran while other programs were using most of the processor. They averaged 60 FPS with slowest frames of 20 to 59 ms, against 17 to 21 ms before.
+- [x] "Clear" style for everything written on the screen (28 December 2026). Checked in renders. Not yet tried by Jim. Speed repeated on a quiet PC: 60 FPS throughout, slowest frame 25 ms in a lap and 17 ms in crashes and the replay, so the restyle costs nothing noticeable.
 - [x] **Dual-lane race against a robot** (28 December 2026): second car in its own lane, start line, countdown, 3 laps, winner, rematch. Checked with the headless test, whole races played by key press, renders, and 60 FPS with both cars crashing. Jim raced it a few times: the robot's difficulty "seems good".
 - [x] **One car you can drive** (28 December 2026): hold space to go, slide and tip as a warning, fly off in bends or fall out of the loop, explode on the floor, and return after 2 seconds. Stalls roll back instead of crashing, and the crash camera keeps the car in view. Checked with a headless test, renders, and 60 FPS over a lap and two crashes. Driven and approved by Jim: "Feels great".
 - [x] Chase camera through the loop. Jim: "the camera is fine in the loop".

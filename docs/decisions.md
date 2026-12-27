@@ -29,11 +29,18 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | Take as long as it needs | Jim said so |
 | Low, Medium and High graphics, changed in the game. High matches the look test | So each PC can run it well |
 | Low must run on Jim's ThinkPad X1 Carbon (5th Gen) | So Jim can sit next to Dad at his desktop while they play. A steady 30 FPS is acceptable |
-| Races are 3 laps by default. Later, players choose the number at the start of a game | Jim's choice. The choosing part can wait |
+| Races are 3 laps by default, and players choose the number at the start of a game | Jim's choice |
 | Godot's export templates (1.35 GB) may be downloaded | Needed to make the apps |
 | Public repository on GitHub | Jim's request |
 | A cat replaces the rubber duck | Jim's request. Details in the backlog |
 | Build the game in a new session, working from these docs | Jim's request |
+| A main menu when the game launches: Single Player, Multiplayer, Collection and Settings, with a fancy "Not Wheels" logo over a moving wide view of a track | Jim's request, instead of the two PCs pairing up by themselves |
+| Single Player: choose the robot or a solo race, then the map, laps and car | Jim's request |
+| Multiplayer: one picks Host and the other Join. The host picks the map and laps. Each player picks a car | Jim's request |
+| Collection shows the cars and abilities the player has unlocked | Jim's request |
+| If a player quits or loses the network mid-race, the race pauses with "Opponent is reconnecting..." and a button to quit. When they're back, a count-in runs before it resumes | Jim's own version, chosen over a robot taking the car |
+| With two PCs, both players press space to start a race or a rematch | So nobody is caught out while watching the replay |
+| The Delorean is called "Great Scoot" | Jim's name for it |
 
 ### Godot or Unreal
 
@@ -105,13 +112,30 @@ Made by Claude on 28 December 2026, after Jim said to continue as seen fit. Jim 
 | "The track" in the corner is a map with a dot for each car. It fills in orange as you go round | Claude's reading of Jim's request |
 | Cars in separate lanes pass through each other if one is flying | Keeps dual-lane fair: another player's crash can't knock you off |
 
+## Choices made while building the menu and two PCs
+
+Made by Claude on 28 December 2026. Jim hasn't tried any of it yet.
+
+| Choice | Why |
+|---|---|
+| Each PC runs its own player's car. ~~The host decides everything~~ (an earlier proposal) | Space feels instant on both PCs, and a slow network can't cost anyone time. Nobody needs protecting from cheating here |
+| The host is always in the left lane, the joiner in the right | Both screens show the same race. The lanes are the same length |
+| Both players may pick the same car | Your own dot on the map is the bigger one |
+| Lap choices are 1, 3, 5 and 10 | A few big choices are simpler than a number to set |
+| The map step shows even though there's only one map | Jim asked for the step, and more maps are planned |
+| Escape pauses a race, for both players if there are two, with the same count-in afterwards | A race needs some way out, and this reuses the pause Jim asked for |
+| "Quit race" on the reconnecting screen needs a mouse click or Escape, not space | Players tap space all the time, and one tap would have ended the race |
+| A race isn't paused if the player who left had already finished | Their time is known, so there's nothing to wait for |
+| A player who quits and returns restarts where they were, from a standstill, even if they pick the other button | Otherwise "reconnecting" would only ever work after a network fault |
+| The logo is lettering on flames with a toy wheel for the "o" | Jim asked for something fancy |
+
 ## Proposed, not agreed or built
 
 Starting points for the build. None of this has been discussed with Jim.
 
 - **Tyre squeal** as a car nears its limit, to go with the slide and lean.
-- **Networking:** one PC hosts and decides everything (positions, crashes, explosions, the cat). The other sends only "space held" and shows the result, smoothing over small Wi-Fi delays. Either PC should be able to host: when Jim is on the laptop, Dad's desktop may be the better choice.
-- **Finding each other:** the joining PC asks the network "is anyone hosting?" and the host replies, so nobody types an address. Keep typing an address as a fallback.
+- **Rams, oil and the cat over the network:** one PC has to decide these, because both players see the result. The host is the natural choice.
+- **Typing an address** as a fallback, if the PCs ever fail to find each other.
 - **Fair respawns:** for about 2 seconds after returning, a car can't be rammed.
 - **Rams:** the car behind must be accelerating. A gentle bump only passes speed along.
 - **Race length:** a clean lap takes about 11 seconds, so 3 laps are over in 35 to 40. If that feels short, consider a longer or slower track.

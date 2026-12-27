@@ -5,6 +5,7 @@ extends Node3D
 const LENGTH := 0.78
 const VISUAL_LAYER := 2   # apart from the room, so scorch marks don't land on cars
 const SIZE := Vector3(0.38, 0.236, LENGTH)
+const PAINTS := {"Green": null, "Blue": preload("res://assets/models/toy_car/paint_blue.png")}   # in the order of Style.CARS
 
 static var _pieces := []
 var shadow: MeshInstance3D
@@ -50,6 +51,16 @@ static func create(paint: Texture2D = null) -> ToyCar:
 	car.shadow = _contact_shadow()
 	car.add_child(car.shadow)
 	return car
+
+
+## Change to another of the PAINTS.
+func wear(model: int) -> void:
+	var body: MeshInstance3D = get_child(0)
+	var paint: Texture2D = PAINTS.values()[model]
+	if not paint:
+		paint = (body.mesh.surface_get_material(0) as StandardMaterial3D).albedo_texture
+	(body.material_override as StandardMaterial3D).albedo_texture = paint
+	burnt.albedo_texture = paint
 
 
 ## The car torn into chunks, as [mesh, centre] pairs in the car's own space. Slow the first time, so call it while loading.

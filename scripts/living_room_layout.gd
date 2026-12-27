@@ -11,6 +11,14 @@ const WHOLE_ROOM_FROM := Vector3(25, 17, 11)   # from here 98% of the track is i
 const WHOLE_ROOM_AT := Vector3(-1, -3, 3)
 
 
+## A slow drift from side to side of the room, with the track right of centre so the menu can sit on the left.
+static func menu_view(seconds: float) -> Transform3D:
+	var sway := sin(seconds * 0.11)
+	var eye := Vector3(24 - 2 * absf(sway), 15.5 - 2 * sway, 1 + 11 * sway)
+	var view := Transform3D(Basis.IDENTITY, eye).looking_at(Vector3(-2, -1, 1 + 3 * sway))
+	return view.translated_local(Vector3(-5, 0, 0))
+
+
 static func track() -> Track:
 	var t := Track.new()
 	var hi := TABLE_Y + 0.1

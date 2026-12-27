@@ -16,6 +16,7 @@ const TIP_RATE := 6.0      # how fast an overloaded car tips over
 const RETURN_AFTER := 2.0
 
 var track: Track
+var model := 0             # which of ToyCar.PAINTS it wears
 var offset: float
 var state := State.DRIVING
 var dist := 0.0
@@ -48,7 +49,7 @@ func step(delta: float, gas: bool) -> void:
 		State.WRECKED:
 			wait -= delta
 			if wait <= 0:
-				_return_to_track()
+				return_to_track()
 
 
 func _drive(delta: float, gas: bool) -> void:
@@ -94,7 +95,7 @@ func land() -> void:
 
 
 ## Back where it came off, or far enough before a loop to get round it.
-func _return_to_track() -> void:
+func return_to_track() -> void:
 	while not _can_start_at(dist):
 		dist -= 1.0
 	put_at(dist)

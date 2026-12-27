@@ -1,16 +1,26 @@
 extends Node3D
-## A 3-lap race round the living room against a robot. Hold space to go, let go to coast, Escape quits.
-## Dev flags after "--": --shots=<dir> saves stills of racing and crashing; --perf times a lap and crashes.
+## The game: the menus, and races round the living room against a robot, another PC or the clock.
+## Hold space to go, let go to coast. Escape pauses.
+## Dev flags after "--": --shots=<dir> saves stills of racing and crashing; --perf times the menu, a lap and crashes.
 
 var track := LivingRoomLayout.track()
-var racer := Racer.new(track, Track.lane_offset(2, 0))   # the player at this PC
-var rival := Racer.new(track, Track.lane_offset(2, 1), load("res://assets/models/toy_car/paint_blue.png"))
-var race := Race.new([racer.rules, rival.rules])
-var robot := Autopilot.new(track, 0.5)   # stands in for the other player until there's networking
+var lanes: Array[Racer] = [Racer.new(track, Track.lane_offset(2, 0)), Racer.new(track, Track.lane_offset(2, 1))]
+var racers: Array[Racer] = lanes.duplicate()   # those in this race: only the first when racing solo
+var me := 0             # which of them is driven from this PC
+var racer: Racer:
+	get: return lanes[me]
+var rival: Racer:       # hidden in a solo race
+	get: return lanes[1 - me]
+var race: Race
+var robot := Autopilot.new(track, 0.5)
+var link: Link          # to the other PC, only in multiplayer
+var race_id := 0        # counts the races run with the other PC...
+var ready_for := 0      # ...and which one this player has pressed space for
+var racing := false     # at the track, not in the menus
 var cam := Camera3D.new()
 var lens := CameraAttributesPractical.new()
 var hud := Hud.new(track)
-var racers: Array[Racer] = [racer, rival]
+var menu := Menu.new()
 var replay: Replay
 var shake := 0.0
 var gas := false
@@ -20,21 +30,27 @@ var driver: Callable    # dev flags put a robot at the player's wheel
 
 
 func _ready() -> void:
+	process_mode = PROCESS_MODE_ALWAYS        # a pause stops the physics engine and explosions, but not the menus or the link
 	get_tree().physics_interpolation = true   # cars and camera move 60 times a second, whatever the frame rate
 	add_child((load("res://environments/living_room.scn") as PackedScene).instantiate())
 	add_child(_start_line())
-	racer.exploded.connect(func() -> void: shake = 1.0)
 	cam.attributes = lens
 	cam.near = 0.05
 	cam.far = 250
 	add_child(cam)
 	cam.make_current()
 	add_child(hud)
-	for car in racers:
+	add_child(menu)
+	for car in lanes:
 		add_child(car)
-		car.rules.put_at(Race.START)
-	_chase(1000)
-	cam.reset_physics_interpolation()
+		car.exploded.connect(func() -> void:
+			if car == racer:
+				shake = 1.0)
+	menu.online.connect(_go_online)
+	menu.offline.connect(_go_offline)
+	menu.ready_to_race.connect(_line_up)
+	menu.leave.connect(_to_menu)
+	_to_menu()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shots="):
 			_shots(a.trim_prefix("--shots="))
@@ -58,20 +74,64 @@ func _start_line() -> Decal:
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
-	if e.is_action_pressed("ui_cancel"):
-		get_tree().quit()
+	if racing and e.is_action_pressed("ui_cancel"):
+		if race.stage in [Race.Stage.COUNTDOWN, Race.Stage.RACING]:
+			menu.pause()
+		else:
+			_to_menu()
 
 
-func _physics_process(delta: float) -> void:
-	var replaying := race.stage == Race.Stage.FINISHED and race.clock > 1.5   # after seeing the finish
-	if Input.is_action_just_pressed("ui_accept") and (race.stage == Race.Stage.READY or replaying):
+func _go_online(hosting: bool) -> void:
+	link = Link.new(hosting)
+	race_id = 0
+	ready_for = 0
+
+
+func _go_offline() -> void:
+	link = null
+
+
+## Back to the main menu, with both cars lapping behind it.
+func _to_menu() -> void:
+	racing = false
+	link = null
+	get_tree().paused = false
+	Explosion.clear_all(get_tree())
+	_set_up(false, 3)
+	hud.hide()
+	menu.main()
+
+
+## The choices are made: put the cars on the start line.
+func _line_up() -> void:
+	_set_up(not menu.multiplayer_race and not menu.robot, menu.laps)
+	racing = true
+	menu.close()
+	hud.show()
+	hud.me = me
+	hud.rival = "Opponent" if link else "Robot"
+	if not link:
 		_start_race()
-	elif replaying:
-		race.step(delta)
-		_replay()
-	else:
-		_race(delta)
-	_show_messages()
+
+
+func _set_up(solo: bool, laps: int) -> void:
+	me = 1 if link and not link.host else 0
+	racers = lanes.slice(0, 1 if solo else 2)
+	var cars: Array[RaceCar] = []
+	for car in racers:
+		cars.append(car.rules)
+	race = Race.new(cars, laps)
+	if link:
+		race.reported = 1 - me
+	racer.wear(menu.car)
+	rival.wear((menu.car + 1) % ToyCar.PAINTS.size())
+	for car in lanes:
+		car.rules.put_at(Race.START)
+		car.appear()
+	if solo:
+		rival.hide()
+		rival.collision_layer = 0
+	_jump_to_car()
 
 
 func _start_race() -> void:
@@ -80,23 +140,151 @@ func _start_race() -> void:
 	Explosion.clear_all(get_tree())
 	for car in racers:
 		car.appear()
-	_chase(1000)
-	cam.reset_physics_interpolation()
+	_jump_to_car()
+
+
+## The other PC held a race for us while we were gone. Carry on from where our car was.
+func _rejoin() -> void:
+	var held := link.theirs
+	menu.car = clampi(int(held.saved[0]), 0, ToyCar.PAINTS.size() - 1)
+	menu.laps = held.laps
+	_line_up()
+	_wear_theirs()
+	_start_race()
+	race_id = held.race
+	ready_for = race_id
+	if held.stage == Race.Stage.RACING:
+		race.stage = Race.Stage.RACING
+		race.clock = held.clock
+		race.crossings[me] = Array(held.saved.slice(2))
+		racer.rules.dist = held.saved[1]
+		racer.rules.return_to_track()
+		racer.appear()
+		_jump_to_car()
+
+
+func _physics_process(delta: float) -> void:
+	if link:
+		link.exchange(_report())
+		if link.here() and link.theirs.saved and link.theirs.race != race_id:
+			_rejoin()
+	if not racing:
+		_behind_the_menu(delta)
+		return
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if menu.visible else Input.MOUSE_MODE_HIDDEN
+	var replaying := race.stage == Race.Stage.FINISHED and race.clock > 1.5   # after seeing the finish
+	if race.stage == Race.Stage.READY or replaying:
+		if link:
+			_wait_for_both()
+		elif Input.is_action_just_pressed("ui_accept"):
+			_start_race()
+			replaying = false
+	var held := _held(delta)
+	get_tree().paused = held
+	hud.visible = not menu.visible
+	if replaying and race.stage == Race.Stage.FINISHED:
+		race.step(delta)
+		_replay()
+	else:
+		if link and race.stage >= Race.Stage.RACING:
+			_follow_other_pc()
+		if not held:
+			_race(delta)
+	_show_messages()
+
+
+## Everything the other PC needs to know, all of it every time.
+func _report() -> Dictionary:
+	var car := racer.rules
+	var saved := PackedFloat64Array()   # where their car was, in case they quit and come back
+	if racing and _lost():
+		var them := link.theirs
+		saved = PackedFloat64Array([them.car, them.dist])
+		saved.append_array(them.times)
+	return {
+		"race": race_id, "ready": ready_for, "stage": race.stage, "clock": race.clock, "paused": menu.pausing, "saved": saved,
+		"laps": race.laps if racing else menu.laps, "car": menu.car, "times": PackedFloat64Array(race.crossings[me]),
+		"state": car.state, "dist": car.dist, "speed": car.speed, "strain": car.strain, "tip": car.tip,
+		"at": racer.transform, "velocity": racer.linear_velocity,
+	}
+
+
+## Before a race, or while the last one replays: start once both players have pressed space.
+func _wait_for_both() -> void:
+	if not link.here():
+		ready_for = race_id
+		if race.stage == Race.Stage.READY:
+			rival.hide()
+		return
+	var them := link.theirs
+	if race.stage == Race.Stage.READY:
+		rival.show()
+		_wear_theirs()
+	if Input.is_action_just_pressed("ui_accept"):
+		ready_for = maxi(race_id, them.race) + 1
+	if ready_for > race_id and them.ready >= ready_for:
+		race_id = ready_for
+		if not link.host:
+			race.laps = them.laps
+		_wear_theirs()
+		_start_race()
+
+
+func _wear_theirs() -> void:
+	var model := clampi(link.theirs.car, 0, ToyCar.PAINTS.size() - 1)
+	if rival.rules.model != model:
+		rival.wear(model)
+
+
+## Has the other PC gone quiet in the middle of a race? It doesn't matter once their car is home.
+func _lost() -> bool:
+	if not link or race.stage not in [Race.Stage.COUNTDOWN, Race.Stage.RACING] or race.finished(1 - me):
+		return false
+	var them := link.theirs
+	return not (link.here() and them.hears and (them.race == race_id or them.ready == race_id))   # in this race, or just starting it
+
+
+## Is the race paused, or counting back in after a pause?
+func _held(delta: float) -> bool:
+	if race.stage not in [Race.Stage.COUNTDOWN, Race.Stage.RACING]:
+		if menu.visible:
+			menu.close()
+		return false
+	if not menu.pausing:
+		if _lost():
+			menu.wait("Opponent is reconnecting...")
+		elif link and link.here() and link.theirs.paused:
+			menu.wait("Opponent has paused")
+		elif menu.visible:
+			menu.close()
+	if menu.visible:
+		race.pause()
+		return true
+	race.hold = maxf(0, race.hold - delta)
+	return race.hold > 0
+
+
+## Show the other PC's car where it must be by now, and keep its lap times.
+func _follow_other_pc() -> void:
+	var them := link.theirs
+	if them.race == race_id:   # or it's still telling us about the last race
+		rival.mirror(them, clampf(race.clock - them.clock, -0.25, 0.25) if race.stage == them.stage else 0.0)
+		race.crossings[1 - me] = Array(them.times)
 
 
 func _race(delta: float) -> void:
-	gas = race.can_drive(0) and (driver.call() if driver else Input.is_action_pressed("ui_accept"))
+	gas = race.can_drive(me) and (driver.call() if driver else Input.is_action_pressed("ui_accept"))
 	var before := racer.rules.state
 	racer.drive(delta, gas)
-	rival.drive(delta, race.can_drive(1) and robot.gas(rival.rules))
+	if racers.size() > 1 and not link:
+		rival.drive(delta, race.can_drive(1 - me) and robot.gas(rival.rules))
 	race.step(delta)
 	if race.stage >= Race.Stage.RACING:
 		replay.record(racers)
 	if racer.rules.state != RaceCar.State.DRIVING:
 		_watch_crash(delta)
 	elif before == RaceCar.State.WRECKED:
-		_chase(1000)
-		cam.reset_physics_interpolation()
+		_jump_to_car()
 	else:
 		_chase(delta)
 	shake = move_toward(shake, 0, delta * 1.4)
@@ -110,6 +298,42 @@ func _replay() -> void:
 	replay.play(racers)
 	cam.look_at_from_position(LivingRoomLayout.WHOLE_ROOM_FROM, LivingRoomLayout.WHOLE_ROOM_AT)
 	cam.reset_physics_interpolation()
+	_plain_view()
+
+
+## Robots lap the track while the camera drifts around the room, or one car stands still to be looked at.
+func _behind_the_menu(delta: float) -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if link and link.here():
+		menu.found()
+	elif link:
+		menu.look(link.problem())
+	var t := Time.get_ticks_msec() / 1000.0
+	_plain_view()
+	if menu.showing_car:
+		if racer.rules.model != menu.car:
+			racer.wear(menu.car)
+			rival.wear((menu.car + 1) % ToyCar.PAINTS.size())
+		if racer.rules.dist != Race.START:
+			racer.rules.put_at(Race.START)
+			racer.appear()
+		rival.hide()
+		var at := track.pose(Race.START, racer.rules.offset)
+		var look := at.origin + at.basis.y * 0.1
+		cam.fov = 40
+		cam.look_at_from_position(at * Vector3(1.7 * cos(t * 0.3), 0.6, 1.7 * sin(t * 0.3)), look)
+		cam.reset_physics_interpolation()
+		cam.h_offset = -0.35   # beside the writing
+		_focus_on(1.6, 0.055)
+		return
+	rival.show()
+	for car in lanes:
+		car.drive(delta, robot.gas(car.rules))
+	cam.fov = 62
+	cam.transform = LivingRoomLayout.menu_view(t)
+
+
+func _plain_view() -> void:
 	cam.h_offset = 0
 	cam.v_offset = 0
 	shake = 0
@@ -117,34 +341,56 @@ func _replay() -> void:
 
 
 func _show_messages() -> void:
+	if menu.visible:
+		return
 	var driving := racer.rules.state == RaceCar.State.DRIVING
+	var solo := racers.size() == 1
 	stalled = driving and gas and (stalled or (racer.rules.speed < 0 and racer.basis.y.y < 0.9))
 	match race.stage:
 		Race.Stage.READY:
 			hud.hide_panels()
-			hud.say("Press {space} to race")
+			hud.say(_invitation("Press {space} to race", "Waiting for your opponent to join") + " | {esc} Main menu")
 		Race.Stage.COUNTDOWN:
-			hud.show_race(race, 0)
+			hud.show_race(race)
 			hud.say("Hold {space} to go", str(ceili(race.clock)))
 		Race.Stage.RACING:
-			hud.show_race(race, 0)
+			hud.show_race(race)
 			var stopped := driving and not gas and absf(racer.rules.speed) < 0.5
 			var text := ""
-			if race.winner == 0:
-				text = "You win! Waiting for Blue"
+			if race.finished(me) and not solo:
+				text = ("You win!" if race.winner == me else "Finished!") + " Waiting for " + ("your opponent" if link else "the robot")
 			elif stalled:
 				text = "Let go of {space} to roll back"
 			elif stopped and race.clock > 0.8:
 				text = "Hold {space} to go"
-			elif race.winner == 1 and race.clock < race.total_time(1) + 3:
-				text = "Blue wins! Finish your race"
-			hud.say(text, "Go" if race.clock < 0.8 else "")
+			elif not solo and race.winner == 1 - me and race.clock < race.total_time(1 - me) + 3:
+				text = ("Your opponent" if link else "The robot") + " wins! Finish your race"
+			if race.hold > 0:
+				hud.say("Get ready", str(ceili(race.hold)))
+			else:
+				hud.say(text, "Go" if race.clock < 0.8 else "")
 		Race.Stage.FINISHED:
 			if race.clock > 1.5:
 				hud.show_results(race)
-				hud.say("{space} Race again")
+				hud.say(_invitation("{space} Race again", "Your opponent has left") + " | {esc} Main menu")
 			else:
-				hud.say("You win!" if race.winner == 0 else "Blue wins!")
+				hud.say("Finished!" if solo else hud.verdict(race) + "!")
+
+
+## What to say about starting a race: alone, or with someone on the other PC who has to press space too.
+func _invitation(press: String, gone: String) -> String:
+	if not link:
+		return press
+	if not link.here():
+		return link.problem() if link.problem() else gone
+	if ready_for > race_id:
+		return "Waiting for your opponent to press {space}"
+	return ("Your opponent is ready. " if link.theirs.ready > race_id else "") + press
+
+
+func _jump_to_car() -> void:
+	_chase(1000)
+	cam.reset_physics_interpolation()
 
 
 func _chase(delta: float) -> void:
@@ -154,7 +400,8 @@ func _chase(delta: float) -> void:
 	var t := 1.0 - exp(-14.0 * delta)
 	cam.position = cam.position.lerp(back.origin + back.basis.y * 0.62, t)
 	cam.basis = cam.basis.orthonormalized().slerp(Basis.looking_at(look.origin + look.basis.y * 0.12 - cam.position, back.basis.y), t)
-	_focus(1.9, 0.055)
+	cam.fov = 62
+	_focus_on(1.9, 0.055)
 
 
 ## Follow the tumbling car from a little above, moving round to wherever nothing hides it.
@@ -186,7 +433,8 @@ func _watch_crash(delta: float) -> void:
 	var look := car + Vector3.UP * 0.4
 	cam.position = cam.position.lerp(eye, 1.0 - exp(-4.0 * delta))
 	cam.basis = cam.basis.orthonormalized().slerp(Basis.looking_at(look - cam.position), 1.0 - exp(-14.0 * delta))
-	_focus(cam.position.distance_to(look), 0.055)
+	cam.fov = 62
+	_focus_on(cam.position.distance_to(look), 0.055)
 
 
 func _sees(eye: Vector3, car: Vector3) -> bool:
@@ -197,8 +445,7 @@ func _sees(eye: Vector3, car: Vector3) -> bool:
 	return true
 
 
-func _focus(distance: float, blur: float) -> void:
-	cam.fov = 62
+func _focus_on(distance: float, blur: float) -> void:
 	lens.dof_blur_amount = blur
 	lens.dof_blur_far_enabled = true
 	lens.dof_blur_far_distance = distance * 1.7
@@ -229,9 +476,13 @@ func _shots(dir: String) -> void:
 		await get_tree().create_timer(0.3).timeout
 		await snap.call(shot + "_3_back")
 	var pilot := Autopilot.new(track)
+	for second: int in [1, 9, 17]:
+		await _until(func() -> bool: return Time.get_ticks_msec() > second * 1000 + 3000)
+		await snap.call("menu_%d" % second)
+	menu._choose_car()
 	await get_tree().create_timer(0.7).timeout
-	await snap.call("ready")
-	_start_race()
+	await snap.call("menu_car")
+	_line_up()
 	await get_tree().create_timer(1.2).timeout
 	await snap.call("countdown")
 	race.clock = 0
@@ -269,14 +520,16 @@ func _to_replay() -> void:
 	await _until(func() -> bool: return race.clock > 1.6)
 
 
-## Wall-clock time of every frame over a lap, then over a crash at full speed.
+## Wall-clock time of every frame in the menu, over a lap, then over crashes at full speed and their replay.
 func _perf() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	seed(1)
 	var pilot := Autopilot.new(track)
 	driver = func() -> bool: return pilot.gas(racer.rules)
 	await get_tree().create_timer(1.0).timeout
-	_start_race()
+	var until := Time.get_ticks_msec() + 5000
+	await _time_frames("the menu", func() -> bool: return Time.get_ticks_msec() > until)
+	_line_up()
 	race.clock = 0
 	await _time_frames("a lap", func() -> bool: return racer.rules.dist > track.length + 10)
 	robot.limit.fill(RaceCar.TOP_SPEED)   # the rival crashes too

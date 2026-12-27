@@ -14,9 +14,9 @@ var car: ToyCar
 var _air := 0.0
 
 
-func _init(track: Track, lane_offset: float, paint: Texture2D = null) -> void:
+func _init(track: Track, lane_offset: float) -> void:
 	rules = RaceCar.new(track, lane_offset)
-	car = ToyCar.create(paint)
+	car = ToyCar.create()
 	add_child(car)
 	car.pieces()
 	Explosion.prepare()
@@ -62,6 +62,30 @@ func drive(delta: float, gas: bool) -> void:
 				_explode()
 
 
+func wear(model: int) -> void:
+	rules.model = model
+	car.wear(model)
+
+
+## Follow a car driven on the other PC. Its report is `age` seconds old, so show the car that much further on,
+## or further back if the other PC's race is slightly ahead of ours.
+func mirror(report: Dictionary, age: float) -> void:
+	var before := snapshot()
+	rules.state = report.state
+	rules.speed = report.speed
+	rules.strain = report.strain
+	rules.tip = report.tip
+	rules.dist = report.dist
+	var at: Transform3D = report.at
+	if rules.state == RaceCar.State.DRIVING:
+		rules.dist += rules.speed * age
+		at = _on_track()
+	elif rules.state == RaceCar.State.FLYING:
+		at.origin += report.velocity * age
+		car.shadow.transparency = 1
+	show_snapshot([at, rules.state != RaceCar.State.WRECKED, car.shadow.transparency], before)
+
+
 ## Show the car standing on the track, after a wreck or for a new race.
 func appear() -> void:
 	freeze = true
@@ -83,7 +107,7 @@ func show_snapshot(now: Array, before: Array) -> void:
 	visible = now[1]
 	car.shadow.transparency = now[2]
 	if before and before[1] and not visible:
-		get_parent().add_child(Explosion.new(self, (now[0].origin - before[0].origin) * Engine.physics_ticks_per_second))
+		get_parent().add_child(Explosion.new(self, ((now[0].origin - before[0].origin) * Engine.physics_ticks_per_second).limit_length(30)))
 	if not before or visible != before[1]:
 		reset_physics_interpolation()
 

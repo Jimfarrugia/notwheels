@@ -11,6 +11,7 @@ func _initialize() -> void:
 	for lane in 2:
 		_lane(Track.lane_offset(2, lane))
 	_race()
+	_solo_with_a_pause()
 	print("FAILED" if failed else "All driving checks passed")
 	quit(1 if failed else 0)
 
@@ -86,16 +87,36 @@ func _race() -> void:
 			race.step(DT)
 			time += DT
 		_check(early == 0, "nobody moves during the countdown")
-		_check(race.winner == 1 and race.laps_done(1) == Race.LAPS and race.place(1) == 1 and race.place(0) == 2,
-			"the faster car wins %s after %d laps (%.1f s)" % ["the rematch" if again else "the race", Race.LAPS, time])
+		_check(race.winner == 1 and race.laps_done(1) == race.laps and race.place(1) == 1 and race.place(0) == 2,
+			"the faster car wins %s after %d laps (%.1f s)" % ["the rematch" if again else "the race", race.laps, time])
 		var laps := 0.0
-		for lap in Race.LAPS:
+		for lap in race.laps:
 			laps += race.lap_time(0, lap)
 		_check(is_equal_approx(laps, race.total_time(0)) and absf(race.total_time(0) - (time - Race.COUNTDOWN)) < 0.05,
 			"the slower car finishes too, and its laps add up (%.2f = %.2f + %.2f + %.2f)" % [race.total_time(0), race.lap_time(0, 0), race.lap_time(0, 1), race.lap_time(0, 2)])
 		_check(race.total_time(1) < race.total_time(0) - 1, "the winner's time stops at the line (%.2f)" % race.total_time(1))
 		cars[0].dist = cars[1].dist + 5
 		_check(race.place(1) == 1, "coasting further after the line doesn't change who won")
+
+
+func _solo_with_a_pause() -> void:
+	var car := RaceCar.new(track, Track.lane_offset(2, 0))
+	var pilot := Autopilot.new(track)
+	var race := Race.new([car], 1)
+	race.start()
+	race.clock = 1
+	race.pause()
+	_check(race.clock == Race.COUNTDOWN and race.hold == 0, "a pause during the countdown starts the countdown again")
+	var time := 0.0
+	while race.stage != Race.Stage.FINISHED and time < 30:
+		car.step(DT, race.can_drive(0) and pilot.gas(car))
+		race.step(DT)
+		time += DT
+	_check(race.winner == 0 and race.crossings[0].size() == 1, "one car alone finishes a race of one lap (%.2f s)" % race.total_time(0))
+	race.start()
+	race.stage = Race.Stage.RACING
+	race.pause()
+	_check(race.hold == Race.COUNTDOWN, "a pause while racing holds it for another countdown")
 
 
 func _run(car: RaceCar, gas: bool, seconds: float) -> void:

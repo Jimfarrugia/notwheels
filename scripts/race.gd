@@ -1,23 +1,26 @@
 class_name Race
 extends RefCounted
-## A race between cars, with nothing drawn, so a host can run it: countdown, laps, winner, rematch.
+## A race between cars, or one car against the clock, with nothing drawn: countdown, laps, pauses, winner, rematch.
 
 enum Stage { READY, COUNTDOWN, RACING, FINISHED }
 
-const LAPS := 3            # will become the players' choice
 const COUNTDOWN := 3.0
 const START := 3.0         # where the cars line up: on the first straight, past the banking of the last bend
 const LINE := 3.9          # where a car is when its nose reaches the finish line
 
 var cars: Array[RaceCar] = []
+var laps := 3
+var reported := -1         # the car driven on the other PC, which times its own laps
 var stage := Stage.READY
 var clock := 0.0           # seconds left in the countdown, or since the start or finish
+var hold := 0.0            # seconds until a paused race carries on
 var winner := -1
 var crossings := []        # for each car, the time it crossed the line at the end of each lap
 
 
-func _init(racing: Array[RaceCar]) -> void:
+func _init(racing: Array[RaceCar], lap_count := 3) -> void:
 	cars = racing
+	laps = lap_count
 	crossings = cars.map(func(_car: RaceCar) -> Array: return [])
 
 
@@ -27,8 +30,17 @@ func start() -> void:
 		car.put_at(START)
 	stage = Stage.COUNTDOWN
 	clock = COUNTDOWN
+	hold = 0
 	winner = -1
 	crossings = cars.map(func(_car: RaceCar) -> Array: return [])
+
+
+## Call on every tick of a pause. Another countdown runs before the race carries on.
+func pause() -> void:
+	if stage == Stage.COUNTDOWN:
+		clock = COUNTDOWN
+	else:
+		hold = COUNTDOWN
 
 
 ## Call once per physics tick, after moving the cars.
@@ -42,14 +54,13 @@ func step(delta: float) -> void:
 		Stage.RACING:
 			clock += delta
 			for i in cars.size():
-				if not finished(i) and laps_done(i) > crossings[i].size():
+				if i != reported and not finished(i) and laps_done(i) > crossings[i].size():
 					var past := cars[i].dist - LINE - laps_done(i) * cars[i].track.length
 					crossings[i].append(clock - past / cars[i].speed)   # to better than a tick
 			var home := range(cars.size()).filter(finished)
-			if winner < 0:
-				for i: int in home:
-					if winner < 0 or total_time(i) < total_time(winner):
-						winner = i
+			for i: int in home:   # a better time can still arrive from the other PC a moment later
+				if winner < 0 or total_time(i) < total_time(winner):
+					winner = i
 			if home.size() == cars.size():
 				stage = Stage.FINISHED
 				clock = 0
@@ -62,7 +73,7 @@ func can_drive(car: int) -> bool:
 
 
 func finished(car: int) -> bool:
-	return crossings[car].size() == LAPS
+	return crossings[car].size() == laps
 
 
 func laps_done(car: int) -> int:
@@ -74,7 +85,7 @@ func lap_time(car: int, lap: int) -> float:
 
 
 func total_time(car: int) -> float:
-	return crossings[car][LAPS - 1]
+	return crossings[car][laps - 1]
 
 
 ## 1 for the leader. Cars that are home keep the order they finished in, however far they coast.
