@@ -41,6 +41,7 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | If a player quits or loses the network mid-race, the race pauses with "Opponent is reconnecting..." and a button to quit. When they're back, a count-in runs before it resumes | Jim's own version, chosen over a robot taking the car |
 | With two PCs, both players press space to start a race or a rematch | So nobody is caught out while watching the replay |
 | The Delorean is called "Great Scoot" | Jim's name for it |
+| Multiplayer should support up to 4 players, each with their own lane | Jim's request. Not started: see section 6 of the backlog |
 
 ### Godot or Unreal
 

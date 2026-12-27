@@ -102,6 +102,19 @@ They should look as described here.
 - **What do Sticky Tyres do in a single-lane ram:** can the car still be knocked off?
 - **More maps come first:** progression needs the garage and backyard, or one car per robot difficulty in the living room.
 
+### Up to four players
+
+- [ ] Multiplayer for up to 4 players, so up to 4 lanes in the track. Jim's request, 28 December 2026.
+
+What it touches:
+
+- **Track:** `Track.lane_offset()` only places one or two lanes. Four are about 2.3 units wide, but the loop's exit is only 1.8 to the side of its entrance, so the track would run into itself there. The loop, supports, table crossing and banking need widening. The lanes should stay the same length.
+- **Light:** each lane count is its own track model and needs its own bake. Ask Jim first. Single lane has the same problem.
+- **Network:** `scripts/link.gd` pairs exactly two PCs. It needs to keep track of several, and to settle what happens when one of them drops out.
+- **Race and screen:** `Race.reported` and `rival` in `game.gd` assume one other car. The place ("1st", "2nd"), map dots and results table need room for four.
+- **Cars:** only two paints exist, so four players need more to tell each other apart.
+- **Speed:** four cars and up to four explosions at once, measured on Dad's card and the laptop.
+
 ## Done
 
 - [x] **Main menu and two-PC racing** (28 December 2026), as Jim asked: Single Player (robot or solo), Multiplayer (host or join), Collection and Settings, the logo, a moving view of the room behind it, and a choice of map, laps and car. Pauses and counts back in when a player drops out. Checked with two headless copies over simulated networks, including bad Wi-Fi, a cut connection and quitting, and with renders. Not yet tried by Jim, or on two PCs.
