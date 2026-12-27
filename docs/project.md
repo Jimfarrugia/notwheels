@@ -5,7 +5,7 @@ A 3D toy car racing game for Jim and his dad to play together, each on their own
 - What has been agreed, and why: [decisions.md](decisions.md)
 - What is left to do: [backlog.md](backlog.md)
 
-**Status, 28 December 2026:** the look test is finished and Jim approved it ("very impressive", "quite satisfied with the look"). It is a furnished living room with a full track and two cars that drive themselves. There is no gameplay yet: no player control, crashes, networking, sound or menus.
+**Status, 28 December 2026:** one car can be driven round the living room with the space bar. It leans, tips, flies off, explodes and comes back. Jim has driven it: "Feels great". There is no second player, race, networking, sound or menu. The look is the one Jim approved in the look test ("very impressive", "quite satisfied with the look").
 
 ## Why we're building it
 
@@ -17,7 +17,8 @@ Jim wants something he and his dad can enjoy together. His dad is a PC gamer but
 - Take a corner too fast and the car flies off the track.
 - **Single-lane mode:** both cars share one lane. Accelerating into the back of the other car knocks it off.
 - **Dual-lane mode:** each player has their own lane, with a barrier between them.
-- A car that leaves the track tumbles, **explodes violently when it lands on the floor**, and returns to the track about 3 seconds later from a standstill.
+- A car that leaves the track tumbles, **explodes violently when it lands on the floor**, and returns to the track about 2 seconds later from a standstill (3 at first, until Jim tried 2).
+- Running out of speed is never a crash in itself. A car that stalls rolls back and can try again.
 - Physics should look and feel somewhat realistic.
 - The art style is realistic, and ambitious for the hardware.
 - Several environments: living room first, then a garage workshop and a backyard.
@@ -65,25 +66,37 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 
 | File | What it does |
 |---|---|
-| `scripts/track.gd` | A closed track: an evenly sampled centre line, plus the plastic built around it. `pose(s, offset)` gives the position at any distance. Meant to drive the real physics too |
+| `game.gd`, `game.tscn` | The game, and the main scene: space bar, cameras, and the `--shots` and `--perf` tools |
+| `scripts/race_car.gd` | **The racing rules for one car, with nothing drawn**, so a host can run one per player. Speed, grip, tipping, loops, wrecks and returns. All the driving numbers to tune are at the top |
+| `scripts/racer.gd` | One car in the room. Shows what the rules decide, and hands the car to the physics engine (Jolt) when it leaves the track |
+| `scripts/explosion.gd`, `effects/puff.gdshader` | The explosion. One shader draws both fire and smoke |
+| `scripts/autopilot.gd` | A careful robot driver, for tests and speed measurements |
+| `tools/test_driving.gd` | Headless test of the speed, corner and loop rules |
+| `scripts/track.gd` | A closed track: an evenly sampled centre line, plus the plastic built around it. `pose(s, offset)` gives the position at any distance, `bend_at(s)` how sharply it curves. The racing rules use the same line |
 | `scripts/living_room_layout.gd` | The living room's track path. The single and dual tracks both come from it |
-| `scripts/toy_car.gd` | Builds the car, its paint and its contact shadow |
+| `scripts/toy_car.gd` | Builds the car, its paint and its contact shadow, and cuts it into the pieces an explosion throws |
 | `blender/living_room.py` | Models walls, windows, curtains, skirting and rug into `assets/room/room.glb` |
-| `tools/build_living_room.gd` | Places furniture, track and lights, and saves `environments/living_room.scn`. **Edit this, not the `.scn`: rebuilding overwrites it** |
+| `tools/build_living_room.gd` | Places furniture, track, lights and collision shapes, and saves `environments/living_room.scn`. **Edit this, not the `.scn`: rebuilding overwrites it** |
 | `environments/living_room.lmbake`, `.exr` | Baked bounce light |
 | `addons/bake_cli/` | Presses the editor's bake button, because Godot has no command-line bake |
-| `look_test.gd`, `look_test.tscn` | The self-driving demo. Currently the main scene |
+| `look_test.gd`, `look_test.tscn` | The self-driving demo Jim approved, kept to compare against |
 | `look_test_stills/` | Renders of the current look |
 
 The room is lit by one real-time sun with shadows. Bounced light is baked. Small and leafy props take light from probes instead of the bake.
 
 ## Commands
 
-Run these from the project folder. `environments/living_room.scn` isn't in git because every rebuild rewrites 30 MB. After a fresh clone, run the import command and then the rebuild command before starting the game.
+Run these from the project folder. From anywhere else, replace `--path .` with `--path ~/Projects/notwheels`, or Godot opens its project manager instead. `environments/living_room.scn` isn't in git because every rebuild rewrites 38 MB. After a fresh clone, run the import command and then the rebuild command before starting the game. Rebuild after pulling a change to the build script too: without collision shapes, crashed cars fall through the floor.
 
 ```bash
-# Run the demo (Space changes view, Escape quits)
+# Play (hold Space to go, Escape quits)
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --path .
+
+# Run the look test instead (Space changes view, Escape quits)
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --path . look_test.tscn
+
+# Test the driving rules. No GPU, about a second
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_driving.gd
 
 # Rebuild the room after changing the build script or track. No GPU, about 6 seconds
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/build_living_room.gd
@@ -92,7 +105,8 @@ Run these from the project folder. `environments/living_room.scn` isn't in git b
 ~/.local/opt/blender-5.2.2-linux-x64/blender -b --factory-startup -P blender/living_room.py
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . --import
 
-# Speed test, and one still per view, on a hidden display (about 15 seconds each)
+# Speed test (a lap and two crashes), and stills of driving and crashing, on a hidden display (under 30 seconds each).
+# Put look_test.tscn before the "--" to do the same for the look test
 tools/offscreen.sh -- --perf
 tools/offscreen.sh -- --shots=/absolute/existing/folder
 
@@ -110,11 +124,13 @@ A bake is needed after changing baked objects, the track shape or the sun. Movin
 
 ## Performance: where it stands and what we learned
 
-At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4 ms when uncapped. Real GPU load was a steady 48% in Jim's own window.
+At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4 ms when uncapped. Real GPU load was a steady 48% in Jim's own window. In the game, a lap and two crashes with explosions on screen also hold 60 FPS (slowest frame 17.5 ms). How much is left over during an explosion hasn't been measured.
 
 - **Time whole laps by the clock.** An early figure of "70–90 FPS" came from Godot's own GPU timer. A real drive averaged 54 FPS, with drops to about 33.
 - **Don't trust snapshot load graphs.** The card is at 100% while drawing each frame and 0% while waiting for the next, so btop shows false waves of 100%. `tools/gpu_load.py` reads the driver's exact counter.
 - **Shadow blur was the big cost.** `light_angular_distance` on the sun cost up to 18 ms a frame and let light through walls. A fixed `shadow_blur` replaced it. Don't bring it back.
 - **Two shadow splits instead of four** changed the lighting on the track. Compare pictures after any shadow change.
 - **Filmic tone mapping** keeps the track properly orange. AgX turned it pink.
+- **Anything that moves needs `GI_MODE_DYNAMIC`.** Without it, a mesh gets no bounced light and turns black in shade.
+- **Keep explosion materials loaded.** `Explosion.prepare()` builds them once at the start, so a blast never waits for its shaders.
 - **Fine detail needs fine light samples.** Thin rails use 0.05 lightmap texels. Coarse ones look blotchy.

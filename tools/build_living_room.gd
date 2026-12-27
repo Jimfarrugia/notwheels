@@ -18,6 +18,7 @@ func _initialize() -> void:
 		_track(lanes)
 	_supports()
 	_lights()
+	_collisions()  # after every mesh: the light bake finds meshes by name, and new nodes shift automatic names
 	_own(room)
 	var packed := PackedScene.new()
 	packed.pack(room)
@@ -271,6 +272,21 @@ func _pillar(h: float) -> ArrayMesh:
 	st.generate_normals()
 	st.index()
 	return st.commit()
+
+
+## Shapes for a crashed car to bounce off. The floor and rug are in the group "floor", where cars explode.
+func _collisions() -> void:
+	for mi: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
+		var skip := false
+		for word in ["Blocker", "RugFringe", "leaves"]:
+			skip = skip or String(mi.name).contains(word)
+		if skip or not mi.get_parent().visible:
+			continue
+		mi.create_trimesh_collision()
+		var body: StaticBody3D = mi.get_child(-1)
+		body.collision_layer = Racer.TRACK if mi.get_parent().name == "Track2" else Racer.ROOM
+		if mi.name in ["Floor", "Rug"]:
+			body.add_to_group("floor", true)
 
 
 func _lights() -> void:

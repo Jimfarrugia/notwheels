@@ -10,7 +10,10 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | Two modes: single lane (shared) and dual lane (barrier between) | Part of the original idea |
 | Going too fast into a corner throws the car off | Part of the original idea |
 | Accelerating into the back of the other car in single lane knocks it off | Part of the original idea |
-| A car that leaves the track explodes violently when it lands on the floor, then returns about 3 seconds later from a standstill | Jim's own version, chosen over losing the round or having lives |
+| A car that leaves the track explodes violently when it lands on the floor, then returns about 3 seconds later from a standstill. **The 3 seconds are replaced by 2** | Jim's own version, chosen over losing the round or having lives. After driving it, he asked for 2 seconds, tried it and kept it |
+| Stalling never causes a crash, anywhere on the track. The car stays recoverable while it is comfortably on the track, not tipped or off-centre | Jim's request after driving it |
+| The faster the car, the less time there is to react before it tips | Jim: "the kind of realism I'm going for" |
+| The car should always be visible during a crash | Jim's request. In the loop, the track sometimes hid it |
 | Two PCs in the same house | That's how they'll play |
 | A downloaded app, not a web page | Jim's choice |
 | Several environments: living room first, then garage workshop and backyard | Jim wants variety and liked all three |
@@ -59,14 +62,35 @@ Made by Claude. Change them if there's a good reason.
 | 60 FPS cap | Gives the card a rest every frame |
 | Vulkan on both systems, which is Godot's default | It works on the RX 580, and Dad's PC reports Vulkan 1.4 |
 
+## Choices made while building the first drivable car
+
+Made by Claude on 28 December 2026. Jim has since driven it, including the stalls and the crash camera: "Feels great". The numbers are at the top of `scripts/race_car.gd`.
+
+| Choice | Why |
+|---|---|
+| On the track, a car is only a distance and a speed. Off it, the physics engine tumbles it | Predictable driving, realistic crashes, and little to send over the network |
+| Too fast in a bend tips the car over gradually. It isn't thrown off at once | Dad sees it slide and lean, and can still save it by letting go. A robot driver reacting 0.2 seconds late gets round with few or no crashes |
+| Coasting slows the car firmly, like a slot car | Letting go is the only brake |
+| Gravity is a little under half of real | At true toy scale a crash is over before anyone can enjoy it |
+| Holding space all the way round always crashes, first on the climb after the loop | Otherwise there's no skill in it |
+| ~~Letting go in the loop drops the car~~ | Replaced: Jim doesn't want stalls to crash |
+| A car too slow for the loop rolls back down, far enough for another run-up. If space is still held it rocks at the foot, and the screen says "Let go to roll back" | Follows Jim's rule, and nobody gets stuck |
+| The wheels only push as hard as the car presses on the track | Without this the motor dragged a slow car up past vertical, where it fell |
+| One exception: a car that runs out of speed nearly upside down, at the very top of the loop, still drops | It would look glued to the ceiling. Only a narrow band of speeds gets there |
+| In a crash the camera glides, but cuts to a clear angle if something hides the car | In 128 test crashes the car was never hidden for more than about 0.15 seconds. Before, it could be 4.5 |
+| Small humps never throw a car off | Nobody could see that coming |
+| A crashed car bounces off furniture and explodes on the floor or rug. If it hasn't reached the floor after 2.5 seconds, it explodes where it is | Keeps Jim's rule, and nobody waits for a car stuck on the table |
+| It returns where it left the track. Near a loop, it returns far enough back to get round | A standing start inside or just before the loop could never clear it |
+| The wait counts from the explosion | So there is time to enjoy it |
+| Scorch marks and car pieces stay for 15 seconds | The room looks wrecked for a while, but they never pile up |
+
 ## Proposed, not agreed or built
 
 Starting points for the build. None of this has been discussed with Jim.
 
-- **Car physics:** each car is a distance and speed along the centre line. Compare cornering force with grip and banking to decide when it flies off, and let it fall from a loop if it is too slow. Once off, it becomes a real tumbling body.
-- **Warning before a crash:** lean, slide and tyre squeal near the limit, so Dad can feel it coming.
+- **Tyre squeal** as a car nears its limit, to go with the slide and lean.
 - **Networking:** one PC hosts and decides everything (positions, crashes, explosions, the cat). The other sends only "space held" and shows the result, smoothing over small Wi-Fi delays. Either PC should be able to host: when Jim is on the laptop, Dad's desktop may be the better choice.
 - **Finding each other:** the joining PC asks the network "is anyone hosting?" and the host replies, so nobody types an address. Keep typing an address as a fallback.
 - **Fair respawns:** for about 2 seconds after returning, a car can't be rammed.
 - **Rams:** the car behind must be accelerating. A gentle bump only passes speed along.
-- **Race format:** a 3-2-1 countdown, and space for a rematch. The demo cars lap in about 10 seconds, so 3 laps could be over in half a minute. If that feels short, consider a longer or slower track.
+- **Race format:** a 3-2-1 countdown, and space for a rematch. A clean lap takes about 11 seconds, so 3 laps could be over in just over half a minute. If that feels short, consider a longer or slower track.

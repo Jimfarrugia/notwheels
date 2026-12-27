@@ -13,6 +13,7 @@ const BASE := 0.04
 var pos := PackedVector3Array()
 var fwd := PackedVector3Array()
 var up := PackedVector3Array()
+var bend := PackedVector3Array()  # how sharply the path curves (1 / radius), pointing to the inside of the curve
 var length := 0.0
 
 # Raw path while drawing; bank is in radians, positive leans into a right turn.
@@ -81,6 +82,8 @@ func finish() -> void:
 		var f := (pos[(i + 1) % count] - pos[posmod(i - 1, count)]).normalized()
 		fwd.append(f)
 		up[i] = (up[i] - f * up[i].dot(f)).normalized()
+	for i in count:
+		bend.append((fwd[(i + 2) % count] - fwd[posmod(i - 2, count)]) / (4 * want))
 
 
 static func _smooth(v: PackedVector3Array, sigma: int) -> PackedVector3Array:
@@ -111,6 +114,10 @@ func pose(s: float, offset := 0.0) -> Transform3D:
 	var u := up[i].lerp(up[j], t).normalized()
 	var r := f.cross(u).normalized()
 	return Transform3D(Basis(r, r.cross(f), -f), pos[i].lerp(pos[j], t) + r * offset)
+
+
+func bend_at(s: float) -> Vector3:
+	return bend[int(fposmod(s, length) / length * bend.size()) % bend.size()]
 
 
 static func lane_offset(lanes: int, lane: int) -> float:

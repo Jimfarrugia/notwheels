@@ -6,25 +6,12 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 None right now. Add new ones here.
 
-## Start here: one car you can drive
+## Start here: two cars on the dual-lane track
 
-The first step, for one player on the visible dual-lane track. It covers the first three items under "Base game" and has no open questions.
-
-Build on `scripts/track.gd` (`pose()` and the centre line), `scripts/living_room_layout.gd` and `scripts/toy_car.gd`. Keep the racing rules separate from the drawing, so a host can later run them for two players.
-
-It's done when:
-
-- Jim can run the game, drive laps with only the space bar, crash, watch the explosion and carry on.
-- A small headless test covers the speed, corner and loop rules: a careful driver completes a lap, and one who never lets go of space crashes.
-- Real renders of driving, a crash and an explosion have been looked at.
-- A full lap still holds 60 FPS (`tools/offscreen.sh -- --perf`), including while an explosion is on screen.
-- These docs are up to date.
+One car can be driven, and Jim likes how it feels. Add the second car in the other lane, still on one PC. `Racer` and `RaceCar` already hold one car each, and `Autopilot` can drive the second until networking exists. Race flow comes next.
 
 ## 1. Base game
 
-- [ ] **Drive one car:** hold space to accelerate, release to coast. Include a small automated test of the speed and corner rules.
-- [ ] **Fly off:** too fast in a corner, or too slow in a loop. Realistic tumble, with a warning as you near the limit.
-- [ ] **Explode and return:** a violent explosion when the car lands on the floor (fire, sparks, smoke, flying parts, scorch mark, camera shake), then back on the track about 3 seconds later from a standstill. Decide what happens if it lands on furniture instead.
 - [ ] **Dual-lane mode**, with the barrier. The track model exists.
 - [ ] **Single-lane mode**, with ramming. The track model exists but is hidden, and has never been looked at. It also isn't in the light bake (only the dual track is), so its shading won't match. The two tracks occupy the same space, so they need separate bakes or another way to light them.
 - [ ] **Race flow:** start line, countdown, 3 laps, winner, rematch. Keep the number of laps in one place, because it becomes a choice later.
@@ -34,6 +21,8 @@ It's done when:
 - [ ] **Sound:** motor, rolling wheels, squeal, crash, explosion. (Not discussed with Jim yet.)
 - [ ] **Apps for each PC:** one Linux app should cover both desktops and the ThinkPad, since all three run Arch Linux. Jim has approved downloading Godot's export templates: `Godot_v4.8-stable_export_templates.tpz`, 1.35 GB, from [Godot's official release](https://github.com/godotengine/godot/releases/tag/4.8-stable). Check it against the release's `SHA512-SUMS.txt`. Leave `addons/bake_cli` out.
 - [ ] **Test on Dad's PC early.** Nothing has run on his R9 380 yet. It's also Linux with an AMD card, so `tools/offscreen.sh` and `tools/gpu_load.py` should work there. Ask before running anything on his PC. If it struggles, lower the render resolution first, then reflections and light haze.
+
+- [ ] **Tune the driving, later:** letting go may slow the car slightly too much (Jim). It's `FRICTION` and `DRAG` at the top of `scripts/race_car.gd`. Run `tools/test_driving.gd` after any change.
 
 ## 2. Graphics settings: Low, Medium and High
 
@@ -68,7 +57,6 @@ To settle with Jim: how often it crosses, and whether players get a warning, suc
   - [ ] **Bright strip along the bottom of the bookshelf.** Coarse light samples land under the floor. Untested fix: in `_put`, for `wooden_bookshelf_worn`, duplicate the mesh and call `lightmap_unwrap(Transform3D.IDENTITY, 0.06)` before placing it.
   - [ ] **One shelf of books is too dark.** Untested fix: include the shelf books in the bake by dropping `false` from their `_put` call.
 - [ ] **Uneven motion on the 100 Hz monitor.** 60 FPS doesn't divide evenly into 100 Hz, so it may look slightly jerky there. Consider a frame rate option, or run at 60 Hz.
-- [ ] **Chase camera through the loop.** Claude has only checked it in stills. Ask Jim how it feels in motion, and whether it could make Dad queasy.
 - [ ] **Blue joint on the loop** is a plain rectangle. Give it a moulded shape.
 
 ## 5. After the base game
@@ -83,6 +71,8 @@ To settle with Jim: how often it crosses, and whether players get a warning, suc
 
 ## Done
 
+- [x] **One car you can drive** (28 December 2026): hold space to go, slide and tip as a warning, fly off in bends or fall out of the loop, explode on the floor, and return after 2 seconds. Stalls roll back instead of crashing, and the crash camera keeps the car in view. Checked with a headless test, renders, and 60 FPS over a lap and two crashes. Driven and approved by Jim: "Feels great".
+- [x] Chase camera through the loop. Jim: "the camera is fine in the loop".
 - [x] Look test approved by Jim (28 December 2026).
 - [x] Project under git and [on GitHub](https://github.com/Jimfarrugia/notwheels), public.
 - [x] GPU pinned at 100%. Shadow blur replaced and frame rate capped: steady 60 FPS, about 48% real load.

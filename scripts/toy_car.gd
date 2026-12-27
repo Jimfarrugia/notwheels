@@ -3,6 +3,12 @@ extends Node3D
 ## The die-cast car, scaled to 7.8 cm and turned to face -Z, with its wheels on y = 0.
 
 const LENGTH := 0.78
+const VISUAL_LAYER := 2   # apart from the room, so scorch marks don't land on cars
+const SIZE := Vector3(0.38, 0.236, LENGTH)
+
+static var _pieces := []
+var shadow: MeshInstance3D
+var burnt: StandardMaterial3D
 
 
 static func create(paint: Texture2D = null) -> ToyCar:
@@ -14,6 +20,7 @@ static func create(paint: Texture2D = null) -> ToyCar:
 		mi.mesh = from.mesh
 		mi.transform = from.transform
 		mi.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+		mi.layers = VISUAL_LAYER
 		car.add_child(mi)
 		if part == "Glass":
 			var glass := StandardMaterial3D.new()
@@ -29,6 +36,9 @@ static func create(paint: Texture2D = null) -> ToyCar:
 				mat.albedo_texture = paint
 			mat.clearcoat_roughness = 0.04
 			mi.material_override = mat
+			car.burnt = mat.duplicate()
+			car.burnt.albedo_color = Color(0.6, 0.54, 0.5)
+			car.burnt.cull_mode = BaseMaterial3D.CULL_DISABLED
 	src.free()
 	var body: MeshInstance3D = car.get_child(0)
 	var box := body.transform * body.mesh.get_aabb()
@@ -37,8 +47,48 @@ static func create(paint: Texture2D = null) -> ToyCar:
 	var fit := Transform3D(Basis(Vector3.UP, PI).scaled(Vector3.ONE * k), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -Vector3(c.x, box.position.y, c.z))
 	for mi: Node3D in car.get_children():
 		mi.transform = fit * mi.transform
-	car.add_child(_contact_shadow())
+	car.shadow = _contact_shadow()
+	car.add_child(car.shadow)
 	return car
+
+
+## The car torn into chunks, as [mesh, centre] pairs in the car's own space. Slow the first time, so call it while loading.
+func pieces() -> Array:
+	if _pieces:
+		return _pieces
+	var body: MeshInstance3D = get_child(0)
+	var from := body.mesh.surface_get_arrays(0)
+	var xf := body.transform
+	var verts: PackedVector3Array = xf * (from[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	var normals: PackedVector3Array = Transform3D(xf.basis.orthonormalized()) * (from[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+	var uvs: PackedVector2Array = from[Mesh.ARRAY_TEX_UV]
+	var index: PackedInt32Array = from[Mesh.ARRAY_INDEX]
+	# Roof, bonnet, boot, then the wheels and doors along each side
+	var middles := PackedVector3Array([Vector3(0, 0.2, 0.03), Vector3(0, 0.15, -0.26), Vector3(0, 0.15, 0.28)])
+	for z in [-0.27, 0.0, 0.27]:
+		middles.append_array([Vector3(-0.15, 0.07, z), Vector3(0.15, 0.07, z)])
+	var tools: Array[SurfaceTool] = []
+	for i in middles.size():
+		tools.append(SurfaceTool.new())
+		tools[i].begin(Mesh.PRIMITIVE_TRIANGLES)
+	for t in range(0, index.size(), 3):
+		var at := verts[index[t]]
+		if maxf(at.distance_to(verts[index[t + 1]]), at.distance_to(verts[index[t + 2]])) > 0.12:
+			continue   # long slivers would stick out of a piece as spikes
+		var near := 0
+		for i in middles.size():
+			if at.distance_squared_to(middles[i]) < at.distance_squared_to(middles[near]):
+				near = i
+		for k in 3:
+			var v := index[t + k]
+			tools[near].set_normal(normals[v])
+			tools[near].set_uv(uvs[v])
+			tools[near].add_vertex(verts[v] - middles[near])
+	for i in middles.size():
+		tools[i].index()
+		tools[i].generate_tangents()
+		_pieces.append([tools[i].commit(), middles[i]])
+	return _pieces
 
 
 ## Soft dark patch between the wheels, finer than screen-space shading can manage at this size.

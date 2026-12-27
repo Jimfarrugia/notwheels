@@ -2,6 +2,7 @@
 # Run the game on a hidden 1080p display with the real GPU, so nothing pops up on the desktop.
 # Usage: tools/offscreen.sh [godot args]    e.g. tools/offscreen.sh -- --perf
 #                                                tools/offscreen.sh -- --shots=/some/folder
+#        tools/offscreen.sh look_test.tscn -- --shots=/some/folder   for the look test
 set -euo pipefail
 godot=${GODOT:-$HOME/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64}
 project=$(cd "$(dirname "$0")/.." && pwd)
