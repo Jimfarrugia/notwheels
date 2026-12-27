@@ -10,7 +10,8 @@ const LINE := 3.9          # where a car is when its nose reaches the finish lin
 
 var cars: Array[RaceCar] = []
 var laps := 3
-var reported := -1         # the car driven on the other PC, which times its own laps
+var reported := []         # the cars driven on other PCs, which time their own laps
+var out := []              # cars whose player left for good. It doesn't count if they had already finished
 var stage := Stage.READY
 var clock := 0.0           # seconds left in the countdown, or since the start or finish
 var hold := 0.0            # seconds until a paused race carries on
@@ -32,6 +33,7 @@ func start() -> void:
 	clock = COUNTDOWN
 	hold = 0
 	winner = -1
+	out = []
 	crossings = cars.map(func(_car: RaceCar) -> Array: return [])
 
 
@@ -54,14 +56,14 @@ func step(delta: float) -> void:
 		Stage.RACING:
 			clock += delta
 			for i in cars.size():
-				if i != reported and not finished(i) and laps_done(i) > crossings[i].size():
+				if i not in reported and not finished(i) and laps_done(i) > crossings[i].size():
 					var past := cars[i].dist - LINE - laps_done(i) * cars[i].track.length
 					crossings[i].append(clock - past / cars[i].speed)   # to better than a tick
 			var home := range(cars.size()).filter(finished)
 			for i: int in home:   # a better time can still arrive from the other PC a moment later
 				if winner < 0 or total_time(i) < total_time(winner):
 					winner = i
-			if home.size() == cars.size():
+			if range(cars.size()).all(func(i: int) -> bool: return finished(i) or i in out):
 				stage = Stage.FINISHED
 				clock = 0
 		Stage.FINISHED:
@@ -88,12 +90,16 @@ func total_time(car: int) -> float:
 	return crossings[car][laps - 1]
 
 
-## 1 for the leader. Cars that are home keep the order they finished in, however far they coast.
+## 1 for the leader. Cars that are home keep the order they finished in, however far they coast. Those that left come last.
 func place(car: int) -> int:
 	return 1 + range(cars.size()).filter(func(other: int) -> bool: return _ahead(other, car)).size()
 
 
 func _ahead(a: int, b: int) -> bool:
 	if finished(a) and finished(b):
-		return total_time(a) < total_time(b)
-	return finished(a) or (not finished(b) and cars[a].dist > cars[b].dist)
+		return total_time(a) < total_time(b) or (total_time(a) == total_time(b) and a < b)   # like the winner
+	if finished(a) or finished(b):
+		return finished(a)
+	if (a in out) != (b in out):
+		return b in out
+	return cars[a].dist > cars[b].dist

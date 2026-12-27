@@ -15,11 +15,11 @@ var sound: CarSound
 var _air := 0.0
 
 
-func _init(track: Track, lane_offset: float) -> void:
+func _init(track: Track, lane_offset: float, voice := 1.0) -> void:
 	rules = RaceCar.new(track, lane_offset)
 	car = ToyCar.create()
 	add_child(car)
-	sound = CarSound.new(1.0 if lane_offset < 0 else 0.93)
+	sound = CarSound.new(voice)
 	add_child(sound)
 	car.pieces()
 	Explosion.prepare()
@@ -71,8 +71,8 @@ func wear(model: int) -> void:
 	car.wear(model)
 
 
-## Follow a car driven on the other PC. Its report is `age` seconds old, so show the car that much further on,
-## or further back if the other PC's race is slightly ahead of ours.
+## Follow a car driven on another PC. Its report is `age` seconds old, so show the car that much further on,
+## or further back if that PC's race is slightly ahead of ours.
 func mirror(report: Dictionary, age: float) -> void:
 	var before := snapshot()
 	rules.state = report.state

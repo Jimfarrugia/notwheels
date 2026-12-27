@@ -1,27 +1,32 @@
 extends Node3D
-## The game: the menus, and races round the living room against a robot, another PC or the clock.
+## The game: the menus, and races round the living room against a robot, up to three other PCs or the clock.
 ## Hold space to go, let go to coast. Escape pauses.
 ## Dev flags after "--": --shots=<dir> saves stills of racing and crashing; --perf times the menu, a lap and crashes.
 
-var track := LivingRoomLayout.track()   # shortcut: one and two lanes share this path. Three or four players need their own, and all that's made from it
+const VOICES := [1.0, 0.93, 1.07, 0.87]   # so cars side by side don't sound like one
+
+var tracks := {2: LivingRoomLayout.track()}   # by number of lanes, made as they're needed
+var track: Track = tracks[2]                  # the one in use
 var room: Node3D = (load("res://environments/living_room.scn") as PackedScene).instantiate()
 var line := _start_line()
-var lanes: Array[Racer] = [Racer.new(track, Track.lane_offset(2, 0)), Racer.new(track, Track.lane_offset(2, 1))]
-var racers: Array[Racer] = lanes.duplicate()   # those in this race: only the first when racing solo
+var lanes: Array[Racer] = []   # every car there can be...
+var racers: Array[Racer] = []  # ...and those in this race, by lane: only one when racing solo
 var me := 0             # which of them is driven from this PC
 var racer: Racer:
 	get: return lanes[me]
-var rival: Racer:       # hidden in a solo race
-	get: return lanes[1 - me]
+var rival: Racer:       # the robot. Hidden in a solo race
+	get: return lanes[1]
 var race: Race
 var robot := Autopilot.new(track, 0.5)
-var link: Link          # to the other PC, only in multiplayer
-var race_id := 0        # counts the races run with the other PC...
+var link: Link          # to the other PCs, only in multiplayer
+var grid := PackedInt64Array()    # who is in this race, by lane: the PCs' ids in the link
+var lobby := PackedInt64Array()   # who will be in the next one. The host decides
+var race_id := 0        # counts the races run with the other PCs...
 var ready_for := 0      # ...and which one this player has pressed space for
 var racing := false     # at the track, not in the menus
 var cam := Camera3D.new()
 var lens := CameraAttributesPractical.new()
-var hud := Hud.new(track)
+var hud := Hud.new()
 var menu := Menu.new()
 var music := Music.new()
 var replay: Replay
@@ -46,7 +51,9 @@ func _ready() -> void:
 	add_child(hud)
 	add_child(menu)
 	add_child(music)
-	for car in lanes:
+	for voice: float in VOICES:
+		var car := Racer.new(track, 0, voice)
+		lanes.append(car)
 		add_child(car)
 		car.exploded.connect(func() -> void:
 			if car == racer:
@@ -72,7 +79,6 @@ func _start_line() -> Decal:
 	checks.generate_mipmaps()
 	var strip := Decal.new()
 	strip.texture_albedo = ImageTexture.create_from_image(checks)
-	strip.transform = track.pose(Race.LINE + (ToyCar.LENGTH + 0.32) / 2)
 	strip.cull_mask = 1   # not the cars
 	return strip
 
@@ -87,6 +93,8 @@ func _unhandled_key_input(e: InputEvent) -> void:
 
 func _go_online(hosting: bool) -> void:
 	link = Link.new(hosting)
+	grid = []
+	lobby = []
 	race_id = 0
 	ready_for = 0
 
@@ -95,7 +103,7 @@ func _go_offline() -> void:
 	link = null
 
 
-## Back to the main menu, with both cars lapping behind it.
+## Back to the main menu, with two cars lapping behind it.
 func _to_menu() -> void:
 	racing = false
 	_hear_cars(false)
@@ -103,46 +111,64 @@ func _to_menu() -> void:
 	link = null
 	get_tree().paused = false
 	Explosion.clear_all(get_tree())
-	_set_up(false, 3)
+	me = 0
+	_set_up(2, 3)
 	hud.hide()
 	menu.main()
 
 
 ## The choices are made: put the cars on the start line.
 func _line_up() -> void:
-	_set_up(not menu.multiplayer_race and not menu.robot, menu.laps)
+	me = 0
+	grid = []
+	_set_up(2 if link or menu.robot else 1, menu.laps)
 	racing = true
 	beeped = 0
 	music.set_racing(true)
 	menu.close()
 	hud.show()
-	hud.me = me
-	hud.rival = "Opponent" if link else "Robot"
 	if not link:
 		_start_race()
 
 
-func _set_up(solo: bool, laps: int) -> void:
-	me = 1 if link and not link.host else 0
-	racers = lanes.slice(0, 1 if solo else 2)
-	LivingRoomLayout.use_track(room, racers.size())
-	line.size = Vector3(racers.size() * 0.57 + 0.16, 0.4, 0.32)
-	lanes[0].rules.offset = Track.lane_offset(racers.size(), 0)
+## A new race for this many cars. `me` has to be right first.
+func _set_up(count: int, laps: int) -> void:
+	if racers.size() != count:
+		_lay_track(count)
 	var cars: Array[RaceCar] = []
 	for car in racers:
 		cars.append(car.rules)
 	race = Race.new(cars, laps)
 	if link:
-		race.reported = 1 - me
+		race.reported = range(count).filter(func(lane: int) -> bool: return lane != me)
 	racer.wear(menu.car)
-	rival.wear((menu.car + 1) % ToyCar.PAINTS.size())
+	if not link:
+		rival.wear((menu.car + 1) % ToyCar.PAINTS.size())
 	for car in lanes:
 		car.rules.put_at(Race.START)
 		car.appear()
-	if solo:
-		rival.hide()
-		rival.collision_layer = 0
+		if car not in racers:
+			car.hide()
+			car.collision_layer = 0
+	hud.me = me
+	hud.names = range(count).map(func(lane: int) -> String:
+		return "You" if lane == me else "Robot" if not link else _names([lane], "Opponent"))
 	_jump_to_car()
+
+
+## Bring out the track for this many cars, and everything that goes with it.
+func _lay_track(count: int) -> void:
+	if not tracks.has(count):
+		tracks[count] = LivingRoomLayout.track(count) if count > 2 else tracks[2]   # one and two lanes share a path
+	track = tracks[count]
+	racers = lanes.slice(0, count)
+	for lane in count:
+		racers[lane].rules.track = track
+		racers[lane].rules.offset = Track.lane_offset(count, lane)
+	LivingRoomLayout.use_track(room, count)
+	line.size = Vector3(count * 0.57 + 0.16, 0.4, 0.32)
+	line.transform = track.pose(Race.LINE + (ToyCar.LENGTH + 0.32) / 2)
+	hud.show_track(track)
 
 
 func _start_race() -> void:
@@ -154,32 +180,58 @@ func _start_race() -> void:
 	_jump_to_car()
 
 
-## The other PC held a race for us while we were gone. Carry on from where our car was.
-func _rejoin() -> void:
-	var held := link.theirs
-	menu.car = clampi(int(held.saved[0]), 0, ToyCar.PAINTS.size() - 1)
+## Start race number `id` with these PCs.
+func _begin(id: int, who: PackedInt64Array, laps: int) -> void:
+	race_id = id
+	ready_for = id
+	grid = who
+	lobby = who
+	me = grid.find(link.id)
+	_set_up(grid.size(), laps)
+	_dress()
+	_start_race()
+
+
+## Has a race been paused for us since we quit it? Every PC in it says who is missing, and where on the network they were.
+func _look_for_our_place() -> void:
+	for who: int in link.company():
+		var held := link.said(who)
+		if held.stage in [Race.Stage.COUNTDOWN, Race.Stage.RACING] and held.race != race_id and held.missing:
+			for lane: int in held.grid.size():
+				if held.grid[lane] in held.missing and held.homes[lane] in IP.get_local_addresses():
+					_rejoin(held, lane)
+					return
+
+
+## Carry on from where our car was, as the player we were.
+func _rejoin(held: Dictionary, lane: int) -> void:
+	link.be(held.grid[lane], held.grid[0])   # the host is always in the first lane
+	menu.car = clampi(held.cars[lane], 0, ToyCar.PAINTS.size() - 1)
 	menu.laps = held.laps
 	_line_up()
-	_wear_theirs()
-	_start_race()
-	race_id = held.race
-	ready_for = race_id
+	_begin(held.race, held.grid, held.laps)
+	for i in racers.size():
+		racers[i].wear(clampi(held.cars[i], 0, ToyCar.PAINTS.size() - 1))
+		racers[i].rules.dist = held.dists[i]
+		race.crossings[i] = _times_in(held, i)
+		if i == me:
+			racers[i].rules.return_to_track()
+		racers[i].appear()
+		if grid[i] in held.out:
+			race.out.append(i)
+			racers[i].hide()
 	if held.stage == Race.Stage.RACING:
 		race.stage = Race.Stage.RACING
 		race.clock = held.clock
 		race.pause()   # count back in together
-		race.crossings[me] = Array(held.saved.slice(2))
-		racer.rules.dist = held.saved[1]
-		racer.rules.return_to_track()
-		racer.appear()
-		_jump_to_car()
+	_jump_to_car()
 
 
 func _physics_process(delta: float) -> void:
 	if link:
 		link.exchange(_report())
-		if link.here() and link.theirs.saved and link.theirs.race != race_id:
-			_rejoin()
+		if not racing or race.stage in [Race.Stage.READY, Race.Stage.FINISHED]:
+			_look_for_our_place()
 	if not racing:
 		_behind_the_menu(delta)
 		return
@@ -187,7 +239,7 @@ func _physics_process(delta: float) -> void:
 	var replaying := race.stage == Race.Stage.FINISHED and race.clock > 1.5   # after seeing the finish
 	if race.stage == Race.Stage.READY or replaying:
 		if link:
-			_wait_for_both()
+			_wait_for_everyone()
 		elif Input.is_action_just_pressed("ui_accept"):
 			_start_race()
 			replaying = false
@@ -199,8 +251,8 @@ func _physics_process(delta: float) -> void:
 		race.step(delta)
 		_replay()
 	else:
-		if link and race.stage >= Race.Stage.RACING:
-			_follow_other_pc()
+		if link and race.stage >= Race.Stage.COUNTDOWN:
+			_follow_others()
 		if not held:
 			_race(delta)
 	_beep()
@@ -223,55 +275,158 @@ func _beep() -> void:
 	beeped = left
 
 
-## Everything the other PC needs to know, all of it every time.
+## Everything the other PCs need to know, all of it every time.
 func _report() -> Dictionary:
 	var car := racer.rules
-	var saved := PackedFloat64Array()   # where their car was, in case they quit and come back
-	if racing and _lost():
-		var them := link.theirs
-		saved = PackedFloat64Array([them.car, them.dist])
-		saved.append_array(them.times)
+	var cars := PackedInt32Array()   # about every car, in case its player quits and comes back
+	var dists := PackedFloat64Array()
+	var homes := PackedStringArray()
+	var times := PackedFloat64Array()
+	var missing := PackedInt64Array()
+	var out := PackedInt64Array()
+	var laps := race.laps if racing else menu.laps
+	for lane in grid.size():
+		cars.append(racers[lane].rules.model)
+		dists.append(racers[lane].rules.dist)
+		homes.append(link.home(grid[lane]))
+		for lap in laps:
+			times.append(race.crossings[lane][lap] if lap < race.crossings[lane].size() else 0.0)
+		if lane in race.out:
+			out.append(grid[lane])
+		elif lane != me and not race.finished(lane) and not link.here(grid[lane]):
+			missing.append(grid[lane])
 	return {
-		"race": race_id, "ready": ready_for, "stage": race.stage, "clock": race.clock, "paused": menu.pausing, "saved": saved,
-		"laps": race.laps if racing else menu.laps, "car": menu.car, "times": PackedFloat64Array(race.crossings[me]),
-		"state": car.state, "dist": car.dist, "speed": car.speed, "strain": car.strain, "tip": car.tip,
+		"lobby": lobby, "at_line": racing, "race": race_id, "ready": ready_for, "stage": race.stage, "clock": race.clock, "paused": menu.pausing,
+		"grid": grid, "laps": laps, "cars": cars, "dists": dists, "homes": homes, "times": times, "missing": missing, "out": out,
+		"car": menu.car, "state": car.state, "dist": car.dist, "speed": car.speed, "strain": car.strain, "tip": car.tip,
 		"at": racer.transform, "velocity": racer.linear_velocity,
 	}
 
 
-## Before a race, or while the last one replays: start once both players have pressed space.
-func _wait_for_both() -> void:
-	if not link.here():
-		ready_for = race_id
-		if race.stage == Race.Stage.READY:
-			rival.hide()
-		return
-	var them := link.theirs
+## One car's lap times in another PC's report.
+func _times_in(report: Dictionary, lane: int) -> Array:
+	return Array(report.times.slice(lane * report.laps, (lane + 1) * report.laps)).filter(func(time: float) -> bool: return time > 0)
+
+
+## Before a race, or while the last one replays. It starts once everyone who has joined has pressed space,
+## so the host starts it by pressing last.
+func _wait_for_everyone() -> void:
+	if link.hosting():
+		_gather()
+	else:
+		lobby = link.said(link.leader).lobby if link.paired() else PackedInt64Array()
 	if race.stage == Race.Stage.READY:
-		rival.show()
-		_wear_theirs()
-	if Input.is_action_just_pressed("ui_accept"):
-		ready_for = maxi(race_id, them.race) + 1
-	if ready_for > race_id and them.ready >= ready_for:
-		race_id = ready_for
-		if not link.host:
-			race.laps = them.laps
-		_wear_theirs()
-		_start_race()
+		_stand_in_line()
+	var next := _next_race()
+	if lobby.size() < 2 or link.id not in lobby:
+		ready_for = race_id
+	elif Input.is_action_just_pressed("ui_accept") and not _under_way():
+		ready_for = next
+	if link.hosting():
+		if lobby.size() > 1 and ready_for >= next and _unready().is_empty():
+			_begin(next, lobby, race.laps)
+	elif link.paired():
+		var host := link.said(link.leader)
+		if host.race > race_id and host.stage != Race.Stage.READY and link.id in host.grid:
+			_begin(host.race, host.grid, host.laps)
 
 
-func _wear_theirs() -> void:
-	var model := clampi(link.theirs.car, 0, ToyCar.PAINTS.size() - 1)
-	if rival.rules.model != model:
-		rival.wear(model)
+## The host keeps the list of who is in the next race, in order of arrival.
+func _gather() -> void:
+	var there := [link.id] + link.company().filter(func(who: int) -> bool: return link.said(who).follows == link.id)
+	var now := PackedInt64Array(Array(lobby).filter(func(who: int) -> bool: return who in there))
+	for who: int in there:
+		if who not in now and now.size() < Link.MOST:
+			now.append(who)
+	if now != lobby:
+		lobby = now
+		ready_for = race_id   # the host starts the race knowing who is in it
 
 
-## Has the other PC gone quiet in the middle of a race? It doesn't matter once their car is home.
-func _lost() -> bool:
-	if not link or race.stage not in [Race.Stage.COUNTDOWN, Race.Stage.RACING] or race.finished(1 - me):
-		return false
-	var them := link.theirs
-	return not (link.here() and them.hears and (them.race == race_id or them.ready == race_id))   # in this race, or just starting it
+## Before the first race, show whoever has joined on the start line, with a lane each.
+func _stand_in_line() -> void:
+	var now := lobby if link.id in lobby else PackedInt64Array([link.id])
+	if grid != now:
+		grid = now
+		me = grid.find(link.id)
+		_set_up(maxi(grid.size(), 2), race.laps)
+		if grid.size() < 2:
+			lanes[1].hide()
+	_dress()
+
+
+func _dress() -> void:
+	for lane in grid.size():
+		if lane != me and link.said(grid[lane]):
+			var model := clampi(link.said(grid[lane]).car, 0, ToyCar.PAINTS.size() - 1)
+			if racers[lane].rules.model != model:
+				racers[lane].wear(model)
+
+
+## The number of the next race: one more than anyone who will be in it has been in.
+func _next_race() -> int:
+	var last := race_id
+	for who in lobby:
+		last = maxi(last, link.said(who).get("race", 0))
+	return last + 1
+
+
+## Who else has yet to press space for the next race.
+func _unready() -> Array:
+	var next := _next_race()
+	return Array(lobby).filter(func(who: int) -> bool: return who != link.id and link.said(who).get("ready", 0) < next)
+
+
+## Are the others racing without us?
+func _under_way() -> bool:
+	return link.company().any(func(who: int) -> bool:
+		return link.said(who).follows == link.leader and link.said(who).stage in [Race.Stage.COUNTDOWN, Race.Stage.RACING])
+
+
+## The latest report about this race from the PC driving a car in it, or nothing if it's still telling us about the last one.
+func _from(lane: int) -> Dictionary:
+	var them := link.said(grid[lane])
+	return them if them and them.race == race_id and them.grid == grid and them.stage != Race.Stage.READY else {}
+
+
+## The cars whose PC any of us has lost in the middle of a race. It doesn't matter once a car is home.
+func _lost() -> Array:
+	if not link or race.stage not in [Race.Stage.COUNTDOWN, Race.Stage.RACING]:
+		return []
+	var gone := []
+	var missed := []
+	for lane in racers.size():
+		if lane == me or lane in race.out:
+			continue
+		var them := _from(lane)
+		var starting: bool = them.is_empty() and link.said(grid[lane]).get("ready", 0) == race_id
+		if link.here(grid[lane]) and them:
+			missed.append_array(them.missing)
+		if not link.here(grid[lane]) or not (them or starting) or link.id in link.said(grid[lane]).missing:
+			gone.append(lane)
+	for who: int in missed:
+		if who != link.id and grid.find(who) not in gone + race.out:
+			gone.append(grid.find(who))
+	gone.sort()
+	return gone.filter(func(lane: int) -> bool: return not race.finished(lane))
+
+
+## Race on without the players who are gone. The other PCs hear of it from this one.
+func _carry_on() -> void:
+	for lane: int in _lost():
+		_drop(lane)
+
+
+## A player has left for good, so their car goes out with a bang.
+func _drop(lane: int) -> void:
+	race.out.append(lane)
+	racers[lane].show_snapshot([racers[lane].transform, false, 1.0], racers[lane].snapshot())
+
+
+## The others raced on without us, so wait for the next race.
+func _step_out() -> void:
+	Explosion.clear_all(get_tree())
+	_line_up()
 
 
 ## Is the race paused, or counting back in after a pause?
@@ -281,10 +436,16 @@ func _held(delta: float) -> bool:
 			menu.close()
 		return false
 	if not menu.pausing:
-		if _lost():
-			menu.wait("Opponent is reconnecting...")
-		elif link and link.here() and link.theirs.paused:
-			menu.wait("Opponent has paused")
+		var lost := _lost()
+		var pausing := range(grid.size()).filter(func(lane: int) -> bool:
+			return lane != me and lane not in race.out and link.here(grid[lane]) and _from(lane).get("paused", false))
+		if lost:
+			var left := range(grid.size()).filter(func(lane: int) -> bool:
+				return lane == me or (lane not in lost + race.out and link.here(grid[lane])))
+			menu.wait(_names(lost, "Opponent") + (" is" if lost.size() == 1 else " are") + " reconnecting...",
+				_names(lost, "") if left.size() > 1 else "", _carry_on)
+		elif pausing:
+			menu.wait(_names(pausing, "Opponent") + (" has" if pausing.size() == 1 else " have") + " paused")
 		elif menu.visible:
 			menu.close()
 	if menu.visible:
@@ -294,12 +455,30 @@ func _held(delta: float) -> bool:
 	return race.hold > 0
 
 
-## Show the other PC's car where it must be by now, and keep its lap times.
-func _follow_other_pc() -> void:
-	var them := link.theirs
-	if them.race == race_id:   # or it's still telling us about the last race
-		rival.mirror(them, clampf(race.clock - them.clock, -0.25, 0.25) if race.stage == them.stage else 0.0)
-		race.crossings[1 - me] = Array(them.times)
+## Show the other PCs' cars where they must be by now, and pass on what each PC knows about the race.
+func _follow_others() -> void:
+	for lane in racers.size():
+		var them := _from(lane) if lane != me else {}
+		if lane != me and race.stage != Race.Stage.FINISHED and link.here(grid[lane]) and link.said(grid[lane]).race > race_id:
+			_step_out()   # they have gone on to the next race
+			return
+		if not them:
+			continue
+		for each in racers.size():
+			var times := _times_in(them, each)
+			if each != me and times.size() > race.crossings[each].size():
+				race.crossings[each] = times
+		if lane in race.out:
+			continue
+		for each in racers.size():
+			if grid[each] in them.out and each not in race.out:
+				if each != me:
+					_drop(each)
+				elif not race.finished(me):
+					_step_out()
+					return
+		if race.stage >= Race.Stage.RACING:
+			racers[lane].mirror(them, clampf(race.clock - them.clock, -0.25, 0.25) if race.stage == them.stage else 0.0)
 
 
 func _race(delta: float) -> void:
@@ -307,7 +486,7 @@ func _race(delta: float) -> void:
 	var before := racer.rules.state
 	racer.drive(delta, gas)
 	if racers.size() > 1 and not link:
-		rival.drive(delta, race.can_drive(1 - me) and robot.gas(rival.rules))
+		rival.drive(delta, race.can_drive(1) and robot.gas(rival.rules))
 	race.step(delta)
 	if race.stage >= Race.Stage.RACING:
 		replay.record(racers)
@@ -334,7 +513,7 @@ func _replay() -> void:
 ## Robots lap the track while the camera drifts around the room, or one car stands still to be looked at.
 func _behind_the_menu(delta: float) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if link and link.here():
+	if link and link.paired():
 		menu.found()
 	elif link:
 		menu.look(link.problem())
@@ -357,7 +536,7 @@ func _behind_the_menu(delta: float) -> void:
 		_focus_on(1.6, 0.055)
 		return
 	rival.show()
-	for car in lanes:
+	for car in racers:
 		car.drive(delta, robot.gas(car.rules))
 	cam.fov = 62
 	cam.transform = LivingRoomLayout.menu_view(t)
@@ -376,10 +555,11 @@ func _show_messages() -> void:
 	var driving := racer.rules.state == RaceCar.State.DRIVING
 	var solo := racers.size() == 1
 	stalled = driving and gas and (stalled or (racer.rules.speed < 0 and racer.basis.y.y < 0.9))
+	hud.tag(racers, race.stage == Race.Stage.FINISHED and race.clock > 1.5)
 	match race.stage:
 		Race.Stage.READY:
-			hud.hide_panels()
-			hud.say(_invitation("Press {space} to race", "Waiting for your opponent to join") + " | {esc} Main menu")
+			hud.show_players(_players())
+			hud.say(_invitation("Press {space} to race") + " | {esc} Main menu")
 		Race.Stage.COUNTDOWN:
 			hud.show_race(race)
 			hud.say("Hold {space} to go", str(ceili(race.clock)))
@@ -388,13 +568,15 @@ func _show_messages() -> void:
 			var stopped := driving and not gas and absf(racer.rules.speed) < 0.5
 			var text := ""
 			if race.finished(me) and not solo:
-				text = ("You win!" if race.winner == me else "Finished!") + " Waiting for " + ("your opponent" if link else "the robot")
+				var still := range(racers.size()).filter(func(lane: int) -> bool: return not race.finished(lane) and lane not in race.out)
+				var how := "You win!" if race.winner == me else "Finished!" if racers.size() == 2 else "You're %s!" % Hud.ordinal(race.place(me))
+				text = how + " Waiting for " + (_names(still, "your opponent") if link else "the robot")
 			elif stalled:
 				text = "Let go of {space} to roll back"
 			elif stopped and race.clock > 0.8:
 				text = "Hold {space} to go"
-			elif not solo and race.winner == 1 - me and race.clock < race.total_time(1 - me) + 3:
-				text = ("Your opponent" if link else "The robot") + " wins! Finish your race"
+			elif not solo and race.winner not in [-1, me] and race.clock < race.total_time(race.winner) + 3:
+				text = (_names([race.winner], "Your opponent") if link else "The robot") + " wins! Finish your race"
 			if race.hold > 0:
 				hud.say("Get ready", str(ceili(race.hold)))
 			else:
@@ -402,20 +584,58 @@ func _show_messages() -> void:
 		Race.Stage.FINISHED:
 			if race.clock > 1.5:
 				hud.show_results(race)
-				hud.say(_invitation("{space} Race again", "Your opponent has left") + " | {esc} Main menu")
+				hud.say(_invitation("{space} Race again") + " | {esc} Main menu")
 			else:
 				hud.say("Finished!" if solo else hud.verdict(race) + "!")
 
 
-## What to say about starting a race: alone, or with someone on the other PC who has to press space too.
-func _invitation(press: String, gone: String) -> String:
+## Cars by the name of whoever drives them. With only two players, the other one is simply the opponent.
+func _names(of: Array, opponent: String) -> String:
+	if racers.size() == 2:
+		return opponent
+	var names := of.map(func(lane: int) -> String: return "Player %d" % (lane + 1))
+	return names[0] if names.size() == 1 else ", ".join(names.slice(0, -1)) + " and " + names[-1]
+
+
+## Who has joined and what they're doing, to show on the start line.
+func _players() -> Array:
+	if not link or link.id not in lobby or _under_way():
+		return []
+	var unready := _unready()
+	return range(grid.size()).map(func(lane: int) -> Array:
+		var doing := "Ready"
+		if lane == me:
+			doing = "Ready" if ready_for > race_id else ""
+		elif grid[lane] in unready:
+			doing = "Not ready yet" if link.said(grid[lane]).get("at_line", false) else "Choosing a car"
+		return [racers[lane].rules.model, hud.names[lane], doing])
+
+
+## What to say about starting a race: alone, or with players on other PCs who have to press space too.
+func _invitation(press: String) -> String:
 	if not link:
 		return press
-	if not link.here():
-		return link.problem() if link.problem() else gone
-	if ready_for > race_id:
-		return "Waiting for your opponent to press {space}"
-	return ("Your opponent is ready. " if link.theirs.ready > race_id else "") + press
+	if _under_way():
+		return "A race is under way. Wait for the next one"
+	if lobby.size() < 2 or not link.paired():
+		if racers.size() > 2:
+			return "Everyone has left" if link.hosting() else "The host has left. One of you needs to host a new race"
+		if link.problem():
+			return link.problem()
+		if race.stage == Race.Stage.FINISHED:
+			return "Your opponent has left"
+		return "Waiting for someone to join" if link.hosting() else "Waiting for the host to come back"
+	if link.id not in lobby:
+		return "This race is full" if lobby.size() == Link.MOST else "Joining..."
+	var unready := _unready()
+	var known := unready.all(func(who: int) -> bool: return who in grid)
+	if ready_for >= _next_race():
+		return "Waiting for %s to press {space}" % (_names(unready.map(func(who: int) -> int: return grid.find(who)), "your opponent") if known and unready else "everyone")
+	if race.stage == Race.Stage.FINISHED and not known:
+		return "A new player has joined. " + press
+	if unready:
+		return press
+	return ("Your opponent is ready. " if lobby.size() == 2 else "Everyone else is ready. ") + press
 
 
 func _jump_to_car() -> void:

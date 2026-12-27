@@ -21,7 +21,7 @@ Jim and Dad played it together on 28 December 2026: "Plays well and the sound is
 - [ ] **Apps for each PC:** `tools/build_app.sh` makes one Linux app for all three PCs, and it runs on Jim's. See "Putting the app on a PC" in [project.md](project.md#putting-the-app-on-a-pc). Left to do:
   - [ ] Try it on Dad's PC and on the laptop. Both need the same version, so rebuild and copy it to every PC together.
   - [ ] Replace the menu entries on Jim's PC and Dad's, which start the project version. Ask Jim first.
-- [ ] **Three and four players in the game.** Their tracks are ready, and solo races already use the single lane. `game.gd` keeps one `track` because one and two lanes share a path. Three or four need `LivingRoomLayout.track(lanes)`, and the cars, robot, race screen and start line made again from it. See "Up to four players" in section 6.
+- [ ] **Three and four players: try it for real.** Built on 28 December 2026, see Done. It has only raced on simulated networks, so it needs three real PCs, for example Jim's, Dad's and the laptop. Four cars at once haven't been measured on Dad's card or the laptop.
 
 ## 2. Graphics settings: Low, Medium and High
 
@@ -102,20 +102,9 @@ They should look as described here.
 - **Do abilities apply in two-player races,** and does each player need to have unlocked them?
 - **More maps come first:** progression needs the garage and backyard, or one car per robot difficulty in the living room.
 
-### Up to four players
-
-- [ ] Multiplayer for up to 4 players, so up to 4 lanes in the track. Jim's request, 28 December 2026.
-
-What it touches:
-
-- **Track:** built and baked for three and four. See section 1.
-- **Network:** `scripts/link.gd` pairs exactly two PCs. It needs to keep track of several, and to settle what happens when one of them drops out.
-- **Race and screen:** `Race.reported` and `rival` in `game.gd` assume one other car. The place ("1st", "2nd"), map dots and results table need room for four.
-- **Cars:** only two paints exist, so four players need more to tell each other apart.
-- **Speed:** four cars and up to four explosions at once, measured on Dad's card and the laptop.
-
 ## Done
 
+- [x] **Races for three and four players** (28 December 2026), one lane each: a list of who has joined on the start line, names over the cars, places from 1st to 4th, results for four, and carrying on without someone who is gone for good. Checked by racing up to four headless copies over simulated networks: bad Wi-Fi, one cut off, one or two quitting and coming back, the host quitting for good, arriving late, a fifth player, and two PCs that can't hear each other. Every PC ended with the same times and places. Checked in renders too. Not yet tried by Jim, or on real PCs.
 - [x] **Jim and Dad played it together** on their own PCs, with sound (28 December 2026): "it's good". The squeal warned Dad in time. Jim had wondered whether letting go slows the car too much: "Turned out to be fine".
 - [x] **Sound** (28 December 2026): petrol engines that change gear, rolling wheels, a tyre squeal that starts before the car tips, crashes, explosions, menu clicks and countdown beeps, plus Jim's songs from a folder on each PC and separate volumes for sound and music. Checked by measuring the mixer in a headless race. Jim chose the engine and squeal from recorded samples, and said the rest "sounds good". After playing, he found the menu's blips "too silly", so they're now dry clicks: "Sounds good".
 - [x] **Tracks for one, three and four players, and new baked light for all four tracks** (28 December 2026). Jim approved the shapes from renders. Checked with headless tests of every lane, and 60 FPS over a lap with a car in each. The bake now matches the sun's position, the dark shelf of books is lit, and the dual track's pillars no longer poke through it.
