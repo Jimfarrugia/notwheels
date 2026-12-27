@@ -25,6 +25,10 @@ var hud := Hud.new(track)
 var menu := Menu.new()
 var music := Music.new()
 var replay: Replay
+var cat := Cat.create()  # or null on a PC without its model
+var cat_clock := 0.0    # the race clock, carrying on after the finish
+var cat_place := Cat.place_on(track)   # how far round the track it crosses
+var cat_plan := []      # when it will cross, if this PC decides
 var shake := 0.0
 var gas := false
 var unseen := 0.0       # how long something has hidden a crashing car
@@ -43,6 +47,8 @@ func _ready() -> void:
 	cam.far = 250
 	add_child(cam)
 	cam.make_current()
+	if cat:
+		add_child(cat)
 	add_child(hud)
 	add_child(menu)
 	add_child(music)
@@ -139,6 +145,9 @@ func _set_up(solo: bool, laps: int) -> void:
 	for car in lanes:
 		car.rules.put_at(Race.START)
 		car.appear()
+	if cat:
+		cat.use_track(track, racers.size())
+		cat.crossings = []
 	if solo:
 		rival.hide()
 		rival.collision_layer = 0
@@ -148,6 +157,9 @@ func _set_up(solo: bool, laps: int) -> void:
 func _start_race() -> void:
 	race.start()
 	replay = Replay.new()
+	cat_plan = Cat.think_ahead(track, race.laps)
+	if cat:
+		cat.crossings = []
 	Explosion.clear_all(get_tree())
 	for car in racers:
 		car.appear()
@@ -182,6 +194,7 @@ func _physics_process(delta: float) -> void:
 			_rejoin()
 	if not racing:
 		_behind_the_menu(delta)
+		_show_cat(cat_clock + delta, delta)
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if menu.visible else Input.MOUSE_MODE_HIDDEN
 	var replaying := race.stage == Race.Stage.FINISHED and race.clock > 1.5   # after seeing the finish
@@ -236,6 +249,7 @@ func _report() -> Dictionary:
 		"laps": race.laps if racing else menu.laps, "car": menu.car, "times": PackedFloat64Array(race.crossings[me]),
 		"state": car.state, "dist": car.dist, "speed": car.speed, "strain": car.strain, "tip": car.tip,
 		"at": racer.transform, "velocity": racer.linear_velocity,
+		"cat": PackedFloat64Array(cat.crossings if cat else []),
 	}
 
 
@@ -300,6 +314,8 @@ func _follow_other_pc() -> void:
 	if them.race == race_id:   # or it's still telling us about the last race
 		rival.mirror(them, clampf(race.clock - them.clock, -0.25, 0.25) if race.stage == them.stage else 0.0)
 		race.crossings[1 - me] = Array(them.times)
+		if cat and not link.host:   # the host's cat decides
+			cat.crossings = Array(them.cat)
 
 
 func _race(delta: float) -> void:
@@ -307,10 +323,11 @@ func _race(delta: float) -> void:
 	var before := racer.rules.state
 	racer.drive(delta, gas)
 	if racers.size() > 1 and not link:
-		rival.drive(delta, race.can_drive(1 - me) and robot.gas(rival.rules))
+		rival.drive(delta, race.can_drive(1 - me) and robot.gas(rival.rules) and not _cat_ahead(rival.rules))
 	race.step(delta)
+	_run_cat(delta)
 	if race.stage >= Race.Stage.RACING:
-		replay.record(racers)
+		replay.record(racers, cat_clock)
 	if racer.rules.state != RaceCar.State.DRIVING:
 		_watch_crash(delta)
 	elif before == RaceCar.State.WRECKED:
@@ -323,8 +340,45 @@ func _race(delta: float) -> void:
 	cam.v_offset = shake * shake * 0.22 * sin(t * 83 + 1)
 
 
+## Move the cat along, and trip any car driven here that runs into its paws.
+func _run_cat(delta: float) -> void:
+	match race.stage:
+		Race.Stage.COUNTDOWN:
+			cat_clock = -race.clock
+		Race.Stage.RACING:
+			cat_clock = race.clock
+		_:
+			cat_clock += delta
+	if cat and race.stage == Race.Stage.RACING:
+		if not link or link.host:
+			cat.decide(cat_clock, cat_plan, racers)
+		for car in racers:
+			if (car == racer or not link) and car.rules.state == RaceCar.State.DRIVING and cat.trips(cat_clock, car.transform):
+				car.trip()
+	_show_cat(cat_clock, delta)
+
+
+## It watches whichever car is nearest.
+func _show_cat(clock: float, delta: float) -> void:
+	cat_clock = clock
+	if not cat:
+		return
+	var nearest := racer
+	for car in racers:
+		if car.visible and car.position.distance_to(cat.position) < nearest.position.distance_to(cat.position):
+			nearest = car
+	cat.show_at(clock, nearest.position, delta)
+
+
+## Should a careful driver let go because of the cat?
+func _cat_ahead(car: RaceCar) -> bool:
+	var gap := fposmod(cat_place - car.dist, track.length)
+	return cat != null and cat.in_the_way(cat_clock) and gap > 1.2 and gap < 20
+
+
 ## The whole race again from up in a corner of the room, over and over until the next one.
 func _replay() -> void:
+	_show_cat(replay.clocks[replay.at], 1.0 / Engine.physics_ticks_per_second)
 	replay.play(racers)
 	cam.look_at_from_position(LivingRoomLayout.WHOLE_ROOM_FROM, LivingRoomLayout.WHOLE_ROOM_AT)
 	cam.reset_physics_interpolation()

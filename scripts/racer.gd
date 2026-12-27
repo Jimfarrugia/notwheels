@@ -66,6 +66,12 @@ func drive(delta: float, gas: bool) -> void:
 	sound.follow(rules, linear_velocity)
 
 
+## Something on the track is in the way.
+func trip() -> void:
+	if rules.trip():
+		_take_off()
+
+
 func wear(model: int) -> void:
 	rules.model = model
 	car.wear(model)

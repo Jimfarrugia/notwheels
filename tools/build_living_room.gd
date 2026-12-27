@@ -176,7 +176,6 @@ func _furniture() -> void:
 	_put("mantel_clock_01", Vector3(5, 6.8, -22), -6, 1.0, false)
 	_put("brass_vase_01", Vector3(11, 6.8, -22), 0, 0.8, false)
 	_put("carved_wooden_elephant", Vector3(9, 6.8, -20.8), -30, 1.6, false)
-	_put("rubber_duck_toy", Vector3(-7.4, 0, 8), 60, 1.0, false)
 	_put("tea_set_01", Vector3(5.6, 3.9, 4.95), 70, 0.9, false, ["teapot_01"])
 	_put("tea_set_01", Vector3(8.3, 3.9, 4.7), 20, 0.9, false, ["cup_small_01", "saucer_circular_04"])
 	_put("football", Vector3(-21, 0, 6.5), 30, 1.0, false, ["inflated"])
