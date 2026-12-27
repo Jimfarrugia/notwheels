@@ -9,7 +9,7 @@ const INK := Color(0.10, 0.07, 0.05)
 const TRACK := Color(1, 0.48, 0.10)
 const TRACK_AHEAD := Color(0.70, 0.67, 0.65)
 const FADE := Color(0.047, 0.031, 0.02)
-const CARS := [Color(0.21, 0.78, 0.35), Color(0.30, 0.53, 1.0)]
+const CARS := [Color(0.21, 0.78, 0.35), Color(0.30, 0.53, 1.0), Color(1.0, 0.82, 0.16)]
 const EDGE := 60          # gap between writing and the edge of the screen
 
 
