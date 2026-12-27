@@ -156,6 +156,7 @@ func _rejoin() -> void:
 	if held.stage == Race.Stage.RACING:
 		race.stage = Race.Stage.RACING
 		race.clock = held.clock
+		race.pause()   # count back in together
 		race.crossings[me] = Array(held.saved.slice(2))
 		racer.rules.dist = held.saved[1]
 		racer.rules.return_to_track()

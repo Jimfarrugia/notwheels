@@ -8,18 +8,20 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 - What else should Settings have, besides full screen and the graphics levels below?
 - Are 3 laps (35 to 40 seconds) a good default?
 
-## Start here: try it on two real PCs
+## Start here: play it on two PCs
 
-The main menu and the two-PC mode are built and tested as two copies on Jim's PC. Next, **run them on Dad's PC and the laptop**, because speed and Wi-Fi there could change the plan. Ask Jim before copying to or running anything on Dad's PC. Check for a firewall there first: UDP port 47810 must be let in.
+The two-PC mode works between Jim's PC and Dad's, driven by robots. A copy of the game is in `~/Games/notwheels` on Dad's PC, with an entry in his app menu (`~/.local/share/applications/notwheels.desktop`). Both PCs need the same version. Next:
+
+- [ ] **Jim and Dad race each other.** Copy the latest version to Dad's PC first. Ask Jim before copying to or running anything there.
+- [ ] **Try the laptop on Wi-Fi.** Both desktops are wired, so real Wi-Fi is untested. Speed there decides how far Low has to go.
 
 ## 1. Base game
 
 - [ ] **Single-lane mode**, with ramming. The track model exists but is hidden, and has never been looked at. It also isn't in the light bake (only the dual track is), so its shading won't match. The two tracks occupy the same space, so they need separate bakes or another way to light them.
-- [ ] **Two PCs, on real PCs:** built, see "Start here". Test on Dad's PC and on the laptop over Wi-Fi.
+- [ ] **Two PCs:** built, see "Start here".
 - [ ] **Graphics settings:** Low, Medium and High, changed in the game under Settings and remembered on each PC (`user://settings.cfg` already remembers full screen). See the next section.
 - [ ] **Sound:** motor, rolling wheels, squeal, crash, explosion. (Not discussed with Jim yet.)
 - [ ] **Apps for each PC:** one Linux app should cover both desktops and the ThinkPad, since all three run Arch Linux. Jim has approved downloading Godot's export templates: `Godot_v4.8-stable_export_templates.tpz`, 1.35 GB, from [Godot's official release](https://github.com/godotengine/godot/releases/tag/4.8-stable). Check it against the release's `SHA512-SUMS.txt`. Leave `addons/bake_cli` out.
-- [ ] **Test on Dad's PC early.** Nothing has run on his R9 380 yet. It's also Linux with an AMD card, so `tools/offscreen.sh` and `tools/gpu_load.py` should work there. Ask before running anything on his PC. If it struggles, lower the render resolution first, then reflections and light haze.
 
 - [ ] **Tune the driving, later:** letting go may slow the car slightly too much (Jim). It's `FRICTION` and `DRAG` at the top of `scripts/race_car.gd`. Run `tools/test_driving.gd` after any change.
 
@@ -30,7 +32,7 @@ Jim's request: choose between three levels in the game. **High** looks and runs 
 - [ ] **Try the current scene on the laptop early.** It can't be judged from Jim's desktop, which has no built-in Intel graphics. `tools/offscreen.sh` needs KDE's `kwin_wayland` and `tools/gpu_load.py` reads AMD counters, so neither will work there as they are. Run the game normally with `-- --perf` instead. The result decides how far Low has to go.
 - [ ] **High:** the settings in the look test today. Don't lower them to suit the laptop.
 - [ ] **Low:** a steady 30 FPS on the laptop's 1080p screen is good enough. The laptop's Intel graphics are, on paper, very roughly 15 times slower than the RX 580, so switching off a few effects won't be enough. Likely needs Godot's simpler Compatibility renderer, a lower render resolution, cheaper or baked sun shadows, simpler models and smaller textures. Keep the baked bounce light: it is cheap and does most of the work for realism.
-- [ ] **Medium:** somewhere between. Aim it at a steady 60 FPS on Dad's R9 380. That card has a little over half the RX 580's computing power, so High should land near 60 FPS there with nothing to spare. That's an estimate, so measure it.
+- [ ] **Medium:** somewhere between. Aim it at a steady 60 FPS on Dad's R9 380. That card has a little over half the RX 580's computing power, and High measured 58–60 FPS there with nothing to spare.
 - [ ] **Pick a sensible level on first run**, so Dad never has to open the settings.
 - [ ] The level only changes looks. Physics, the cat and race results stay the same, because players may use different levels in one race.
 
@@ -117,6 +119,7 @@ What it touches:
 
 ## Done
 
+- [x] **Tested on Dad's PC** (28 December 2026): 58–60 FPS on High, and races against Jim's PC over the real network with a crash, a pause, and quitting and coming back. It found two faults, both fixed: the race clocks drifted apart, and a returning player skipped the count-in.
 - [x] **Main menu and two-PC racing** (28 December 2026), as Jim asked: Single Player (robot or solo), Multiplayer (host or join), Collection and Settings, the logo, a moving view of the room behind it, and a choice of map, laps and car. Pauses and counts back in when a player drops out. Checked with two headless copies over simulated networks, including bad Wi-Fi, a cut connection and quitting, and with renders. Not yet tried by Jim, or on two PCs.
 - [x] **Race replay, lap times and corner panel** (28 December 2026), as Jim asked: the race replays from the full-room angle until the next one starts, with lap times and totals. Track map, position and lap sit bottom left during a race, and messages bottom centre. Checked with headless tests, renders, and 60 FPS in the replay. Jim: "Looks fine", apart from the style of the text and panels.
 - [x] Both cars finish and get a total time (28 December 2026).

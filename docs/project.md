@@ -5,7 +5,7 @@ A 3D toy car racing game for Jim and his dad to play together, each on their own
 - What has been agreed, and why: [decisions.md](decisions.md)
 - What is left to do: [backlog.md](backlog.md)
 
-**Status, 28 December 2026:** the game opens on a main menu. One player can race a robot or the clock, and two PCs can race each other over the home network, one lane each, with the space bar. **The two-PC mode has only been tested as two copies on Jim's PC, never on two real PCs.** Cars lean, tip, fly off, explode and come back. After a race, it replays on a loop from up in the corner of the room, with lap times. Jim has raced the robot: driving "feels great" and its difficulty "seems good". He hasn't tried the menu, the new writing on the screen or the two-PC mode yet. There is no sound, and Settings only has full screen. The look is the one Jim approved in the look test ("very impressive", "quite satisfied with the look").
+**Status, 28 December 2026:** the game opens on a main menu. One player can race a robot or the clock, and two PCs can race each other over the home network, one lane each, with the space bar. Robots have raced each other between Jim's PC and Dad's over the real network. **Nobody has played it on two PCs yet, and the laptop is untested.** Cars lean, tip, fly off, explode and come back. After a race, it replays on a loop from up in the corner of the room, with lap times. Jim has raced the robot: driving "feels great" and its difficulty "seems good". He hasn't tried the menu, the new writing on the screen or the two-PC mode yet. There is no sound, and Settings only has full screen. The look is the one Jim approved in the look test ("very impressive", "quite satisfied with the look").
 
 ## Why we're building it
 
@@ -99,7 +99,8 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 - To find each other, each calls out to the whole network twice a second. Nobody types an address. This assumes the network's addresses only differ in the last number, as on nearly every home network.
 - After 1 second of silence the race pauses on both. If a player quit and comes back, the waiting PC tells them where their car was. They restart from there, standing still.
 - Both PCs need the same version of the game. If they differ, it says so.
-- A firewall must let UDP port 47810 in. Jim's PC has none running.
+- A firewall must let UDP port 47810 in. Neither Jim's PC nor Dad's has one running.
+- **Keep `run/delta_smoothing` off** in `project.godot`. With it on, the game on Dad's PC ran up to 2% fast whenever his frame times wobbled, so the two races drifted 0.3 seconds apart in one lap and the other car was drawn 18 cm out of place. With it off, it's within about 4 cm.
 
 The room is lit by one real-time sun with shadows. Bounced light is baked. Small and leafy props take light from probes instead of the bake.
 
@@ -150,6 +151,8 @@ A bake is needed after changing baked objects, the track shape or the sun. Movin
 ## Performance: where it stands and what we learned
 
 At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4 ms when uncapped. Real GPU load was a steady 48% in Jim's own window. In the game with two cars, a lap averages 60 FPS (slowest single frame 20.5 ms). So do crashes with both cars exploding, and the replay (slowest 17.2 ms). The main menu averages 60 FPS too. How much is left over during an explosion hasn't been measured.
+
+On Dad's R9 380, with the same settings at 1080p: 58–59 FPS over a lap, 60 in the menu, crashes and replay. Slowest frame about 20 ms, apart from one of 60 ms the first time it ever ran. It peaked at 64°C and 121 W. High is right at the limit of his card.
 
 - **Time whole laps by the clock.** An early figure of "70–90 FPS" came from Godot's own GPU timer. A real drive averaged 54 FPS, with drops to about 33.
 - **Don't trust snapshot load graphs.** The card is at 100% while drawing each frame and 0% while waiting for the next, so btop shows false waves of 100%. `tools/gpu_load.py` reads the driver's exact counter.

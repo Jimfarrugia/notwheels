@@ -82,12 +82,14 @@ def agree(a, b, races=1):
         assert x["me"] == 0 and y["me"] == 1, "both think they're the same car"
         assert x["times"] == y["times"], f"different times: {x['times']} and {y['times']}"
         assert x["won"] != y["won"], "both or neither won"
+        gap = max(abs(list(z["seen"].values())[-1][4]) for z in (x, y))
+        assert gap < 0.2, f"the race clocks ended {gap:.1f} s apart"
         assert x["models"] == y["models"] == [0, 1], f"wrong cars: {x['models']} {y['models']}"
     off = 0
     for mine, other in [(ra[-1], rb[-1]), (rb[-1], ra[-1])]:
-        for half, (dist, _, state, _) in mine["seen"].items():
+        for half, (dist, _, state, *_) in mine["seen"].items():
             if half in other["seen"]:
-                _, shown, _, shown_state = other["seen"][half]
+                _, shown, _, shown_state, *_ = other["seen"][half]
                 if state == 0 and shown_state == 0:
                     off = max(off, abs(dist - shown))
     return ra, rb, off
