@@ -187,7 +187,7 @@ Made by Claude on 28 December 2026. Jim has approved all three shapes from rende
 
 ## Choices made while building Jim's cars
 
-Made by Claude on 28 December 2026. Jim has approved the Not Rod: "The Not Rod looks good. You can design the rest." He hasn't judged the other three yet.
+Made by Claude on 28 December 2026. Jim has approved the Not Rod: "The Not Rod looks good. You can design the rest." He then approved the other three from renders: "All look right".
 
 | Choice | Why |
 |---|---|
