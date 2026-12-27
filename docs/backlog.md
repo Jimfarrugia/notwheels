@@ -8,16 +8,21 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 - What else should Settings have, besides full screen, volumes and graphics levels?
 - Are 3 laps (35 to 40 seconds) a good default?
 
-## Start here: the laptop
+## Start here: play it on all three PCs
 
-Jim agreed this order on 28 December 2026: sound, then the laptop and graphics levels, then the new tracks, then apps. He then asked for sound, tracks and apps to be done side by side, so what's left is the laptop and graphics levels. How to reach the laptop isn't known: ask Jim.
+Everything Jim listed for the base game is built. The cat, his four cars, races for three and four, and the graphics levels haven't been played on real PCs yet. So first:
 
-Jim and Dad played it together on 28 December 2026: "Plays well and the sound is good". A copy of the game is in `~/Games/notwheels` on Dad's PC, with an entry in his app menu (`~/.local/share/applications/notwheels.desktop`). Both PCs need the same version, so ask Jim, then copy the latest one over first.
+- [ ] **A race of three:** Jim's PC, Dad's PC and the laptop. It's also the first race over Wi-Fi.
+- [ ] **Jim to judge:** the look of Medium and Low, the cat's habits, and the results table covering the left of the track with four players.
+
+Jim and Dad played the earlier version together on 28 December 2026: "Plays well and the sound is good". A copy of the game is in `~/Games/notwheels` on Dad's PC, with an entry in his app menu (`~/.local/share/applications/notwheels.desktop`). The laptop has the built app. All PCs need the same version, so ask Jim, then update them together. The cat's model has to be copied over too, because it isn't in git.
+
+After that, ask Jim what comes next. Sections 4 to 6 have the known problems and his ideas.
 
 ## 1. Base game
 
 - [x] **Sound:** built on 28 December 2026. See Done.
-- [ ] **Laptop, then graphics settings:** Low, Medium and High, changed in the game under Settings and remembered on each PC (`user://settings.cfg` already remembers full screen). See the next section. The laptop is also the first test over Wi-Fi: both desktops use cables.
+- [x] **Laptop, then graphics settings:** built on 28 December 2026. What's left is in the next section. The laptop is also the first test over Wi-Fi: both desktops use cables.
 - [ ] **Apps for each PC:** `tools/build_app.sh` makes one Linux app for all three PCs, and it runs on Jim's. See "Putting the app on a PC" in [project.md](project.md#putting-the-app-on-a-pc). Left to do:
   - [ ] Try it on Dad's PC and on the laptop. Both need the same version, so rebuild and copy it to every PC together.
   - [ ] Replace the menu entries on Jim's PC and Dad's, which start the project version. Ask Jim first.
@@ -25,23 +30,18 @@ Jim and Dad played it together on 28 December 2026: "Plays well and the sound is
 
 ## 2. Graphics settings: Low, Medium and High
 
-Jim's request: choose between three levels in the game. **High** looks and runs like the approved look test. **Low** runs on Jim's ThinkPad X1 Carbon (5th Gen), so he can sit next to Dad at his desktop while they play.
+Built on 28 December 2026: see Done, and "Graphics levels" in [project.md](project.md#graphics-levels). Left to do:
 
-- [ ] **Try the current scene on the laptop early.** It can't be judged from Jim's desktop, which has no built-in Intel graphics. `tools/offscreen.sh` needs KDE's `kwin_wayland` and `tools/gpu_load.py` reads AMD counters, so neither will work there as they are. Run the game normally with `-- --perf` instead. The result decides how far Low has to go.
-- [ ] **High:** the settings in the look test today. Don't lower them to suit the laptop.
-- [ ] **Low:** a steady 30 FPS on the laptop's 1080p screen is good enough. The laptop's Intel graphics are, on paper, very roughly 15 times slower than the RX 580, so switching off a few effects won't be enough. Likely needs Godot's simpler Compatibility renderer, a lower render resolution, cheaper or baked sun shadows, simpler models and smaller textures. Keep the baked bounce light: it is cheap and does most of the work for realism.
-- [ ] **Medium:** somewhere between. Aim it at a steady 60 FPS on Dad's R9 380. That card has a little over half the RX 580's computing power, and High measured 58–60 FPS there with nothing to spare.
-- [ ] **Pick a sensible level on first run**, so Dad never has to open the settings.
-- [ ] The level only changes looks. Physics, the cat and race results stay the same, because players may use different levels in one race.
-
-Worth knowing: Godot chooses its renderer when the game starts. If Low uses Compatibility, changing to or from Low needs a restart, which the game can do itself. Compatibility shows baked light but has no reflections on the floor (SSR), background blur or light haze. See [Godot's renderer comparison](https://docs.godotengine.org/en/stable/tutorials/rendering/renderers.html).
+- [ ] **Jim to judge the look** of Medium and Low, and whether Low's 30 FPS cap feels right.
+- [ ] **Time four cars** on Medium and Low, once four can race.
+- [ ] **Play on the laptop over Wi-Fi** against a desktop.
+- [ ] **Low's first race stutters** for up to 1.7 seconds at a time while shaders are built, once per PC and perhaps after driver updates. A hidden warm-up at launch didn't fix it.
 
 ## 3. The cat
 
 Built: see Done. Left to do:
 
-- [ ] **Try it on Dad's PC.** Its fur is drawn in nine layers, and his card has nothing to spare. `FUR` in `scripts/cat.gd` sets how many.
-- [ ] **Leave out the fur on Low graphics,** and use fewer layers on Medium.
+- [ ] **Try it on Dad's PC.** `Graphics.fur()` sets how many layers of fur each level draws.
 - [ ] **Tune with Jim:** how often it crosses (`think_ahead`), how long the warning is (`NOTICE`) and how fast it walks (`SPEED`).
 
 ## 4. Known problems in the living room
@@ -101,6 +101,7 @@ They should look as described here.
 
 - [x] **Races for three and four players** (28 December 2026), one lane each: a list of who has joined on the start line, names over the cars, places from 1st to 4th, results for four, and carrying on without someone who is gone for good. Checked by racing up to four headless copies over simulated networks: bad Wi-Fi, one cut off, one or two quitting and coming back, the host quitting for good, arriving late, a fifth player, and two PCs that can't hear each other. Every PC ended with the same times and places. Checked in renders too. Not yet tried by Jim, or on real PCs.
 - [x] **The cat** (28 December 2026), as Jim asked: a ginger cat in place of the rubber duck. It watches the cars, and about once a race it gets up and walks across the track. A car that hits a paw flies off, and one that doesn't can drive between its legs. The robot slows down for it. It meows as it gets up. Nobody has heard that in the game yet. Checked with headless tests of every paw on every track, two copies agreeing on it over a simulated network, renders, and 60 FPS while it crosses (slowest frame 17.4 ms). Not yet seen in a race by Jim.
+- [x] **Graphics levels** (28 December 2026): High, Medium and Low in Settings, remembered on each PC, with a sensible one picked on the first run. Low holds a steady 30 FPS on Jim's laptop through a lap, two crashes and the replay. Medium holds a steady 60 on Dad's PC, which picked it by itself. Jim then saw white flashes over the furniture on the laptop: fixed, and checked in consecutive frames there. High renders as before. Checked with a headless test, renders of all three, and a first run on the laptop, which picked Low and restarted itself. Not yet tried by Jim.
 - [x] **Jim and Dad played it together** on their own PCs, with sound (28 December 2026): "it's good". The squeal warned Dad in time. Jim had wondered whether letting go slows the car too much: "Turned out to be fine".
 - [x] **Sound** (28 December 2026): petrol engines that change gear, rolling wheels, a tyre squeal that starts before the car tips, crashes, explosions, menu clicks and countdown beeps, plus Jim's songs from a folder on each PC and separate volumes for sound and music. Checked by measuring the mixer in a headless race. Jim chose the engine and squeal from recorded samples, and said the rest "sounds good". After playing, he found the menu's blips "too silly", so they're now dry clicks: "Sounds good".
 - [x] **Tracks for one, three and four players, and new baked light for all four tracks** (28 December 2026). Jim approved the shapes from renders. Checked with headless tests of every lane, and 60 FPS over a lap with a car in each. The bake now matches the sun's position, the dark shelf of books is lit, and the dual track's pillars no longer poke through it.

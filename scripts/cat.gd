@@ -25,7 +25,6 @@ const PAWS := [
 	{"foot": "leg3_control_R", "leg": ["leg1_R", "leg2_R", "leg3_R"], "at": Vector3(-1.42, 0.07, 0.36), "toes": 0.12},
 	{"foot": "paw_control_R", "leg": ["paw1_R", "paw2_R"], "at": Vector3(0.40, 0.08, 0.37), "toes": 0.13},
 ]
-const FUR := 9              # layers of hair, each a little further out
 const TAIL := ["tail1", "tail2", "tail3", "tail4", "tail5"]
 
 var crossings: Array = []      # race clock at the start of each. Set these before showing the cat
@@ -33,6 +32,8 @@ var lanes := 2                 # which track it steps over
 var _track_z := -5.2
 var _track_y := 0.1
 var _skeleton: Skeleton3D
+var _skin: BaseMaterial3D
+var _layers := 0
 var _rest := {}                # each bone's resting place in the model
 var _voice := AudioStreamPlayer3D.new()
 var _meowed := 0               # for how many of the crossings
@@ -85,16 +86,19 @@ func _init() -> void:
 				skin.albedo_color = Color(0.95, 0.93, 0.9)
 			elif skin.resource_name == "hair":
 				skin.albedo_color = Color(0.85, 0.85, 0.85)   # or the sun washes it out
-				_grow_fur(skin)
+				_skin = skin
 
 
-func _grow_fur(skin: BaseMaterial3D) -> void:
-	var under: Material = skin
-	for layer in FUR:
+## Layers of hair, each a little further out.
+func _grow_fur(layers: int) -> void:
+	_layers = layers
+	_skin.next_pass = null
+	var under: Material = _skin
+	for layer in layers:
 		var hair := ShaderMaterial.new()
 		hair.shader = load("res://effects/fur.gdshader")
-		hair.set_shader_parameter("coat", skin.albedo_texture)
-		hair.set_shader_parameter("out_", (layer + 1.0) / FUR)
+		hair.set_shader_parameter("coat", _skin.albedo_texture)
+		hair.set_shader_parameter("out_", (layer + 1.0) / layers)
 		under.next_pass = hair
 		under = hair
 
@@ -282,6 +286,8 @@ func trips(clock: float, car: Transform3D) -> bool:
 
 ## Move the cat to where it is at this moment of the race, watching something. Without a delta, it looks there at once.
 func show_at(clock: float, watching: Vector3, delta := INF) -> void:
+	if Graphics.fur() != _layers:   # the level has changed
+		_grow_fur(Graphics.fur())
 	var p := _progress(clock)
 	if p.number > _meowed and p.since < 0.8 and _voice.stream:   # the other PC may hear of it a little late
 		_voice.play()

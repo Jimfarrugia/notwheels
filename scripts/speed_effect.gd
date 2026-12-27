@@ -33,7 +33,7 @@ func _init(glow: Color, light_at: Vector3) -> void:
 func follow(speed: float, grip: float) -> void:
 	strength = smoothstep(FROM, FULL, speed) * grip
 	clock = fposmod(clock + 1.0 / Engine.physics_ticks_per_second, 8.0)
-	_light.visible = strength > 0.01
+	_light.visible = strength > 0.01 and Graphics.effects_shine()
 	_light.light_energy = strength * randf_range(1.2, 2.6)
 	for look in _looks:
 		look.set_shader_parameter("clock", clock)

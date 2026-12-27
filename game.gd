@@ -46,6 +46,7 @@ func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS        # a pause stops the physics engine and explosions, but not the menus or the link
 	get_tree().physics_interpolation = true   # cars and camera move 60 times a second, whatever the frame rate
 	add_child(room)
+	Graphics.start(room)
 	add_child(line)
 	cam.attributes = lens
 	cam.near = 0.05
@@ -770,7 +771,7 @@ func _sees(eye: Vector3, car: Vector3) -> bool:
 
 func _focus_on(distance: float, blur: float) -> void:
 	lens.dof_blur_amount = blur
-	lens.dof_blur_far_enabled = true
+	lens.dof_blur_far_enabled = Graphics.blurs()
 	lens.dof_blur_far_distance = distance * 1.7
 	lens.dof_blur_far_transition = distance * 5
 

@@ -5,7 +5,7 @@ A 3D toy car racing game for Jim and his dad to play together, each on their own
 - What has been agreed, and why: [decisions.md](decisions.md)
 - What is left to do: [backlog.md](backlog.md)
 
-**Status, 28 December 2026:** the game opens on a main menu. One player can race a robot or the clock, and two PCs can race each other over the home network, one lane each, with the space bar. Solo races have a single-lane track of their own. Jim has raced on his PC and Dad's at once, walking between them: "It seemed to work very well". He and Dad have since played it together, with sound: "Plays well and the sound is good". **The laptop is untested.** Cars lean, tip, fly off, explode and come back. After a race, it replays on a loop from up in the corner of the room, with lap times. Jim has raced the robot: driving "feels great" and its difficulty "seems good". There is sound, and each PC can play its own songs. Settings has full screen and two volumes. Tracks for three and four players are built, but the game can't race that many yet. The look is the one Jim approved in the look test ("very impressive", "quite satisfied with the look").
+**Status, 28 December 2026:** the game opens on a main menu. One player can race a robot or the clock, and two to four PCs can race each other over the home network, one lane each, with the space bar. There are six cars, four of them Jim's own designs. A ginger cat watches the race and now and then walks across the track. Cars lean, tip, fly off, explode and come back. After a race, it replays on a loop from up in the corner of the room, with lap times. There is sound, and each PC can play its own songs. Three graphics levels suit Jim's PC, Dad's PC and the laptop, and each PC picks its own the first time. Jim and Dad have played it together: "Plays well and the sound is good". That was before the cat, the new cars, races for three or four, and the graphics levels. The look on High is the one Jim approved in the look test ("very impressive", "quite satisfied with the look"). He hasn't judged Medium and Low yet.
 
 ## Why we're building it
 
@@ -28,11 +28,11 @@ Jim wants something he and his dad can enjoy together. His dad is a PC gamer but
 | | |
 |---|---|
 | Jim's PC | Arch Linux (KDE, Wayland), Ryzen 7 5700X, 32 GB RAM, Radeon RX 580 4 GB. Two 1080p monitors, one at 60 Hz and one at 100 Hz |
-| Jim's laptop | ThinkPad X1 Carbon 5th Gen: built-in Intel HD 620 graphics (HD 520 on some models), 1080p screen, Arch Linux with Hyprland. For sitting next to Dad while they play. Must run the Low setting. Not tested yet |
+| Jim's laptop | ThinkPad X1 Carbon 5th Gen: i5-6300U with built-in Intel HD 520 graphics, 8 GB RAM, 1080p 60 Hz screen, Arch Linux with Hyprland. For sitting next to Dad while they play. Runs the Low setting at a steady 30 FPS |
 | Dad's PC | Arch Linux (KDE, Wayland), Ryzen 5 2600, 16 GB RAM, Radeon R9 380 4 GB by Gigabyte, 1080p monitor. Current Mesa driver with Vulkan 1.4. Confirmed on his PC on 28 December 2026 |
 | Controls | Space only while racing. Dad can also manage 1 to 3 on the number pad, for the abilities planned after the base game. Menus must be simple too: big buttons, nothing to type if possible |
-| Performance | Three graphics levels. High is the approved look test: 60 FPS at 1080p on the RX 580. Low must hold a steady 30 FPS on the laptop |
 | Network | Two to four PCs on one home network, some of them possibly laptops on Wi-Fi. No internet play needed |
+| Performance | Three graphics levels. High is the approved look test: 60 FPS at 1080p on the RX 580. Medium is for Dad's R9 380. Low must hold a steady 30 FPS on the laptop. See "Graphics levels" below |
 | Delivery | A downloaded app for each PC. Not a web page |
 | Pace | Jim is happy for this to take a long time. Quality matters more than speed |
 
@@ -76,6 +76,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/race_car.gd` | **The racing rules for one car, with nothing drawn**, so tests can run it. Speed, grip, tipping, loops, wrecks and returns. All the driving numbers to tune are at the top |
 | `scripts/race.gd` | The race rules, also with nothing drawn: countdown, laps, pauses and their count-in, winner, rematch |
 | `scripts/replay.gd` | Records every car's position 60 times a second during a race, and plays it back |
+| `scripts/graphics.gd` | The graphics levels: picks one on the first run, and changes the room to suit it |
 | `scripts/style.gd` | The look of everything written on the screen: font, colours, text, prompts with the drawn space bar, and the dark fades. **Build menus from it** |
 | `scripts/hud.gd` | What is written on the screen: prompts, countdown, who has joined, names over the cars, the race corner with the track map, and the results |
 | `scripts/racer.gd` | One car in the room. Shows what the rules decide, and hands the car to the physics engine (Jolt) when it leaves the track |
@@ -96,6 +97,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `tools/build_app.sh`, `export_presets.cfg` | Builds the Linux app, and says what stays out of it. `tools/godot_license.gd` writes the licences that must go with Godot |
 | `tools/app/` | Goes into the app's folder as it is: the menu entry script and the icon |
 | `tools/run_app.sh` | Runs the built app in place of Godot, for the hidden display |
+| `tools/test_graphics.gd` | Headless test of which level a PC gets, and what the button in Settings does and saves |
 | `tools/test_sound.gd` | Headless test of what is heard and when. Can also record a sample race to a file |
 | `tools/build_sounds.py` | Makes everything in `assets/sounds/`. **Edit this, not the sounds** |
 | `tools/build_logo.gd` | Draws `assets/logo.svg` from the game's own typeface. **Edit this, not the `.svg`** |
@@ -153,6 +155,22 @@ Cars differ in looks only. The rules and the collision box are the same for all.
 - Where it is depends only on the race clock and on `crossings`, the moments it set off. The PC of the first player still in the race decides those and the others copy them, so every PC shows the same cat, and so does the replay. Where it looks is up to each PC.
 - **Its model isn't in git.** After a fresh clone, run `tools/fetch_assets.py`, then `blender/cat.py`, then import. Without the model the game still works, with no cat.
 - Paws are placed first and the body follows them, so they never slide or stand on a rail.
+
+### Graphics levels
+
+| | High | Medium | Low |
+|---|---|---|---|
+| Renderer | Forward+ | Forward+ | Compatibility |
+| Left out | Nothing | Reflections of the room on the floor, blur behind the car | Those, plus fine contact shading, sunlit haze, dust, and the light cast by the cars' top-speed effects |
+| The cat's fur | 9 layers | 4 layers | None: smooth skin |
+| Different | | | 3D drawn at 67% resolution, one simpler shadow map instead of four, simpler shapes far away, a plain haze, a softer sun, 30 FPS cap |
+
+- All three keep the baked light, and the writing is always full resolution.
+- The level is remembered in `user://settings.cfg`. Godot reads the renderer from the same file as it starts (`project_settings_override` in `project.godot`), so going to or from Low needs a restart. The game offers one.
+- On the first run, built-in graphics get Low, older Radeons ("Radeon R9" and so on) get Medium, and anything else gets High. A PC that needs Low restarts itself once.
+- To try a level without saving it, add `--graphics=Medium` after the `--`. For Low, put `--rendering-method gl_compatibility` before the `--`. Both work with the speed test and stills.
+- **Keep Intel in `depth_prepass/disable_for_vendors`** in `project.godot`. Without it, white patches flash over the furniture in Low on the laptop. It only shows on Intel graphics, so look at Low on the laptop itself, in motion or in consecutive frames.
+- **Check anything new in Low too**, especially shaders. Explosions had no fire or smoke there until `effects/puff.gdshader` learned how that renderer stores depth.
 
 ### Four tracks in one room
 
@@ -218,6 +236,9 @@ SHOTS=/absolute/existing/folder tools/test_two_pcs.py shots
 # Test the sound. No GPU, silent, about 40 seconds. Add "-- --record=/absolute/file.wav" to save a sample race instead
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_sound.gd
 
+# Test the graphics levels. No GPU, about 2 seconds
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_graphics.gd
+
 # Make the sounds again. No GPU. Downloads its recordings (7 MB) the first time. Then import
 tools/build_sounds.py
 
@@ -235,6 +256,10 @@ tools/build_sounds.py
 # Put look_test.tscn before the "--" to do the same for the look test
 tools/offscreen.sh -- --perf
 tools/offscreen.sh -- --shots=/absolute/existing/folder
+
+# The same on Medium, then on Low
+tools/offscreen.sh -- --graphics=Medium --perf
+tools/offscreen.sh --rendering-method gl_compatibility -- --perf
 
 # True GPU load of the game while it is running
 tools/gpu_load.py
@@ -275,6 +300,23 @@ The built app is as fast as the project version: 60 FPS throughout, slowest fram
 
 On Dad's R9 380, with the same settings at 1080p: 58–59 FPS over a lap, 60 in the menu, crashes and replay. Slowest frame about 20 ms, apart from one of 60 ms the first time it ever ran. It peaked at 64°C and 121 W. High is right at the limit of his card. With sound and the new light it's the same: 58 FPS over a lap (slowest 30.6 ms) and 60 elsewhere.
 
+The three levels, over a lap, two crashes and their replay (28 December 2026):
+
+| | Where | Speed | Card busy over a lap |
+|---|---|---|---|
+| High | RX 580 | 60 FPS | 57% |
+| Medium | RX 580 | 60 FPS | 40% |
+| High | Dad's R9 380 | 58 FPS over the lap, 60 elsewhere | 99% |
+| Medium | Dad's R9 380 | 60 FPS throughout, slowest frame 26 ms | 70% |
+| Low | RX 580 | 30 FPS (its cap) | 5% |
+| Low | Laptop | 30 FPS (its cap), 99% of frames within 37 ms, slowest 68 ms | Not measured |
+
+On Dad's PC, Medium peaked at 68°C and 112 W, and High at 72°C and 125 W. Four cars haven't been timed on Medium or Low. The laptop's longest test was about two and a half minutes.
+
+- **The first race on Low stutters once.** With nothing cached, the laptop froze a few times for up to half a second, and once for 1.7 seconds. Compatibility builds each shader when it's first needed, then keeps it on disk. It can happen again after a graphics driver update. Setting off a hidden explosion and looking round the room at launch didn't help, so that was taken out.
+- **What Low is up against:** the laptop runs High at 5 to 7 FPS and Godot's Mobile renderer at 7 to 18, but Compatibility at 26 to 31 before any cuts. After that it's nearly all pixels: 75% resolution took a frame from 30 to 21 ms. Curing the white flashes cost several of those in views of the whole room, so it went down to 67%. The heaviest view, the menu, now takes about 30 ms: there's nothing to spare for more in the room.
+- **What High spends on the RX 580,** out of 9.4 ms a frame behind the car: background blur 1.4, floor reflections 1.1, TAA 1.0, glow 0.4, haze 0.3, contact shading 0.3.
+- **Split shadows go missing in Compatibility** near the camera when what casts them is far away, like the window wall. Low uses a single shadow map.
 - **Time whole laps by the clock.** An early figure of "70–90 FPS" came from Godot's own GPU timer. A real drive averaged 54 FPS, with drops to about 33.
 - **Don't trust snapshot load graphs.** The card is at 100% while drawing each frame and 0% while waiting for the next, so btop shows false waves of 100%. `tools/gpu_load.py` reads the driver's exact counter.
 - **Shadow blur was the big cost.** `light_angular_distance` on the sun cost up to 18 ms a frame and let light through walls. A fixed `shadow_blur` replaced it. Don't bring it back.
