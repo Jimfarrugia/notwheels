@@ -11,6 +11,7 @@ func _initialize() -> void:
 	_check(names.size() == Style.CARS.size(), "every car has a colour on the map")
 	var car := ToyCar.create()
 	root.add_child(car)
+	await process_frame   # so it's really in the room
 	for i in names.size():
 		car.wear(i)
 		var box := AABB()
@@ -33,7 +34,6 @@ func _initialize() -> void:
 		var pieces := car.pieces()
 		_check(pieces.size() >= 8 and pieces.all(func(p: Array) -> bool: return p[0].get_surface_count() == 1), "%s blows up into %d pieces" % [names[i], pieces.size()])
 	car.free()
-	await process_frame   # so the next car is really in the room
 	_replay()
 	print("FAILED" if failed else "All car checks passed")
 	quit(1 if failed else 0)

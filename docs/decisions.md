@@ -187,7 +187,7 @@ Made by Claude on 28 December 2026. Jim has approved all three shapes from rende
 
 ## Choices made while building Jim's cars
 
-Made by Claude on 28 December 2026.
+Made by Claude on 28 December 2026. Jim has approved the Not Rod: "The Not Rod looks good. You can design the rest." He hasn't judged the other three yet.
 
 | Choice | Why |
 |---|---|
@@ -198,6 +198,10 @@ Made by Claude on 28 December 2026.
 | Effects start at a speed of 18 and are full at 21, out of 24 | A good driver is above 20 for about a fifth of a lap, so they stay a reward |
 | Effects are worked out from the car's speed and place alone | The other PC's car and the replay show them without sending or storing anything new |
 | The Not Rod's dot on the map is the yellow of its flames | Black disappeared against the results screen |
+| The Great Scoot has the time machine's vents, cables, Mr Fusion and OUTATIME plate | Without them it's just a Delorean |
+| "Free Candy" is in black paint | The bloody handprint should be the only red thing on the van apart from its tail lamps |
+| The Match Box's tray is pulled out a little, with its end cut low | A closed box would hide the match heads |
+| Two of the Match Box's buttons are blue and two are brown horn | They look like they came out of a tin of odd buttons |
 
 ## Proposed, not agreed or built
 

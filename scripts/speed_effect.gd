@@ -40,6 +40,11 @@ func follow(speed: float, grip: float) -> void:
 		look.set_shader_parameter("strength", strength)
 
 
+## Put everything out at once, for a car that is being moved or shown standing still.
+func stop() -> void:
+	follow(0, 0)
+
+
 ## A lot of quads drawn at once by one of the shaders in effects/.
 func _swarm(shader: String, count: int, size: Vector2, settings: Dictionary) -> MultiMeshInstance3D:
 	Explosion.prepare()
@@ -71,7 +76,7 @@ func _swarm(shader: String, count: int, size: Vector2, settings: Dictionary) -> 
 class TimeTravel extends SpeedEffect:
 	const LASTS := 0.42
 	const GAP := 0.075      # between flames
-	const WHEELS := Vector3(0.145, 0.0, 0.26)
+	const WHEELS := Vector3(0.1525, 0.0, 0.26)
 	const COUNT := 288      # enough for both wheels at top speed
 
 	var _trail: MultiMesh
@@ -100,10 +105,14 @@ class TimeTravel extends SpeedEffect:
 				for side in [-1, 1]:
 					_light_flame(_was.interpolate_with(now, t) * (WHEELS * Vector3(side, 1, 1)), now.basis, clock + t * tick)
 		elif _idle > LASTS and _idle != INF:    # all burnt out. Put them away before the clock comes round again
-			_idle = INF
-			for i in COUNT:
-				_trail.set_instance_custom_data(i, Color(0, 0, 0, 0))
+			stop()
 		_was = now
+
+	func stop() -> void:
+		_idle = INF
+		for i in COUNT:
+			_trail.set_instance_custom_data(i, Color(0, 0, 0, 0))
+		super()
 
 	## Lit a tick from now, when the car on the screen gets there.
 	func _light_flame(at: Vector3, facing: Basis, when: float) -> void:
@@ -116,7 +125,7 @@ class TimeTravel extends SpeedEffect:
 
 ## Flames streaming back from the match heads.
 class BurningMatches extends SpeedEffect:
-	const HEADS := AABB(Vector3(-0.13, 0.09, 0.36), Vector3(0.26, 0.09, 0.0))
+	const HEADS := AABB(Vector3(-0.11, 0.095, 0.365), Vector3(0.22, 0.08, 0.0))
 
 	func _init() -> void:
 		super(Color(1.0, 0.55, 0.18), Vector3(0, 0.2, 0.5))
@@ -124,7 +133,7 @@ class BurningMatches extends SpeedEffect:
 		var fire := _swarm("speed_flame", 56, Vector2.ONE, {"lasts": again, "again": again, "drift": 0.34,
 			"core": Vector3(5.0, 3.0, 0.9), "edge": Vector3(2.6, 0.55, 0.04)}).multimesh
 		for i in fire.instance_count:
-			var back := Basis.looking_at(Vector3(0, -1, 0.0), Vector3(randf_range(-0.12, 0.12), randf_range(0.15, 0.5), 1))
+			var back := Basis(Quaternion(Vector3.UP, Vector3(randf_range(-0.12, 0.12), randf_range(0.05, 0.4), 1).normalized()))
 			var at := HEADS.position + HEADS.size * Vector3(randf(), randf(), 0)
 			fire.set_instance_transform(i, Transform3D(back.scaled_local(Vector3(randf_range(0.07, 0.13), randf_range(0.12, 0.22), 1)), at))
 			fire.set_instance_custom_data(i, Color(0, randf_range(0.6, 1), randf()))

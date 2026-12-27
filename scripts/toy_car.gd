@@ -6,7 +6,8 @@ const LENGTH := 0.78
 const VISUAL_LAYER := 2   # apart from the room, so scorch marks don't land on cars
 const SIZE := Vector3(0.38, 0.236, LENGTH)
 ## Every car there is, in the order of Style.CARS: a paint for the die-cast car, or the name of a model of its own.
-const PAINTS := {"Green": null, "Blue": preload("res://assets/models/toy_car/paint_blue.png"), "Not Rod": "not_rod"}
+const PAINTS := {"Green": null, "Blue": preload("res://assets/models/toy_car/paint_blue.png"), "Not Rod": "not_rod",
+	"Great Scoot": "great_scoot", "Kind Man Van": "kind_man_van", "Match Box": "match_box"}
 const TURN := 0.55         # most a wheel turns in a tick. Any more and its spokes would seem to stand still or run backwards
 
 static var _pieces := []   # of the die-cast car
@@ -118,6 +119,12 @@ func roll(speed: float) -> void:
 		wheel.rotate_x(-clampf(speed / wheel.position.y / Engine.physics_ticks_per_second, -TURN, TURN))
 	if _effect:
 		_effect.follow(speed, 1 - shadow.transparency)
+
+
+## Standing still, with nothing burning. For a car that has just been put somewhere.
+func settle() -> void:
+	if _effect:
+		_effect.stop()
 
 
 ## The car torn into chunks, as [mesh, centre] pairs in the car's own space. Slow the first time, so call it while loading.

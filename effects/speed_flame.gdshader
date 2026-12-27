@@ -8,7 +8,7 @@ uniform float clock = 0.0;      // from the script, so flames hold still in a pa
 uniform float lasts = 0.4;      // seconds
 uniform float again = 0.0;      // seconds until it's lit again, or 0 for once only
 uniform float drift = 0.0;      // how far it travels along its y axis while it burns
-uniform float strength = 1.0;
+uniform float strength = 0.0;   // of flames that keep coming back. Others burn out in their own time
 uniform float cover = 0.55;     // how much it hides what's behind. Blue needs more, or an orange track turns it pink
 uniform vec3 core = vec3(1.0);  // light, not paint: these can go above 1
 uniform vec3 edge = vec3(1.0);
@@ -20,11 +20,13 @@ varying flat float power;
 void vertex() {
 	seed = INSTANCE_CUSTOM.z;
 	age = again > 0.0 ? mod(clock + seed * again, again) / lasts : mod(clock - INSTANCE_CUSTOM.x, 8.0) / lasts;
-	power = age < 1.0 ? INSTANCE_CUSTOM.y * strength : 0.0;
+	power = age < 1.0 ? INSTANCE_CUSTOM.y * (again > 0.0 ? strength : 1.0) : 0.0;
 	vec3 up = normalize(MODEL_MATRIX[1].xyz);
 	vec3 at = MODEL_MATRIX[3].xyz + up * drift * age;
 	vec3 to_eye = CAMERA_POSITION_WORLD - at;
 	power *= smoothstep(0.35, 0.9, length(to_eye));     // not in the driver's face
+	// Seen from behind, a flame blown straight back has no length, so let it lick upwards instead
+	up = normalize(mix(up, INV_VIEW_MATRIX[1].xyz, smoothstep(0.7, 0.95, abs(dot(up, normalize(to_eye))))));
 	vec3 across = normalize(cross(up, to_eye) + vec3(1e-5));
 	vec3 tall = normalize(cross(to_eye, across));
 	vec2 size = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz)) * mix(1.0, 0.55, age) * step(0.004, power);
@@ -39,7 +41,7 @@ void fragment() {
 	p.x += lick * 1.5 * p.y;
 	float wide = 0.85 * sqrt(clamp(p.y * 7.0, 0.0, 1.0)) * (1.0 - p.y * 0.95);
 	float solid = wide - abs(p.x) + (lick + fine) * 0.7 * p.y;
-	float body = smoothstep(0.0, 0.45, solid) * smoothstep(1.0, 0.8, p.y) * (1.0 - age * age) * power;
+	float body = smoothstep(0.0, 0.45, solid) * smoothstep(0.0, 0.14, p.y) * smoothstep(1.0, 0.8, p.y) * (1.0 - age * age) * power;
 	float hot = smoothstep(0.25, 0.75, solid * (1.25 - p.y));
 	ALBEDO = mix(edge, core, hot) * body;
 	ALPHA = body * cover;

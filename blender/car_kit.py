@@ -180,6 +180,25 @@ def loft(axis, keys, mat, steps=40, around=64):
     return add(bm, mat)
 
 
+def panels(rings, mat, round=0.004, segments=2):
+    """An angular body: flat panels between rings of the same number of corners, each corner an (x, y, z)."""
+    bm = bmesh.new()
+    rows = [[bm.verts.new(p) for p in ring] for ring in rings]
+    n = len(rows[0])
+    for a, b in zip(rows, rows[1:]):
+        for k in range(n):
+            bm.faces.new([a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]])
+    bm.faces.new(rows[0])
+    bm.faces.new(rows[-1])
+    ob = add(bm, mat)
+    return bevel(ob, round, segments, 12) if round else ob
+
+
+def wheel_arch(x, y, z, radius, mat):
+    """Cuts room for a wheel out of the right-hand side, from x outwards. Goes in both()."""
+    return move(lathe([(0, 0), (0, radius), (0.2, radius), (0.2, 0)], mat, 40), (x, y, z))
+
+
 def lathe(profile, mat, around=48, axis="X", closed=False):
     """A profile of (along the axis, radius) points spun round it. Radius 0 closes an end."""
     bm = bmesh.new()
@@ -337,6 +356,46 @@ def inside(points, outline):
     return np.where(odd, far, -far)
 
 
+def _arc(cx, cy, rx, ry, start, end, steps=9):
+    return [(cx + rx * math.cos(math.radians(a)), cy + ry * math.sin(math.radians(a))) for a in np.linspace(start, end, steps)]
+
+
+LETTERS = {     # strokes of a brush, 1 high and about 0.6 wide
+    "A": [[(0, 0), (0.3, 1), (0.6, 0)], [(0.12, 0.36), (0.48, 0.36)]],
+    "B": [[(0, 0), (0, 1), (0.3, 1), *_arc(0.3, 0.76, 0.24, 0.24, 90, -90), (0, 0.52)], [(0.3, 0.52), *_arc(0.3, 0.26, 0.29, 0.26, 90, -90), (0, 0)]],
+    "C": [_arc(0.33, 0.5, 0.33, 0.5, 50, 310, 14)],
+    "D": [[(0, 0), (0, 1), (0.2, 1), *_arc(0.2, 0.5, 0.4, 0.5, 90, -90), (0, 0)]],
+    "E": [[(0.52, 1), (0, 1), (0, 0), (0.54, 0)], [(0, 0.52), (0.42, 0.52)]],
+    "F": [[(0.52, 1), (0, 1), (0, 0)], [(0, 0.52), (0.42, 0.52)]],
+    "H": [[(0, 0), (0, 1)], [(0.56, 0), (0.56, 1)], [(0, 0.5), (0.56, 0.5)]],
+    "I": [[(0.14, 0), (0.14, 1)]],
+    "M": [[(0, 0), (0.04, 1), (0.36, 0.35), (0.68, 1), (0.72, 0)]],
+    "N": [[(0, 0), (0, 1), (0.56, 0), (0.56, 1)]],
+    "O": [_arc(0.33, 0.5, 0.33, 0.5, 90, 450, 18)],
+    "R": [[(0, 0), (0, 1), (0.28, 1), *_arc(0.28, 0.74, 0.26, 0.26, 90, -90), (0, 0.48)], [(0.24, 0.48), (0.56, 0)]],
+    "T": [[(0, 1), (0.6, 1)], [(0.3, 1), (0.3, 0)]],
+    "U": [[(0, 1), (0, 0.3), *_arc(0.28, 0.28, 0.28, 0.28, 180, 360), (0.56, 1)]],
+    "X": [[(0, 0), (0.58, 1)], [(0, 1), (0.58, 0)]],
+    "Y": [[(0, 1), (0.3, 0.5), (0.6, 1)], [(0.3, 0.5), (0.3, 0)]],
+}
+
+
+def lettering(points, text, at, height, shaky=0.0, gap=0.3):
+    """How far points are from the strokes of a word centred on a place, all in units. `shaky` is how badly it's painted."""
+    dice = np.random.default_rng(len(text) * 7 + ord(text[0]))
+    wide = [max(p[0] for stroke in LETTERS[c] for p in stroke) if c != " " else 0.3 for c in text]
+    x = at[0] - (sum(wide) + gap * (len(text) - 1)) * height / 2
+    best = np.full(len(points), np.inf)
+    for c, w in zip(text, wide):
+        turn, grow, lift = dice.normal(0, 0.12 * shaky), 1 + dice.normal(0, 0.10 * shaky), dice.normal(0, 0.07 * shaky)
+        for stroke in LETTERS.get(c, []):
+            line = [((px - w / 2) * grow + dice.normal(0, 0.025 * shaky), (py - 0.5) * grow + lift + dice.normal(0, 0.025 * shaky)) for px, py in stroke]
+            line = [(x + (w / 2 + px * math.cos(turn) - py * math.sin(turn)) * height, at[1] + (px * math.sin(turn) + py * math.cos(turn)) * height) for px, py in line]
+            best = np.minimum(best, distance(points, line)[0])
+        x += (w + gap) * height
+    return best
+
+
 def bezier(a, b, c, d, steps=14):
     t = np.linspace(0, 1, steps)[:, None]
     a, b, c, d = (np.array(p, float) for p in (a, b, c, d))
@@ -446,10 +505,10 @@ def _normals(at, height, solid):
 
 def finish(car, wheels, detail=None):
     """Lay every part out on one set of textures, paint them, and export.
-    `wheels` are pairs: each wheel modelled round the origin with its outside towards +X, and where its hub goes on the
-    right-hand side. The game turns every object called Wheel... `detail` gives named parts more than their share of texels."""
-    hubs = {ob.name: at for ob, at in wheels}
-    wheels = [ob for ob, _ in wheels]
+    Each of `wheels` is a wheel modelled round the origin with its outside towards +X, then every place its hub goes on
+    the right-hand side. The game turns every object called Wheel... `detail` gives named parts more than their share of texels."""
+    hubs = {ob.name: places for ob, *places in wheels}
+    wheels = [ob for ob, *_ in wheels]
     unique = sorted(scene.objects, key=lambda o: o.name)
     body = [ob for ob in unique if ob not in wheels]
     for ob in unique:
@@ -496,7 +555,8 @@ def finish(car, wheels, detail=None):
         if not here.any():
             continue
         skin = Skin(at[here].astype(float), facing[here].astype(float), other[..., 1][here].astype(float), other[..., 2][here].astype(float))
-        c, r, m, h = mat(skin)
+        c, *rest = mat(skin)
+        r, m, h = (np.broadcast_to(np.asarray(v, float), (skin.n,)) for v in rest)
         shade = mix(np.where(m > 0.5, 0.3, 0.6), 1, step(0.0, 0.75, skin.open))   # reflections ignore corners, so darken those here
         color[here] = np.asarray(c) * np.reshape(shade, (-1, 1))
         orm[here] = np.column_stack([skin.open, r, m])
@@ -520,11 +580,13 @@ def finish(car, wheels, detail=None):
         ob.data.transform(Matrix.Translation(-middle))
         ob.location = middle
     for ob in wheels:
-        ob.location = hubs[ob.name]
-        left = ob.copy()
-        left.location.x *= -1
-        left.rotation_euler.z = math.pi
-        scene.collection.objects.link(left)
+        places = hubs[ob.name]
+        for i, (x, y, z) in enumerate([*places, *((-x, y, z) for x, y, z in places)]):
+            one = ob.copy() if i else ob
+            one.location = (x, y, z)
+            one.rotation_euler.z = math.pi if x < 0 else 0
+            if i:
+                scene.collection.objects.link(one)
     bpy.context.view_layer.update()
     parts = scene.objects
     corners = [ob.matrix_world @ Vector(c) for ob in parts for c in ob.bound_box]

@@ -97,6 +97,7 @@ func appear() -> void:
 	freeze = true
 	collision_layer = CARS
 	transform = _on_track()
+	car.settle()
 	sound.hush()
 	show()
 	reset_physics_interpolation()

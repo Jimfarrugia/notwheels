@@ -59,7 +59,7 @@ To settle with Jim: how often it crosses, and whether players get a warning, suc
 
 ## 5. After the base game
 
-- [ ] **Custom toy race cars** in Blender, with separate wheels that turn. The die-cast car is one solid piece. Give each player a distinct car. Jim's own designs are in section 6.
+- [x] **Custom toy race cars** in Blender, with separate wheels that turn (28 December 2026). Jim's four designs, in section 6. The die-cast car is still one solid piece, so its wheels don't turn.
 - [ ] **Garage workshop:** track over workbenches, toolboxes and paint cans, with moody overhead lamps and a concrete floor.
 - [ ] **Backyard:** track over a patio, garden beds and a paddling pool in late sun. Grass and plants are the hardest on older cards.
 - [ ] **More maps in the menu:** the step is there (`MAPS` in `scripts/menu.gd`) but doesn't do anything yet, and the choice isn't sent to the other PC. Finish it with the second map.
@@ -91,11 +91,11 @@ Each can be used once per race, with 1 to 3. Both sets of keys must work: Dad wi
 They should look as described here.
 
 - [ ] **Their own sounds** (Jim): exhaust backfire and spitting flames for the Not Rod, sparks and lightning for the Great Scoot. Every car has the same engine for now.
-- [ ] **Not Rod:** a black hot rod with flames painted on the sides and a ridiculously large exhaust system poking out of the back. Lots of pipes: from behind, the exhaust should be most of what you see. **In the game** (28 December 2026), with 16 pipes. Waiting for Jim to judge it before the other three are modelled in the same style.
-- [ ] **Great Scoot:** the Delorean from *Back to the Future*. Near top speed it leaves a trail of blue flames behind the wheels, with blue and white lightning or sparks around them. The flames and lightning are written (`scripts/speed_effect.gd`). The car isn't modelled yet.
+- [x] **Not Rod** (28 December 2026): a black hot rod with flames painted on the sides and 16 exhaust pipes, which are most of what you see from behind. Jim: "The Not Rod looks good."
+- [x] **Great Scoot** (28 December 2026): the Delorean from *Back to the Future*. Near top speed it leaves two trails of blue flame behind the wheels, with blue and white lightning round it. Not yet judged by Jim.
   - [ ] Its song (Jim): "The Power Of Love" unlocks with the Great Scoot. It plays first in the next race after that, then joins the usual shuffle whenever that player is driving the Great Scoot. It never plays before then or with other cars. The file is already on both desktops, in `music/great_scoot/`, and `scripts/music.gd` ignores it for now.
-- [ ] **Kind Man Van:** a dirty white panel van with "Free Candy" crudely painted on both sides and a bloody handprint on the rear.
-- [ ] **Match Box:** literally a box of matches, with toothpicks for axles and buttons for wheels. The match heads are at the rear of the box and look like they're igniting near top speed. The fire is written (`scripts/speed_effect.gd`). The car isn't modelled yet.
+- [x] **Kind Man Van** (28 December 2026): a dirty white panel van with "Free Candy" crudely painted on both sides and a bloody handprint on the rear. Not yet judged by Jim.
+- [x] **Match Box** (28 December 2026): literally a box of matches, with toothpicks for axles and buttons for wheels. The match heads are at the rear and burn near top speed. Not yet judged by Jim.
 
 ### To settle with Jim before building these
 
@@ -111,7 +111,7 @@ What it touches:
 - **Track:** built and baked for three and four. See section 1.
 - **Network:** `scripts/link.gd` pairs exactly two PCs. It needs to keep track of several, and to settle what happens when one of them drops out.
 - **Race and screen:** `Race.reported` and `rival` in `game.gd` assume one other car. The place ("1st", "2nd"), map dots and results table need room for four.
-- **Cars:** only two paints exist, so four players need more to tell each other apart.
+- **Cars:** done. There are six, each with its own colour on the map.
 - **Speed:** four cars and up to four explosions at once, measured on Dad's card and the laptop.
 
 ## Done

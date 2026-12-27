@@ -97,7 +97,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/living_room_layout.gd` | The living room's track paths: `track(lanes)`. One and two lanes share a path, and so do three and four. `use_track(room, lanes)` shows one of them |
 | `scripts/toy_car.gd` | Builds the car and its contact shadow, turns its wheels, and hands an explosion its pieces. `PAINTS` lists the cars to choose from: paints for the die-cast car, or the name of a model. See "Adding a car" below |
 | `scripts/speed_effect.gd`, `effects/speed_flame.gdshader`, `effects/lightning.gdshader` | What some cars do near top speed: blue flame trails and lightning, or burning match heads |
-| `blender/not_rod.py` | Models one of Jim's cars into `assets/models/`. **Edit this, not the model** |
+| `blender/not_rod.py`, `great_scoot.py`, `kind_man_van.py`, `match_box.py` | Model Jim's cars into `assets/models/`. **Edit these, not the models** |
 | `blender/car_kit.py` | Shared by those: shapes, paint worked out for every texel, and baking on the processor |
 | `tools/test_cars.gd` | Headless test of every car: its size, its wheels, its colour on the map and its pieces |
 | `tools/car_shots.gd` | Saves stills of one car: from all round, from the chase camera, and blowing up |
@@ -239,6 +239,8 @@ A bake is needed after changing baked objects, the track shape or the sun. Baked
 ## Performance: where it stands and what we learned
 
 At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4 ms when uncapped. Real GPU load was a steady 48% in Jim's own window. In the game with two cars, a lap averages 60 FPS (slowest single frame 20.5 ms). So do crashes with both cars exploding, and the replay (slowest 17.2 ms). The main menu averages 60 FPS too. How much is left over during an explosion hasn't been measured. A lap of the four-lane track with four cars also holds 60 FPS (slowest 16.7 ms), without explosions or the race screen.
+
+Jim's cars cost nothing noticeable: with the Great Scoot and Match Box racing, effects and all, a lap averages 60 FPS (slowest frame 21 ms), and so do crashes and the replay (slowest 17.7 ms). They're lighter than the die-cast car, which has the most detail of all. Not measured on Dad's card.
 
 The built app is as fast as the project version: 60 FPS throughout, slowest frame 24 ms in a lap, the same GPU load, and the same picture.
 
