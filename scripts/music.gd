@@ -4,6 +4,7 @@ extends AudioStreamPlayer
 ## They can be copyrighted, so they never go in the project. With an empty folder there's no music.
 ## Songs in folders inside it are left alone: they're waiting to be unlocked.
 
+const FIRST := "People Who Died.ogg"   # opens the menu every time the game starts, if it's there
 const MENU := 0.6
 const RACE := 0.3   # under the engines
 
@@ -17,6 +18,10 @@ func _ready() -> void:
 	volume_linear = MENU
 	finished.connect(_next)
 	DirAccess.make_dir_recursive_absolute(folder)
+	_shuffle()
+	if FIRST in _songs:
+		_songs.erase(FIRST)
+		_songs.append(FIRST)   # they're taken from the end
 	_next()
 
 
@@ -25,10 +30,14 @@ func set_racing(racing: bool) -> void:
 	create_tween().tween_property(self, "volume_linear", RACE if racing else MENU, 0.5)
 
 
+func _shuffle() -> void:
+	_songs.assign(Array(DirAccess.get_files_at(folder)))
+	_songs.shuffle()
+
+
 func _next() -> void:
 	if _songs.is_empty():
-		_songs.assign(Array(DirAccess.get_files_at(folder)))
-		_songs.shuffle()
+		_shuffle()
 	if _songs:   # opening one can take a fifth of a second, which would show in a race
 		WorkerThreadPool.add_task(_fetch.bind(folder + _songs.pop_back()))
 

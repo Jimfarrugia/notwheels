@@ -114,7 +114,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 
 - Cars and explosions are only heard during a race, not in its replay or behind the menu. Jim's choice.
 - Settings has separate volumes for sound and music, remembered in `user://settings.cfg`.
-- **Songs go in `~/.local/share/godot/app_userdata/Not Wheels/music/`.** MP3, OGG and WAV work. They play shuffled in the menu and in races, more quietly in races. Each PC needs its own copy, and both desktops have one.
+- **Songs go in `~/.local/share/godot/app_userdata/Not Wheels/music/`.** MP3, OGG and WAV work. They play shuffled in the menu and in races, more quietly in races. `FIRST` in `scripts/music.gd` names the one that always opens the menu. Each PC needs its own copy, and both desktops have one.
 - Songs in folders inside that one don't play. `music/great_scoot/` holds the song that comes with the Great Scoot.
 - Match a new song's loudness to the rest: they're all at -16 LUFS. For example `ffmpeg -i in.flac -map 0:a -af volume=-4dB -c:a libvorbis -q:a 6 out.ogg`, with the volume set from what `ffmpeg -i in.flac -af ebur128 -f null -` measures.
 - **Never put songs in this repository.** It's public, and Jim's songs are copyrighted.

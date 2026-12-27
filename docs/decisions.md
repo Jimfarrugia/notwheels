@@ -48,6 +48,7 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The engine is a Toyota Supra, and the squeal a car circling in hard corners | Jim picked them by ear from three engines and two squeals. The others were a Scion FR-S, a Renault 19 and a burnout |
 | Music in the menu and in races, with its own volume | Jim's request. He'd like to use songs he owns |
 | The same songs play in the menu and in races | Jim's choice |
+| "People Who Died" is always the first song in the menu | Jim's request |
 | "The Power Of Love" unlocks with the Great Scoot, plays first in the next race, and then only joins in with that car | Jim's request |
 | Cars are heard only during a race, not in the replay or behind the menu | Jim's choice |
 | The order of work: sound, then the laptop and graphics levels, then the single-lane and four-lane tracks together, then apps for each PC | Proposed by Claude, agreed by Jim |

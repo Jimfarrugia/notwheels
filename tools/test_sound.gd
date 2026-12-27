@@ -125,7 +125,16 @@ func _music() -> void:
 	await create_timer(0.7).timeout
 	_check(music.playing and is_equal_approx(music.volume_linear, Music.RACE), "and carries on more quietly in a race")
 	music.free()
-	for file in ["song.wav", "notes.txt", "locked/song.wav", "locked", ""]:
+	var others := range(20).map(func(i: int) -> String: return "%d.wav" % i)
+	for other: String in others:
+		DirAccess.copy_absolute(song, Music.folder + other)
+	DirAccess.copy_absolute("res://assets/sounds/blast_1.ogg", Music.folder + Music.FIRST)
+	music = Music.new()
+	root.add_child(music)
+	await create_timer(0.5).timeout
+	_check(music.playing and music.stream is AudioStreamOggVorbis and Music.FIRST not in music._songs, "the game always starts with the same song")
+	music.free()
+	for file: String in others + [Music.FIRST, "song.wav", "notes.txt", "locked/song.wav", "locked", ""]:
 		DirAccess.remove_absolute(Music.folder + file)
 	Music.folder = real
 
