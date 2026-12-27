@@ -12,7 +12,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 Jim agreed this order on 28 December 2026: sound, then the laptop and graphics levels, then the new tracks, then apps. He then asked for sound, tracks and apps to be done side by side, so what's left is the laptop and graphics levels. How to reach the laptop isn't known: ask Jim.
 
-Whenever Dad is around, he and Jim should race each other. Jim has done it alone on both PCs. A copy of the game is in `~/Games/notwheels` on Dad's PC, with an entry in his app menu (`~/.local/share/applications/notwheels.desktop`). Both PCs need the same version, so ask Jim, then copy the latest one over first.
+Jim and Dad played it together on 28 December 2026: "Plays well and the sound is good". A copy of the game is in `~/Games/notwheels` on Dad's PC, with an entry in his app menu (`~/.local/share/applications/notwheels.desktop`). Both PCs need the same version, so ask Jim, then copy the latest one over first.
 
 ## 1. Base game
 
@@ -22,7 +22,6 @@ Whenever Dad is around, he and Jim should race each other. Jim has done it alone
   - [ ] Try it on Dad's PC and on the laptop. Both need the same version, so rebuild and copy it to every PC together.
   - [ ] Replace the menu entries on Jim's PC and Dad's, which start the project version. Ask Jim first.
 - [ ] **Three and four players in the game.** Their tracks are ready, and solo races already use the single lane. `game.gd` keeps one `track` because one and two lanes share a path. Three or four need `LivingRoomLayout.track(lanes)`, and the cars, robot, race screen and start line made again from it. See "Up to four players" in section 6.
-- [ ] **Tune the driving, later:** letting go may slow the car slightly too much (Jim). It's `FRICTION` and `DRAG` at the top of `scripts/race_car.gd`. Run `tools/test_driving.gd` after any change.
 
 ## 2. Graphics settings: Low, Medium and High
 
@@ -117,6 +116,7 @@ What it touches:
 
 ## Done
 
+- [x] **Jim and Dad played it together** on their own PCs, with sound (28 December 2026): "it's good". The squeal warned Dad in time. Jim had wondered whether letting go slows the car too much: "Turned out to be fine".
 - [x] **Sound** (28 December 2026): petrol engines that change gear, rolling wheels, a tyre squeal that starts before the car tips, crashes, explosions, menu clicks and countdown beeps, plus Jim's songs from a folder on each PC and separate volumes for sound and music. Checked by measuring the mixer in a headless race. Jim chose the engine and squeal from recorded samples, and said the rest "sounds good". After playing, he found the menu's blips "too silly", so they're now dry clicks: "Sounds good".
 - [x] **Tracks for one, three and four players, and new baked light for all four tracks** (28 December 2026). Jim approved the shapes from renders. Checked with headless tests of every lane, and 60 FPS over a lap with a car in each. The bake now matches the sun's position, the dark shelf of books is lit, and the dual track's pillars no longer poke through it.
 - [x] **Solo races on the single-lane track** (28 December 2026). Checked with a headless test, renders of a race with a crash and its replay, and 60 FPS over a lap (slowest frame 18.6 ms). Not yet tried by Jim.
