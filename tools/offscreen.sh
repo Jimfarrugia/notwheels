@@ -6,10 +6,8 @@
 set -euo pipefail
 godot=${GODOT:-$HOME/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64}
 project=$(cd "$(dirname "$0")/.." && pwd)
-if pgrep -f "$(basename "$godot").*--path" > /dev/null; then
-	echo "Godot is already running. Close it first: two copies overload the card and spoil measurements." >&2
-	exit 1
-fi
+# shellcheck source=tools/gpu_turn.sh
+source "$project/tools/gpu_turn.sh"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 {

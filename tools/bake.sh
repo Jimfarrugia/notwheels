@@ -4,6 +4,8 @@
 set -euo pipefail
 godot=${GODOT:-$HOME/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64}
 project=$(cd "$(dirname "$0")/.." && pwd)
+# shellcheck source=tools/gpu_turn.sh
+source "$project/tools/gpu_turn.sh"
 export NW_BAKE=${1:-res://environments/living_room.scn}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

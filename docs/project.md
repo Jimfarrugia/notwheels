@@ -43,6 +43,7 @@ At 02:18:31 on 28 December 2026, about three minutes into a high-quality light b
 - **Ask Jim before any long or full-load GPU job.** That includes every light bake.
 - Never raise `gi.quality` above `BAKE_QUALITY_MEDIUM` on this PC. Medium bakes took 27–37 seconds and finished every time.
 - Never run two copies of the game at once. That alone reached 154 W and 71°C.
+- `tools/offscreen.sh` and `tools/bake.sh` take turns, even between checkouts, and refuse if a copy is open (`tools/gpu_turn.sh`). A copy started any other way isn't in that queue.
 - Anything run with `--headless` (rebuilding the room, importing art, logic tests) doesn't touch the GPU. Checked.
 
 ## Stack
@@ -107,6 +108,8 @@ The room is lit by one real-time sun with shadows. Bounced light is baked. Small
 ## Commands
 
 Run these from the project folder. From anywhere else, replace `--path .` with `--path ~/Projects/notwheels`, or Godot opens its project manager instead. `environments/living_room.scn` isn't in git because every rebuild rewrites 38 MB. After a fresh clone, run the import command and then the rebuild command before starting the game. Rebuild after pulling a change to the build script too: without collision shapes, crashed cars fall through the floor.
+
+For a second checkout on the same PC, copying `.godot` and `environments/living_room.scn` from the first saves the import and rebuild (`cp -r --reflink=auto`).
 
 ```bash
 # Play (arrows and Space in the menu, hold Space to go, Escape pauses)
