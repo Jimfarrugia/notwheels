@@ -59,7 +59,7 @@ To settle with Jim: how often it crosses, and whether players get a warning, suc
 
 ## 5. After the base game
 
-- [ ] **Custom toy race cars** in Blender, with separate wheels that turn. The current car is one solid piece. Give each player a distinct car. Jim's own designs are in section 6.
+- [ ] **Custom toy race cars** in Blender, with separate wheels that turn. The die-cast car is one solid piece. Give each player a distinct car. Jim's own designs are in section 6.
 - [ ] **Garage workshop:** track over workbenches, toolboxes and paint cans, with moody overhead lamps and a concrete floor.
 - [ ] **Backyard:** track over a patio, garden beds and a paddling pool in late sun. Grass and plants are the hardest on older cards.
 - [ ] **More maps in the menu:** the step is there (`MAPS` in `scripts/menu.gd`) but doesn't do anything yet, and the choice isn't sent to the other PC. Finish it with the second map.
@@ -80,7 +80,7 @@ Each can be used once per race, with 1 to 3. Both sets of keys must work: Dad wi
 
 ### Collection
 
-- [ ] The screen is built and shows the two cars there are. It needs the new cars, locked and unlocked, and the abilities.
+- [ ] The screen is built and shows every car in the game. It needs locked and unlocked cars, and the abilities.
 
 ### Single-player progression
 
@@ -91,11 +91,11 @@ Each can be used once per race, with 1 to 3. Both sets of keys must work: Dad wi
 They should look as described here.
 
 - [ ] **Their own sounds** (Jim): exhaust backfire and spitting flames for the Not Rod, sparks and lightning for the Great Scoot. Every car has the same engine for now.
-- [ ] **Not Rod:** a black hot rod with flames painted on the sides and a ridiculously large exhaust system poking out of the back. Lots of pipes: from behind, the exhaust should be most of what you see.
-- [ ] **Great Scoot:** the Delorean from *Back to the Future*. Near top speed it leaves a trail of blue flames behind the wheels, with blue and white lightning or sparks around them.
+- [ ] **Not Rod:** a black hot rod with flames painted on the sides and a ridiculously large exhaust system poking out of the back. Lots of pipes: from behind, the exhaust should be most of what you see. **In the game** (28 December 2026), with 16 pipes. Waiting for Jim to judge it before the other three are modelled in the same style.
+- [ ] **Great Scoot:** the Delorean from *Back to the Future*. Near top speed it leaves a trail of blue flames behind the wheels, with blue and white lightning or sparks around them. The flames and lightning are written (`scripts/speed_effect.gd`). The car isn't modelled yet.
   - [ ] Its song (Jim): "The Power Of Love" unlocks with the Great Scoot. It plays first in the next race after that, then joins the usual shuffle whenever that player is driving the Great Scoot. It never plays before then or with other cars. The file is already on both desktops, in `music/great_scoot/`, and `scripts/music.gd` ignores it for now.
 - [ ] **Kind Man Van:** a dirty white panel van with "Free Candy" crudely painted on both sides and a bloody handprint on the rear.
-- [ ] **Match Box:** literally a box of matches, with toothpicks for axles and buttons for wheels. The match heads are at the rear of the box and look like they're igniting near top speed.
+- [ ] **Match Box:** literally a box of matches, with toothpicks for axles and buttons for wheels. The match heads are at the rear of the box and look like they're igniting near top speed. The fire is written (`scripts/speed_effect.gd`). The car isn't modelled yet.
 
 ### To settle with Jim before building these
 

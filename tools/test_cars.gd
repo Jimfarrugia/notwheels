@@ -1,5 +1,5 @@
 extends SceneTree
-## Checks every car there is: it fits the box the physics uses, stands on its wheels, turns them, and blows up into pieces.
+## Checks every car there is: it fits the box the physics uses, stands on its wheels, turns them, and blows up into pieces. The same in a replay.
 ## Run: godot --headless --path . -s tools/test_cars.gd
 
 const SLACK := 0.012   # 1.2 mm
@@ -33,8 +33,36 @@ func _initialize() -> void:
 		var pieces := car.pieces()
 		_check(pieces.size() >= 8 and pieces.all(func(p: Array) -> bool: return p[0].get_surface_count() == 1), "%s blows up into %d pieces" % [names[i], pieces.size()])
 	car.free()
+	await process_frame   # so the next car is really in the room
+	_replay()
 	print("FAILED" if failed else "All car checks passed")
 	quit(1 if failed else 0)
+
+
+## A replay stores only where a car was, so its wheels and effects must follow from that.
+func _replay() -> void:
+	var racer := Racer.new(LivingRoomLayout.track(), 0)
+	root.add_child(racer)
+	for i in ToyCar.PAINTS.size():
+		racer.wear(i)
+		racer.rules.put_at(3)   # on the level
+		racer.appear()
+		var before := racer.snapshot()
+		for tick in 3:
+			racer.rules.dist += 22.0 / 60
+			racer.transform = racer._on_track()
+			var now := racer.snapshot()
+			racer.show_snapshot(now, before)
+			before = now
+		var wheels := racer.car._wheels
+		if wheels:
+			_check(wheels.all(func(w: Node3D) -> bool: return absf(w.basis.y.y) < 0.99), "%s turns its wheels in a replay" % ToyCar.PAINTS.keys()[i])
+		var effect := racer.car._effect
+		if effect:
+			_check(effect.strength > 0.9, "and shows what it does near top speed")
+			racer.show_snapshot([before[0], true, 1.0], before)
+			_check(effect.strength == 0, "but not once it has left the track")
+	racer.free()
 
 
 func _check(ok: bool, what: String) -> void:

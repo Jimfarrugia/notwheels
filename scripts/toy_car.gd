@@ -16,6 +16,7 @@ var burnt: BaseMaterial3D
 var _diecast_burnt: BaseMaterial3D
 var _model: Node3D         # one of Jim's cars, instead of the die-cast one
 var _wheels: Array[Node3D] = []
+var _effect: SpeedEffect
 
 
 static func create(paint: Texture2D = null) -> ToyCar:
@@ -66,6 +67,9 @@ func wear(model: int) -> void:
 	if _model:
 		_model.free()
 		_model = null
+	if _effect:
+		_effect.free()
+		_effect = null
 	_wheels.clear()
 	for i in 2:   # the die-cast body and its glass
 		get_child(i).visible = look is not String
@@ -103,12 +107,17 @@ func _wear_model(look: String) -> void:
 		if part.name.begins_with("Wheel"):
 			_wheels.append(part)
 	add_child(_model)
+	_effect = SpeedEffect.of(look)
+	if _effect:
+		add_child(_effect)
 
 
-## Turn the wheels, if they're separate. Call once per physics tick with the car's speed.
+## Turn the wheels, if they're separate, and show what the car does near top speed. Call once per physics tick.
 func roll(speed: float) -> void:
 	for wheel in _wheels:
 		wheel.rotate_x(-clampf(speed / wheel.position.y / Engine.physics_ticks_per_second, -TURN, TURN))
+	if _effect:
+		_effect.follow(speed, 1 - shadow.transparency)
 
 
 ## The car torn into chunks, as [mesh, centre] pairs in the car's own space. Slow the first time, so call it while loading.

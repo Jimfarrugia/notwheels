@@ -185,6 +185,20 @@ Made by Claude on 28 December 2026. Jim has approved all three shapes from rende
 | All the tracks live in one room file, each with its own light file | Swapping takes an eighth of a second. Separate room files would repeat all the furniture |
 | Every mesh in the room has a steady name | The bake finds meshes by name. Automatic names shifted whenever anything was added, which would have broken the light |
 
+## Choices made while building Jim's cars
+
+Made by Claude on 28 December 2026.
+
+| Choice | Why |
+|---|---|
+| Each car's paint, rust and dirt are worked out by its script and baked into one set of textures | One material a car keeps it cheap to draw, and every detail can be changed by editing a number |
+| Windows are dark, glossy plastic, not see-through | As on most die-cast toys, and it saves modelling an inside nobody can see at speed |
+| Every separate part is also a piece of the explosion | The Not Rod throws its own pipes, wheels and engine about |
+| Wheels turn at most 31° a tick | At top speed they'd really turn several times faster, and spokes would seem to stand still or run backwards |
+| Effects start at a speed of 18 and are full at 21, out of 24 | A good driver is above 20 for about a fifth of a lap, so they stay a reward |
+| Effects are worked out from the car's speed and place alone | The other PC's car and the replay show them without sending or storing anything new |
+| The Not Rod's dot on the map is the yellow of its flames | Black disappeared against the results screen |
+
 ## Proposed, not agreed or built
 
 Starting points for the build. None of this has been discussed with Jim.
