@@ -3,7 +3,9 @@ extends Node3D
 ## Hold space to go, let go to coast. Escape pauses.
 ## Dev flags after "--": --shots=<dir> saves stills of racing and crashing; --perf times the menu, a lap and crashes.
 
-var track := LivingRoomLayout.track()
+var track := LivingRoomLayout.track()   # shortcut: one and two lanes share this path. Three or four players need their own, and all that's made from it
+var room: Node3D = (load("res://environments/living_room.scn") as PackedScene).instantiate()
+var line := _start_line()
 var lanes: Array[Racer] = [Racer.new(track, Track.lane_offset(2, 0)), Racer.new(track, Track.lane_offset(2, 1))]
 var racers: Array[Racer] = lanes.duplicate()   # those in this race: only the first when racing solo
 var me := 0             # which of them is driven from this PC
@@ -34,8 +36,8 @@ var driver: Callable    # dev flags put a robot at the player's wheel
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS        # a pause stops the physics engine and explosions, but not the menus or the link
 	get_tree().physics_interpolation = true   # cars and camera move 60 times a second, whatever the frame rate
-	add_child((load("res://environments/living_room.scn") as PackedScene).instantiate())
-	add_child(_start_line())
+	add_child(room)
+	add_child(line)
 	cam.attributes = lens
 	cam.near = 0.05
 	cam.far = 250
@@ -68,12 +70,11 @@ func _start_line() -> Decal:
 		for x in 96:
 			checks.set_pixel(x, y, Color(0.9, 0.9, 0.88) if (x / 8 + y / 8) % 2 else Color(0.02, 0.02, 0.02))
 	checks.generate_mipmaps()
-	var line := Decal.new()
-	line.size = Vector3(1.3, 0.4, 0.32)
-	line.texture_albedo = ImageTexture.create_from_image(checks)
-	line.transform = track.pose(Race.LINE + (ToyCar.LENGTH + 0.32) / 2)
-	line.cull_mask = 1   # not the cars
-	return line
+	var strip := Decal.new()
+	strip.texture_albedo = ImageTexture.create_from_image(checks)
+	strip.transform = track.pose(Race.LINE + (ToyCar.LENGTH + 0.32) / 2)
+	strip.cull_mask = 1   # not the cars
+	return strip
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
@@ -124,6 +125,9 @@ func _line_up() -> void:
 func _set_up(solo: bool, laps: int) -> void:
 	me = 1 if link and not link.host else 0
 	racers = lanes.slice(0, 1 if solo else 2)
+	LivingRoomLayout.use_track(room, racers.size())
+	line.size = Vector3(racers.size() * 0.57 + 0.16, 0.4, 0.32)
+	lanes[0].rules.offset = Track.lane_offset(racers.size(), 0)
 	var cars: Array[RaceCar] = []
 	for car in racers:
 		cars.append(car.rules)

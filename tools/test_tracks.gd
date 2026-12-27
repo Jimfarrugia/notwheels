@@ -20,8 +20,29 @@ func _initialize() -> void:
 		_equal_lanes(track, lanes)
 		_clear_of_itself(track, lanes)
 		_clear_of_the_room(room, track, lanes)
+	room.free()
+	await _in_the_game()
 	print("FAILED" if failed else "All track checks passed")
 	quit(1 if failed else 0)
+
+
+## A solo race runs down the middle of the single lane, and everything else on the dual track.
+func _in_the_game() -> void:
+	print("--- in the game")
+	var game: Node = (load("res://game.tscn") as PackedScene).instantiate()
+	root.add_child(game)
+	for solo: bool in [true, false, true]:
+		game.menu.robot = not solo
+		game._line_up()
+		await physics_frame
+		var shown: Array = game.room.get_children().filter(func(part: Node) -> bool: return part.name.begins_with("Track") and part.visible).map(func(part: Node) -> String: return part.name)
+		var middle: Vector3 = game.track.pose(Race.START).origin
+		var aside: float = game.racer.position.distance_to(middle)
+		_check(shown == (["Track1"] if solo else ["Track2"]) and absf(aside - (0.0 if solo else 0.285)) < 0.01,
+			"%s: %s, with the car %.2f from its middle" % ["solo" if solo else "against the robot", shown, aside])
+		game._to_menu()
+		_check(game.room.get_node("Track2").visible, "back on the dual track behind the menu")
+	game.free()
 
 
 func _equal_lanes(track: Track, lanes: int) -> void:
