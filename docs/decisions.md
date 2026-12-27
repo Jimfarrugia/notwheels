@@ -44,7 +44,8 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | Multiplayer should support up to 4 players, each with their own lane | Jim's request. Not started: see the backlog |
 | No Godot splash at launch, just a near-black screen | Jim's request |
 | Cars sound like real race cars: petrol engines and screeching tyres. Some unlockable cars will get their own sounds | Jim's choice, over small electric toy motors |
-| Explosions and crashes come from CC0 recordings. Engine, wheels and squeal are made by a script | Jim's choice. A script's sounds can follow the speed smoothly |
+| Explosions and crashes come from CC0 recordings. ~~Engine, wheels and squeal are made by a script~~ **Replaced:** the engine and squeal are recordings too | Jim, after hearing the first version: the squeal "doesn't sound like screeching at all and the engines don't sound good". "The rest sounds good" |
+| The engine is a Toyota Supra, and the squeal a car circling in hard corners | Jim picked them by ear from three engines and two squeals. The others were a Scion FR-S, a Renault 19 and a burnout |
 | Music in the menu and in races, with its own volume | Jim's request. He'd like to use songs he owns |
 | Cars are heard only during a race, not in the replay or behind the menu | Jim's choice |
 | The order of work: sound, then the laptop and graphics levels, then the single-lane and four-lane tracks together, then apps for each PC | Proposed by Claude, agreed by Jim |
@@ -138,14 +139,15 @@ Made by Claude on 28 December 2026. Jim has since raced on both PCs at once, wal
 
 ## Choices made while adding sound
 
-Made by Claude on 28 December 2026. Jim hasn't heard any of it yet.
+Made by Claude on 28 December 2026. Jim has heard a recorded sample race, but hasn't played with sound yet.
 
 | Choice | Why |
 |---|---|
 | Songs are played from a folder on each PC, never from the project | The repository is public, and Jim's songs are copyrighted. Jim asked whether a private repository would change this. It would limit who sees them, but copies would still go to GitHub and stay in its history |
 | No music comes with the game | Jim wants his own |
 | The squeal starts at 60% of the grip a car has, and is at its loudest as it starts to tip | It warns Dad while letting go still saves the car |
-| The engine is a V8 with four gears | Revs that climb and drop make the speed easy to hear |
+| The engine has four gears | Revs that climb and drop make the speed easy to hear |
+| Three stretches of the Supra pulling from low to high revs, each held at a steady pitch and faded into the next. A Maserati V8 for the idle | Keeps the real engine's changing character, and still follows the car's speed. The Supra recording has no clean idle |
 | Whether a car is pulling or coasting is worked out from how its speed changes | The other PC's car sounds right without sending anything new, so old and new versions can still race |
 | The second lane's car is pitched slightly lower | Two identical engines side by side sound like one |
 | Menu clicks, and beeps for 3-2-1 and GO | Jim asked whether they were planned. Offered, and he didn't object |

@@ -55,7 +55,8 @@ At 02:18:31 on 28 December 2026, about three minutes into a high-quality light b
 | Modelling | Blender 5.2.2, scripted in Python, at `~/.local/opt/blender-5.2.2-linux-x64/blender` |
 | Font | Adwaita Sans, based on [Inter](https://github.com/rsms/inter), SIL Open Font License. The licence sits beside it in `assets/fonts/` and must ship with the game |
 | Furniture, textures, sky | [Poly Haven](https://polyhaven.com), CC0 |
-| Explosions and crashes | [USC Optical Sound Effects Library](https://archive.org/details/Red_Library_Explosions), CC0: old film studio recordings. Every other sound is made by `tools/build_sounds.py` |
+| Explosions and crashes | [USC Optical Sound Effects Library](https://archive.org/details/Red_Library_Explosions), CC0: old film studio recordings |
+| Engine and tyre squeal | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, and [tyres](https://freesound.org/s/71739/) by audible-edge. Wheels and beeps are made by `tools/build_sounds.py` |
 | Toy car | [Khronos ToyCar](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ToyCar), CC0, by Guido Odendahl and Eric Chadwick. The blue car is a recoloured copy |
 
 Code: <https://github.com/Jimfarrugia/notwheels>, public, so keep private details out of it.
@@ -140,7 +141,7 @@ tools/test_two_pcs.py
 # Test the sound. No GPU, silent, about 40 seconds. Add "-- --record=/absolute/file.wav" to save a sample race instead
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_sound.gd
 
-# Make the sounds again. No GPU. Downloads its recordings (6 MB) the first time. Then import
+# Make the sounds again. No GPU. Downloads its recordings (7 MB) the first time. Then import
 tools/build_sounds.py
 
 # Redraw the logo. No GPU. Then import

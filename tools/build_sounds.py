@@ -1,30 +1,34 @@
 #!/usr/bin/env python3
-"""Makes every sound in assets/sounds/: engine, wheels, squeal and beeps from scratch, crashes and blasts from CC0
-recordings. Needs ffmpeg. No GPU, a second or two. Import afterwards.
-The recordings (6 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game."""
-import array, hashlib, math, multiprocessing, random, struct, subprocess, urllib.parse, urllib.request
+"""Makes every sound in assets/sounds/: engine, squeal, crashes and blasts from CC0 recordings, wheels and beeps from
+scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
+The recordings (7 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game."""
+import array, hashlib, itertools, math, multiprocessing, operator, random, struct, subprocess, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "sounds"
 CACHE = ROOT / ".sounds"
 RATE = 44100
-# USC Optical Sound Effects Library, https://archive.org/details/Red_Library_Explosions and its neighbours, CC0
+ARCHIVE = "https://archive.org/download/"      # USC Optical Sound Effects Library, CC0
+FREESOUND = "https://cdn.freesound.org/previews/"   # each is CC0. The page is freesound.org/s/ and the first number
 RECORDINGS = {
-    "wood": ("Red_Library_Explosions", "R09-48-Huge Explosion with Wood and Sand Debris", "afa8d968b702447b9b651529a35966e6eb83c359"),
-    "huge": ("Red_Library_Explosions", "R09-53-Huge Explosion", "75df4b23243cbd284f2a404f14d81b27a2501147"),
-    "crisp": ("Red_Library_Explosions", "R30-06-Big Crisp Explosions", "3d3aab8594aebc805aa936a7bc4b785377cf45a9"),
-    "vehicle": ("Red_Library_Crashes", "R29-28-Large Metal Vehicle Crashes", "feca4b226f6ed29a6ce4ddae144a3e599f4a2a14"),
-    "thump": ("Red_Library_Metal", "R16-35-Metal Thump", "b359216caf45993d547b12587e6f4f9da84fe36e"),
+    "wood": (ARCHIVE + "Red_Library_Explosions/R09-48-Huge Explosion with Wood and Sand Debris.flac", "afa8d968b702447b9b651529a35966e6eb83c359"),
+    "huge": (ARCHIVE + "Red_Library_Explosions/R09-53-Huge Explosion.flac", "75df4b23243cbd284f2a404f14d81b27a2501147"),
+    "crisp": (ARCHIVE + "Red_Library_Explosions/R30-06-Big Crisp Explosions.flac", "3d3aab8594aebc805aa936a7bc4b785377cf45a9"),
+    "vehicle": (ARCHIVE + "Red_Library_Crashes/R29-28-Large Metal Vehicle Crashes.flac", "feca4b226f6ed29a6ce4ddae144a3e599f4a2a14"),
+    "thump": (ARCHIVE + "Red_Library_Metal/R16-35-Metal Thump.flac", "b359216caf45993d547b12587e6f4f9da84fe36e"),
+    "supra": (FREESOUND + "496/496171_1784475-hq.ogg", "5e6b999bcbaa546b7bf562543ad64a19490cf6b1"),       # Toyota Supra on a dyno, editboy23
+    "maserati": (FREESOUND + "585/585215_1252192-hq.ogg", "0b6a6601fb0960ecaffe08e0a54f703099c6616f"),    # Maserati V8 idling, myeclecticself
+    "tyres": (FREESOUND + "71/71739_995351-hq.ogg", "9bc99d09c52a295c4ef5265403a747b79f89cfab"),          # car circling the microphone, audible-edge
 }
 
 
 def recording(name):
-    item, title, sha1 = RECORDINGS[name]
-    path = CACHE / f"{title}.flac"
+    url, sha1 = RECORDINGS[name]
+    path = CACHE / url.rsplit("/", 1)[1]
     if not path.exists():
-        url = f"https://archive.org/download/{item}/{urllib.parse.quote(path.name)}"
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "asset-browser/1.0"}), timeout=120) as r:
+        request = urllib.request.Request(urllib.parse.quote(url, safe=":/"), headers={"User-Agent": "asset-browser/1.0"})
+        with urllib.request.urlopen(request, timeout=120) as r:
             data = r.read()
         if hashlib.sha1(data).hexdigest() != sha1:
             raise SystemExit(f"checksum mismatch: {url}")
@@ -33,11 +37,15 @@ def recording(name):
     return path
 
 
-def cut(name, start, length, fade, filters="anull"):
-    """Part of a recording at full loudness, dying away over the last `fade` seconds."""
+def read(name, start, length, filters="anull"):
     raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(start), "-t", str(length), "-i", recording(name), "-af", filters,
                           "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], check=True, capture_output=True).stdout
-    sound = loud(array.array("f", raw), 1)
+    return array.array("f", raw)
+
+
+def cut(name, start, length, fade, filters="anull"):
+    """Part of a recording at full loudness, dying away over the last `fade` seconds."""
+    sound = loud(read(name, start, length, filters), 1)
     n = len(sound)
     return [s * min(1, i / 60) * min(1, (n - i) / (fade * RATE)) ** 2 for i, s in enumerate(sound)]
 
@@ -71,72 +79,70 @@ def band(sound, freq, q, loop=True):
     return out
 
 
-def low(sound, freq):
-    k, y = 1 - math.exp(-math.tau * freq / RATE), 0.0
-    for _ in range(2):
-        out = []
-        for x in sound:
-            y += k * (x - y)
-            out.append(y)
-    return out
-
-
-def wander(n, rate, rng):
-    """Smooth random values from -1 to 1 that join up at the ends, changing about `rate` times a second."""
-    count = max(2, round(n / RATE * rate))
-    points = [rng.uniform(-1, 1) for _ in range(count)]
+def even(sound, window):
+    """The same loudness throughout, so a loop doesn't pulse."""
+    n = int(window * RATE)
+    total = [0.0, *itertools.accumulate(x * x for x in sound)]
     out = []
-    for i in range(n):
-        at = i * count / n
-        t = (1 - math.cos(math.pi * (at % 1))) / 2
-        out.append(points[int(at) % count] * (1 - t) + points[(int(at) + 1) % count] * t)
+    for i, x in enumerate(sound):
+        a, b = max(0, i - n), min(len(sound), i + n)
+        out.append(x / math.sqrt((total[b] - total[a]) / (b - a) + 1e-9))
     return out
 
 
-def engine(revs):
-    """A V8 at a steady speed: eight uneven bangs every two turns, ringing in the exhaust."""
-    rng = random.Random(8)
-    cycles = max(12, round(1.6 * revs / 120))
-    n = round(cycles * 120 / revs * RATE)
-    hardness = revs / 7500
-    strength = [rng.uniform(0.75, 1.25) for _ in range(8)]
-    early = [rng.uniform(-0.05, 0.05) for _ in range(8)]
-    bangs = [0.0] * n
-    width = RATE * (0.0030 - 0.0018 * hardness)
-    for c in range(cycles):
-        for cyl in range(8):
-            at = (c + (cyl + early[cyl] + rng.uniform(-0.02, 0.02)) / 8) / cycles * n
-            force = strength[cyl] * rng.uniform(0.88, 1.12)
-            for i in range(int(width * 7)):
-                t = i / width
-                bangs[(int(at) + i) % n] += force * t * math.exp(1 - t) * (1 + rng.uniform(-0.5, 0.5) * (0.3 + 0.5 * hardness))
-    middle = sum(bangs) / n
-    bangs = [b - middle for b in bangs]
-    exhaust = mix((bangs, 0.5, 0), (band(bangs, 95, 1.2), 1.3, 0), (band(bangs, 210, 1.6), 1.2, 0), (band(bangs, 430, 2), 1.1, 0),
-                  (band(bangs, 900, 2), 0.9 + hardness, 0), (band(bangs, 1900, 2), 0.6 + 1.6 * hardness, 0))
-    growl = [math.tanh(2.2 * s) for s in loud(exhaust, 1)]
-    return low(growl, 1800 + 5000 * hardness)
+def alike(sound, at, gap, n):
+    """How well a stretch of sound matches the one `gap` samples later. 1 is perfectly."""
+    a, b = sound[at:at + n], sound[at + gap:at + gap + n]
+    return sum(map(operator.mul, a, b)) / math.sqrt((sum(x * x for x in a) + 1e-9) * (sum(x * x for x in b) + 1e-9))
+
+
+def engine(name, start, revs, wanted, length):
+    """A loop at `wanted` revs from an engine that is speeding up, and starts at about `revs`. Follows each cycle of the
+    engine (two turns) and stretches it to last as long as every other."""
+    seconds = (length + 0.2) * max(1, wanted / revs) + 0.35
+    sound = read(name, start, seconds)
+    skip = 4   # following needs less detail
+    rough = read(name, start, seconds, "highpass=f=35,lowpass=f=1200")[::skip]
+    cycle = RATE / skip * 120 / revs
+    n = int(cycle * 2.5)
+    track = []   # when, and how long a cycle is by then
+    at = 0
+    while at + n + cycle * 1.2 < len(rough):
+        reach = 0.035 if track else 0.12
+        gaps = range(int(cycle * (1 - reach)), int(cycle * (1 + reach)) + 2)
+        match = [alike(rough, at, gap, n) for gap in gaps]
+        best = match.index(max(match))
+        found = float(gaps[best])
+        if 0 < best < len(match) - 1:   # the peak lies between samples
+            before, peak, after = match[best - 1:best + 2]
+            found += max(-0.5, min(0.5, (before - after) / (2 * (before - 2 * peak + after) - 1e-12)))
+        cycle = 0.6 * cycle + 0.4 * found if track else found
+        track.append(((at + (n + cycle) / 2) * skip, cycle * skip))
+        at += int(0.03 * RATE / skip)
+
+    cycles = round(length * wanted / 120)
+    whole = round(RATE * 120 / wanted * cycles)
+    each = whole / cycles
+    out, pos, j = [], 0.0, 0
+    while len(out) < whole + each * max(2, round(0.15 * wanted / 120)):
+        while j < len(track) - 2 and track[j + 1][0] < pos:
+            j += 1
+        (t0, c0), (t1, c1) = track[j:j + 2]
+        i = int(pos)
+        a, b, c, d = sound[max(i - 1, 0)], *sound[i:i + 3]
+        t = pos - i
+        out.append(b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a))))
+        pos += (c0 + (c1 - c0) * max(0, min(1, (pos - t0) / (t1 - t0)))) / each
+    out = even(out, 0.25)
+    fade = len(out) - whole   # the cycles line up, so what follows the loop melts into its start
+    return [out[i] * i / fade + out[whole + i] * (1 - i / fade) for i in range(fade)] + out[fade:whole]
 
 
 def squeal():
-    """Rubber sliding: two wobbling, slightly clashing notes with a rough edge."""
-    rng = random.Random(3)
-    n = 2 * RATE
-    out = [0.0] * n
-    for note, level in ((980, 1.0), (1235, 0.7)):
-        slide = wander(n, 9, rng)
-        rough = wander(n, 55, rng)
-        phase = 0.0
-        for i in range(n):
-            phase += note * (1 + 0.025 * slide[i]) / RATE
-        stretch = round(phase) / phase   # a whole number of waves, so the loop joins up
-        phase = 0.0
-        for i in range(n):
-            phase += note * (1 + 0.025 * slide[i]) / RATE * stretch
-            wave = sum(math.sin(math.tau * phase * h) * a for h, a in ((1, 1), (2, 0.55), (3, 0.4), (4, 0.2), (5, 0.12)))
-            out[i] += level * wave * (0.72 + 0.28 * rough[i])
-    hiss = [rng.uniform(-1, 1) for _ in range(n)]
-    return mix((loud(out, 1), 0.8, 0), (loud(band(hiss, 2600, 1.2), 1), 0.3, 0))
+    """Tyres in a long hard corner, without the engine under them."""
+    fade, whole = int(0.35 * RATE), int(2.2 * RATE)
+    sound = even(read("tyres", 11.6, 2.6, "highpass=f=450"), 0.15)
+    return [sound[i] * math.sqrt(i / fade) + sound[whole + i] * math.sqrt(1 - i / fade) for i in range(fade)] + list(sound[fade:whole])
 
 
 def wheels():
@@ -172,7 +178,8 @@ def crash(thump_at, crunch_at):
 
 
 LOOPS = {
-    "engine_1000": (engine, 1000), "engine_2500": (engine, 2500), "engine_4500": (engine, 4500), "engine_7500": (engine, 7500),
+    "engine_1000": (engine, "maserati", 2.0, 850, 1000, 1.6), "engine_3300": (engine, "supra", 14.0, 3330, 3300, 1.2),
+    "engine_5000": (engine, "supra", 20.3, 4150, 5000, 1.2), "engine_7200": (engine, "supra", 23.75, 7000, 7200, 0.8),
     "squeal": (squeal,), "wheels": (wheels,),
 }
 ONCE = {

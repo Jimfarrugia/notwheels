@@ -6,7 +6,7 @@ extends Node3D
 const GEARS := [9.0, 14.0, 19.0, 25.0]   # the speed each gear reaches at full revs
 const IDLE := 1000.0
 const FULL := 7500.0
-const LOOPS := [1000.0, 2500.0, 4500.0, 7500.0]   # recorded engine speeds, faded into each other
+const LOOPS := [1000.0, 3300.0, 5000.0, 7200.0]   # recorded engine speeds, faded into each other
 const KNOCK := 2.5         # smallest sudden change of speed in the air that counts as hitting something
 
 static var _knocks: AudioStreamRandomizer
@@ -94,10 +94,10 @@ func follow(car: RaceCar, velocity: Vector3) -> void:
 
 	var mix := loops_for(revs)
 	for i in LOOPS.size():
-		_play(_engine[i], mix[i] * lerpf(0.14, 0.32, throttle), revs / LOOPS[i] * _voice)
+		_play(_engine[i], mix[i] * lerpf(0.14, 0.32, throttle) * lerpf(0.7, 1, revs / FULL), revs / LOOPS[i] * _voice)
 	var rolling := 0.0 if flying else speed / RaceCar.TOP_SPEED
 	_play(_wheels, rolling * 0.25, 0.6 + 0.8 * rolling)
-	_play(_squeal, squeal * 0.4, (0.88 + 0.12 * squeal + 0.3 * car.tip) * _voice)
+	_play(_squeal, squeal * 0.4, (0.92 + 0.08 * squeal + 0.15 * car.tip) * _voice)
 
 
 func _play(p: AudioStreamPlayer3D, volume: float, pitch: float) -> void:
