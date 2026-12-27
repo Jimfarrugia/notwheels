@@ -47,7 +47,7 @@ func _init() -> void:
 	add_child(model)
 	# Something for a flying car to bounce off. Cars on the track pass underneath
 	var trunk := CapsuleShape3D.new()
-	trunk.radius = 0.5
+	trunk.radius = 0.6
 	trunk.height = 2.6
 	var shape := CollisionShape3D.new()
 	shape.shape = trunk
@@ -56,6 +56,12 @@ func _init() -> void:
 	body.sync_to_physics = false
 	body.collision_layer = Racer.ROOM
 	body.add_child(shape)
+	var skull := SphereShape3D.new()
+	skull.radius = 0.6
+	var head := CollisionShape3D.new()
+	head.shape = skull
+	head.position = Vector3(1.2, 2.5, 0)
+	body.add_child(head)
 	add_child(body)
 	_voice.bus = "Cars"
 	_voice.unit_size = 12
@@ -76,6 +82,7 @@ func _init() -> void:
 			if skin.resource_name == "whiskers":
 				skin.albedo_color = Color(0.95, 0.93, 0.9)
 			elif skin.resource_name == "hair":
+				skin.albedo_color = Color(0.85, 0.85, 0.85)   # or the sun washes it out
 				_grow_fur(skin)
 
 
@@ -144,7 +151,7 @@ static func think_ahead(track: Track, laps: int) -> Array:
 	var plan := []
 	for lap in laps:
 		if randf() < 1.0 / 3:
-			plan.append([place_on(track) + lap * track.length - randf_range(56, 78), randi() % 4])
+			plan.append([place_on(track) + lap * track.length - randf_range(50, 78), randi() % 4])
 	return plan
 
 

@@ -57,6 +57,7 @@ At 02:18:31 on 28 December 2026, about three minutes into a high-quality light b
 | Furniture, textures, sky | [Poly Haven](https://polyhaven.com), CC0 |
 | Explosions and crashes | [USC Optical Sound Effects Library](https://archive.org/details/Red_Library_Explosions), CC0: old film studio recordings |
 | Engine and tyre squeal | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, and [tyres](https://freesound.org/s/71739/) by audible-edge. Wheels and beeps are made by `tools/build_sounds.py` |
+| Cat | "Ginger Cat (rigged with IK)" by Paweł Wałasiewicz, from [Blendkit](https://www.blendkit.com), royalty-free. **Not in the repository:** the licence doesn't allow sharing the model |
 | Toy car | [Khronos ToyCar](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ToyCar), CC0, by Guido Odendahl and Eric Chadwick. The blue car is a recoloured copy |
 
 Code: <https://github.com/Jimfarrugia/notwheels>, public, so keep private details out of it.
@@ -78,6 +79,9 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/style.gd` | The look of everything written on the screen: font, colours, text, prompts with the drawn space bar, and the dark fades. **Build menus from it** |
 | `scripts/hud.gd` | What is written on the screen: prompts, countdown, the race corner with the track map, and the results |
 | `scripts/racer.gd` | One car in the room. Shows what the rules decide, and hands the car to the physics engine (Jolt) when it leaves the track |
+| `scripts/cat.gd` | The cat: when it crosses, where every paw is, whether one is in a car's way, and how its body follows. All its numbers are at the top |
+| `effects/fur.gdshader` | One layer of its fur |
+| `blender/cat.py` | Turns the downloaded cat into `assets/models/cat/cat.glb`. See "The cat" below |
 | `scripts/explosion.gd`, `effects/puff.gdshader` | The explosion. One shader draws both fire and smoke |
 | `scripts/car_sound.gd` | What one car sounds like: engine with gears, wheels, tyre squeal, and knocks in a crash. Worked out from its `RaceCar`, so it needs nothing extra from the other PC |
 | `scripts/music.gd` | Plays the players' own songs from a folder on each PC. See "Sound and music" below |
@@ -85,6 +89,8 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/autopilot.gd` | A robot driver: the rival in Single Player, the cars behind the main menu, and the driver in tests and speed measurements |
 | `tools/test_driving.gd` | Headless test of the speed, corner, loop and race rules, in every lane of every track |
 | `tools/test_tracks.gd` | Headless test of the built room: lanes of equal length, and nothing in a car's way |
+| `tools/test_cat.gd` | Headless test of the cat's paws on every track, and of races with it in the way |
+| `tools/cat_shots.gd` | Saves stills of the cat sitting, crossing and sitting down again |
 | `tools/track_shots.gd` | Saves stills of any of the tracks, with a car in every lane |
 | `tools/test_two_pcs.py`, `tools/two_pcs_player.gd` | Races two headless copies against each other over private test networks: clean, bad Wi-Fi, cut off, quitting and coming back |
 | `tools/build_app.sh`, `export_presets.cfg` | Builds the Linux app, and says what stays out of it. `tools/godot_license.gd` writes the licences that must go with Godot |
@@ -124,6 +130,12 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 - Match a new song's loudness to the rest: they're all at -16 LUFS. For example `ffmpeg -i in.flac -map 0:a -af volume=-4dB -c:a libvorbis -q:a 6 out.ogg`, with the volume set from what `ffmpeg -i in.flac -af ebur128 -f null -` measures.
 - **Never put songs in this repository.** It's public, and Jim's songs are copyrighted.
 
+### The cat
+
+- Where it is depends only on the race clock and on `crossings`, the moments it set off. The host decides those and sends them, so every PC shows the same cat, and so does the replay. Where it looks is up to each PC.
+- **Its model isn't in git.** After a fresh clone, run `tools/fetch_assets.py`, then `blender/cat.py`, then import. Without the model the game still works, with no cat.
+- Paws are placed first and the body follows them, so they never slide or stand on a rail.
+
 ### Four tracks in one room
 
 `living_room.scn` holds a track for each number of players from one to four, each with its own pillars and books (`Track1`, `BookStacks1`, `Supports1` and so on). Only one shows at a time. `LivingRoomLayout.use_track()` swaps the plastic, the collision shapes and the baked light, which takes about an eighth of a second. A track without its own bake borrows the dual track's light, and its plastic is lit by probes.
@@ -152,6 +164,15 @@ For a second checkout on the same PC, copying `.godot` and `environments/living_
 
 # Test the driving rules. No GPU, about a second
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_driving.gd
+
+# Test the cat. No GPU, about 30 seconds
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_cat.gd
+
+# Make the cat's model again from the downloaded one. No GPU. Then import
+~/.local/opt/blender-5.2.2-linux-x64/blender -b --disable-autoexec --factory-startup .cat/ginger_cat_4k.blend -P blender/cat.py
+
+# Stills of the cat on the track with 1 to 4 lanes, on a hidden display (about 25 seconds)
+tools/offscreen.sh -s tools/cat_shots.gd -- 2 /absolute/existing/folder
 
 # Check every track's shape and clearances in the room as last built. No GPU, about 2 seconds
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_tracks.gd
@@ -198,7 +219,7 @@ APP=build/NotWheels/NotWheels tools/test_two_pcs.py
 # Bake bounced light for the track with 1 to 4 lanes. Rebuilds the room before and after. ASK JIM FIRST
 tools/bake.sh 4
 
-# Download the art again, with checksums (the toy car has none)
+# Download the art and the cat again, with checksums (the toy car has none)
 python3 tools/fetch_assets.py
 ```
 

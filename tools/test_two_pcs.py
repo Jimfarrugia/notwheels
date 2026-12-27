@@ -105,6 +105,8 @@ def agree(a, b, races=1):
         assert x["me"] == 0 and y["me"] == 1, "both think they're the same car"
         assert x["times"] == y["times"], f"different times: {x['times']} and {y['times']}"
         assert x["won"] != y["won"], "both or neither won"
+        assert x["cat"] == y["cat"], f"the cat crossed at different times: {x['cat']} and {y['cat']}"
+        assert x["cat"] or races > 1, "the cat never crossed"   # rematches skip the part of the lap that sets it off
         gap = max(abs(list(z["seen"].values())[-1][4]) for z in (x, y))
         assert gap < 0.2, f"the race clocks ended {gap:.1f} s apart"
         assert x["models"] == y["models"] == [0, 1], f"wrong cars: {x['models']} {y['models']}"

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Download the CC0 art into assets/. Safe to re-run: files with the right checksum are skipped."""
-import hashlib, json, sys, urllib.request
+"""Download the CC0 art into assets/, and the cat into .cat/. Safe to re-run: files with the right checksum are skipped."""
+import hashlib, json, sys, urllib.request, uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "assets"
@@ -57,4 +57,16 @@ car = ROOT / "models" / "toy_car" / "ToyCar.glb"
 if not car.exists():
     car.parent.mkdir(parents=True, exist_ok=True)
     car.write_bytes(fetch(TOY_CAR))
+# "Ginger Cat (rigged with IK)" by Paweł Wałasiewicz, https://www.blendkit.com. Royalty-free: fine in a game, but the model
+# mustn't be shared, so neither it nor what blender/cat.py makes of it is in git
+CAT_ID, CAT_SHA256 = "6d772d59-15f2-4a57-a593-e664765448f1", "9acc833a4b1b46683e24dbe0755e3f26a708b038fc7484637bb2d43d1e895ec1"
+cat = ROOT.parent / ".cat" / "ginger_cat_4k.blend"
+if not cat.exists() or hashlib.sha256(cat.read_bytes()).hexdigest() != CAT_SHA256:
+    found = json.loads(fetch(f"https://www.blenderkit.com/api/v1/search/?query=asset_base_id:{CAT_ID}"))["results"][0]
+    link = next(f["downloadUrl"] for f in found["files"] if f["fileType"] == "resolution_4K")
+    data = fetch(json.loads(fetch(f"{link}?scene_uuid={uuid.uuid4()}"))["filePath"])
+    if hashlib.sha256(data).hexdigest() != CAT_SHA256:
+        sys.exit("checksum mismatch: the cat")
+    cat.parent.mkdir(exist_ok=True)
+    cat.write_bytes(data)
 print("done")

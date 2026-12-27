@@ -181,6 +181,8 @@ func _rejoin() -> void:
 		race.clock = held.clock
 		race.pause()   # count back in together
 		race.crossings[me] = Array(held.saved.slice(2))
+		if cat:
+			cat.crossings = Array(held.cat)   # it carried on without us
 		racer.rules.dist = held.saved[1]
 		racer.rules.return_to_track()
 		racer.appear()
@@ -498,6 +500,8 @@ func _watch_crash(delta: float) -> void:
 		for turn: float in [0, 35, -35, 70, -70, 105, -105, 140, -140, 180]:
 			var spot := car + away.rotated(Vector3.UP, deg_to_rad(turn)) * 4.2 + Vector3.UP * rise
 			# Best is a clear view of the car and of the floor below, where it's about to land. Stay put if the car is clear.
+			if _by_the_cat(spot, 4.0):
+				continue
 			var score := (2 if _sees(spot, car) else 0) + (1 if _sees(spot, car * Vector3(1, 0, 1)) else 0)
 			if score == 2 and turn == 0:
 				score = 3
@@ -508,7 +512,7 @@ func _watch_crash(delta: float) -> void:
 				break
 		if best == 3:
 			break
-	unseen = 0.0 if _sees(cam.position, car) else unseen + delta
+	unseen = 0.0 if _sees(cam.position, car) and not _by_the_cat(cam.position, 3.0) else unseen + delta
 	if unseen > 0.04:   # gliding would take too long, so cut
 		unseen = 0
 		cam.position = eye
@@ -519,6 +523,11 @@ func _watch_crash(delta: float) -> void:
 	cam.basis = cam.basis.orthonormalized().slerp(Basis.looking_at(look - cam.position), 1.0 - exp(-14.0 * delta))
 	cam.fov = 62
 	_focus_on(cam.position.distance_to(look), 0.055)
+
+
+## Too near the cat for a camera: it would fill the picture, or walk into it.
+func _by_the_cat(spot: Vector3, distance: float) -> bool:
+	return cat != null and spot.distance_to(cat.position + Vector3.UP * 1.4) < distance
 
 
 func _sees(eye: Vector3, car: Vector3) -> bool:

@@ -2,7 +2,7 @@ extends SceneTree
 ## One player for tools/test_two_pcs.py: works the real menus by key press, races, and prints what it saw.
 
 var game: Node
-var opts := {"role": "host", "laps": 1, "care": 0.9, "races": 1, "crash": 0, "pause": 0, "quit": 0, "skip": 0}
+var opts := {"role": "host", "laps": 1, "care": 0.9, "races": 1, "crash": 0, "pause": 0, "quit": 0, "skip": 0, "cat": 20}
 var seen := {}          # for each half second of the race: where I was, where I saw the other car, and how far apart our clocks were
 var blasts := 0
 var worst_hop := 0.0    # furthest the other car strayed in one tick from where its speed should take it
@@ -47,12 +47,13 @@ func _play() -> void:
 	game.driver = func() -> bool:
 		var car: RaceCar = game.racer.rules
 		crashed[0] = crashed[0] or car.state != RaceCar.State.DRIVING
-		return (opts.crash and not crashed[0] and car.dist > 35) or pilot.gas(car)
+		return (opts.crash and not crashed[0] and car.dist > 35) or (pilot.gas(car) and not game._cat_ahead(car))
 	for i: int in opts.races:
 		if game.race.stage != Race.Stage.RACING and game.race.stage != Race.Stage.COUNTDOWN:
 			await _until(func() -> bool: return game.race.stage == Race.Stage.READY or game.race.clock > 1.6)
 			await _press(KEY_SPACE)
 		await _until(func() -> bool: return game.race.stage == Race.Stage.RACING)
+		game.cat_plan = [[opts.cat, 0]] if opts.cat else []   # early, so there's a crossing to forget for whoever quits later
 		if opts.skip:                            # most of the lap
 			game.racer.rules.dist += opts.skip
 		if opts.pause and i == 0:
@@ -68,7 +69,8 @@ func _play() -> void:
 		await _until(func() -> bool: return game.race.stage == Race.Stage.FINISHED)
 		var race: Race = game.race
 		_tell("RESULT " + JSON.stringify({"me": game.me, "won": race.winner == game.me, "models": race.cars.map(func(c: RaceCar) -> int: return c.model),
-			"times": race.crossings, "blasts": blasts, "hop": worst_hop, "seen": seen}))
+			"times": race.crossings, "blasts": blasts, "hop": worst_hop, "seen": seen,
+			"cat": game.cat.crossings if game.cat else []}))
 		var total := 0.0
 		for ms in frames:
 			total += ms

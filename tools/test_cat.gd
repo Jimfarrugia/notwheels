@@ -86,6 +86,7 @@ func _race() -> void:
 	seed(2)
 	game.menu.laps = 1
 	var full := 0
+	var hidden := 0.0
 	for try in 12:
 		game.menu.robot = false
 		game._line_up()
@@ -101,9 +102,15 @@ func _race() -> void:
 			await physics_frame
 			if game.racer.rules.state != RaceCar.State.DRIVING:
 				full += 1
+				var blind := 0.0
+				while game.racer.rules.state == RaceCar.State.FLYING:
+					await physics_frame
+					blind = 0.0 if game._sees(game.cam.position, game.racer.position) and not game._by_the_cat(game.cam.position, 2.0) else blind + TICK
+					hidden = maxf(hidden, blind)
 				break
 			if game.racer.rules.dist > game.cat_place + 3:   # past it. The hairpin comes next
 				break
+	_check(hidden < 0.2, "the crash camera sees the car nearly all the time (hidden %.2f s at most)" % hidden)
 	_check(full >= 3 and full < 12, "holding space past the cat ends badly some of the time (%d of 12)" % full)
 
 	game.menu.robot = true

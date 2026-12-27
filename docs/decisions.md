@@ -33,6 +33,8 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | Godot's export templates (1.35 GB) may be downloaded | Needed to make the apps |
 | Public repository on GitHub | Jim's request |
 | A cat replaces the rubber duck | Jim's request. Details in the backlog |
+| The cat is a realistic ginger cat, a free model from Blendkit that Claude animates | Jim's choice from three. The others were a paid one with ready-made movements, and a grey tabby |
+| The cat crosses about once a race, in every kind of race, and meows and stands up first | Jim's choice |
 | Build the game in a new session, working from these docs | Jim's request |
 | A main menu when the game launches: Single Player, Multiplayer, Collection and Settings, with a fancy "Not Wheels" logo over a moving wide view of a track | Jim's request, instead of the two PCs pairing up by themselves |
 | Single Player: choose the robot or a solo race, then the map, laps and car | Jim's request |
@@ -185,10 +187,25 @@ Made by Claude on 28 December 2026. Jim has approved all three shapes from rende
 | All the tracks live in one room file, each with its own light file | Swapping takes an eighth of a second. Separate room files would repeat all the furniture |
 | Every mesh in the room has a steady name | The bake finds meshes by name. Automatic names shifted whenever anything was added, which would have broken the light |
 
+## Choices made while building the cat
+
+Made by Claude on 28 December 2026. Jim hasn't seen it in a race yet.
+
+| Choice | Why |
+|---|---|
+| Its movement is worked out in code from the race clock, not from recorded animations | Every PC and the replay show the same cat from one number, and each paw lands exactly between the rails |
+| It walks half an oval each time, so it always ends up sitting on the other side, facing the track | It never has to walk backwards or jump back to its place |
+| It sets off when a car is about four seconds away | Its paws are then on the track as the car arrives. A car that never lifts is hit a little under half the time |
+| Only paws are in the way. Cars fit under its belly | Threading between its legs is half the fun |
+| A car moving at walking pace stops at a paw instead of flying off | Nobody should explode at a crawl |
+| It sits beside the long straight before the hairpin by the window | Cars see it from far off, and it has room on both sides on every track |
+| Its fur is thin layers drawn over the skin | Real hair would be far too heavy for these cards |
+| The model isn't in the repository | Its licence allows it in a game, but not passing the model on |
+
 ## Proposed, not agreed or built
 
 Starting points for the build. None of this has been discussed with Jim.
 
-- **Oil and the cat over the network:** one PC has to decide these, because every player sees the result. The host is the natural choice.
+- **Oil over the network:** one PC has to decide this, because every player sees the result. The host is the natural choice, as it is for the cat.
 - **Typing an address** as a fallback, if the PCs ever fail to find each other.
 - **Race length:** a clean lap takes about 11 seconds, so 3 laps are over in 35 to 40. If that feels short, consider a longer or slower track.

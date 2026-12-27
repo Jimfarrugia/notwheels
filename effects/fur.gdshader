@@ -31,6 +31,6 @@ void fragment() {
 	if (grown < 0.06 || out_ > tall || distance(fract(at), root) > thick) {
 		discard;
 	}
-	ALBEDO = texture(coat, UV).rgb * mix(0.72, 1.12, out_);
+	ALBEDO = texture(coat, UV).rgb * mix(0.6, 0.92, out_);
 	ROUGHNESS = 1.0;
 }
