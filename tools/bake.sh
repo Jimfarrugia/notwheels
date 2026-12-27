@@ -2,7 +2,7 @@
 # Bake the bounced light for one track in the living room, on a hidden display. Usage: tools/bake.sh 1|2|4  (its lanes)
 # Ask Jim first: on the RX 580 this is up to a minute of full load, and a longer bake took it down. See docs/project.md.
 # To bake on the processor instead, install vulkan-swrast and put this in front (slow, not tried yet):
-#   VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json
+#   LIMIT=3600 VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json
 set -euo pipefail
 lanes=${1:-}
 [[ $lanes =~ ^[124]$ ]] || { echo "Usage: tools/bake.sh 1|2|4" >&2; exit 2; }
@@ -26,7 +26,7 @@ trap finish EXIT
 build -- "--bake=$lanes"   # a room with only this track showing
 printf '#!/usr/bin/env bash\nexec %q --display-driver wayland --path %q -e > %q 2>&1\n' "$godot" "$project" "$work/log" > "$work/run"
 chmod +x "$work/run"
-dbus-run-session -- kwin_wayland --virtual --no-lockscreen --width 1600 --height 900 \
+timeout "${LIMIT:-120}" dbus-run-session -- kwin_wayland --virtual --no-lockscreen --width 1600 --height 900 \
 	--socket "nw-bake-$$" --exit-with-session "$work/run" > /dev/null 2>&1 || true
 grep -E 'BAKE|ERROR|SCRIPT' "$work/log" || true
 grep -q 'BAKE done.*save OK' "$work/log"

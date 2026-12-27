@@ -74,7 +74,7 @@ func _clear_of_the_room(room: Node3D, track: Track, lanes: int) -> void:
 	var beside := {}
 	for i in int(track.length / EVERY):
 		var at := track.pose(i * EVERY)
-		# Room for cars, between the outer rails and from just above the plastic (see the note on the dual track's pillars in the build script)
+		# Room for cars, between the outer rails and from just above the plastic: one book under the dual track's climb reaches a few hundredths into it
 		box.size = Vector3(2 * (Track.half_width(lanes) - Track.RAIL), HEADROOM - 0.05, EVERY)
 		query.transform = at * Transform3D(Basis.IDENTITY, Vector3(0, (HEADROOM + 0.05) / 2, 0))
 		for hit in space.intersect_shape(query):

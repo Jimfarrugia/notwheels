@@ -4,7 +4,6 @@ extends SceneTree
 ## tools/bake.sh runs it with "-- --bake=4" (or 1 or 2) to show only the track whose light it's about to bake.
 
 const OUT := "res://environments/living_room.scn"
-const SHELF_FIXES := false   # both bookshelf fixes in the backlog. Turn on together with a fresh bake of every track
 var room := Node3D.new()
 var showing := 2             # which track is visible. Hidden ones are left out of a bake
 var mats := {}
@@ -163,10 +162,9 @@ func _furniture() -> void:
 	_put("sofa_03", Vector3(3, 0, 20), 180)
 	_put("modern_coffee_table_01", Vector3(4, 0, 3.1), 90)
 	_put("wooden_bookshelf_worn", Vector3(26.6, 0.03, -15), -90)
-	if SHELF_FIXES:   # finer light samples, so none of them land under the floor
-		var shelf: MeshInstance3D = room.get_node("wooden_bookshelf_worn").get_child(0)
-		shelf.mesh = shelf.mesh.duplicate()
-		shelf.mesh.lightmap_unwrap(Transform3D.IDENTITY, 0.06)
+	var shelf: MeshInstance3D = room.get_node("wooden_bookshelf_worn").get_child(0)
+	shelf.mesh = shelf.mesh.duplicate()
+	shelf.mesh.lightmap_unwrap(Transform3D.IDENTITY, 0.06)   # finer light samples, so none of them land under the floor
 	_put("mid_century_lounge_chair", Vector3(24.6, 0, 5), -70)
 	_put("side_table_01", Vector3(-15.5, 0, 21.5), 180)
 	_put("Ottoman_01", Vector3(24, 0, 19.5), 12)
@@ -190,7 +188,7 @@ func _furniture() -> void:
 	_put("ceramic_vase_02", Vector3(26.6, 20.6, -18), 0, 0.9, false)
 	# Shelves of encyclopedias
 	for row in [[4.2, -20.8, 11], [8.0, -18.0, 0], [11.6, -20.6, 0], [15.2, -17.2, 6]]:
-		_put("book_encyclopedia_set_01", Vector3(26.4, row[0], row[1]), -90, 1.0, SHELF_FIXES)
+		_put("book_encyclopedia_set_01", Vector3(26.4, row[0], row[1]), -90)
 
 
 ## Piles of encyclopedias holding up the climb, placed where the height fits a whole number of books.
@@ -262,10 +260,8 @@ func _supports(lanes: int) -> void:
 		for side: float in ([-0.57, 0.57] if lanes == 4 else [0.0]):   # a wide track stands on pairs
 			var p := track.pose(track.length * i / n, side)
 			var g := LivingRoomLayout.ground(p.origin.x, p.origin.z)
-			var h := p.origin.y - g - 0.10
 			var top := 0.26 if lanes == 1 else 0.36
-			if lanes != 2:   # shortcut: the approved dual track keeps pillars that poke up to 0.04 through a sloping lane
-				h -= top * (absf(p.basis.x.y) + absf(p.basis.z.y))
+			var h := p.origin.y - g - 0.10 - top * (absf(p.basis.x.y) + absf(p.basis.z.y))   # keep its rim under a sloping track
 			if h < 0.5 or p.basis.y.y < 0.85 or _blocked(track, p.origin, lanes):
 				continue
 			_mesh(_pillar(h, top), Transform3D(Basis.IDENTITY, Vector3(p.origin.x, g, p.origin.z)), holder, "Pillar", false, mats.clip)
