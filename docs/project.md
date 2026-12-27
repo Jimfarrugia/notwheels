@@ -27,10 +27,10 @@ Jim wants something he and his dad can enjoy together. His dad is a PC gamer but
 | | |
 |---|---|
 | Jim's PC | Arch Linux (KDE, Wayland), Ryzen 7 5700X, 32 GB RAM, Radeon RX 580 4 GB. Two 1080p monitors, one at 60 Hz and one at 100 Hz |
-| Jim's laptop | ThinkPad X1 Carbon 5th Gen: built-in Intel HD 620 graphics (HD 520 on some models), 1080p or 1440p screen. For sitting next to Dad while they play. Must run the Low setting. Not tested yet |
-| Dad's PC | "Radeon 290", exact model not confirmed. If it is an R9 290, AMD's last driver is 22.6.1 (June 2022). Operating system not known |
+| Jim's laptop | ThinkPad X1 Carbon 5th Gen: built-in Intel HD 620 graphics (HD 520 on some models), 1080p screen. Operating system not known. For sitting next to Dad while they play. Must run the Low setting. Not tested yet |
+| Dad's PC | Arch Linux (KDE, Wayland), Ryzen 5 2600, 16 GB RAM, Radeon R9 380 4 GB by Gigabyte, 1080p monitor. Current Mesa driver with Vulkan 1.4. Confirmed on his PC on 28 December 2026 |
 | Controls | Space only while racing. Menus must be simple too: big buttons, nothing to type if possible |
-| Performance | Three graphics levels. High is the approved look test: 60 FPS at 1080p on the RX 580. Low must run on the laptop |
+| Performance | Three graphics levels. High is the approved look test: 60 FPS at 1080p on the RX 580. Low must hold a steady 30 FPS on the laptop |
 | Network | Two PCs on one home network, one of them possibly a laptop on Wi-Fi. No internet play needed |
 | Delivery | A downloaded app for each PC. Not a web page |
 | Branding | Original cars and track only. No Hot Wheels names or logos |
@@ -57,7 +57,7 @@ At 02:18:31 on 28 December 2026, about three minutes into a high-quality light b
 
 Code: <https://github.com/Jimfarrugia/notwheels>, public, so keep private details out of it.
 
-Not installed: Godot's export templates (needed to make the apps), and a software Vulkan driver (one way to bake without the GPU).
+Not installed: Godot's export templates (needed to make the apps, and Jim has approved the download), and a software Vulkan driver (one way to bake without the GPU).
 
 ## How it fits together
 

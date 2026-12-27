@@ -4,11 +4,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Questions for Jim
 
-- [ ] What does Dad's PC run (Windows 10, Windows 11, something else), and is the card an R9 290?
-- [ ] OK to download Godot's export templates? `Godot_v4.8-stable_export_templates.tpz`, 1.35 GB, from [Godot's official release](https://github.com/godotengine/godot/releases/tag/4.8-stable). Needed before we can make an app for Dad. Asked before but never answered.
-- [ ] How many laps should a race be?
-- [ ] What does the ThinkPad run (Windows or Linux), and is its screen 1080p or 1440p?
-- [ ] On Low, is a steady 30 FPS acceptable if the laptop can't hold 60?
+- [ ] What operating system does the ThinkPad run? Needed before making its app.
 
 ## Start here: one car you can drive
 
@@ -31,13 +27,13 @@ It's done when:
 - [ ] **Explode and return:** a violent explosion when the car lands on the floor (fire, sparks, smoke, flying parts, scorch mark, camera shake), then back on the track about 3 seconds later from a standstill. Decide what happens if it lands on furniture instead.
 - [ ] **Dual-lane mode**, with the barrier. The track model exists.
 - [ ] **Single-lane mode**, with ramming. The track model exists but is hidden, and has never been looked at. It also isn't in the light bake (only the dual track is), so its shading won't match. The two tracks occupy the same space, so they need separate bakes or another way to light them.
-- [ ] **Race flow:** start line, countdown, laps, winner, rematch.
-- [ ] **Two PCs:** host and join on the home network without typing an address. Either PC can host. Test on the real PCs, including the laptop on Wi-Fi, and Windows Firewall if Dad is on Windows.
+- [ ] **Race flow:** start line, countdown, 3 laps, winner, rematch. Keep the number of laps in one place, because it becomes a choice later.
+- [ ] **Two PCs:** host and join on the home network without typing an address. Either PC can host. Test on the real PCs, including the laptop on Wi-Fi.
 - [ ] **Menus and display:** big, simple buttons for mode, host and join. Lap, position and speed during the race.
 - [ ] **Graphics settings:** Low, Medium and High, changed in the game and remembered on each PC. See the next section.
 - [ ] **Sound:** motor, rolling wheels, squeal, crash, explosion. (Not discussed with Jim yet.)
-- [ ] **Apps for both PCs:** Linux for Jim, and whatever Dad runs. Leave `addons/bake_cli` out.
-- [ ] **Test on Dad's PC early.** Nothing has run on a Radeon 290 yet. If it struggles, lower the render resolution first, then reflections and light haze.
+- [ ] **Apps for each PC:** one Linux app for Jim's and Dad's desktops, plus whatever the ThinkPad runs. Jim has approved downloading Godot's export templates: `Godot_v4.8-stable_export_templates.tpz`, 1.35 GB, from [Godot's official release](https://github.com/godotengine/godot/releases/tag/4.8-stable). Check it against the release's `SHA512-SUMS.txt`. Leave `addons/bake_cli` out.
+- [ ] **Test on Dad's PC early.** Nothing has run on his R9 380 yet. It's also Linux with an AMD card, so `tools/offscreen.sh` and `tools/gpu_load.py` should work there. Ask before running anything on his PC. If it struggles, lower the render resolution first, then reflections and light haze.
 
 ## 2. Graphics settings: Low, Medium and High
 
@@ -45,8 +41,8 @@ Jim's request: choose between three levels in the game. **High** looks and runs 
 
 - [ ] **Try the current scene on the laptop early.** It can't be judged from Jim's desktop, which has no built-in Intel graphics. The result decides how far Low has to go.
 - [ ] **High:** the settings in the look test today. Don't lower them to suit the laptop.
-- [ ] **Low:** the laptop's Intel graphics are, on paper, very roughly 15 times slower than the RX 580, so switching off a few effects won't be enough. Likely needs Godot's simpler Compatibility renderer, a lower render resolution, cheaper or baked sun shadows, simpler models and smaller textures. Keep the baked bounce light: it is cheap and does most of the work for realism.
-- [ ] **Medium:** somewhere between, and a likely home for Dad's Radeon 290.
+- [ ] **Low:** a steady 30 FPS on the laptop's 1080p screen is good enough. The laptop's Intel graphics are, on paper, very roughly 15 times slower than the RX 580, so switching off a few effects won't be enough. Likely needs Godot's simpler Compatibility renderer, a lower render resolution, cheaper or baked sun shadows, simpler models and smaller textures. Keep the baked bounce light: it is cheap and does most of the work for realism.
+- [ ] **Medium:** somewhere between. Aim it at a steady 60 FPS on Dad's R9 380. That card has a little over half the RX 580's computing power, so High should land near 60 FPS there with nothing to spare. That's an estimate, so measure it.
 - [ ] **Pick a sensible level on first run**, so Dad never has to open the settings.
 - [ ] The level only changes looks. Physics, the cat and race results stay the same, because players may use different levels in one race.
 
@@ -80,6 +76,7 @@ To settle with Jim: how often it crosses, and whether players get a warning, suc
 - [ ] **Custom toy race cars** in Blender, with separate wheels that turn. The current car is one solid piece. Give each player a distinct car.
 - [ ] **Garage workshop:** track over workbenches, toolboxes and paint cans, with moody overhead lamps and a concrete floor.
 - [ ] **Backyard:** track over a patio, garden beds and a paddling pool in late sun. Grass and plants are the hardest on older cards.
+- [ ] **Choose the number of laps** at the start of a game. The default stays 3.
 - [ ] **Environment choice** in the menu, once there is more than one.
 - [ ] **Jumps** in a track.
 - [ ] **Tidy up:** remove the look test once the game replaces it, and delete downloaded art nobody uses. Unused so far: `desk_lamp_arm_01`, `hanging_picture_frame_01`, `standing_picture_frame_01`, `plank_flooring_02`, `quatrefoil_jacquard_fabric`, `oak_veneer_01`, `lythwood_room`.
