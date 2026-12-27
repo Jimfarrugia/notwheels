@@ -134,7 +134,7 @@ Made by Claude on 28 December 2026. Jim has since raced on both PCs at once, wal
 
 ## Choices made while building the one-lane and four-lane tracks
 
-Made by Claude on 28 December 2026. Jim hasn't seen them yet.
+Made by Claude on 28 December 2026. Jim has approved both shapes from renders. He also chose to bake on the graphics card rather than the processor, and to have the dual track's pillars lowered where they poked through the plastic.
 
 | Choice | Why |
 |---|---|
@@ -144,7 +144,6 @@ Made by Claude on 28 December 2026. Jim hasn't seen them yet.
 | The lean into bends eases in over twice the distance on four lanes | Otherwise the outer lanes meet a ramp |
 | Pairs of pillars under four lanes, and slimmer ones under one | One in the middle would hold up too little of the width, and a wide one would stick out from under a single lane |
 | All three tracks live in one room file, each with its own light file | Swapping takes an eighth of a second. Three room files would repeat all the furniture |
-| Until they're baked, the new tracks borrow the dual track's light | The room looks right, and only the track's own shading is off |
 | Every mesh in the room has a steady name | The bake finds meshes by name. Automatic names shifted whenever anything was added, which would have broken the light |
 
 ## Proposed, not agreed or built

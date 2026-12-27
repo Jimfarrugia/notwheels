@@ -18,10 +18,7 @@ Whenever Dad is around, he and Jim should race each other. Jim has done it alone
 
 - [ ] **Sound:** motor, rolling wheels, squeal, crash, explosion. The details haven't been discussed with Jim. Ask before downloading any. A squeal as the car nears its limit would warn Dad before it tips.
 - [ ] **Laptop, then graphics settings:** Low, Medium and High, changed in the game under Settings and remembered on each PC (`user://settings.cfg` already remembers full screen). See the next section. The laptop is also the first test over Wi-Fi: both desktops use cables.
-- [ ] **New tracks: single lane for solo races, and four lanes for three or four players.** Both are built, with supports and collision, and pass the shape and driving checks. The dual track is unchanged. Left to do:
-  - [ ] **Jim to judge the shapes** from the renders. Colours change from one piece of track to the next until the bakes are done.
-  - [ ] **Bake the light for each track.** See "Bake plan" in section 4. Needs Jim's yes.
-  - [ ] **Use them in the game** (`game.gd`): pick the track from the number of players, call `LivingRoomLayout.use_track()`, and make the cars, robot, race screen and start line from `LivingRoomLayout.track(lanes)`. The start line's width is `lanes * 0.57 + 0.16`. Solo races can use the single lane straight away.
+- [ ] **Use the new tracks in the game** (`game.gd`): single lane for solo races, and four lanes for three or four players. Both are built and baked. Pick the track from the number of players, call `LivingRoomLayout.use_track()`, and make the cars, robot, race screen and start line from `LivingRoomLayout.track(lanes)`. The start line's width is `lanes * 0.57 + 0.16`. Solo races can use the single lane straight away.
 - [ ] **Apps for each PC:** one Linux app should cover both desktops and the ThinkPad, since all three run Arch Linux. Jim has approved downloading Godot's export templates: `Godot_v4.8-stable_export_templates.tpz`, 1.35 GB, from [Godot's official release](https://github.com/godotengine/godot/releases/tag/4.8-stable). Check it against the release's `SHA512-SUMS.txt`. Leave `addons/bake_cli` out.
 - [ ] **Tune the driving, later:** letting go may slow the car slightly too much (Jim). It's `FRICTION` and `DRAG` at the top of `scripts/race_car.gd`. Run `tools/test_driving.gd` after any change.
 
@@ -54,34 +51,10 @@ To settle with Jim: how often it crosses, and whether players get a warning, suc
 ## 4. Known problems in the living room
 
 - [ ] **Find out why the RX 580 dropped out.** Unknown. It had been under full load for about three minutes. No graphics errors in later short tests. Overheating of the main chip looks less likely if the fan was already at the 95% Jim sets in CoreCtrl, but power supply, driver and card age are all possible. If it happens in other games, suspect the hardware.
-- [ ] **Rebake the bounce light.** The sun moved after the last bake, so bounced light is slightly wrong. The bake plan below covers it. It includes two bookshelf fixes, which are ready but can't be judged without a bake (`SHELF_FIXES` in `tools/build_living_room.gd`):
-  - [ ] **Bright strip along the bottom of the bookshelf.** Coarse light samples land under the floor, so it gets finer ones.
-  - [ ] **One shelf of books is too dark.** The shelf books join the bake.
-- [ ] **Pillar tops poke through the dual track** in four places, by 4 mm at most, where it slopes (54, 60, 91 and 97 along the lap). The new tracks don't have this. To fix it, remove the `lanes != 2` exception in `_supports`. No bake needed.
-
-### Bake plan
-
-Three bakes, one per track. **Each needs Jim's yes first.**
-
-1. Set `SHELF_FIXES` to `true` in `tools/build_living_room.gd`. From then on all three tracks need the new bake.
-2. Run `tools/bake.sh 1`, `tools/bake.sh 2` and `tools/bake.sh 4`, letting the card cool in between.
-3. Look at stills of each track, then commit the `.lmbake` and `.exr` files (about 33 MB per track).
-
-| Track | Light samples | On the RX 580, medium quality |
-|---|---|---|
-| Dual today, for comparison | 2.8 million | 27–37 s measured |
-| Single | 3.3 million | about 32–43 s |
-| Dual | 3.6 million | about 35–48 s |
-| Four lanes | 4.4 million | about 42–57 s |
-
-Times are scaled up from the measured one by the number of samples. All of it is full load on the card, about 2 to 2.5 minutes over three separate runs. The bake that took the card down ran for about 3 minutes without a break, at high quality.
-
-**Without working the card:** Godot can bake on the processor through Arch's software Vulkan driver, `vulkan-swrast` (2.35 MB download, 13.75 MB installed, the same version as Jim's Mesa). Ask Jim before installing it. `tools/bake.sh` says how to use it. Not tried. It will be much slower, perhaps 5 to 30 minutes per track, but that's a guess. Blender's Cycles was ruled out: its result would need converting to Godot's format by hand, and it can't make the light probes that cars and small props use.
-
-### Other known problems
-
 - [ ] **`same_button` in `tools/test_two_pcs.py` often fails** when run by itself, on the main branch too: neither PC reports that both chose the same button. Cause not looked into.
 - [ ] **Uneven motion on the 100 Hz monitor.** 60 FPS doesn't divide evenly into 100 Hz, so it may look slightly jerky there. Consider a frame rate option, or run at 60 Hz.
+- [ ] **Thin bright line along the foot of the bookshelf.** Finer light samples shrank it from about half the height of the plinth to a sliver, but didn't remove it. Only worth another go when the room is next baked.
+- [ ] **One book under the dual track's climb** reaches 2 to 5 mm into the plastic at its edge, 52 along the lap. Moving that pile a little would fix it. No bake needed.
 - [ ] **Blue joint on the loop** is a plain rectangle. Give it a moulded shape.
 
 ## 5. After the base game
@@ -133,8 +106,7 @@ They should look as described here.
 
 What it touches:
 
-- **Track:** built. See "New tracks" in section 1.
-- **Light:** needs its own bake. See "Bake plan" in section 4.
+- **Track:** built and baked. See "Use the new tracks in the game" in section 1.
 - **Network:** `scripts/link.gd` pairs exactly two PCs. It needs to keep track of several, and to settle what happens when one of them drops out.
 - **Race and screen:** `Race.reported` and `rival` in `game.gd` assume one other car. The place ("1st", "2nd"), map dots and results table need room for four.
 - **Cars:** only two paints exist, so four players need more to tell each other apart.
@@ -142,6 +114,7 @@ What it touches:
 
 ## Done
 
+- [x] **Single-lane and four-lane tracks, and new baked light for all three** (28 December 2026). Jim approved the shapes from renders. Checked with headless tests of every lane, and 60 FPS over a four-car lap. The bake now matches the sun's position, the dark shelf of books is lit, and the dual track's pillars no longer poke through it.
 - [x] **Tested on Dad's PC** (28 December 2026): 58–60 FPS on High, and races against Jim's PC over the real network with a crash, a pause, and quitting and coming back. It found two faults, both fixed: the race clocks drifted apart, and a returning player skipped the count-in.
 - [x] **Main menu and two-PC racing** (28 December 2026), as Jim asked: Single Player (robot or solo), Multiplayer (host or join), Collection and Settings, the logo, a moving view of the room behind it, and a choice of map, laps and car. Pauses and counts back in when a player drops out. Checked with two headless copies over simulated networks, including bad Wi-Fi, a cut connection and quitting, and with renders. Jim then raced on both PCs: "It seemed to work very well".
 - [x] **Race replay, lap times and corner panel** (28 December 2026), as Jim asked: the race replays from the full-room angle until the next one starts, with lap times and totals. Track map, position and lap sit bottom left during a race, and messages bottom centre. Checked with headless tests, renders, and 60 FPS in the replay. Jim: "Looks fine", apart from the style of the text and panels.

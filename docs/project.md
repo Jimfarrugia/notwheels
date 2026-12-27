@@ -41,7 +41,7 @@ Jim wants something he and his dad can enjoy together. His dad is a PC gamer but
 At 02:18:31 on 28 December 2026, about three minutes into a high-quality light bake, the RX 580 dropped off the PCIe bus and the PC had to be rebooted. The cause is unknown (see the backlog).
 
 - **Ask Jim before any long or full-load GPU job.** That includes every light bake.
-- Never raise `gi.quality` above `BAKE_QUALITY_MEDIUM` on this PC. Medium bakes took 27–37 seconds and finished every time.
+- Never raise `gi.quality` above `BAKE_QUALITY_MEDIUM` on this PC. Medium bakes have finished every time. The latest three took 42 seconds (single lane), 47 (dual) and 61 (four lanes), at up to 66°C and about 105 W, with peaks near 159 W.
 - Never run two copies of the game at once. That alone reached 154 W and 71°C.
 - `tools/offscreen.sh` and `tools/bake.sh` take turns, even between checkouts, and refuse if a copy is open (`tools/gpu_turn.sh`). A copy started any other way isn't in that queue.
 - Anything run with `--headless` (rebuilding the room, importing art, logic tests) doesn't touch the GPU. Checked.
@@ -88,7 +88,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/toy_car.gd` | Builds the car, its paint (`PAINTS` lists the cars to choose from) and its contact shadow, and cuts it into the pieces an explosion throws |
 | `blender/living_room.py` | Models walls, windows, curtains, skirting and rug into `assets/room/room.glb` |
 | `tools/build_living_room.gd` | Places furniture, track, lights and collision shapes, and saves `environments/living_room.scn`. **Edit this, not the `.scn`: rebuilding overwrites it** |
-| `environments/living_room.lmbake`, `.exr` | Baked bounce light for the dual track. The others will be `living_room_1` and `living_room_4` |
+| `environments/living_room*.lmbake`, `.exr` | Baked bounce light: `living_room` for the dual track, `living_room_1` and `living_room_4` for the others |
 | `addons/bake_cli/` | Presses the editor's bake button, because Godot has no command-line bake |
 | `look_test.gd`, `look_test.tscn` | The self-driving demo Jim approved, kept to compare against |
 | `look_test_stills/` | Renders of the current look |
@@ -107,7 +107,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 
 ### Three tracks in one room
 
-`living_room.scn` holds the single, dual and four-lane tracks, each with its own pillars and books (`Track1`, `BookStacks1`, `Supports1` and so on). Three players would use the four-lane track. Only one shows at a time. `LivingRoomLayout.use_track()` swaps the plastic, the collision shapes and the baked light, which takes about an eighth of a second. Until a track has its own bake, it borrows the dual track's light, and its plastic is lit by probes.
+`living_room.scn` holds the single, dual and four-lane tracks, each with its own pillars and books (`Track1`, `BookStacks1`, `Supports1` and so on). Three players would use the four-lane track. Only one shows at a time. `LivingRoomLayout.use_track()` swaps the plastic, the collision shapes and the baked light, which takes about an eighth of a second. A track without its own bake borrows the dual track's light, and its plastic is lit by probes.
 
 | | Lap length | Robot's clean lap | Lanes differ by |
 |---|---|---|---|
@@ -169,11 +169,13 @@ python3 tools/fetch_assets.py
 
 The bake finds meshes by name, so **an old `living_room.scn` with a newer `.lmbake` shows a dark track**. Rebuild the room. Never save a `.lmbake` from a `--headless` run either: Godot silently drops the light probes, and cars and small props turn black.
 
+The bake opens the editor, which reorders `project.godot` without changing any setting. Leave that out of the commit.
+
 A bake is needed after changing baked objects, the track shape or the sun. Baked furniture is in all three bakes. Moving probe-lit props doesn't need one.
 
 ## Performance: where it stands and what we learned
 
-At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4 ms when uncapped. Real GPU load was a steady 48% in Jim's own window. In the game with two cars, a lap averages 60 FPS (slowest single frame 20.5 ms). So do crashes with both cars exploding, and the replay (slowest 17.2 ms). The main menu averages 60 FPS too. How much is left over during an explosion hasn't been measured. A lap of the four-lane track with four cars also holds 60 FPS (slowest 16.9 ms), without explosions, the race screen or its own bake.
+At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4 ms when uncapped. Real GPU load was a steady 48% in Jim's own window. In the game with two cars, a lap averages 60 FPS (slowest single frame 20.5 ms). So do crashes with both cars exploding, and the replay (slowest 17.2 ms). The main menu averages 60 FPS too. How much is left over during an explosion hasn't been measured. A lap of the four-lane track with four cars also holds 60 FPS (slowest 16.7 ms), without explosions or the race screen.
 
 On Dad's R9 380, with the same settings at 1080p: 58–59 FPS over a lap, 60 in the menu, crashes and replay. Slowest frame about 20 ms, apart from one of 60 ms the first time it ever ran. It peaked at 64°C and 121 W. High is right at the limit of his card.
 
