@@ -28,7 +28,6 @@ Jim and Dad played it together on 28 December 2026: "Plays well and the sound is
 Built on 28 December 2026: see Done, and "Graphics levels" in [project.md](project.md#graphics-levels). Left to do:
 
 - [ ] **Jim to judge the look** of Medium and Low, and whether Low's 30 FPS cap feels right.
-- [ ] **Time Medium on Dad's R9 380.** Ask Jim first. The aim is a steady 60 FPS, where High gets 58–60. On Jim's card Medium is about 30% lighter over a lap.
 - [ ] **Time four cars** on Medium and Low, once four can race.
 - [ ] **Play on the laptop over Wi-Fi** against a desktop.
 - [ ] **Low's first race stutters** for up to 1.7 seconds at a time while shaders are built, once per PC and perhaps after driver updates. A hidden warm-up at launch didn't fix it.
@@ -113,7 +112,7 @@ What it touches:
 
 ## Done
 
-- [x] **Graphics levels** (28 December 2026): High, Medium and Low in Settings, remembered on each PC, with a sensible one picked on the first run. Low holds a steady 30 FPS on Jim's laptop through a lap, two crashes and the replay. High renders as before. Checked with a headless test, renders of all three, and a first run on the laptop, which picked Low and restarted itself. Not yet tried by Jim.
+- [x] **Graphics levels** (28 December 2026): High, Medium and Low in Settings, remembered on each PC, with a sensible one picked on the first run. Low holds a steady 30 FPS on Jim's laptop through a lap, two crashes and the replay. Medium holds a steady 60 on Dad's PC, which picked it by itself. High renders as before. Checked with a headless test, renders of all three, and a first run on the laptop, which picked Low and restarted itself. Not yet tried by Jim.
 - [x] **Jim and Dad played it together** on their own PCs, with sound (28 December 2026): "it's good". The squeal warned Dad in time. Jim had wondered whether letting go slows the car too much: "Turned out to be fine".
 - [x] **Sound** (28 December 2026): petrol engines that change gear, rolling wheels, a tyre squeal that starts before the car tips, crashes, explosions, menu clicks and countdown beeps, plus Jim's songs from a folder on each PC and separate volumes for sound and music. Checked by measuring the mixer in a headless race. Jim chose the engine and squeal from recorded samples, and said the rest "sounds good". After playing, he found the menu's blips "too silly", so they're now dry clicks: "Sounds good".
 - [x] **Tracks for one, three and four players, and new baked light for all four tracks** (28 December 2026). Jim approved the shapes from renders. Checked with headless tests of every lane, and 60 FPS over a lap with a car in each. The bake now matches the sun's position, the dark shelf of books is lit, and the dual track's pillars no longer poke through it.

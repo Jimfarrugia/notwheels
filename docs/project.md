@@ -249,10 +249,12 @@ The three levels, over a lap, two crashes and their replay (28 December 2026):
 |---|---|---|---|
 | High | RX 580 | 60 FPS | 57% |
 | Medium | RX 580 | 60 FPS | 40% |
+| High | Dad's R9 380 | 58 FPS over the lap, 60 elsewhere | 99% |
+| Medium | Dad's R9 380 | 60 FPS throughout, slowest frame 26 ms | 70% |
 | Low | RX 580 | 30 FPS (its cap) | 5% |
 | Low | Laptop | 30 FPS (its cap), 99% of frames within 38 ms, slowest 63 ms | Not measured |
 
-**Medium hasn't been run on Dad's R9 380.** Four cars haven't been timed on Medium or Low. The laptop's longest test was about two and a half minutes.
+On Dad's PC, Medium peaked at 68°C and 112 W, and High at 72°C and 125 W. Four cars haven't been timed on Medium or Low. The laptop's longest test was about two and a half minutes.
 
 - **The first race on Low stutters once.** With nothing cached, the laptop froze a few times for up to half a second, and once for 1.7 seconds. Compatibility builds each shader when it's first needed, then keeps it on disk. It can happen again after a graphics driver update. Setting off a hidden explosion and looking round the room at launch didn't help, so that was taken out.
 - **What Low is up against:** the laptop runs High at 5 to 7 FPS and Godot's Mobile renderer at 7 to 18, but Compatibility at 26 to 31 before any cuts. After that it's nearly all pixels: 75% resolution took a frame from 30 to 21 ms.
