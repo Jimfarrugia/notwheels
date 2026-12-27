@@ -84,6 +84,18 @@ Made by Claude on 28 December 2026. Jim has since driven it, including the stall
 | The wait counts from the explosion | So there is time to enjoy it |
 | Scorch marks and car pieces stay for 15 seconds | The room looks wrecked for a while, but they never pile up |
 
+## Choices made while building the race
+
+Made by Claude on 28 December 2026, after Jim said to continue as seen fit. Jim hasn't tried them yet.
+
+| Choice | Why |
+|---|---|
+| A robot drives the second car for now | There's something to race before networking exists. It never crashes and takes about 38 seconds for 3 laps, so a clean drive beats it and a crash or two usually doesn't. The `0.5` in `game.gd` sets how hard it pushes |
+| Space starts the race, and starts a rematch from 1.5 seconds after the finish | It's the only control, and someone still tapping space shouldn't skip the result |
+| 3-2-1 countdown. Holding space early does nothing until GO | Simple for Dad, and no penalty for a false start |
+| The race ends when the first car's nose reaches the line. Both cars then coast to a stop | Nobody waits for the other to finish |
+| Cars in separate lanes pass through each other if one is flying | Keeps dual-lane fair: another player's crash can't knock you off |
+
 ## Proposed, not agreed or built
 
 Starting points for the build. None of this has been discussed with Jim.
@@ -93,4 +105,4 @@ Starting points for the build. None of this has been discussed with Jim.
 - **Finding each other:** the joining PC asks the network "is anyone hosting?" and the host replies, so nobody types an address. Keep typing an address as a fallback.
 - **Fair respawns:** for about 2 seconds after returning, a car can't be rammed.
 - **Rams:** the car behind must be accelerating. A gentle bump only passes speed along.
-- **Race format:** a 3-2-1 countdown, and space for a rematch. A clean lap takes about 11 seconds, so 3 laps could be over in just over half a minute. If that feels short, consider a longer or slower track.
+- **Race length:** a clean lap takes about 11 seconds, so 3 laps are over in 35 to 40. If that feels short, consider a longer or slower track.

@@ -10,6 +10,7 @@ var failed := false
 func _initialize() -> void:
 	for lane in 2:
 		_lane(Track.lane_offset(2, lane))
+	_race()
 	print("FAILED" if failed else "All driving checks passed")
 	quit(1 if failed else 0)
 
@@ -67,6 +68,26 @@ func _lane(offset: float) -> void:
 	_run(car, true, 0.4)
 	_run(car, false, 8)
 	_check(car.state == RaceCar.State.DRIVING and car.speed == 0, "letting go on the flat rolls to a stop (at %.1f)" % car.dist)
+
+
+func _race() -> void:
+	var cars: Array[RaceCar] = [RaceCar.new(track, Track.lane_offset(2, 0)), RaceCar.new(track, Track.lane_offset(2, 1))]
+	var drivers := [Autopilot.new(track, 0.6), Autopilot.new(track, 0.9)]
+	var race := Race.new(cars)
+	for again in 2:
+		race.start()
+		var time := 0.0
+		var early := 0.0
+		while race.stage != Race.Stage.FINISHED and time < 90:
+			for i in 2:
+				cars[i].step(DT, race.can_drive() and drivers[i].gas(cars[i]))
+			if race.stage == Race.Stage.COUNTDOWN:
+				early = maxf(early, cars[1].speed)
+			race.step(DT)
+			time += DT
+		_check(early == 0, "nobody moves during the countdown")
+		_check(race.winner == 1 and race.laps_done(1) == Race.LAPS and race.laps_done(0) < Race.LAPS and race.place(1) == 1 and race.place(0) == 2,
+			"the faster car wins %s after %d laps (%.1f s)" % ["the rematch" if again else "the race", Race.LAPS, time])
 
 
 func _run(car: RaceCar, gas: bool, seconds: float) -> void:

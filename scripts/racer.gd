@@ -50,9 +50,7 @@ func drive(delta: float, gas: bool) -> void:
 		RaceCar.State.DRIVING:
 			transform = _on_track()
 			if before == RaceCar.State.WRECKED:
-				show()
-				collision_layer = CARS
-				reset_physics_interpolation()
+				appear()
 		RaceCar.State.FLYING:
 			if before == RaceCar.State.DRIVING:
 				_take_off()
@@ -62,6 +60,15 @@ func drive(delta: float, gas: bool) -> void:
 			var landed := get_colliding_bodies().any(func(b: Node) -> bool: return b.is_in_group("floor"))
 			if landed or _air > LONGEST_FLIGHT:
 				_explode()
+
+
+## Show the car standing on the track, after a wreck or for a new race.
+func appear() -> void:
+	freeze = true
+	collision_layer = CARS
+	transform = _on_track()
+	show()
+	reset_physics_interpolation()
 
 
 ## On its lane, sliding and leaning outwards as the bend gets too much for it.

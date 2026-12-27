@@ -31,6 +31,16 @@ func _init(on: Track, lane_offset: float) -> void:
 	offset = lane_offset
 
 
+## Standing on the track, ready to go.
+func put_at(where: float) -> void:
+	dist = where
+	state = State.DRIVING
+	speed = 0
+	strain = 0
+	tip = 0
+	fell = false
+
+
 func step(delta: float, gas: bool) -> void:
 	match state:
 		State.DRIVING:
@@ -87,10 +97,7 @@ func land() -> void:
 func _return_to_track() -> void:
 	while not _can_start_at(dist):
 		dist -= 1.0
-	state = State.DRIVING
-	speed = 0
-	strain = 0
-	tip = 0
+	put_at(dist)
 
 
 func _can_start_at(s: float) -> bool:

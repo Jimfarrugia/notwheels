@@ -1,36 +1,38 @@
 extends Node3D
-## One car to drive round the living room. Hold space to go, let go to coast, Escape quits.
-## Dev flags after "--": --shots=<dir> saves stills of driving and crashing; --perf times a lap and a crash.
+## A 3-lap race round the living room against a robot. Hold space to go, let go to coast, Escape quits.
+## Dev flags after "--": --shots=<dir> saves stills of racing and crashing; --perf times a lap and crashes.
 
 var track := LivingRoomLayout.track()
-var racer := Racer.new(track, Track.lane_offset(2, 0))
+var racer := Racer.new(track, Track.lane_offset(2, 0))   # the player at this PC
+var rival := Racer.new(track, Track.lane_offset(2, 1), load("res://assets/models/toy_car/paint_blue.png"))
+var race := Race.new([racer.rules, rival.rules])
+var robot := Autopilot.new(track, 0.5)   # stands in for the other player until there's networking
 var cam := Camera3D.new()
 var lens := CameraAttributesPractical.new()
-var hint := Label.new()
+var message := _label(64, Control.PRESET_CENTER_TOP, 80)
+var count := _label(260, Control.PRESET_CENTER, 0)
+var standing := _label(40, Control.PRESET_TOP_LEFT, 36)
 var shake := 0.0
 var gas := false
 var unseen := 0.0       # how long something has hidden a crashing car
 var stalled := false    # rolled back down a loop with space still held
-var driver: Callable    # dev flags put a robot at the wheel
+var driver: Callable    # dev flags put a robot at the player's wheel
 
 
 func _ready() -> void:
 	get_tree().physics_interpolation = true   # cars and camera move 60 times a second, whatever the frame rate
 	add_child((load("res://environments/living_room.scn") as PackedScene).instantiate())
-	add_child(racer)
+	add_child(_start_line())
 	racer.exploded.connect(func() -> void: shake = 1.0)
 	cam.attributes = lens
 	cam.near = 0.05
 	cam.far = 250
 	add_child(cam)
 	cam.make_current()
-	hint.add_theme_font_size_override("font_size", 56)
-	hint.add_theme_constant_override("outline_size", 14)
-	hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
-	add_child(hint)
-	hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 90)
-	hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	racer.rules.dist = 3   # past the banking of the last bend
+	count.position.y -= 200   # above the cars
+	for car: Racer in [racer, rival]:
+		add_child(car)
+		car.rules.put_at(Race.START)
 	_chase(1000)
 	cam.reset_physics_interpolation()
 	for a in OS.get_cmdline_user_args():
@@ -40,15 +42,48 @@ func _ready() -> void:
 			_perf()
 
 
+func _label(size: int, where: Control.LayoutPreset, margin: int) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_constant_override("outline_size", size / 4)
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(label)
+	label.set_anchors_and_offsets_preset(where, Control.PRESET_MODE_MINSIZE, margin)
+	if where != Control.PRESET_TOP_LEFT:
+		label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	return label
+
+
+## Chequered strip painted on the track, a little ahead of the waiting cars.
+func _start_line() -> Decal:
+	var checks := Image.create_empty(96, 24, true, Image.FORMAT_RGB8)
+	for y in 24:
+		for x in 96:
+			checks.set_pixel(x, y, Color(0.9, 0.9, 0.88) if (x / 8 + y / 8) % 2 else Color(0.02, 0.02, 0.02))
+	checks.generate_mipmaps()
+	var line := Decal.new()
+	line.size = Vector3(1.3, 0.4, 0.32)
+	line.texture_albedo = ImageTexture.create_from_image(checks)
+	line.transform = track.pose(Race.LINE + (ToyCar.LENGTH + 0.32) / 2)
+	line.cull_mask = 1   # not the cars
+	return line
+
+
 func _unhandled_key_input(e: InputEvent) -> void:
 	if e.is_action_pressed("ui_cancel"):
 		get_tree().quit()
 
 
 func _physics_process(delta: float) -> void:
-	gas = driver.call() if driver else Input.is_action_pressed("ui_accept")
+	# After a finish, wait a moment so a player still tapping space doesn't skip the result.
+	if Input.is_action_just_pressed("ui_accept") and (race.stage == Race.Stage.READY or (race.stage == Race.Stage.FINISHED and race.clock > 1.5)):
+		_start_race()
+	gas = race.can_drive() and (driver.call() if driver else Input.is_action_pressed("ui_accept"))
 	var before := racer.rules.state
 	racer.drive(delta, gas)
+	rival.drive(delta, race.can_drive() and robot.gas(rival.rules))
+	race.step(delta)
 	if racer.rules.state != RaceCar.State.DRIVING:
 		_watch_crash(delta)
 	elif before == RaceCar.State.WRECKED:
@@ -60,14 +95,41 @@ func _physics_process(delta: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	cam.h_offset = shake * shake * 0.22 * sin(t * 71)
 	cam.v_offset = shake * shake * 0.22 * sin(t * 83 + 1)
-	_show_hint()
+	_show_messages()
 
 
-func _show_hint() -> void:
+func _start_race() -> void:
+	race.start()
+	for car: Racer in [racer, rival]:
+		car.appear()
+	_chase(1000)
+	cam.reset_physics_interpolation()
+
+
+func _show_messages() -> void:
 	var driving := racer.rules.state == RaceCar.State.DRIVING
 	stalled = driving and gas and (stalled or (racer.rules.speed < 0 and racer.basis.y.y < 0.9))
-	hint.text = "Let go to roll back" if stalled else "Hold SPACE to go"
-	hint.visible = stalled or (driving and not gas and absf(racer.rules.speed) < 0.5)
+	message.text = ""
+	count.text = ""
+	standing.text = ""
+	match race.stage:
+		Race.Stage.READY:
+			message.text = "Press SPACE to race"
+		Race.Stage.COUNTDOWN:
+			count.text = str(ceili(race.clock))
+			message.text = "Hold SPACE to go"
+		Race.Stage.RACING:
+			if race.clock < 0.8:
+				count.text = "GO!"
+			elif stalled:
+				message.text = "Let go to roll back"
+			elif driving and not gas and absf(racer.rules.speed) < 0.5:
+				message.text = "Hold SPACE to go"
+			standing.text = "Lap %d of %d\n%s" % [clampi(race.laps_done(0) + 1, 1, Race.LAPS), Race.LAPS, "1st" if race.place(0) == 1 else "2nd"]
+		Race.Stage.FINISHED:
+			message.text = "You win!" if race.winner == 0 else "Blue wins!"
+			if race.clock > 1.5:
+				message.text += "\nPress SPACE to race again"
 
 
 func _chase(delta: float) -> void:
@@ -152,8 +214,12 @@ func _shots(dir: String) -> void:
 		await get_tree().create_timer(0.3).timeout
 		await snap.call(shot + "_3_back")
 	var pilot := Autopilot.new(track)
-	await get_tree().create_timer(1.0).timeout
-	await snap.call("start")
+	await get_tree().create_timer(0.7).timeout
+	await snap.call("ready")
+	_start_race()
+	await get_tree().create_timer(1.2).timeout
+	await snap.call("countdown")
+	race.clock = 0
 
 	# Stall in the loop, then run out of speed at the top of it
 	driver = func() -> bool: return true
@@ -172,6 +238,10 @@ func _shots(dir: String) -> void:
 	await _until(func() -> bool: return racer.rules.tip > 0.5)
 	await snap.call("tipping")
 	await crash.call("bend")
+	driver = func() -> bool: return false
+	rival.rules.dist = Race.LINE + Race.LAPS * track.length - 4
+	await _until(func() -> bool: return race.stage == Race.Stage.FINISHED and race.clock > 1.6)
+	await snap.call("finished")
 	get_tree().quit()
 
 
@@ -182,7 +252,10 @@ func _perf() -> void:
 	var pilot := Autopilot.new(track)
 	driver = func() -> bool: return pilot.gas(racer.rules)
 	await get_tree().create_timer(1.0).timeout
+	_start_race()
+	race.clock = 0
 	await _time_frames("a lap", func() -> bool: return racer.rules.dist > track.length + 10)
+	robot.limit.fill(RaceCar.TOP_SPEED)   # the rival crashes too
 	for crash in 2:
 		driver = func() -> bool: return true
 		await _until(func() -> bool: return racer.rules.state == RaceCar.State.FLYING)
