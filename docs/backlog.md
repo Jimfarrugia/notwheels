@@ -5,7 +5,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 ## Questions for Jim
 
 - Are 3 laps (35 to 40 seconds) long enough?
-- Should the losing car also get a total time? It would have to finish its race after the winner.
+- Which look should the text and panels have? Jim isn't pleased with the current one and wants it more modern.
 - Once two PCs work, should the robot stay, for playing alone?
 
 ## Start here: two PCs
@@ -17,7 +17,8 @@ Before that, or alongside it, **try the game on Dad's PC and the laptop**, becau
 ## 1. Base game
 
 - [ ] **Single-lane mode**, with ramming. The track model exists but is hidden, and has never been looked at. It also isn't in the light bake (only the dual track is), so its shading won't match. The two tracks occupy the same space, so they need separate bakes or another way to light them.
-- [ ] **Two PCs:** host and join on the home network without typing an address. Either PC can host. Test on the real PCs, including the laptop on Wi-Fi.
+- [ ] **Two PCs:** (the race waits for both cars to finish, so decide what happens if a player leaves) host and join on the home network without typing an address. Either PC can host. Test on the real PCs, including the laptop on Wi-Fi.
+- [ ] **A modern look for the text and panels.** Settle the font, colours and panel shapes before building menus, so everything that follows uses them.
 - [ ] **Menus and display:** big, simple buttons for mode, host and join. Lap and position already show during the race; speed doesn't.
 - [ ] **Graphics settings:** Low, Medium and High, changed in the game and remembered on each PC. See the next section.
 - [ ] **Sound:** motor, rolling wheels, squeal, crash, explosion. (Not discussed with Jim yet.)
@@ -73,7 +74,8 @@ To settle with Jim: how often it crosses, and whether players get a warning, suc
 
 ## Done
 
-- [x] **Race replay, lap times and corner panel** (28 December 2026), as Jim asked: the race replays from the full-room angle until the next one starts, with lap times and totals. Track map, position and lap sit bottom left during a race, and messages bottom centre. Checked with headless tests, renders, and 60 FPS in the replay. Not yet tried by Jim.
+- [x] **Race replay, lap times and corner panel** (28 December 2026), as Jim asked: the race replays from the full-room angle until the next one starts, with lap times and totals. Track map, position and lap sit bottom left during a race, and messages bottom centre. Checked with headless tests, renders, and 60 FPS in the replay. Jim: "Looks fine", apart from the style of the text and panels.
+- [x] Both cars finish and get a total time (28 December 2026).
 - [x] **Dual-lane race against a robot** (28 December 2026): second car in its own lane, start line, countdown, 3 laps, winner, rematch. Checked with the headless test, whole races played by key press, renders, and 60 FPS with both cars crashing. Jim raced it a few times: the robot's difficulty "seems good".
 - [x] **One car you can drive** (28 December 2026): hold space to go, slide and tip as a warning, fly off in bends or fall out of the loop, explode on the floor, and return after 2 seconds. Stalls roll back instead of crashing, and the crash camera keeps the car in view. Checked with a headless test, renders, and 60 FPS over a lap and two crashes. Driven and approved by Jim: "Feels great".
 - [x] Chase camera through the loop. Jim: "the camera is fine in the loop".

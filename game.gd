@@ -85,10 +85,10 @@ func _start_race() -> void:
 
 
 func _race(delta: float) -> void:
-	gas = race.can_drive() and (driver.call() if driver else Input.is_action_pressed("ui_accept"))
+	gas = race.can_drive(0) and (driver.call() if driver else Input.is_action_pressed("ui_accept"))
 	var before := racer.rules.state
 	racer.drive(delta, gas)
-	rival.drive(delta, race.can_drive() and robot.gas(rival.rules))
+	rival.drive(delta, race.can_drive(1) and robot.gas(rival.rules))
 	race.step(delta)
 	if race.stage >= Race.Stage.RACING:
 		replay.record(racers)
@@ -129,7 +129,16 @@ func _show_messages() -> void:
 		Race.Stage.RACING:
 			hud.show_race(race, 0)
 			var stopped := driving and not gas and absf(racer.rules.speed) < 0.5
-			hud.say("Let go to roll back" if stalled else "Hold SPACE to go" if stopped and race.clock > 0.8 else "", "GO!" if race.clock < 0.8 else "")
+			var text := ""
+			if race.winner == 0:
+				text = "You win!  Waiting for Blue to finish"
+			elif stalled:
+				text = "Let go to roll back"
+			elif stopped and race.clock > 0.8:
+				text = "Hold SPACE to go"
+			elif race.winner == 1 and race.clock < race.total_time(1) + 3:
+				text = "Blue wins!  Finish your race"
+			hud.say(text, "GO!" if race.clock < 0.8 else "")
 		Race.Stage.FINISHED:
 			var result := "You win!" if race.winner == 0 else "Blue wins!"
 			if race.clock > 1.5:
@@ -277,6 +286,7 @@ func _perf() -> void:
 		await _until(func() -> bool: return racer.rules.state == RaceCar.State.FLYING)
 		await _time_frames("crash %d, until the car is back" % (crash + 1), func() -> bool: return racer.rules.state == RaceCar.State.DRIVING)
 	robot = pilot
+	driver = func() -> bool: return pilot.gas(racer.rules)
 	await _to_replay()
 	replay.at = first
 	await _time_frames("the replay, both crashes", func() -> bool: return replay.at > first + 600)

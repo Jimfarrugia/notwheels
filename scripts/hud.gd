@@ -111,10 +111,8 @@ func _cell(text: String, color: Color) -> void:
 	_times.add_child(label)
 
 
-## Seconds as 12.34 or 1:02.34. A dash for a lap that wasn't finished.
+## Seconds as 12.34 or 1:02.34.
 static func _clock(seconds: float) -> String:
-	if seconds < 0:
-		return "–"
 	return "%.2f" % seconds if seconds < 60 else "%d:%05.2f" % [int(seconds / 60), fmod(seconds, 60)]
 
 

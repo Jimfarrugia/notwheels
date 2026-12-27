@@ -14,6 +14,7 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | Stalling never causes a crash, anywhere on the track. The car stays recoverable while it is comfortably on the track, not tipped or off-centre | Jim's request after driving it |
 | The faster the car, the less time there is to react before it tips | Jim: "the kind of realism I'm going for" |
 | After a race, replay it from the full-room angle until the next race starts, with the lap times and total time on screen | Jim's request |
+| Both cars finish the race, and both get a total time | Jim's request after trying the replay |
 | Messages go at the bottom of the screen | Jim's request |
 | During a race, a compact panel in the bottom left corner shows the track, position and lap count | Jim's request |
 | The robot's difficulty stays as it is | Jim: "seems good" |
@@ -97,11 +98,10 @@ Made by Claude on 28 December 2026, after Jim said to continue as seen fit. Jim 
 | A robot drives the second car for now | There's something to race before networking exists. It never crashes and takes about 38 seconds for 3 laps, so a clean drive beats it and a crash or two usually doesn't. The `0.5` in `game.gd` sets how hard it pushes |
 | Space starts the race, and starts a rematch from 1.5 seconds after the finish | It's the only control, and someone still tapping space shouldn't skip the result |
 | 3-2-1 countdown. Holding space early does nothing until GO | Simple for Dad, and no penalty for a false start |
-| The race ends when the first car's nose reaches the line. Both cars then coast to a stop | Nobody waits for the other to finish |
+| The first car whose nose reaches the line wins and coasts to a stop. The replay starts once the other car is home too. ~~The race ends at the first car~~ | Replaced: Jim wants both cars to finish |
 | The replay starts 1.5 seconds after the finish and shows the whole race at normal speed, crashes included | You see the car cross the line first |
 | The replay camera is higher than the look test's full-room view, in the same corner | The old angle showed only 79% of the track. This one shows 98%, with none of it under the writing |
 | "The track" in the corner panel is a map with a dot for each car | Claude's reading of Jim's request |
-| Laps the losing car didn't finish show a dash, and so does its total | The race ends when the first car crosses the line |
 | Cars in separate lanes pass through each other if one is flying | Keeps dual-lane fair: another player's crash can't knock you off |
 
 ## Proposed, not agreed or built
