@@ -21,7 +21,9 @@ Whenever Dad is around, he and Jim should race each other. Jim has done it alone
 - [ ] **New tracks, designed together** because both need new shapes and light bakes:
   - [ ] **Single lane, for solo races only.** The model exists (`Track1`) but is hidden, and has never been looked at. Only the dual track is in the light bake, so its shading won't match. The tracks occupy the same space, so they need separate bakes or another way to light them. No ramming: Jim dropped it.
   - [ ] **Up to four lanes, for up to four players.** See "Up to four players" in section 6.
-- [ ] **Apps for each PC:** one Linux app should cover both desktops and the ThinkPad, since all three run Arch Linux. Jim has approved downloading Godot's export templates: `Godot_v4.8-stable_export_templates.tpz`, 1.35 GB, from [Godot's official release](https://github.com/godotengine/godot/releases/tag/4.8-stable). Check it against the release's `SHA512-SUMS.txt`. Leave `addons/bake_cli` out.
+- [ ] **Apps for each PC:** `tools/build_app.sh` makes one Linux app for all three PCs, and it runs on Jim's. See "Putting the app on a PC" in [project.md](project.md#putting-the-app-on-a-pc). Left to do:
+  - [ ] Try it on Dad's PC and on the laptop. Both need the same version, so rebuild and copy it to every PC together.
+  - [ ] Replace the menu entries on Jim's PC and Dad's, which start the project version. Ask Jim first.
 - [ ] **Tune the driving, later:** letting go may slow the car slightly too much (Jim). It's `FRICTION` and `DRAG` at the top of `scripts/race_car.gd`. Run `tools/test_driving.gd` after any change.
 
 ## 2. Graphics settings: Low, Medium and High

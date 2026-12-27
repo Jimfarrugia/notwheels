@@ -132,6 +132,19 @@ Made by Claude on 28 December 2026. Jim has since raced on both PCs at once, wal
 | A player who quits and returns restarts where they were, from a standstill, even if they pick the other button | Otherwise "reconnecting" would only ever work after a network fault |
 | The logo is lettering on flames with a toy wheel for the "o" | Jim asked for something fancy |
 
+## Choices made while building the app
+
+Made by Claude on 28 December 2026.
+
+| Choice | Why |
+|---|---|
+| The game is one file, with everything inside it | Nothing to lose when copying it to another PC |
+| The build always imports and rebuilds the room first | An old room can't slip into an app. It adds a few seconds |
+| Everything in the project goes in except `addons/`, `tools/` and the look test | Files loaded by path can't go missing, and new sounds or tracks are picked up by themselves. Unused art goes in too until it's deleted: see "Tidy up" in the backlog |
+| The bake add-on stays switched on in the project | The app has no editor, so it ignores that setting |
+| `install.sh` won't replace a menu entry that starts something else | Jim's PC and Dad's already have one for the project version |
+| Godot's own licences ship as a text file beside the game | They require it |
+
 ## Proposed, not agreed or built
 
 Starting points for the build. None of this has been discussed with Jim.

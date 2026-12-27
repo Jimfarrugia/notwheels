@@ -3,13 +3,26 @@
 other, dropped connections and bad Wi-Fi are real. No GPU and no admin rights. The scenarios run side by side: about 45 s.
 
 Usage: tools/test_two_pcs.py [scenario ...]    name one several times to repeat it
+Set APP=build/NotWheels/NotWheels to race the built app instead of the project
 """
-import json, os, pathlib, subprocess, sys, threading, time
+import json, os, pathlib, shutil, subprocess, sys, tempfile, threading, time
 
 GODOT = os.environ.get("GODOT", os.path.expanduser("~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64"))
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
 WIFI = "delay 15ms 10ms loss 8%"
 PCS = []
+APP = os.environ.get("APP")
+# The app can't be given a script to run, but it does read settings from a file beside it: so start in a scene that puts the player in charge.
+START = """[gd_scene format=3]
+[sub_resource type="GDScript" id="1"]
+script/source = "extends Node
+func _ready() -> void:
+	get_tree().set_script(load(\\"%s\\"))
+	get_tree().call_deferred(\\"_initialize\\")
+"
+[node name="Start" type="Node"]
+script = SubResource("1")
+"""
 
 
 class PC:
@@ -25,8 +38,8 @@ class PC:
 
     def play(self, **opts):
         args = [f"{k}={v}" for k, v in opts.items()]
-        self.game = subprocess.Popen(["nsenter", "-t", str(self.net.pid), "-n", GODOT, "--headless", "--path", str(PROJECT),
-                                      "-s", "tools/two_pcs_player.gd", "--", *args],
+        game = [APP, "--headless"] if APP else [GODOT, "--headless", "--path", str(PROJECT), "-s", "tools/two_pcs_player.gd"]
+        self.game = subprocess.Popen(["nsenter", "-t", str(self.net.pid), "-n", *game, "--", *args],
                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         threading.Thread(target=self._read, args=(self.game,), daemon=True).start()
         return self
@@ -57,6 +70,16 @@ class PC:
         self.game.wait(55)
         time.sleep(0.1)
         return [json.loads(line.split("RESULT ", 1)[1]) for line in self.lines if "RESULT" in line]
+
+
+def app_with_player(app):
+    """A second name for the app in a folder of its own, with the settings beside it that start the test player."""
+    app = pathlib.Path(app).resolve()
+    folder = pathlib.Path(tempfile.mkdtemp(prefix="test-", dir=app.parent.parent))
+    os.link(app, folder / app.name)
+    (folder / "start.tscn").write_text(START % (PROJECT / "tools/two_pcs_player.gd"))
+    (folder / "override.cfg").write_text(f'[application]\nrun/main_scene="{folder}/start.tscn"\nrun/flush_stdout_on_print=true\n')
+    return str(folder / app.name)
 
 
 def pair(wifi=None):
@@ -184,6 +207,7 @@ def same_button():
             pc.play(role=role)
         for pc in (a, b):
             pc.wait_for(plea, 15)
+        for pc in (a, b):   # only now: the second may not have heard from the first yet
             pc.game.kill()
     return "both told to choose differently"
 
@@ -191,6 +215,9 @@ def same_button():
 def main():
     if "--inside" not in sys.argv:   # become root of a private network of our own, not of the PC
         os.execvp("unshare", ["unshare", "-Urn", "--kill-child", sys.executable, __file__, "--inside", *sys.argv[1:]])
+    global APP
+    if APP:
+        APP = app_with_player(APP)
     wanted = [a for a in sys.argv[1:] if a != "--inside"]
     everything = (pause, rematch, bad_wifi, cut, quit_and_return, wrong_button, host_quits, same_button)
     scenarios = [s for name in wanted for s in everything if s.__name__ == name] or everything
@@ -219,6 +246,8 @@ def main():
             print("\n".join(sorted(set(odd))[:6]))
         if failed and os.environ.get("VERBOSE"):
             print("\n".join(["-----"] + [line[:200] for line in pc.lines]))
+    if APP:
+        shutil.rmtree(pathlib.Path(APP).parent)
     print("FAILED" if failed else "All two-PC checks passed")
     sys.exit(bool(failed))
 
