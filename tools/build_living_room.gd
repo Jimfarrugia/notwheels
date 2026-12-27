@@ -1,24 +1,31 @@
 extends SceneTree
 ## Assembles environments/living_room.scn from the room shell, furniture and track.
-## Run: godot --headless --path . -s tools/build_living_room.gd   (then bake: see tools/bake.sh)
+## Run: godot --headless --path . -s tools/build_living_room.gd
+## tools/bake.sh runs it with "-- --bake=4" (or 1 to 3) to show only the track whose light it's about to bake.
 
 const OUT := "res://environments/living_room.scn"
-const LIGHT_DATA := "res://environments/living_room.lmbake"
 var room := Node3D.new()
-var track := LivingRoomLayout.track()
+var showing := 2             # which track is visible. Hidden ones are left out of a bake
 var mats := {}
 
 
 func _initialize() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--bake="):
+			showing = int(a.trim_prefix("--bake="))
+			if not ResourceLoader.exists(LivingRoomLayout.light_data(showing)):
+				ResourceSaver.save(LightmapGIData.new(), LivingRoomLayout.light_data(showing))
 	room.name = "LivingRoom"
 	_materials()
 	_shell()
 	_furniture()
-	for lanes in [1, 2]:
+	for lanes in [1, 2, 3, 4]:
 		_track(lanes)
-	_supports()
+		_book_stacks(lanes)
+		_supports(lanes)
 	_lights()
-	_collisions()  # after every mesh: the light bake finds meshes by name, and new nodes shift automatic names
+	_collisions()
+	LivingRoomLayout.use_track(room, showing)
 	_own(room)
 	var packed := PackedScene.new()
 	packed.pack(room)
@@ -99,7 +106,7 @@ func _mesh(mesh: Mesh, xf: Transform3D, parent: Node3D, nm: String, lit := true,
 	mi.name = nm
 	mi.material_override = mat
 	mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC if lit else GeometryInstance3D.GI_MODE_DYNAMIC
-	parent.add_child(mi)
+	parent.add_child(mi, true)   # a readable, steady name: the light bake finds meshes by name
 	return mi
 
 
@@ -155,6 +162,9 @@ func _furniture() -> void:
 	_put("sofa_03", Vector3(3, 0, 20), 180)
 	_put("modern_coffee_table_01", Vector3(4, 0, 3.1), 90)
 	_put("wooden_bookshelf_worn", Vector3(26.6, 0.03, -15), -90)
+	var shelf: MeshInstance3D = room.get_node("wooden_bookshelf_worn").get_child(0)
+	shelf.mesh = shelf.mesh.duplicate()
+	shelf.mesh.lightmap_unwrap(Transform3D.IDENTITY, 0.06)   # finer light samples, so none of them land under the floor
 	_put("mid_century_lounge_chair", Vector3(24.6, 0, 5), -70)
 	_put("side_table_01", Vector3(-15.5, 0, 21.5), 180)
 	_put("Ottoman_01", Vector3(24, 0, 19.5), 12)
@@ -178,18 +188,16 @@ func _furniture() -> void:
 	_put("ceramic_vase_02", Vector3(26.6, 20.6, -18), 0, 0.9, false)
 	# Shelves of encyclopedias
 	for row in [[4.2, -20.8, 11], [8.0, -18.0, 0], [11.6, -20.6, 0], [15.2, -17.2, 6]]:
-		_put("book_encyclopedia_set_01", Vector3(26.4, row[0], row[1]), -90, 1.0, false)
-	_book_stacks()
+		_put("book_encyclopedia_set_01", Vector3(26.4, row[0], row[1]), -90)
 
 
 ## Piles of encyclopedias holding up the climb, placed where the height fits a whole number of books.
-func _book_stacks() -> void:
+func _book_stacks(lanes: int) -> void:
+	var track := LivingRoomLayout.track(lanes)
 	var books := _flatten("res://assets/models/book_encyclopedia_set_01/book_encyclopedia_set_01.gltf")
 	var box: AABB = books[0][1].get_aabb()
 	var thick := box.size.x
-	var holder := Node3D.new()
-	holder.name = "BookStacks"
-	room.add_child(holder)
+	var holder := _holder("BookStacks%d" % lanes, lanes)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	var last := -99.0
@@ -199,7 +207,9 @@ func _book_stacks() -> void:
 		var p := track.pose(s)
 		var g := LivingRoomLayout.ground(p.origin.x, p.origin.z)
 		var under := p.origin.y - g - 0.16 - absf(p.basis.x.y) * 0.62
-		if s - last < 6.5 or under < thick * 3 or p.basis.y.y < 0.85 or g > 1 or _blocked(p.origin) or p.origin.x < -7.5:
+		if lanes > 2:   # wide enough to cover whole books, so their far corners mustn't come through it
+			under -= absf(p.basis.x.y) * 0.58 + absf(p.basis.z.y) * 0.82
+		if s - last < 6.5 or under < thick * 3 or p.basis.y.y < 0.85 or g > 1 or _blocked(track, p.origin, lanes) or p.origin.x < -7.5:
 			continue
 		if fmod(under, thick) > 0.02:
 			continue
@@ -214,48 +224,57 @@ func _book_stacks() -> void:
 			_mesh(books[rng.randi() % books.size()][1], Transform3D(b, at - b * c), holder, "Book", false)
 
 
+## Something that belongs to only one of the tracks.
+func _holder(nm: String, lanes: int) -> Node3D:
+	var holder := Node3D.new()
+	holder.name = nm
+	holder.set_meta("lanes", lanes)
+	room.add_child(holder)
+	return holder
+
+
 ## True when another stretch of track passes underneath.
-func _blocked(p: Vector3) -> bool:
+func _blocked(track: Track, p: Vector3, lanes: int) -> bool:
 	for q in track.pos:
-		if q.y < p.y - 0.6 and Vector2(q.x - p.x, q.z - p.z).length() < 1.9:
+		if q.y < p.y - 0.6 and Vector2(q.x - p.x, q.z - p.z).length() < 1.33 + lanes * 0.285:
 			return true
 	return false
 
 
 func _track(lanes: int) -> void:
-	var holder := Node3D.new()
-	holder.name = "Track%d" % lanes
-	room.add_child(holder)
+	var track := LivingRoomLayout.track(lanes)
+	var holder := _holder("Track%d" % lanes, lanes)
+	var lit := lanes == showing or ResourceLoader.exists(LivingRoomLayout.light_data(lanes))
 	for m in track.pieces(lanes):
 		m.lightmap_unwrap(Transform3D.IDENTITY, 0.05)
-		_mesh(m, Transform3D.IDENTITY, holder, "Piece", lanes == 2, mats.orange)
+		_mesh(m, Transform3D.IDENTITY, holder, "Piece", lit, mats.orange)
 	for m in track.joints(lanes):
 		_mesh(m, Transform3D.IDENTITY, holder, "Clip", false, mats.clip)
-	holder.visible = lanes == 2
 
 
-func _supports() -> void:
-	var holder := Node3D.new()
-	holder.name = "Supports"
-	room.add_child(holder)
+func _supports(lanes: int) -> void:
+	var track := LivingRoomLayout.track(lanes)
+	var holder := _holder("Supports%d" % lanes, lanes)
 	var n := roundi(track.length / Track.PIECE)
 	for i in n:
-		var p := track.pose(track.length * i / n)
-		var g := LivingRoomLayout.ground(p.origin.x, p.origin.z)
-		var h := p.origin.y - g - 0.10
-		if h < 0.5 or p.basis.y.y < 0.85 or _blocked(p.origin):
-			continue
-		_mesh(_pillar(h), Transform3D(Basis.IDENTITY, Vector3(p.origin.x, g, p.origin.z)), holder, "Pillar", false, mats.clip)
+		for side: float in [[0.0], [0.0], [-0.43, 0.43], [-0.57, 0.57]][lanes - 1]:   # a wide track stands on pairs
+			var p := track.pose(track.length * i / n, side)
+			var g := LivingRoomLayout.ground(p.origin.x, p.origin.z)
+			var top := 0.26 if lanes == 1 else 0.36
+			var h := p.origin.y - g - 0.10 - top * (absf(p.basis.x.y) + absf(p.basis.z.y))   # keep its rim under a sloping track
+			if h < 0.5 or p.basis.y.y < 0.85 or _blocked(track, p.origin, lanes):
+				continue
+			_mesh(_pillar(h, top), Transform3D(Basis.IDENTITY, Vector3(p.origin.x, g, p.origin.z)), holder, "Pillar", false, mats.clip)
 	# Foot under the loop, tying entry and exit together
 	var foot := BoxMesh.new()
-	foot.size = Vector3(2.4, 0.07, 3.3)
-	_mesh(foot, Transform3D(Basis.IDENTITY, Vector3(0, 0.035, -12.5)), holder, "LoopFoot", false, mats.clip)
+	foot.size = Vector3(2.4, 0.07, 2.2 + lanes * 0.85 if lanes > 2 else 3.3)
+	_mesh(foot, Transform3D(Basis.IDENTITY, Vector3(0, 0.035, -12.6 if lanes > 2 else -12.5)), holder, "LoopFoot", false, mats.clip)
 
 
 ## A turned plastic column: wide foot, tapering stem, flared top.
-func _pillar(h: float) -> ArrayMesh:
+func _pillar(h: float, top: float) -> ArrayMesh:
 	var prof := PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.62, 0.0), Vector2(0.62, 0.05), Vector2(0.56, 0.09), Vector2(0.24, 0.13),
-		Vector2(0.13, 0.24), Vector2(0.11, 0.4), Vector2(0.09, h - 0.22), Vector2(0.13, h - 0.12), Vector2(0.34, h - 0.04), Vector2(0.36, h), Vector2(0.0, h)])
+		Vector2(0.13, 0.24), Vector2(0.11, 0.4), Vector2(0.09, h - 0.22), Vector2(0.13, h - 0.12), Vector2(top - 0.02, h - 0.04), Vector2(top, h), Vector2(0.0, h)])
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	const SEG := 28
@@ -280,11 +299,11 @@ func _collisions() -> void:
 		var skip := false
 		for word in ["Blocker", "RugFringe", "leaves"]:
 			skip = skip or String(mi.name).contains(word)
-		if skip or not mi.get_parent().visible:
+		if skip:
 			continue
 		mi.create_trimesh_collision()
 		var body: StaticBody3D = mi.get_child(-1)
-		body.collision_layer = Racer.TRACK if mi.get_parent().name == "Track2" else Racer.ROOM
+		body.collision_layer = Racer.TRACK if mi.get_parent().name.begins_with("Track") else Racer.ROOM
 		if mi.name in ["Floor", "Rug"]:
 			body.add_to_group("floor", true)
 
@@ -319,10 +338,7 @@ func _lights() -> void:
 	gi.environment_custom_color = Color(0.80, 0.89, 1.0)
 	gi.environment_custom_energy = 7.0
 	gi.generate_probes_subdiv = LightmapGI.GENERATE_PROBES_SUBDIV_16
-	if not ResourceLoader.exists(LIGHT_DATA):
-		ResourceSaver.save(LightmapGIData.new(), LIGHT_DATA)
-	gi.light_data = load(LIGHT_DATA)
-	room.add_child(gi)
+	room.add_child(gi)   # use_track gives it the light
 
 	var probe := ReflectionProbe.new()
 	probe.name = "RoomReflection"

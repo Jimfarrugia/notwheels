@@ -18,12 +18,10 @@ Whenever Dad is around, he and Jim should race each other. Jim has done it alone
 
 - [x] **Sound:** built on 28 December 2026. See Done.
 - [ ] **Laptop, then graphics settings:** Low, Medium and High, changed in the game under Settings and remembered on each PC (`user://settings.cfg` already remembers full screen). See the next section. The laptop is also the first test over Wi-Fi: both desktops use cables.
-- [ ] **New tracks, designed together** because both need new shapes and light bakes:
-  - [ ] **Single lane, for solo races only.** The model exists (`Track1`) but is hidden, and has never been looked at. Only the dual track is in the light bake, so its shading won't match. The tracks occupy the same space, so they need separate bakes or another way to light them. No ramming: Jim dropped it.
-  - [ ] **Up to four lanes, for up to four players.** See "Up to four players" in section 6.
 - [ ] **Apps for each PC:** `tools/build_app.sh` makes one Linux app for all three PCs, and it runs on Jim's. See "Putting the app on a PC" in [project.md](project.md#putting-the-app-on-a-pc). Left to do:
   - [ ] Try it on Dad's PC and on the laptop. Both need the same version, so rebuild and copy it to every PC together.
   - [ ] Replace the menu entries on Jim's PC and Dad's, which start the project version. Ask Jim first.
+- [ ] **Use the new tracks in the game** (`game.gd`): one lane for solo races, and one lane each for three or four players. Pick the track from the number of players, call `LivingRoomLayout.use_track()`, and make the cars, robot, race screen and start line from `LivingRoomLayout.track(lanes)`. The start line's width is `lanes * 0.57 + 0.16`. Solo races can use the single lane straight away.
 - [ ] **Tune the driving, later:** letting go may slow the car slightly too much (Jim). It's `FRICTION` and `DRAG` at the top of `scripts/race_car.gd`. Run `tools/test_driving.gd` after any change.
 
 ## 2. Graphics settings: Low, Medium and High
@@ -55,10 +53,9 @@ To settle with Jim: how often it crosses, and whether players get a warning, suc
 ## 4. Known problems in the living room
 
 - [ ] **Find out why the RX 580 dropped out.** Unknown. It had been under full load for about three minutes. No graphics errors in later short tests. Overheating of the main chip looks less likely if the fan was already at the 95% Jim sets in CoreCtrl, but power supply, driver and card age are all possible. If it happens in other games, suspect the hardware.
-- [ ] **Rebake the bounce light.** The sun moved after the last bake, so bounced light is slightly wrong. Find a way that doesn't work the GPU hard: Blender's Cycles on the processor, or Godot on a software Vulkan driver (a system package, so ask first). A medium GPU bake is the fallback, with Jim's OK. Include the next two fixes in the same bake:
-  - [ ] **Bright strip along the bottom of the bookshelf.** Coarse light samples land under the floor. Untested fix: in `_put`, for `wooden_bookshelf_worn`, duplicate the mesh and call `lightmap_unwrap(Transform3D.IDENTITY, 0.06)` before placing it.
-  - [ ] **One shelf of books is too dark.** Untested fix: include the shelf books in the bake by dropping `false` from their `_put` call.
 - [ ] **Uneven motion on the 100 Hz monitor.** 60 FPS doesn't divide evenly into 100 Hz, so it may look slightly jerky there. Consider a frame rate option, or run at 60 Hz.
+- [ ] **Thin bright line along the foot of the bookshelf.** Finer light samples shrank it from about half the height of the plinth to a sliver, but didn't remove it. Only worth another go when the room is next baked.
+- [ ] **One book under the dual track's climb** reaches 2 to 5 mm into the plastic at its edge, 52 along the lap. Moving that pile a little would fix it. No bake needed.
 - [ ] **Blue joint on the loop** is a plain rectangle. Give it a moulded shape.
 
 ## 5. After the base game
@@ -112,8 +109,7 @@ They should look as described here.
 
 What it touches:
 
-- **Track:** `Track.lane_offset()` only places one or two lanes. Four are about 2.3 units wide, but the loop's exit is only 1.8 to the side of its entrance, so the track would run into itself there. The loop, supports, table crossing and banking need widening. The lanes should stay the same length.
-- **Light:** each lane count is its own track model and needs its own bake. Ask Jim first. The single lane has the same problem, so do them together.
+- **Track:** built and baked for three and four. See section 1.
 - **Network:** `scripts/link.gd` pairs exactly two PCs. It needs to keep track of several, and to settle what happens when one of them drops out.
 - **Race and screen:** `Race.reported` and `rival` in `game.gd` assume one other car. The place ("1st", "2nd"), map dots and results table need room for four.
 - **Cars:** only two paints exist, so four players need more to tell each other apart.
@@ -122,7 +118,7 @@ What it touches:
 ## Done
 
 - [x] **Sound** (28 December 2026): petrol engines that change gear, rolling wheels, a tyre squeal that starts before the car tips, crashes, explosions, menu clicks and countdown beeps, plus Jim's songs from a folder on each PC and separate volumes for sound and music. Checked by measuring the mixer in a headless race. Jim chose the engine and squeal from recorded samples, and said the rest "sounds good". After playing, he found the menu's blips "too silly", so they're now dry clicks: "Sounds good".
-
+- [x] **Tracks for one, three and four players, and new baked light for all four tracks** (28 December 2026). Jim approved the shapes from renders. Checked with headless tests of every lane, and 60 FPS over a lap with a car in each. The bake now matches the sun's position, the dark shelf of books is lit, and the dual track's pillars no longer poke through it.
 - [x] **Tested on Dad's PC** (28 December 2026): 58–60 FPS on High, and races against Jim's PC over the real network with a crash, a pause, and quitting and coming back. It found two faults, both fixed: the race clocks drifted apart, and a returning player skipped the count-in.
 - [x] **Main menu and two-PC racing** (28 December 2026), as Jim asked: Single Player (robot or solo), Multiplayer (host or join), Collection and Settings, the logo, a moving view of the room behind it, and a choice of map, laps and car. Pauses and counts back in when a player drops out. Checked with two headless copies over simulated networks, including bad Wi-Fi, a cut connection and quitting, and with renders. Jim then raced on both PCs: "It seemed to work very well".
 - [x] **Race replay, lap times and corner panel** (28 December 2026), as Jim asked: the race replays from the full-room angle until the next one starts, with lap times and totals. Track map, position and lap sit bottom left during a race, and messages bottom centre. Checked with headless tests, renders, and 60 FPS in the replay. Jim: "Looks fine", apart from the style of the text and panels.

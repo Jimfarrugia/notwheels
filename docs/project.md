@@ -41,7 +41,7 @@ Jim wants something he and his dad can enjoy together. His dad is a PC gamer but
 At 02:18:31 on 28 December 2026, about three minutes into a high-quality light bake, the RX 580 dropped off the PCIe bus and the PC had to be rebooted. The cause is unknown (see the backlog).
 
 - **Ask Jim before any long or full-load GPU job.** That includes every light bake.
-- Never raise `gi.quality` above `BAKE_QUALITY_MEDIUM` on this PC. Medium bakes took 27–37 seconds and finished every time.
+- Never raise `gi.quality` above `BAKE_QUALITY_MEDIUM` on this PC. Medium bakes have finished every time. The latest took 42, 47, 54 and 61 seconds for one to four lanes, at up to 66°C and about 105 W, with peaks near 159 W.
 - Never run two copies of the game at once. That alone reached 154 W and 71°C.
 - `tools/offscreen.sh` and `tools/bake.sh` take turns, even between checkouts, and refuse if a copy is open (`tools/gpu_turn.sh`). A copy started any other way isn't in that queue.
 - Anything run with `--headless` (rebuilding the room, importing art, logic tests) doesn't touch the GPU. Checked.
@@ -83,7 +83,9 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/music.gd` | Plays the players' own songs from a folder on each PC. See "Sound and music" below |
 | `default_bus_layout.tres` | The mixer: "Cars" goes into "Sound", beside "Music". `game.gd` mutes "Cars" whenever there's no race going on |
 | `scripts/autopilot.gd` | A robot driver: the rival in Single Player, the cars behind the main menu, and the driver in tests and speed measurements |
-| `tools/test_driving.gd` | Headless test of the speed, corner, loop and race rules |
+| `tools/test_driving.gd` | Headless test of the speed, corner, loop and race rules, in every lane of every track |
+| `tools/test_tracks.gd` | Headless test of the built room: lanes of equal length, and nothing in a car's way |
+| `tools/track_shots.gd` | Saves stills of any of the tracks, with a car in every lane |
 | `tools/test_two_pcs.py`, `tools/two_pcs_player.gd` | Races two headless copies against each other over private test networks: clean, bad Wi-Fi, cut off, quitting and coming back |
 | `tools/build_app.sh`, `export_presets.cfg` | Builds the Linux app, and says what stays out of it. `tools/godot_license.gd` writes the licences that must go with Godot |
 | `tools/app/` | Goes into the app's folder as it is: the menu entry script and the icon |
@@ -92,11 +94,11 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `tools/build_sounds.py` | Makes everything in `assets/sounds/`. **Edit this, not the sounds** |
 | `tools/build_logo.gd` | Draws `assets/logo.svg` from the game's own typeface. **Edit this, not the `.svg`** |
 | `scripts/track.gd` | A closed track: an evenly sampled centre line, plus the plastic built around it. `pose(s, offset)` gives the position at any distance, `bend_at(s)` how sharply it curves. The racing rules use the same line |
-| `scripts/living_room_layout.gd` | The living room's track path. The single and dual tracks both come from it |
+| `scripts/living_room_layout.gd` | The living room's track paths: `track(lanes)`. One and two lanes share a path, and so do three and four. `use_track(room, lanes)` shows one of them |
 | `scripts/toy_car.gd` | Builds the car, its paint (`PAINTS` lists the cars to choose from) and its contact shadow, and cuts it into the pieces an explosion throws |
 | `blender/living_room.py` | Models walls, windows, curtains, skirting and rug into `assets/room/room.glb` |
 | `tools/build_living_room.gd` | Places furniture, track, lights and collision shapes, and saves `environments/living_room.scn`. **Edit this, not the `.scn`: rebuilding overwrites it** |
-| `environments/living_room.lmbake`, `.exr` | Baked bounce light |
+| `environments/living_room*.lmbake`, `.exr` | Baked bounce light: `living_room` for the dual track, and `living_room_1`, `_3` and `_4` for the others |
 | `addons/bake_cli/` | Presses the editor's bake button, because Godot has no command-line bake |
 | `look_test.gd`, `look_test.tscn` | The self-driving demo Jim approved, kept to compare against |
 | `look_test_stills/` | Renders of the current look |
@@ -122,6 +124,17 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 - Match a new song's loudness to the rest: they're all at -16 LUFS. For example `ffmpeg -i in.flac -map 0:a -af volume=-4dB -c:a libvorbis -q:a 6 out.ogg`, with the volume set from what `ffmpeg -i in.flac -af ebur128 -f null -` measures.
 - **Never put songs in this repository.** It's public, and Jim's songs are copyrighted.
 
+### Four tracks in one room
+
+`living_room.scn` holds a track for each number of players from one to four, each with its own pillars and books (`Track1`, `BookStacks1`, `Supports1` and so on). Only one shows at a time. `LivingRoomLayout.use_track()` swaps the plastic, the collision shapes and the baked light, which takes about an eighth of a second. A track without its own bake borrows the dual track's light, and its plastic is lit by probes.
+
+| | Lap length | Robot's clean lap | Lanes differ by |
+|---|---|---|---|
+| Single | 188.0 | 11.1 s | |
+| Dual | 188.0 | 11.1 s | 0.04 |
+| Three lanes | 188.2 | 11.3 s | 0.07 |
+| Four lanes | 188.3 | 11.3 s | 0.11 |
+
 The room is lit by one real-time sun with shadows. Bounced light is baked. Small and leafy props take light from probes instead of the bake.
 
 ## Commands
@@ -139,6 +152,12 @@ For a second checkout on the same PC, copying `.godot` and `environments/living_
 
 # Test the driving rules. No GPU, about a second
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_driving.gd
+
+# Check every track's shape and clearances in the room as last built. No GPU, about 2 seconds
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_tracks.gd
+
+# Stills of the track with 1 to 4 lanes, on a hidden display (about 15 seconds)
+tools/offscreen.sh -s tools/track_shots.gd -- 4 /absolute/existing/folder
 
 # Test two PCs racing. No GPU, about 35 seconds. Add names from the script to run only some, and VERBOSE=1 for details
 tools/test_two_pcs.py
@@ -176,14 +195,18 @@ GODOT=tools/run_app.sh tools/offscreen.sh -- --perf
 # Race two copies of the built app. No GPU
 APP=build/NotWheels/NotWheels tools/test_two_pcs.py
 
-# Bake bounced light. ASK JIM FIRST
-tools/bake.sh
+# Bake bounced light for the track with 1 to 4 lanes. Rebuilds the room before and after. ASK JIM FIRST
+tools/bake.sh 4
 
 # Download the art again, with checksums (the toy car has none)
 python3 tools/fetch_assets.py
 ```
 
-A bake is needed after changing baked objects, the track shape or the sun. Moving probe-lit props doesn't need one.
+The bake finds meshes by name, so **an old `living_room.scn` with a newer `.lmbake` shows a dark track**. Rebuild the room. Never save a `.lmbake` from a `--headless` run either: Godot silently drops the light probes, and cars and small props turn black.
+
+The bake opens the editor, which reorders `project.godot` without changing any setting. Leave that out of the commit.
+
+A bake is needed after changing baked objects, the track shape or the sun. Baked furniture is in all four bakes. Moving probe-lit props doesn't need one.
 
 ### Putting the app on a PC
 
@@ -191,7 +214,7 @@ A bake is needed after changing baked objects, the track shape or the sun. Movin
 
 ## Performance: where it stands and what we learned
 
-At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4 ms when uncapped. Real GPU load was a steady 48% in Jim's own window. In the game with two cars, a lap averages 60 FPS (slowest single frame 20.5 ms). So do crashes with both cars exploding, and the replay (slowest 17.2 ms). The main menu averages 60 FPS too. How much is left over during an explosion hasn't been measured.
+At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4 ms when uncapped. Real GPU load was a steady 48% in Jim's own window. In the game with two cars, a lap averages 60 FPS (slowest single frame 20.5 ms). So do crashes with both cars exploding, and the replay (slowest 17.2 ms). The main menu averages 60 FPS too. How much is left over during an explosion hasn't been measured. A lap of the four-lane track with four cars also holds 60 FPS (slowest 16.7 ms), without explosions or the race screen.
 
 The built app is as fast as the project version: 60 FPS throughout, slowest frame 24 ms in a lap, the same GPU load, and the same picture.
 

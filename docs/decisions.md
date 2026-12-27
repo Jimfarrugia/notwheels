@@ -171,6 +171,20 @@ Made by Claude on 28 December 2026. Jim has since heard them: "The music and rac
 | Menu sounds are short, dry clicks with no note, like a switch | The first ones were electronic blips. Jim: "too silly" |
 | Volume goes down in steps of 25%, from full to off, then back to full | One big button, like full screen |
 
+## Choices made while building the one, three and four-lane tracks
+
+Made by Claude on 28 December 2026. Jim has approved all three shapes from renders. He also chose to bake on the graphics card rather than the processor, and to have the dual track's pillars lowered where they poked through the plastic.
+
+| Choice | Why |
+|---|---|
+| The single lane follows the dual track's path | It already fits the room, and solo lap times compare with races |
+| Three and four lanes have their own path, nearly the same figure-eight | A track twice as wide needs a loop that drifts further sideways, straights clear of the rug's edge, and a crossing nearer the edge of the coffee table to miss the tea set and chess. The dual track stays as approved |
+| ~~Three players use the four-lane track, with one lane empty~~ **Replaced:** three players get a real three-lane track | Jim's choice, 28 December 2026. It follows the four-lane path, which already has the clearances |
+| The lean into bends eases in over twice the distance on three and four lanes | Otherwise the outer lanes meet a ramp |
+| Pairs of pillars under three and four lanes, and slimmer ones under one | One in the middle would hold up too little of the width, and a wide one would stick out from under a single lane |
+| All the tracks live in one room file, each with its own light file | Swapping takes an eighth of a second. Separate room files would repeat all the furniture |
+| Every mesh in the room has a steady name | The bake finds meshes by name. Automatic names shifted whenever anything was added, which would have broken the light |
+
 ## Proposed, not agreed or built
 
 Starting points for the build. None of this has been discussed with Jim.

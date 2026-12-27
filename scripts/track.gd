@@ -54,14 +54,15 @@ func _add(p: Vector3, u: Vector3, bank: float) -> void:
 
 
 ## Smooth the drawn path so bends ease in and out, then resample it evenly.
-func finish() -> void:
+## A wider track needs its lean eased in over a longer distance (ease), or the outer lanes meet a ramp.
+func finish(lanes := 2, ease := 10) -> void:
 	var n := _p.size()
 	for i in n:  # lean, lifting the centre so the low edge never sinks below the path
 		var f := (_p[(i + 1) % n] - _p[posmod(i - 1, n)]).normalized()
 		_u[i] = _u[i].rotated(f, _b[i])
-		_p[i] += Vector3.UP * absf(sin(_b[i])) * (LANE + RAIL)
+		_p[i] += Vector3.UP * absf(sin(_b[i])) * (LANE + RAIL) * lanes / 2
 	var sp := _smooth(_p, 7)
-	var su := _smooth(_u, 10)
+	var su := _smooth(_u, ease)
 	var total := 0.0
 	for i in n:
 		total += sp[i].distance_to(sp[(i + 1) % n])
@@ -120,8 +121,13 @@ func bend_at(s: float) -> Vector3:
 	return bend[int(fposmod(s, length) / length * bend.size()) % bend.size()]
 
 
+## From the centre line to the outside edge of the plastic.
+static func half_width(lanes: int) -> float:
+	return (lanes * LANE + (lanes - 1) * RAIL) / 2 + RAIL * 1.25
+
+
 static func lane_offset(lanes: int, lane: int) -> float:
-	return 0.0 if lanes == 1 else (lane - 0.5) * (LANE + RAIL)
+	return (lane - (lanes - 1) / 2.0) * (LANE + RAIL)
 
 
 # --- plastic ---
