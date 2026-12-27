@@ -8,7 +8,7 @@ var failed := false
 
 
 func _initialize() -> void:
-	for lanes in [1, 4, 2]:   # the races below use the dual track
+	for lanes in [1, 3, 4, 2]:   # the races below use the dual track
 		track = LivingRoomLayout.track(lanes)
 		print("--- %d lane%s" % [lanes, "" if lanes == 1 else "s"])
 		for lane in lanes:

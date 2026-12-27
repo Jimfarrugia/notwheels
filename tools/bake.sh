@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Bake the bounced light for one track in the living room, on a hidden display. Usage: tools/bake.sh 1|2|4  (its lanes)
+# Bake the bounced light for one track in the living room, on a hidden display. Usage: tools/bake.sh 1|2|3|4  (its lanes)
 # Ask Jim first: on the RX 580 this is 40 to 60 seconds of full load, and a longer bake took it down. See docs/project.md.
 # To bake on the processor instead, install vulkan-swrast and put this in front (slow, not tried yet):
 #   LIMIT=3600 VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json
 set -euo pipefail
 lanes=${1:-}
-[[ $lanes =~ ^[124]$ ]] || { echo "Usage: tools/bake.sh 1|2|4" >&2; exit 2; }
+[[ $lanes =~ ^[1-4]$ ]] || { echo "Usage: tools/bake.sh 1|2|3|4" >&2; exit 2; }
 godot=${GODOT:-$HOME/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64}
 project=$(cd "$(dirname "$0")/.." && pwd)
 # shellcheck source=tools/gpu_turn.sh

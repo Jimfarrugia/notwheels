@@ -84,11 +84,11 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `tools/test_two_pcs.py`, `tools/two_pcs_player.gd` | Races two headless copies against each other over private test networks: clean, bad Wi-Fi, cut off, quitting and coming back |
 | `tools/build_logo.gd` | Draws `assets/logo.svg` from the game's own typeface. **Edit this, not the `.svg`** |
 | `scripts/track.gd` | A closed track: an evenly sampled centre line, plus the plastic built around it. `pose(s, offset)` gives the position at any distance, `bend_at(s)` how sharply it curves. The racing rules use the same line |
-| `scripts/living_room_layout.gd` | The living room's track paths: `track(lanes)`. One and two lanes share a path, four lanes have their own. `use_track(room, lanes)` shows one of them |
+| `scripts/living_room_layout.gd` | The living room's track paths: `track(lanes)`. One and two lanes share a path, and so do three and four. `use_track(room, lanes)` shows one of them |
 | `scripts/toy_car.gd` | Builds the car, its paint (`PAINTS` lists the cars to choose from) and its contact shadow, and cuts it into the pieces an explosion throws |
 | `blender/living_room.py` | Models walls, windows, curtains, skirting and rug into `assets/room/room.glb` |
 | `tools/build_living_room.gd` | Places furniture, track, lights and collision shapes, and saves `environments/living_room.scn`. **Edit this, not the `.scn`: rebuilding overwrites it** |
-| `environments/living_room*.lmbake`, `.exr` | Baked bounce light: `living_room` for the dual track, `living_room_1` and `living_room_4` for the others |
+| `environments/living_room*.lmbake`, `.exr` | Baked bounce light: `living_room` for the dual track, and `living_room_1`, `_3` and `_4` for the others (3 isn't baked yet) |
 | `addons/bake_cli/` | Presses the editor's bake button, because Godot has no command-line bake |
 | `look_test.gd`, `look_test.tscn` | The self-driving demo Jim approved, kept to compare against |
 | `look_test_stills/` | Renders of the current look |
@@ -105,14 +105,15 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 - A firewall must let UDP port 47810 in. Neither Jim's PC nor Dad's has one running.
 - **Keep `run/delta_smoothing` off** in `project.godot`. With it on, the game on Dad's PC ran up to 2% fast whenever his frame times wobbled, so the two races drifted 0.3 seconds apart in one lap and the other car was drawn 18 cm out of place. With it off, it's within about 4 cm.
 
-### Three tracks in one room
+### Four tracks in one room
 
-`living_room.scn` holds the single, dual and four-lane tracks, each with its own pillars and books (`Track1`, `BookStacks1`, `Supports1` and so on). Three players would use the four-lane track. Only one shows at a time. `LivingRoomLayout.use_track()` swaps the plastic, the collision shapes and the baked light, which takes about an eighth of a second. A track without its own bake borrows the dual track's light, and its plastic is lit by probes.
+`living_room.scn` holds a track for each number of players from one to four, each with its own pillars and books (`Track1`, `BookStacks1`, `Supports1` and so on). Only one shows at a time. `LivingRoomLayout.use_track()` swaps the plastic, the collision shapes and the baked light, which takes about an eighth of a second. A track without its own bake borrows the dual track's light, and its plastic is lit by probes.
 
 | | Lap length | Robot's clean lap | Lanes differ by |
 |---|---|---|---|
 | Single | 188.0 | 11.1 s | |
 | Dual | 188.0 | 11.1 s | 0.04 |
+| Three lanes | 188.2 | 11.3 s | 0.07 |
 | Four lanes | 188.3 | 11.3 s | 0.11 |
 
 The room is lit by one real-time sun with shadows. Bounced light is baked. Small and leafy props take light from probes instead of the bake.
@@ -136,7 +137,7 @@ For a second checkout on the same PC, copying `.godot` and `environments/living_
 # Check every track's shape and clearances in the room as last built. No GPU, about 2 seconds
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_tracks.gd
 
-# Stills of the track with 1, 2 or 4 lanes, on a hidden display (about 15 seconds)
+# Stills of the track with 1 to 4 lanes, on a hidden display (about 15 seconds)
 tools/offscreen.sh -s tools/track_shots.gd -- 4 /absolute/existing/folder
 
 # Test two PCs racing. No GPU, about 35 seconds. Add names from the script to run only some, and VERBOSE=1 for details
@@ -160,7 +161,7 @@ tools/offscreen.sh -- --shots=/absolute/existing/folder
 # True GPU load of the game while it is running
 tools/gpu_load.py
 
-# Bake bounced light for the track with 1, 2 or 4 lanes. Rebuilds the room before and after. ASK JIM FIRST
+# Bake bounced light for the track with 1 to 4 lanes. Rebuilds the room before and after. ASK JIM FIRST
 tools/bake.sh 4
 
 # Download the art again, with checksums (the toy car has none)

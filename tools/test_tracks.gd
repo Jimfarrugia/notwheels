@@ -11,7 +11,7 @@ var failed := false
 func _initialize() -> void:
 	var room: Node3D = (load("res://environments/living_room.scn") as PackedScene).instantiate()
 	root.add_child(room)
-	for lanes in [1, 2, 4]:
+	for lanes in [1, 2, 3, 4]:
 		LivingRoomLayout.use_track(room, lanes)
 		for i in 3:   # let the physics engine catch up
 			await physics_frame
@@ -83,7 +83,7 @@ func _clear_of_the_room(room: Node3D, track: Track, lanes: int) -> void:
 		box.size = Vector3(2 * (Track.half_width(lanes) + SPARE), HEADROOM, EVERY)
 		query.transform = at * Transform3D(Basis.IDENTITY, Vector3(0, HEADROOM / 2, 0))
 		for hit in space.intersect_shape(query):
-			if hit.collider.get_parent().get_parent().name.rstrip("124") not in ["Supports", "BookStacks"]:
+			if hit.collider.get_parent().get_parent().name.rstrip("1234") not in ["Supports", "BookStacks"]:
 				beside[_name(hit)] = beside.get(_name(hit), []) + [roundi(i * EVERY)]
 	_check(above.is_empty(), "nothing in the room is in a car's way" + _where(above))
 	_check(beside.is_empty(), "nothing in the room touches the track" + _where(beside))

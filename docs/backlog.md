@@ -18,7 +18,8 @@ Whenever Dad is around, he and Jim should race each other. Jim has done it alone
 
 - [ ] **Sound:** motor, rolling wheels, squeal, crash, explosion. The details haven't been discussed with Jim. Ask before downloading any. A squeal as the car nears its limit would warn Dad before it tips.
 - [ ] **Laptop, then graphics settings:** Low, Medium and High, changed in the game under Settings and remembered on each PC (`user://settings.cfg` already remembers full screen). See the next section. The laptop is also the first test over Wi-Fi: both desktops use cables.
-- [ ] **Use the new tracks in the game** (`game.gd`): single lane for solo races, and four lanes for three or four players. Both are built and baked. Pick the track from the number of players, call `LivingRoomLayout.use_track()`, and make the cars, robot, race screen and start line from `LivingRoomLayout.track(lanes)`. The start line's width is `lanes * 0.57 + 0.16`. Solo races can use the single lane straight away.
+- [ ] **Three-lane track:** built, with supports and collision, and passes every check. Still to do: Jim to judge the shape, then bake its light with `tools/bake.sh 3`. **Ask him first.** Expect 50 to 60 seconds of full load and about 47 MB. The other tracks don't need baking again.
+- [ ] **Use the new tracks in the game** (`game.gd`): one lane for solo races, and one lane each for three or four players. Pick the track from the number of players, call `LivingRoomLayout.use_track()`, and make the cars, robot, race screen and start line from `LivingRoomLayout.track(lanes)`. The start line's width is `lanes * 0.57 + 0.16`. Solo races can use the single lane straight away.
 - [ ] **Apps for each PC:** one Linux app should cover both desktops and the ThinkPad, since all three run Arch Linux. Jim has approved downloading Godot's export templates: `Godot_v4.8-stable_export_templates.tpz`, 1.35 GB, from [Godot's official release](https://github.com/godotengine/godot/releases/tag/4.8-stable). Check it against the release's `SHA512-SUMS.txt`. Leave `addons/bake_cli` out.
 - [ ] **Tune the driving, later:** letting go may slow the car slightly too much (Jim). It's `FRICTION` and `DRAG` at the top of `scripts/race_car.gd`. Run `tools/test_driving.gd` after any change.
 
@@ -106,7 +107,7 @@ They should look as described here.
 
 What it touches:
 
-- **Track:** built and baked. See "Use the new tracks in the game" in section 1.
+- **Track:** built for three and four. Three lanes still need a bake. See section 1.
 - **Network:** `scripts/link.gd` pairs exactly two PCs. It needs to keep track of several, and to settle what happens when one of them drops out.
 - **Race and screen:** `Race.reported` and `rival` in `game.gd` assume one other car. The place ("1st", "2nd"), map dots and results table need room for four.
 - **Cars:** only two paints exist, so four players need more to tell each other apart.

@@ -19,10 +19,10 @@ static func menu_view(seconds: float) -> Transform3D:
 	return view.translated_local(Vector3(-5, 0, 0))
 
 
-## One and two lanes share a path. Three or four players use the four-lane track.
+## One track for each number of players. One and two lanes share a path, and so do three and four.
 static func track(lanes := 2) -> Track:
 	if lanes > 2:
-		return _four_lanes()
+		return _wide(lanes)
 	var t := Track.new()
 	var hi := TABLE_Y + 0.1
 	t.line(Vector3(-19, FLOOR_Y, -13.4), Vector3(0, FLOOR_Y, -13.4))
@@ -43,9 +43,9 @@ static func track(lanes := 2) -> Track:
 	return t
 
 
-## The same figure-eight, with room for a track twice as wide. The loop drifts further sideways so its exit clears its
+## The same figure-eight, with room for up to four lanes. The loop drifts further sideways so its exit clears its
 ## entrance, the straights keep off the edge of the rug, and it crosses the coffee table in front of the tea set and chess.
-static func _four_lanes() -> Track:
+static func _wide(lanes: int) -> Track:
 	var t := Track.new()
 	var hi := TABLE_Y + 0.1
 	t.line(Vector3(-19, FLOOR_Y, -14.0), Vector3(0, FLOOR_Y, -14.0))
@@ -63,7 +63,7 @@ static func _four_lanes() -> Track:
 	t.line(Vector3(12, RUG_Y, -5.8), Vector3(6, FLOOR_Y, -5.8))
 	t.line(Vector3(6, FLOOR_Y, -5.8), Vector3(-19, FLOOR_Y, -5.8))
 	t.arc(-19, -9.9, 4.1, 90, 270, FLOOR_Y, FLOOR_Y, 16)    # right, hairpin by the window
-	t.finish(4, 20)
+	t.finish(lanes, 20)
 	return t
 
 
@@ -72,7 +72,7 @@ static func _four_lanes() -> Track:
 static func use_track(room: Node3D, lanes: int) -> void:
 	for part in room.get_children():
 		if part.has_meta("lanes"):   # which track it belongs to, set by the build script
-			part.visible = part.get_meta("lanes") == model(lanes)
+			part.visible = part.get_meta("lanes") == lanes
 			part.process_mode = Node.PROCESS_MODE_INHERIT if part.visible else Node.PROCESS_MODE_DISABLED   # also takes its shapes out of the physics
 	var gi: LightmapGI = room.get_node("LightmapGI")
 	var own := light_data(lanes)
@@ -81,13 +81,8 @@ static func use_track(room: Node3D, lanes: int) -> void:
 	shine.max_distance = shine.max_distance   # setting anything makes it look at the room afresh
 
 
-## Three players share the four-lane track, with one lane empty.
-static func model(lanes: int) -> int:
-	return 4 if lanes > 2 else lanes
-
-
 static func light_data(lanes: int) -> String:
-	return "res://environments/living_room%s.lmbake" % ("" if lanes == 2 else "_%d" % model(lanes))
+	return "res://environments/living_room%s.lmbake" % ("" if lanes == 2 else "_%d" % lanes)
 
 
 ## Height of whatever the track stands on.

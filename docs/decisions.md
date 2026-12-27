@@ -132,18 +132,18 @@ Made by Claude on 28 December 2026. Jim has since raced on both PCs at once, wal
 | A player who quits and returns restarts where they were, from a standstill, even if they pick the other button | Otherwise "reconnecting" would only ever work after a network fault |
 | The logo is lettering on flames with a toy wheel for the "o" | Jim asked for something fancy |
 
-## Choices made while building the one-lane and four-lane tracks
+## Choices made while building the one, three and four-lane tracks
 
-Made by Claude on 28 December 2026. Jim has approved both shapes from renders. He also chose to bake on the graphics card rather than the processor, and to have the dual track's pillars lowered where they poked through the plastic.
+Made by Claude on 28 December 2026. Jim has approved the one and four-lane shapes from renders, but hasn't judged three lanes yet. He also chose to bake on the graphics card rather than the processor, and to have the dual track's pillars lowered where they poked through the plastic.
 
 | Choice | Why |
 |---|---|
 | The single lane follows the dual track's path | It already fits the room, and solo lap times compare with races |
-| Four lanes have their own path, nearly the same figure-eight | A track twice as wide needs a loop that drifts further sideways, straights clear of the rug's edge, and a crossing nearer the edge of the coffee table to miss the tea set and chess. The dual track stays as approved |
-| Three players use the four-lane track, with one lane empty | One less model and bake |
-| The lean into bends eases in over twice the distance on four lanes | Otherwise the outer lanes meet a ramp |
-| Pairs of pillars under four lanes, and slimmer ones under one | One in the middle would hold up too little of the width, and a wide one would stick out from under a single lane |
-| All three tracks live in one room file, each with its own light file | Swapping takes an eighth of a second. Three room files would repeat all the furniture |
+| Three and four lanes have their own path, nearly the same figure-eight | A track twice as wide needs a loop that drifts further sideways, straights clear of the rug's edge, and a crossing nearer the edge of the coffee table to miss the tea set and chess. The dual track stays as approved |
+| ~~Three players use the four-lane track, with one lane empty~~ **Replaced:** three players get a real three-lane track | Jim's choice, 28 December 2026. It follows the four-lane path, which already has the clearances |
+| The lean into bends eases in over twice the distance on three and four lanes | Otherwise the outer lanes meet a ramp |
+| Pairs of pillars under three and four lanes, and slimmer ones under one | One in the middle would hold up too little of the width, and a wide one would stick out from under a single lane |
+| All the tracks live in one room file, each with its own light file | Swapping takes an eighth of a second. Separate room files would repeat all the furniture |
 | Every mesh in the room has a steady name | The bake finds meshes by name. Automatic names shifted whenever anything was added, which would have broken the light |
 
 ## Proposed, not agreed or built

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Saves stills of one of the tracks, with a car in every lane.
-## Run: tools/offscreen.sh -s tools/track_shots.gd -- 4 /absolute/existing/folder     (1, 2 or 4 lanes)
+## Run: tools/offscreen.sh -s tools/track_shots.gd -- 4 /absolute/existing/folder     (1 to 4 lanes)
 
 const VIEWS := {   # where the first car is, then the camera, what it looks at, and its angle. Without a camera, it chases the last car
 	"whole_room": [30.0, LivingRoomLayout.WHOLE_ROOM_FROM, LivingRoomLayout.WHOLE_ROOM_AT, 62.0],

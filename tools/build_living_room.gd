@@ -1,7 +1,7 @@
 extends SceneTree
 ## Assembles environments/living_room.scn from the room shell, furniture and track.
 ## Run: godot --headless --path . -s tools/build_living_room.gd
-## tools/bake.sh runs it with "-- --bake=4" (or 1 or 2) to show only the track whose light it's about to bake.
+## tools/bake.sh runs it with "-- --bake=4" (or 1 to 3) to show only the track whose light it's about to bake.
 
 const OUT := "res://environments/living_room.scn"
 var room := Node3D.new()
@@ -19,7 +19,7 @@ func _initialize() -> void:
 	_materials()
 	_shell()
 	_furniture()
-	for lanes in [1, 2, 4]:
+	for lanes in [1, 2, 3, 4]:
 		_track(lanes)
 		_book_stacks(lanes)
 		_supports(lanes)
@@ -207,7 +207,7 @@ func _book_stacks(lanes: int) -> void:
 		var p := track.pose(s)
 		var g := LivingRoomLayout.ground(p.origin.x, p.origin.z)
 		var under := p.origin.y - g - 0.16 - absf(p.basis.x.y) * 0.62
-		if lanes == 4:   # wide enough to cover whole books, so their far corners mustn't come through it
+		if lanes > 2:   # wide enough to cover whole books, so their far corners mustn't come through it
 			under -= absf(p.basis.x.y) * 0.58 + absf(p.basis.z.y) * 0.82
 		if s - last < 6.5 or under < thick * 3 or p.basis.y.y < 0.85 or g > 1 or _blocked(track, p.origin, lanes) or p.origin.x < -7.5:
 			continue
@@ -257,7 +257,7 @@ func _supports(lanes: int) -> void:
 	var holder := _holder("Supports%d" % lanes, lanes)
 	var n := roundi(track.length / Track.PIECE)
 	for i in n:
-		for side: float in ([-0.57, 0.57] if lanes == 4 else [0.0]):   # a wide track stands on pairs
+		for side: float in [[0.0], [0.0], [-0.43, 0.43], [-0.57, 0.57]][lanes - 1]:   # a wide track stands on pairs
 			var p := track.pose(track.length * i / n, side)
 			var g := LivingRoomLayout.ground(p.origin.x, p.origin.z)
 			var top := 0.26 if lanes == 1 else 0.36
@@ -267,8 +267,8 @@ func _supports(lanes: int) -> void:
 			_mesh(_pillar(h, top), Transform3D(Basis.IDENTITY, Vector3(p.origin.x, g, p.origin.z)), holder, "Pillar", false, mats.clip)
 	# Foot under the loop, tying entry and exit together
 	var foot := BoxMesh.new()
-	foot.size = Vector3(2.4, 0.07, 5.6 if lanes == 4 else 3.3)
-	_mesh(foot, Transform3D(Basis.IDENTITY, Vector3(0, 0.035, -12.6 if lanes == 4 else -12.5)), holder, "LoopFoot", false, mats.clip)
+	foot.size = Vector3(2.4, 0.07, 2.2 + lanes * 0.85 if lanes > 2 else 3.3)
+	_mesh(foot, Transform3D(Basis.IDENTITY, Vector3(0, 0.035, -12.6 if lanes > 2 else -12.5)), holder, "LoopFoot", false, mats.clip)
 
 
 ## A turned plastic column: wide foot, tapering stem, flared top.
