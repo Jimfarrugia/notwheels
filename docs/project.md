@@ -218,7 +218,7 @@ At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4
 
 The built app is as fast as the project version: 60 FPS throughout, slowest frame 24 ms in a lap, the same GPU load, and the same picture.
 
-On Dad's R9 380, with the same settings at 1080p: 58–59 FPS over a lap, 60 in the menu, crashes and replay. Slowest frame about 20 ms, apart from one of 60 ms the first time it ever ran. It peaked at 64°C and 121 W. High is right at the limit of his card.
+On Dad's R9 380, with the same settings at 1080p: 58–59 FPS over a lap, 60 in the menu, crashes and replay. Slowest frame about 20 ms, apart from one of 60 ms the first time it ever ran. It peaked at 64°C and 121 W. High is right at the limit of his card. With sound and the new light it's the same: 58 FPS over a lap (slowest 30.6 ms) and 60 elsewhere.
 
 - **Time whole laps by the clock.** An early figure of "70–90 FPS" came from Godot's own GPU timer. A real drive averaged 54 FPS, with drops to about 33.
 - **Don't trust snapshot load graphs.** The card is at 100% while drawing each frame and 0% while waiting for the next, so btop shows false waves of 100%. `tools/gpu_load.py` reads the driver's exact counter.
