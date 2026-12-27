@@ -1,0 +1,92 @@
+# Backlog
+
+In suggested order. Tick items off here, and record any choices in [decisions.md](decisions.md).
+
+## Questions for Jim
+
+- [ ] What does Dad's PC run (Windows 10, Windows 11, something else), and is the card an R9 290?
+- [ ] OK to download Godot's export templates? `Godot_v4.8-stable_export_templates.tpz`, 1.35 GB, from [Godot's official release](https://github.com/godotengine/godot/releases/tag/4.8-stable). Needed before we can make an app for Dad. Asked before but never answered.
+- [ ] How many laps should a race be?
+- [ ] What does the ThinkPad run (Windows or Linux), and is its screen 1080p or 1440p?
+- [ ] On Low, is a steady 30 FPS acceptable if the laptop can't hold 60?
+
+## Start here: one car you can drive
+
+The first step, for one player on the visible dual-lane track. It covers the first three items under "Base game" and needs none of the answers above.
+
+Build on `scripts/track.gd` (`pose()` and the centre line), `scripts/living_room_layout.gd` and `scripts/toy_car.gd`. Keep the racing rules separate from the drawing, so a host can later run them for two players.
+
+It's done when:
+
+- Jim can run the game, drive laps with only the space bar, crash, watch the explosion and carry on.
+- A small headless test covers the speed, corner and loop rules: a careful driver completes a lap, and one who never lets go of space crashes.
+- Real renders of driving, a crash and an explosion have been looked at.
+- A full lap still holds 60 FPS (`tools/offscreen.sh -- --perf`), including while an explosion is on screen.
+- These docs are up to date.
+
+## 1. Base game
+
+- [ ] **Drive one car:** hold space to accelerate, release to coast. Include a small automated test of the speed and corner rules.
+- [ ] **Fly off:** too fast in a corner, or too slow in a loop. Realistic tumble, with a warning as you near the limit.
+- [ ] **Explode and return:** a violent explosion when the car lands on the floor (fire, sparks, smoke, flying parts, scorch mark, camera shake), then back on the track about 3 seconds later from a standstill. Decide what happens if it lands on furniture instead.
+- [ ] **Dual-lane mode**, with the barrier. The track model exists.
+- [ ] **Single-lane mode**, with ramming. The track model exists but is hidden, and has never been looked at. It also isn't in the light bake (only the dual track is), so its shading won't match. The two tracks occupy the same space, so they need separate bakes or another way to light them.
+- [ ] **Race flow:** start line, countdown, laps, winner, rematch.
+- [ ] **Two PCs:** host and join on the home network without typing an address. Either PC can host. Test on the real PCs, including the laptop on Wi-Fi, and Windows Firewall if Dad is on Windows.
+- [ ] **Menus and display:** big, simple buttons for mode, host and join. Lap, position and speed during the race.
+- [ ] **Graphics settings:** Low, Medium and High, changed in the game and remembered on each PC. See the next section.
+- [ ] **Sound:** motor, rolling wheels, squeal, crash, explosion. (Not discussed with Jim yet.)
+- [ ] **Apps for both PCs:** Linux for Jim, and whatever Dad runs. Leave `addons/bake_cli` out.
+- [ ] **Test on Dad's PC early.** Nothing has run on a Radeon 290 yet. If it struggles, lower the render resolution first, then reflections and light haze.
+
+## 2. Graphics settings: Low, Medium and High
+
+Jim's request: choose between three levels in the game. **High** looks and runs like the approved look test. **Low** runs on Jim's ThinkPad X1 Carbon (5th Gen), so he can sit next to Dad at his desktop while they play.
+
+- [ ] **Try the current scene on the laptop early.** It can't be judged from Jim's desktop, which has no built-in Intel graphics. The result decides how far Low has to go.
+- [ ] **High:** the settings in the look test today. Don't lower them to suit the laptop.
+- [ ] **Low:** the laptop's Intel graphics are, on paper, very roughly 15 times slower than the RX 580, so switching off a few effects won't be enough. Likely needs Godot's simpler Compatibility renderer, a lower render resolution, cheaper or baked sun shadows, simpler models and smaller textures. Keep the baked bounce light: it is cheap and does most of the work for realism.
+- [ ] **Medium:** somewhere between, and a likely home for Dad's Radeon 290.
+- [ ] **Pick a sensible level on first run**, so Dad never has to open the settings.
+- [ ] The level only changes looks. Physics, the cat and race results stay the same, because players may use different levels in one race.
+
+Worth knowing: Godot chooses its renderer when the game starts. If Low uses Compatibility, changing to or from Low needs a restart, which the game can do itself. Compatibility shows baked light but has no reflections on the floor (SSR), background blur or light haze. See [Godot's renderer comparison](https://docs.godotengine.org/en/stable/tutorials/rendering/renderers.html).
+
+## 3. The cat (replaces the rubber duck)
+
+Jim's request: replace the rubber duck in the living room with a cat that watches the cars go around the track and occasionally walks across it. The cat doesn't break the track, but a car that runs into its feet flies off.
+
+- [ ] Remove the duck: `_put("rubber_duck_toy", ...)` in `tools/build_living_room.gd`. It sits inside the left-hand bend at (-7.4, 0, 8). It isn't part of the light bake, so no new bake is needed.
+- [ ] Get a realistic, animated cat: sitting, watching, standing up, walking, stepping over the rails. Make it in Blender, or ask Jim before downloading one. Convincing fur that runs fast on old cards is the hard part.
+- [ ] Head and eyes follow the cars.
+- [ ] Now and then it walks across the track. Its paws land on or over the track without moving or damaging it.
+- [ ] A car that hits a paw flies off, using the same crash, explosion and return as any other.
+- [ ] Both PCs show the same cat in the same place, so the host decides when it walks.
+
+To settle with Jim: how often it crosses, and whether players get a warning, such as a meow or the cat standing up. For scale, a real cat stands about 25 cm at the shoulder, or 2.5 units: more than three car lengths tall.
+
+## 4. Known problems in the living room
+
+- [ ] **Find out why the RX 580 dropped out.** Unknown. It had been under full load for about three minutes. No graphics errors in later short tests. Overheating of the main chip looks less likely if the fan was already at the 95% Jim sets in CoreCtrl, but power supply, driver and card age are all possible. If it happens in other games, suspect the hardware.
+- [ ] **Rebake the bounce light.** The sun moved after the last bake, so bounced light is slightly wrong. Find a way that doesn't work the GPU hard: Blender's Cycles on the processor, or Godot on a software Vulkan driver (a system package, so ask first). A medium GPU bake is the fallback, with Jim's OK. Include the next two fixes in the same bake:
+  - [ ] **Bright strip along the bottom of the bookshelf.** Coarse light samples land under the floor. Untested fix: in `_put`, for `wooden_bookshelf_worn`, duplicate the mesh and call `lightmap_unwrap(Transform3D.IDENTITY, 0.06)` before placing it.
+  - [ ] **One shelf of books is too dark.** Untested fix: include the shelf books in the bake by dropping `false` from their `_put` call.
+- [ ] **Uneven motion on the 100 Hz monitor.** 60 FPS doesn't divide evenly into 100 Hz, so it may look slightly jerky there. Consider a frame rate option, or run at 60 Hz.
+- [ ] **Chase camera through the loop.** Claude has only checked it in stills. Ask Jim how it feels in motion, and whether it could make Dad queasy.
+- [ ] **Blue joint on the loop** is a plain rectangle. Give it a moulded shape.
+
+## 5. After the base game
+
+- [ ] **Custom toy race cars** in Blender, with separate wheels that turn. The current car is one solid piece. Give each player a distinct car.
+- [ ] **Garage workshop:** track over workbenches, toolboxes and paint cans, with moody overhead lamps and a concrete floor.
+- [ ] **Backyard:** track over a patio, garden beds and a paddling pool in late sun. Grass and plants are the hardest on older cards.
+- [ ] **Environment choice** in the menu, once there is more than one.
+- [ ] **Jumps** in a track.
+- [ ] **Tidy up:** remove the look test once the game replaces it, and delete downloaded art nobody uses. Unused so far: `desk_lamp_arm_01`, `hanging_picture_frame_01`, `standing_picture_frame_01`, `plank_flooring_02`, `quatrefoil_jacquard_fabric`, `oak_veneer_01`, `lythwood_room`.
+
+## Done
+
+- [x] Look test approved by Jim (28 December 2026).
+- [x] Project under git and [on GitHub](https://github.com/Jimfarrugia/notwheels), public.
+- [x] GPU pinned at 100%. Shadow blur replaced and frame rate capped: steady 60 FPS, about 48% real load.
+- [x] GPU graph showing waves of 100%. Not a fault: a snapshot effect in the monitor. See [project.md](project.md#performance-where-it-stands-and-what-we-learned).

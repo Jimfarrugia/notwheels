@@ -1,0 +1,222 @@
+class_name Track
+extends RefCounted
+## A closed toy track: an evenly sampled centre line, and the plastic built around it.
+## World scale is 1 unit = 10 cm.
+
+const STEP := 0.1
+const PIECE := 6.0        # length of one plastic section
+const LANE := 0.52        # inner width of one lane
+const RAIL := 0.05
+const RAIL_H := 0.13
+const BASE := 0.04
+
+var pos := PackedVector3Array()
+var fwd := PackedVector3Array()
+var up := PackedVector3Array()
+var length := 0.0
+
+# Raw path while drawing; bank is in radians, positive leans into a right turn.
+var _p := PackedVector3Array()
+var _u := PackedVector3Array()
+var _b := PackedFloat32Array()
+
+
+func line(a: Vector3, b: Vector3, bank := 0.0) -> void:
+	var n := maxi(1, roundi(a.distance_to(b) / STEP))
+	for i in n:
+		var t := float(i) / n
+		_add(Vector3(lerpf(a.x, b.x, t), lerpf(a.y, b.y, smoothstep(0, 1, t)), lerpf(a.z, b.z, t)), Vector3.UP, bank)
+
+
+## Flat arc from angle a0 to a1 (degrees, measured from +X towards +Z), height easing from y0 to y1.
+func arc(cx: float, cz: float, r: float, a0: float, a1: float, y0: float, y1: float, bank: float) -> void:
+	var n := roundi(deg_to_rad(absf(a1 - a0)) * r / STEP)
+	for i in n:
+		var t := float(i) / n
+		var a := deg_to_rad(lerpf(a0, a1, t))
+		_add(Vector3(cx + cos(a) * r, lerpf(y0, y1, smoothstep(0, 1, t)), cz + sin(a) * r), Vector3.UP, deg_to_rad(bank))
+
+
+## Vertical loop for a car travelling along +X, drifting sideways by shift so the exit clears the entry.
+func loop(entry: Vector3, r: float, shift: float) -> void:
+	var n := roundi(TAU * r / STEP)
+	for i in n:
+		var t := float(i) / n
+		var a := t * TAU
+		_add(entry + Vector3(sin(a) * r, (1 - cos(a)) * r, smoothstep(0, 1, t) * shift), Vector3(-sin(a), cos(a), 0), 0.0)
+
+
+func _add(p: Vector3, u: Vector3, bank: float) -> void:
+	_p.append(p)
+	_u.append(u)
+	_b.append(bank)
+
+
+## Smooth the drawn path so bends ease in and out, then resample it evenly.
+func finish() -> void:
+	var n := _p.size()
+	for i in n:  # lean, lifting the centre so the low edge never sinks below the path
+		var f := (_p[(i + 1) % n] - _p[posmod(i - 1, n)]).normalized()
+		_u[i] = _u[i].rotated(f, _b[i])
+		_p[i] += Vector3.UP * absf(sin(_b[i])) * (LANE + RAIL)
+	var sp := _smooth(_p, 7)
+	var su := _smooth(_u, 10)
+	var total := 0.0
+	for i in n:
+		total += sp[i].distance_to(sp[(i + 1) % n])
+	var count := roundi(total / STEP)
+	var want := total / count
+	var walked := 0.0
+	for i in n:
+		var a := sp[i]
+		var b := sp[(i + 1) % n]
+		var d := a.distance_to(b)
+		while pos.size() < count and pos.size() * want <= walked + d:
+			var t := (pos.size() * want - walked) / d
+			pos.append(a.lerp(b, t))
+			up.append(su[i].lerp(su[(i + 1) % n], t))
+		walked += d
+	length = total
+	for i in count:
+		var f := (pos[(i + 1) % count] - pos[posmod(i - 1, count)]).normalized()
+		fwd.append(f)
+		up[i] = (up[i] - f * up[i].dot(f)).normalized()
+
+
+static func _smooth(v: PackedVector3Array, sigma: int) -> PackedVector3Array:
+	var n := v.size()
+	var out := PackedVector3Array()
+	out.resize(n)
+	var w := PackedFloat32Array()
+	var sum := 0.0
+	for k in range(-sigma * 3, sigma * 3 + 1):
+		w.append(exp(-0.5 * k * k / float(sigma * sigma)))
+		sum += w[-1]
+	for i in n:
+		var acc := Vector3.ZERO
+		for k in w.size():
+			acc += v[posmod(i + k - sigma * 3, n)] * w[k]
+		out[i] = acc / sum
+	return out
+
+
+## Pose on the track surface at distance s, moved sideways by offset. -Z is forward.
+func pose(s: float, offset := 0.0) -> Transform3D:
+	var n := pos.size()
+	var x := fposmod(s, length) / length * n
+	var i := int(x) % n
+	var j := (i + 1) % n
+	var t := x - int(x)
+	var f := fwd[i].lerp(fwd[j], t).normalized()
+	var u := up[i].lerp(up[j], t).normalized()
+	var r := f.cross(u).normalized()
+	return Transform3D(Basis(r, r.cross(f), -f), pos[i].lerp(pos[j], t) + r * offset)
+
+
+static func lane_offset(lanes: int, lane: int) -> float:
+	return 0.0 if lanes == 1 else (lane - 0.5) * (LANE + RAIL)
+
+
+# --- plastic ---
+
+## Outline of the track section as (sideways, height) points, clockwise seen from behind.
+static func _profile(lanes: int) -> PackedVector2Array:
+	var half := lanes * LANE / 2 + (lanes - 1) * RAIL / 2
+	var o := PackedVector2Array([Vector2(half + RAIL * 0.7, -BASE), Vector2(-half - RAIL * 0.7, -BASE)])
+	o.append_array(_rail(-half - RAIL / 2, RAIL_H, true))
+	for l in range(1, lanes):
+		o.append_array(_rail(-half + l * (LANE + RAIL) - RAIL / 2, RAIL_H, false))
+	o.append_array(_rail(half + RAIL / 2, RAIL_H, false, true))
+	return o
+
+
+static func _rail(x: float, h: float, open_left: bool, open_right := false) -> PackedVector2Array:
+	var r := RAIL / 2
+	var o := PackedVector2Array()
+	if open_left:
+		o.append_array([Vector2(x - r * 1.5, -BASE), Vector2(x - r * 1.5, -BASE * 0.2), Vector2(x - r, 0.0)])
+	else:
+		o.append_array([Vector2(x - r - 0.012, 0), Vector2(x - r, 0.012)])
+	for k in 7:
+		var a := PI - PI * k / 6.0
+		o.append(Vector2(x + cos(a) * r, h - r + sin(a) * r))
+	if open_right:
+		o.append_array([Vector2(x + r, 0.0), Vector2(x + r * 1.5, -BASE * 0.2), Vector2(x + r * 1.5, -BASE)])
+	else:
+		o.append_array([Vector2(x + r, 0.012), Vector2(x + r + 0.012, 0)])
+	return o
+
+
+## Extrude an outline from s0 to s1, with end caps.
+func extrude(outline: PackedVector2Array, s0: float, s1: float, step := 0.15) -> ArrayMesh:
+	var m := outline.size()
+	var rings := maxi(2, ceili((s1 - s0) / step) + 1)
+	var nrm := PackedVector2Array()
+	for k in m:
+		var e := outline[(k + 1) % m] - outline[k]
+		nrm.append(Vector2(-e.y, e.x).normalized())
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var poses: Array[Transform3D] = []
+	for r in rings:
+		poses.append(pose(lerpf(s0, s1, float(r) / (rings - 1))))
+	var along := 0.0
+	for k in m:
+		var e0 := outline[k]
+		var e1 := outline[(k + 1) % m]
+		if e0.is_equal_approx(e1):
+			continue
+		# Round shallow corners, keep sharp ones crisp.
+		var n0 := nrm[k]
+		var n1 := nrm[k]
+		if nrm[posmod(k - 1, m)].dot(nrm[k]) > 0.75:
+			n0 = (nrm[posmod(k - 1, m)] + nrm[k]).normalized()
+		if nrm[(k + 1) % m].dot(nrm[k]) > 0.75:
+			n1 = (nrm[(k + 1) % m] + nrm[k]).normalized()
+		var wide := e0.distance_to(e1)
+		for r in rings - 1:
+			var a := poses[r]
+			var b := poses[r + 1]
+			var va := lerpf(s0, s1, float(r) / (rings - 1))
+			var vb := lerpf(s0, s1, float(r + 1) / (rings - 1))
+			for q in [[a, e0, n0, va, along], [b, e0, n0, vb, along], [b, e1, n1, vb, along + wide],
+					[a, e0, n0, va, along], [b, e1, n1, vb, along + wide], [a, e1, n1, va, along + wide]]:
+				st.set_normal(q[0].basis * Vector3(q[2].x, q[2].y, 0))
+				st.set_uv(Vector2(q[4], q[3]))
+				st.add_vertex(q[0] * Vector3(q[1].x, q[1].y, 0))
+		along += wide
+	var tris := Geometry2D.triangulate_polygon(outline)
+	for cap in 2:
+		var x := poses[0] if cap == 0 else poses[-1]
+		for t in range(0, tris.size(), 3):
+			var tri := [outline[tris[t]], outline[tris[t + 1]], outline[tris[t + 2]]]
+			var cw: bool = (tri[1] - tri[0]).cross(tri[2] - tri[0]) < 0
+			if cw != (cap == 1):
+				tri.reverse()
+			for c: Vector2 in tri:
+				st.set_normal(x.basis.z if cap == 0 else -x.basis.z)
+				st.set_uv(c)
+				st.add_vertex(x * Vector3(c.x, c.y, 0))
+	st.index()
+	st.generate_tangents()
+	return st.commit()
+
+
+func pieces(lanes: int) -> Array[ArrayMesh]:
+	var out: Array[ArrayMesh] = []
+	var n := roundi(length / PIECE)
+	for i in n:
+		out.append(extrude(_profile(lanes), length * i / n + 0.004, length * (i + 1) / n - 0.004))
+	return out
+
+
+## Coloured clips under each joint.
+func joints(lanes: int) -> Array[ArrayMesh]:
+	var out: Array[ArrayMesh] = []
+	var w := lanes * LANE / 2 * 0.42
+	var o := PackedVector2Array([Vector2(w, -BASE - 0.055), Vector2(-w, -BASE - 0.055), Vector2(-w - 0.02, -BASE - 0.035),
+		Vector2(-w - 0.02, -BASE + 0.001), Vector2(w + 0.02, -BASE + 0.001), Vector2(w + 0.02, -BASE - 0.035)])
+	var n := roundi(length / PIECE)
+	for i in n:
+		out.append(extrude(o, length * i / n - 0.3, length * i / n + 0.3, 0.15))
+	return out

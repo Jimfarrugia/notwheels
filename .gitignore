@@ -1,0 +1,4 @@
+.godot/
+# Rebuilt by tools/build_living_room.gd
+environments/living_room.scn
+__pycache__/

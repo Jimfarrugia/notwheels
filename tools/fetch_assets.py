@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Download the CC0 art into assets/. Safe to re-run: files with the right checksum are skipped."""
+import hashlib, json, sys, urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent / "assets"
+MODELS_2K = "sofa_03 mid_century_lounge_chair modern_coffee_table_01 modern_wooden_cabinet wooden_bookshelf_worn Ottoman_01".split()
+MODELS_1K = ("side_table_01 book_encyclopedia_set_01 potted_plant_01 potted_plant_02 throw_pillows_01 "
+             "standing_picture_frame_01 hanging_picture_frame_01 fancy_picture_frame_01 ceramic_vase_02 brass_vase_01 "
+             "rubber_duck_toy chess_set desk_lamp_arm_01 wicker_basket_01 boombox football carved_wooden_elephant "
+             "tea_set_01 modern_ceiling_lamp_01 mantel_clock_01 gamepad").split()
+TEXTURES_2K = ("herringbone_parquet plank_flooring_02 poly_wool_herringbone quatrefoil_jacquard_fabric "
+               "painted_plaster_wall rough_linen oak_veneer_01").split()
+HDRIS = {"suburban_garden": "2k", "lythwood_room": "1k"}
+TOY_CAR = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/ToyCar/glTF-Binary/ToyCar.glb"
+
+
+def fetch(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "asset-browser/1.0"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return r.read()
+
+
+def save(info, dest):
+    dest = dest.resolve()
+    if not dest.is_relative_to(ROOT.resolve()):
+        sys.exit(f"refusing to write outside assets/: {dest}")
+    if dest.exists() and hashlib.md5(dest.read_bytes()).hexdigest() == info["md5"]:
+        return
+    data = fetch(info["url"])
+    if hashlib.md5(data).hexdigest() != info["md5"]:
+        sys.exit(f"checksum mismatch: {info['url']}")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(data)
+
+
+def files(asset):
+    return json.loads(fetch(f"https://api.polyhaven.com/files/{asset}"))
+
+
+for names, res in ((MODELS_2K, "2k"), (MODELS_1K, "1k")):
+    for name in names:
+        gltf = files(name)["gltf"][res]["gltf"]
+        save(gltf, ROOT / "models" / name / f"{name}.gltf")
+        for rel, inc in gltf["include"].items():
+            save(inc, ROOT / "models" / name / rel)
+        print("model", name)
+for name in TEXTURES_2K:
+    f = files(name)
+    for key, short in (("Diffuse", "diff"), ("nor_gl", "nor"), ("arm", "arm")):
+        save(f[key]["2k"]["jpg"], ROOT / "textures" / name / f"{name}_{short}.jpg")
+    print("texture", name)
+for name, res in HDRIS.items():
+    save(files(name)["hdri"][res]["hdr"], ROOT / "hdri" / f"{name}.hdr")
+    print("hdri", name)
+car = ROOT / "models" / "toy_car" / "ToyCar.glb"
+if not car.exists():
+    car.parent.mkdir(parents=True, exist_ok=True)
+    car.write_bytes(fetch(TOY_CAR))
+print("done")
