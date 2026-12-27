@@ -35,7 +35,7 @@ var _track_y := 0.1
 var _skeleton: Skeleton3D
 var _rest := {}                # each bone's resting place in the model
 var _voice := AudioStreamPlayer3D.new()
-var _last := 0.0               # the clock when it was last shown
+var _meowed := 0               # for how many of the crossings
 var _look := Vector2.ZERO      # yaw and pitch of the head, following its target smoothly
 
 
@@ -157,11 +157,11 @@ static func think_ahead(track: Track, laps: int) -> Array:
 	return plan
 
 
-## How far along its oval it is, how much it is sitting (0 to 1), and which crossing this is.
+## How far along its oval it is, how much it is sitting (0 to 1), which crossing this is and how long ago it began.
 func _progress(clock: float) -> Dictionary:
 	var done := crossings.filter(func(began: float) -> bool: return began <= clock).size()
 	if done == 0:
-		return {"walked": 0.0, "from": 0.0, "sit": 1.0, "since": INF}
+		return {"walked": 0.0, "from": 0.0, "sit": 1.0, "since": INF, "number": 0}
 	var since: float = clock - crossings[done - 1]
 	var half := _half_way_round()
 	var going := clampf(since - NOTICE, 0, half / SPEED + 0.5)
@@ -177,7 +177,7 @@ func _progress(clock: float) -> Dictionary:
 		far = half - SPEED * (full - going) ** 2 / (2 * ease)
 	var up := smoothstep(0.7, NOTICE - 0.1, since)
 	var down := smoothstep(0, 1, (since - NOTICE - full) / REST)
-	return {"walked": far, "from": half * (done - 1), "sit": 1 - up + down, "since": since}
+	return {"walked": far, "from": half * (done - 1), "sit": 1 - up + down, "since": since, "number": done}
 
 
 ## A place on the oval, and the way it leads.
@@ -283,9 +283,9 @@ func trips(clock: float, car: Transform3D) -> bool:
 ## Move the cat to where it is at this moment of the race, watching something. Without a delta, it looks there at once.
 func show_at(clock: float, watching: Vector3, delta := INF) -> void:
 	var p := _progress(clock)
-	if p.since < 0.3 and _last < clock - p.since and _voice.stream:
+	if p.number > _meowed and p.since < 0.8 and _voice.stream:   # the other PC may hear of it a little late
 		_voice.play()
-	_last = clock
+	_meowed = p.number
 	var sit: float = p.sit
 	var s: float = p.from + p.walked
 	var front := _on_path(s + 0.4)

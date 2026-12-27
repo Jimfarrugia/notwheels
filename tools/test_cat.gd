@@ -143,6 +143,17 @@ func _race() -> void:
 	_check(game.cat.crossings.size() == 1, "sets off when a car comes near")
 	_check(meowed == 1 and heard > -20, "meows once as it gets up (%d), loud enough to hear (%.0f dB)" % [meowed, heard])
 	_check(passed and not crashed, "the robot lets it cross")
+	for late: float in [0.0, 0.15, 0.6]:   # the PC that joined hears of a crossing after it began
+		game._start_race()
+		game.race.clock = 0
+		await _ticks(30)
+		game.cat._voice.stop()
+		game.cat_plan = []
+		game.cat.crossings = [game.race.clock - late]
+		await _ticks(2)
+		_check(game.cat._voice.playing, "meows even if the news of it comes %.2f s late" % late)
+		await _ticks(70)
+		_check(not game.cat._voice.playing, "and only once")
 	game.free()
 	var laps := 0
 	for i in 3000:
