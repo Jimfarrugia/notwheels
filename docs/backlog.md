@@ -17,7 +17,6 @@ Whenever Dad is around, he and Jim should race each other. Jim has done it alone
 ## 1. Base game
 
 - [x] **Sound:** built on 28 December 2026. See Done.
-- [ ] **Jim's songs:** he's gathering some. Convert any that aren't MP3, OGG or WAV, then copy them into the music folders on his PC and Dad's. See "Sound and music" in [project.md](project.md). Never commit them.
 - [ ] **Laptop, then graphics settings:** Low, Medium and High, changed in the game under Settings and remembered on each PC (`user://settings.cfg` already remembers full screen). See the next section. The laptop is also the first test over Wi-Fi: both desktops use cables.
 - [ ] **New tracks, designed together** because both need new shapes and light bakes:
   - [ ] **Single lane, for solo races only.** The model exists (`Track1`) but is hidden, and has never been looked at. Only the dual track is in the light bake, so its shading won't match. The tracks occupy the same space, so they need separate bakes or another way to light them. No ramming: Jim dropped it.
@@ -96,6 +95,7 @@ They should look as described here.
 - [ ] **Their own sounds** (Jim): exhaust backfire and spitting flames for the Not Rod, sparks and lightning for the Great Scoot. Every car has the same engine for now.
 - [ ] **Not Rod:** a black hot rod with flames painted on the sides and a ridiculously large exhaust system poking out of the back. Lots of pipes: from behind, the exhaust should be most of what you see.
 - [ ] **Great Scoot:** the Delorean from *Back to the Future*. Near top speed it leaves a trail of blue flames behind the wheels, with blue and white lightning or sparks around them.
+  - [ ] Its song (Jim): "The Power Of Love" unlocks with the Great Scoot. It plays first in the next race after that, then joins the usual shuffle whenever that player is driving the Great Scoot. It never plays before then or with other cars. The file is already on both desktops, in `music/great_scoot/`, and `scripts/music.gd` ignores it for now.
 - [ ] **Kind Man Van:** a dirty white panel van with "Free Candy" crudely painted on both sides and a bloody handprint on the rear.
 - [ ] **Match Box:** literally a box of matches, with toothpicks for axles and buttons for wheels. The match heads are at the rear of the box and look like they're igniting near top speed.
 
@@ -119,7 +119,7 @@ What it touches:
 
 ## Done
 
-- [x] **Sound** (28 December 2026): petrol engines that change gear, rolling wheels, a tyre squeal that starts before the car tips, crashes, explosions, menu clicks and countdown beeps, plus music from folders on each PC and separate volumes for sound and music. Checked by measuring the mixer in a headless race. Jim chose the engine and squeal from recorded samples, and said the rest "sounds good". Not yet played through speakers in the game itself.
+- [x] **Sound** (28 December 2026): petrol engines that change gear, rolling wheels, a tyre squeal that starts before the car tips, crashes, explosions, menu clicks and countdown beeps, plus Jim's songs from a folder on each PC and separate volumes for sound and music. Checked by measuring the mixer in a headless race. Jim chose the engine and squeal from recorded samples, and said the rest "sounds good". Not yet played through speakers in the game itself.
 
 - [x] **Tested on Dad's PC** (28 December 2026): 58–60 FPS on High, and races against Jim's PC over the real network with a crash, a pause, and quitting and coming back. It found two faults, both fixed: the race clocks drifted apart, and a returning player skipped the count-in.
 - [x] **Main menu and two-PC racing** (28 December 2026), as Jim asked: Single Player (robot or solo), Multiplayer (host or join), Collection and Settings, the logo, a moving view of the room behind it, and a choice of map, laps and car. Pauses and counts back in when a player drops out. Checked with two headless copies over simulated networks, including bad Wi-Fi, a cut connection and quitting, and with renders. Jim then raced on both PCs: "It seemed to work very well".

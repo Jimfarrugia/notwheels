@@ -105,23 +105,27 @@ func _race() -> void:
 	_check(await _loudest(0.5) < SILENT, "and so is the menu afterwards")
 
 
-## A song and a file that isn't one, in a folder of their own.
+## A song, a file that isn't one, and a song still locked away, in a folder of their own.
 func _music() -> void:
 	var real := Music.folder
 	Music.folder = "user://test_music/"
-	DirAccess.make_dir_recursive_absolute(Music.folder + "menu")
-	DirAccess.copy_absolute("res://assets/sounds/wheels.wav", Music.folder + "menu/song.wav")
-	FileAccess.open(Music.folder + "menu/notes.txt", FileAccess.WRITE).store_string("not a song")
+	DirAccess.make_dir_recursive_absolute(Music.folder + "locked")
+	var song := "res://assets/sounds/wheels.wav"
+	DirAccess.copy_absolute(song, Music.folder + "locked/song.wav")
 	var music := Music.new()
 	root.add_child(music)
-	music.play_in("menu")
 	await create_timer(0.5).timeout
-	_check(music.playing, "a song in the menu folder plays in the menu")
-	music.play_in("race")
+	_check(not music.playing, "a song that isn't unlocked doesn't play")
+	DirAccess.copy_absolute(song, Music.folder + "song.wav")
+	FileAccess.open(Music.folder + "notes.txt", FileAccess.WRITE).store_string("not a song")
+	music._next()
 	await create_timer(0.5).timeout
-	_check(not music.playing, "and stops in a race when that folder is empty")
+	_check(music.playing, "a song in the music folder plays")
+	music.set_racing(true)
+	await create_timer(0.7).timeout
+	_check(music.playing and is_equal_approx(music.volume_linear, Music.RACE), "and carries on more quietly in a race")
 	music.free()
-	for file in ["menu/song.wav", "menu/notes.txt", "menu", "race", ""]:
+	for file in ["song.wav", "notes.txt", "locked/song.wav", "locked", ""]:
 		DirAccess.remove_absolute(Music.folder + file)
 	Music.folder = real
 

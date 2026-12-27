@@ -1,48 +1,43 @@
 class_name Music
 extends AudioStreamPlayer
-## Plays the players' own songs, shuffled, from two folders on this PC: user://music/menu and user://music/race.
-## They can be copyrighted, so they never go in the project. With empty folders there's no music.
+## Plays the players' own songs, shuffled, from a folder on this PC: user://music.
+## They can be copyrighted, so they never go in the project. With an empty folder there's no music.
+## Songs in folders inside it are left alone: they're waiting to be unlocked.
+
+const MENU := 0.6
+const RACE := 0.3   # under the engines
 
 static var folder := "user://music/"   # tests use their own
-const LEVELS := {"menu": 0.6, "race": 0.3}   # quieter in races, under the engines
 
-var _where := ""
 var _songs: Array[String] = []
 
 
-func _init() -> void:
+func _ready() -> void:
 	bus = "Music"
+	volume_linear = MENU
 	finished.connect(_next)
-	for where: String in LEVELS:
-		DirAccess.make_dir_recursive_absolute(folder + where)
-
-
-## Call as often as you like: the music only changes when the place does.
-func play_in(where: String) -> void:
-	if where == _where:
-		return
-	_where = where
-	volume_linear = LEVELS[where]
-	_songs.clear()
-	stop()
+	DirAccess.make_dir_recursive_absolute(folder)
 	_next()
+
+
+## Quieter in a race. The song carries on.
+func set_racing(racing: bool) -> void:
+	create_tween().tween_property(self, "volume_linear", RACE if racing else MENU, 0.5)
 
 
 func _next() -> void:
 	if _songs.is_empty():
-		_songs.assign(Array(DirAccess.get_files_at(folder + _where)))
+		_songs.assign(Array(DirAccess.get_files_at(folder)))
 		_songs.shuffle()
 	if _songs:   # opening one can take a fifth of a second, which would show in a race
-		WorkerThreadPool.add_task(_fetch.bind(folder + _where + "/" + _songs.pop_back(), _where))
+		WorkerThreadPool.add_task(_fetch.bind(folder + _songs.pop_back()))
 
 
-func _fetch(path: String, where: String) -> void:
-	_start.call_deferred(open(path), where)
+func _fetch(path: String) -> void:
+	_start.call_deferred(open(path))
 
 
-func _start(song: AudioStream, where: String) -> void:
-	if where != _where:   # it moved on while the song was opening
-		return
+func _start(song: AudioStream) -> void:
 	if song:
 		stream = song
 		play()

@@ -98,7 +98,7 @@ func _go_offline() -> void:
 func _to_menu() -> void:
 	racing = false
 	_hear_cars(false)
-	music.play_in("menu")
+	music.set_racing(false)
 	link = null
 	get_tree().paused = false
 	Explosion.clear_all(get_tree())
@@ -112,7 +112,7 @@ func _line_up() -> void:
 	_set_up(not menu.multiplayer_race and not menu.robot, menu.laps)
 	racing = true
 	beeped = 0
-	music.play_in("race")
+	music.set_racing(true)
 	menu.close()
 	hud.show()
 	hud.me = me

@@ -80,7 +80,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/racer.gd` | One car in the room. Shows what the rules decide, and hands the car to the physics engine (Jolt) when it leaves the track |
 | `scripts/explosion.gd`, `effects/puff.gdshader` | The explosion. One shader draws both fire and smoke |
 | `scripts/car_sound.gd` | What one car sounds like: engine with gears, wheels, tyre squeal, and knocks in a crash. Worked out from its `RaceCar`, so it needs nothing extra from the other PC |
-| `scripts/music.gd` | Plays the players' own songs from two folders on each PC. See "Sound and music" below |
+| `scripts/music.gd` | Plays the players' own songs from a folder on each PC. See "Sound and music" below |
 | `default_bus_layout.tres` | The mixer: "Cars" goes into "Sound", beside "Music". `game.gd` mutes "Cars" whenever there's no race going on |
 | `scripts/autopilot.gd` | A robot driver: the rival in Single Player, the cars behind the main menu, and the driver in tests and speed measurements |
 | `tools/test_driving.gd` | Headless test of the speed, corner, loop and race rules |
@@ -114,7 +114,9 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 
 - Cars and explosions are only heard during a race, not in its replay or behind the menu. Jim's choice.
 - Settings has separate volumes for sound and music, remembered in `user://settings.cfg`.
-- **Songs go in `~/.local/share/godot/app_userdata/Not Wheels/music/`**, in `menu` or `race`. MP3, OGG and WAV work. The game makes the folders when it starts, and plays them shuffled. Each PC needs its own copy.
+- **Songs go in `~/.local/share/godot/app_userdata/Not Wheels/music/`.** MP3, OGG and WAV work. They play shuffled in the menu and in races, more quietly in races. Each PC needs its own copy, and both desktops have one.
+- Songs in folders inside that one don't play. `music/great_scoot/` holds the song that comes with the Great Scoot.
+- Match a new song's loudness to the rest: they're all at -16 LUFS. For example `ffmpeg -i in.flac -map 0:a -af volume=-4dB -c:a libvorbis -q:a 6 out.ogg`, with the volume set from what `ffmpeg -i in.flac -af ebur128 -f null -` measures.
 - **Never put songs in this repository.** It's public, and Jim's songs are copyrighted.
 
 The room is lit by one real-time sun with shadows. Bounced light is baked. Small and leafy props take light from probes instead of the bake.
