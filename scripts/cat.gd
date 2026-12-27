@@ -64,7 +64,8 @@ func _init() -> void:
 	body.add_child(head)
 	add_child(body)
 	_voice.bus = "Cars"
-	_voice.unit_size = 12
+	_voice.unit_size = 14   # like an explosion: heard right across the room, or it wouldn't be a warning
+	_voice.max_db = 0
 	_voice.position = Vector3(1.4, 2.4, 0)
 	_voice.process_mode = PROCESS_MODE_PAUSABLE
 	if ResourceLoader.exists(MEOW):

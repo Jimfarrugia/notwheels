@@ -13,6 +13,7 @@ func _initialize() -> void:
 		quit()
 		return
 	root.add_child(cat)
+	await process_frame
 	for lanes in [1, 2, 3, 4]:
 		_walk(cat, lanes)
 	cat.free()
@@ -113,6 +114,9 @@ func _race() -> void:
 	_check(hidden < 0.2, "the crash camera sees the car nearly all the time (hidden %.2f s at most)" % hidden)
 	_check(full >= 3 and full < 12, "holding space past the cat ends badly some of the time (%d of 12)" % full)
 
+	AudioServer.add_bus()   # to hear the cat without the engines
+	AudioServer.set_bus_name(AudioServer.bus_count - 1, "Cat")
+	game.cat._voice.bus = "Cat"
 	game.menu.robot = true
 	game._line_up()
 	game._start_race()
@@ -121,14 +125,23 @@ func _race() -> void:
 	await _ticks(2)
 	game.cat_plan = [[game.cat_place - 66, 1]]
 	var crashed := false
+	var heard := -200.0
 	var passed := false
+	var meowed := 0
+	var was := false
 	for i in 60 * 16:
 		await physics_frame
 		crashed = crashed or game.rival.rules.state != RaceCar.State.DRIVING
+		var now: bool = game.cat._voice.playing
+		meowed += int(now and not was)
+		was = now
+		if meowed and game.cat_clock < game.cat.crossings[0] + Cat.NOTICE:
+			heard = maxf(heard, AudioServer.get_bus_peak_volume_left_db(AudioServer.get_bus_index("Cat"), 0))
 		passed = passed or game.rival.rules.dist > game.cat_place + 5
 		if passed:
 			break
 	_check(game.cat.crossings.size() == 1, "sets off when a car comes near")
+	_check(meowed == 1 and heard > -20, "meows once as it gets up (%d), loud enough to hear (%.0f dB)" % [meowed, heard])
 	_check(passed and not crashed, "the robot lets it cross")
 	game.free()
 	var laps := 0

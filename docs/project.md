@@ -56,7 +56,7 @@ At 02:18:31 on 28 December 2026, about three minutes into a high-quality light b
 | Font | Adwaita Sans, based on [Inter](https://github.com/rsms/inter), SIL Open Font License. The licence sits beside it in `assets/fonts/` and must ship with the game |
 | Furniture, textures, sky | [Poly Haven](https://polyhaven.com), CC0 |
 | Explosions and crashes | [USC Optical Sound Effects Library](https://archive.org/details/Red_Library_Explosions), CC0: old film studio recordings |
-| Engine and tyre squeal | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, and [tyres](https://freesound.org/s/71739/) by audible-edge. Wheels and beeps are made by `tools/build_sounds.py` |
+| Engine, tyre squeal and meow | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, [tyres](https://freesound.org/s/71739/) by audible-edge, and a [meow](https://freesound.org/s/156643/) by Yoyodaman234. Wheels and beeps are made by `tools/build_sounds.py` |
 | Cat | "Ginger Cat (rigged with IK)" by Paweł Wałasiewicz, from [Blendkit](https://www.blendkit.com), royalty-free. **Not in the repository:** the licence doesn't allow sharing the model |
 | Toy car | [Khronos ToyCar](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ToyCar), CC0, by Guido Odendahl and Eric Chadwick. The blue car is a recoloured copy |
 
