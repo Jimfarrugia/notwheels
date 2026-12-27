@@ -18,9 +18,10 @@ Whenever Dad is around, he and Jim should race each other. Jim has done it alone
 
 - [ ] **Sound:** motor, rolling wheels, squeal, crash, explosion. The details haven't been discussed with Jim. Ask before downloading any. A squeal as the car nears its limit would warn Dad before it tips.
 - [ ] **Laptop, then graphics settings:** Low, Medium and High, changed in the game under Settings and remembered on each PC (`user://settings.cfg` already remembers full screen). See the next section. The laptop is also the first test over Wi-Fi: both desktops use cables.
-- [ ] **New tracks, designed together** because both need new shapes and light bakes:
-  - [ ] **Single lane, for solo races only.** The model exists (`Track1`) but is hidden, and has never been looked at. Only the dual track is in the light bake, so its shading won't match. The tracks occupy the same space, so they need separate bakes or another way to light them. No ramming: Jim dropped it.
-  - [ ] **Up to four lanes, for up to four players.** See "Up to four players" in section 6.
+- [ ] **New tracks: single lane for solo races, and four lanes for three or four players.** Both are built, with supports and collision, and pass the shape and driving checks. The dual track is unchanged. Left to do:
+  - [ ] **Jim to judge the shapes** from the renders. Colours change from one piece of track to the next until the bakes are done.
+  - [ ] **Bake the light for each track.** See "Bake plan" in section 4. Needs Jim's yes.
+  - [ ] **Use them in the game** (`game.gd`): pick the track from the number of players, call `LivingRoomLayout.use_track()`, and make the cars, robot, race screen and start line from `LivingRoomLayout.track(lanes)`. The start line's width is `lanes * 0.57 + 0.16`. Solo races can use the single lane straight away.
 - [ ] **Apps for each PC:** one Linux app should cover both desktops and the ThinkPad, since all three run Arch Linux. Jim has approved downloading Godot's export templates: `Godot_v4.8-stable_export_templates.tpz`, 1.35 GB, from [Godot's official release](https://github.com/godotengine/godot/releases/tag/4.8-stable). Check it against the release's `SHA512-SUMS.txt`. Leave `addons/bake_cli` out.
 - [ ] **Tune the driving, later:** letting go may slow the car slightly too much (Jim). It's `FRICTION` and `DRAG` at the top of `scripts/race_car.gd`. Run `tools/test_driving.gd` after any change.
 
@@ -53,9 +54,33 @@ To settle with Jim: how often it crosses, and whether players get a warning, suc
 ## 4. Known problems in the living room
 
 - [ ] **Find out why the RX 580 dropped out.** Unknown. It had been under full load for about three minutes. No graphics errors in later short tests. Overheating of the main chip looks less likely if the fan was already at the 95% Jim sets in CoreCtrl, but power supply, driver and card age are all possible. If it happens in other games, suspect the hardware.
-- [ ] **Rebake the bounce light.** The sun moved after the last bake, so bounced light is slightly wrong. Find a way that doesn't work the GPU hard: Blender's Cycles on the processor, or Godot on a software Vulkan driver (a system package, so ask first). A medium GPU bake is the fallback, with Jim's OK. Include the next two fixes in the same bake:
-  - [ ] **Bright strip along the bottom of the bookshelf.** Coarse light samples land under the floor. Untested fix: in `_put`, for `wooden_bookshelf_worn`, duplicate the mesh and call `lightmap_unwrap(Transform3D.IDENTITY, 0.06)` before placing it.
-  - [ ] **One shelf of books is too dark.** Untested fix: include the shelf books in the bake by dropping `false` from their `_put` call.
+- [ ] **Rebake the bounce light.** The sun moved after the last bake, so bounced light is slightly wrong. The bake plan below covers it. It includes two bookshelf fixes, which are ready but can't be judged without a bake (`SHELF_FIXES` in `tools/build_living_room.gd`):
+  - [ ] **Bright strip along the bottom of the bookshelf.** Coarse light samples land under the floor, so it gets finer ones.
+  - [ ] **One shelf of books is too dark.** The shelf books join the bake.
+- [ ] **Pillar tops poke through the dual track** in four places, by 4 mm at most, where it slopes (54, 60, 91 and 97 along the lap). The new tracks don't have this. To fix it, remove the `lanes != 2` exception in `_supports`. No bake needed.
+
+### Bake plan
+
+Three bakes, one per track. **Each needs Jim's yes first.**
+
+1. Set `SHELF_FIXES` to `true` in `tools/build_living_room.gd`. From then on all three tracks need the new bake.
+2. Run `tools/bake.sh 1`, `tools/bake.sh 2` and `tools/bake.sh 4`, letting the card cool in between.
+3. Look at stills of each track, then commit the `.lmbake` and `.exr` files (about 33 MB per track).
+
+| Track | Light samples | On the RX 580, medium quality |
+|---|---|---|
+| Dual today, for comparison | 2.8 million | 27–37 s measured |
+| Single | 3.3 million | about 32–43 s |
+| Dual | 3.6 million | about 35–48 s |
+| Four lanes | 4.4 million | about 42–57 s |
+
+Times are scaled up from the measured one by the number of samples. All of it is full load on the card, about 2 to 2.5 minutes over three separate runs. The bake that took the card down ran for about 3 minutes without a break, at high quality.
+
+**Without working the card:** Godot can bake on the processor through Arch's software Vulkan driver, `vulkan-swrast` (2.35 MB download, 13.75 MB installed, the same version as Jim's Mesa). Ask Jim before installing it. `tools/bake.sh` says how to use it. Not tried. It will be much slower, perhaps 5 to 30 minutes per track, but that's a guess. Blender's Cycles was ruled out: its result would need converting to Godot's format by hand, and it can't make the light probes that cars and small props use.
+
+### Other known problems
+
+- [ ] **`same_button` in `tools/test_two_pcs.py` often fails** when run by itself, on the main branch too: neither PC reports that both chose the same button. Cause not looked into.
 - [ ] **Uneven motion on the 100 Hz monitor.** 60 FPS doesn't divide evenly into 100 Hz, so it may look slightly jerky there. Consider a frame rate option, or run at 60 Hz.
 - [ ] **Blue joint on the loop** is a plain rectangle. Give it a moulded shape.
 
@@ -108,8 +133,8 @@ They should look as described here.
 
 What it touches:
 
-- **Track:** `Track.lane_offset()` only places one or two lanes. Four are about 2.3 units wide, but the loop's exit is only 1.8 to the side of its entrance, so the track would run into itself there. The loop, supports, table crossing and banking need widening. The lanes should stay the same length.
-- **Light:** each lane count is its own track model and needs its own bake. Ask Jim first. The single lane has the same problem, so do them together.
+- **Track:** built. See "New tracks" in section 1.
+- **Light:** needs its own bake. See "Bake plan" in section 4.
 - **Network:** `scripts/link.gd` pairs exactly two PCs. It needs to keep track of several, and to settle what happens when one of them drops out.
 - **Race and screen:** `Race.reported` and `rival` in `game.gd` assume one other car. The place ("1st", "2nd"), map dots and results table need room for four.
 - **Cars:** only two paints exist, so four players need more to tell each other apart.

@@ -8,8 +8,11 @@ var failed := false
 
 
 func _initialize() -> void:
-	for lane in 2:
-		_lane(Track.lane_offset(2, lane))
+	for lanes in [1, 4, 2]:   # the races below use the dual track
+		track = LivingRoomLayout.track(lanes)
+		print("--- %d lane%s" % [lanes, "" if lanes == 1 else "s"])
+		for lane in lanes:
+			_lane(Track.lane_offset(lanes, lane))
 	_race()
 	_solo_with_a_pause()
 	print("FAILED" if failed else "All driving checks passed")
