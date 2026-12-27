@@ -11,11 +11,12 @@ const SPEED := 2.7
 const REST := 1.6          # sitting down again
 const STRIDE := 1.75       # how far it goes in one cycle of all four paws
 const DOWN := 0.62         # share of the cycle a paw spends on the ground
+const FIRST := 0.19        # where in the cycle it sets off, so that no paw gets left behind
 const LIFT := 0.42         # clears the rails, which are 0.13 high
 const LEFT_AT := -9.0      # x of its two straights across the track: one there, one back
 const TURN := 1.2          # radius of the turns that join them
 const NEAR_Z := -2.6       # where the straights begin and end
-const FAR_Z := -9.0
+const FAR_Z := -8.875      # fits FIRST: it also stops with no paw left behind
 
 # The model stands facing +X. Paws in the order a cat walks: left hind, left front, right hind, right front
 const PAWS := [
@@ -152,7 +153,7 @@ static func think_ahead(track: Track, laps: int) -> Array:
 	var plan := []
 	for lap in laps:
 		if randf() < 1.0 / 3:
-			plan.append([place_on(track) + lap * track.length - randf_range(50, 78), randi() % 4])
+			plan.append([place_on(track) + lap * track.length - randf_range(54, 80), randi() % 4])
 	return plan
 
 
@@ -228,35 +229,42 @@ func _ground(at: Vector3) -> float:
 	return LivingRoomLayout.ground(at.x, at.z)
 
 
-## How far the cat has walked when it is right above a paw that came down at `begun`. Steps too short to see are left out,
-## and the first and last ones end exactly where it sits.
-static func _planted(begun: float) -> float:
-	var half := _half_way_round()
-	var least := 0.45 * (1 - DOWN) * STRIDE
-	if begun < least:
+## How far the cat has walked when it is right above a paw that landed after `landed`. The first and last places are where
+## it sits.
+static func _planted(landed: float) -> float:
+	if landed <= 0:
 		return 0
-	if begun + DOWN * STRIDE > half - least:
-		return half
-	return clampf(begun + DOWN * STRIDE / 2, 0, half)
+	var half := _half_way_round()
+	return half if landed + DOWN * STRIDE >= half else landed + DOWN * STRIDE / 2
 
 
 ## Each paw's place in the room, and how high it is lifted.
 func _paws(p: Dictionary) -> Array:
 	var out := []
 	var half := _half_way_round()
+	var swing := (1 - DOWN) * STRIDE
+	var brief := 0.8 * swing                 # the first and last steps may be cut short, but not to a twitch
 	for i in 4:
-		var cycle := floorf(p.walked / STRIDE + i * 0.25)
-		var begun := (cycle - i * 0.25) * STRIDE   # when this paw came down, as distance walked
-		var here := _foothold(i, p.from + _planted(begun))
-		var next := _foothold(i, p.from + _planted(begun + STRIDE))
-		var up := maxf(begun + DOWN * STRIDE, 0)     # the first and last steps fit between sitting and sitting
-		var down := minf(begun + STRIDE, half)
-		var lift := 0.0
-		if p.walked > up and not here.is_equal_approx(next):
-			var t := clampf((p.walked - up) / (down - up), 0, 1)
-			lift = sin(PI * t) if t < 1 else 0.0
-			here = here.interpolate_with(next, smoothstep(0, 1, t))
-		out.append([here, lift])
+		var stands := 0.0                    # how far along the paw is on the ground...
+		var next := 0.0                      # ...and where it's going, if it's in the air
+		var t := 0.0
+		var landing := (-FIRST - i * 0.25) * STRIDE
+		while landing - swing < half:
+			var up := maxf(landing - swing, 0)
+			var down := maxf(landing, brief) if landing > 0 else 0.0
+			if down > half:
+				down = half
+				up = minf(up, half - brief)
+			if p.walked < down:
+				next = _planted(landing)
+				t = clampf((p.walked - up) / (down - up), 0, 1)
+				break
+			stands = _planted(landing)
+			landing += STRIDE
+		var here := _foothold(i, p.from + stands)
+		if t > 0:
+			here = here.interpolate_with(_foothold(i, p.from + next), smoothstep(0, 1, t))
+		out.append([here, sin(PI * t) if t < 1 else 0.0])
 	return out
 
 
@@ -292,7 +300,7 @@ func show_at(clock: float, watching: Vector3, delta := INF) -> void:
 	var breath := sin(clock * 2.2) * 0.012
 	# Pelvis, then each bone of the back hangs on the one before it. Angles are extra lift at the front end
 	var hips := Vector3(-1.43, 1.87, 0.01).lerp(Vector3(-0.92, 0.50, 0.01), sit)
-	hips.y += walking * (-0.10 + 0.025 * sin(2 * swing)) + breath
+	hips.y += walking * (-0.17 + 0.025 * sin(2 * swing)) + breath
 	var pelvis := _bone("pelvis", hips, lerpf(0, 0.95, sit) + walking * 0.02 * sin(2 * swing))
 	var back1 := _on("Bone.001", "pelvis", pelvis, lerpf(0, 0.55, sit), walking * 0.05 * sin(swing))
 	var back2 := _on("Bone.002", "Bone.001", back1, lerpf(-0.12, 0.30, sit), 0)
@@ -327,7 +335,7 @@ func show_at(clock: float, watching: Vector3, delta := INF) -> void:
 		var hip := (pelvis * (_rest["pelvis"] as Transform3D).affine_inverse() if hind else back1 * (_rest["Bone.001"] as Transform3D).affine_inverse()) * (_rest[paw.leg[0]] as Transform3D).origin
 		if hind:
 			var last: Transform3D = _rest[paw.leg[2]]
-			var tilt := lerpf(clampf((foot.origin.x - paw.at.x) * -0.45, -0.5, 0.45) + 0.5 * paws[i][1], 1.25, sit)
+			var tilt := lerpf(clampf((foot.origin.x - paw.at.x) * 1.1, -0.95, 0.3) + 0.35 * paws[i][1], 1.25, sit)   # the heel lifts as it pushes off
 			var shin := Basis(Vector3.BACK, tilt) * last.basis
 			var length := last.origin.distance_to(home.origin)
 			var hock := foot.origin - shin.y * length

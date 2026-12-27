@@ -195,7 +195,7 @@ Made by Claude on 28 December 2026. Jim hasn't seen it in a race yet.
 |---|---|
 | Its movement is worked out in code from the race clock, not from recorded animations | Every PC and the replay show the same cat from one number, and each paw lands exactly between the rails |
 | It walks half an oval each time, so it always ends up sitting on the other side, facing the track | It never has to walk backwards or jump back to its place |
-| It sets off when a car is about four seconds away | Its paws are then on the track as the car arrives. A car that never lifts is hit a little under half the time |
+| It sets off when a car is about four seconds away | Its paws are then on the track as the car arrives. A car that never lifts is hit about a third of the time |
 | Only paws are in the way. Cars fit under its belly | Threading between its legs is half the fun |
 | A car moving at walking pace stops at a paw instead of flying off | Nobody should explode at a crawl |
 | It sits beside the long straight before the hairpin by the window | Cars see it from far off, and it has room on both sides on every track |

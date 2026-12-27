@@ -72,7 +72,7 @@ func _walk(cat: Cat, lanes: int) -> void:
 	_check(sides == [1.0, -1.0, 1.0], "crosses to the other side, and back")
 	_check(slid < 0.001 and worst_step < 0.35, "paws on the ground stay put (%.3f), and none jumps (%.2f a tick)" % [slid, worst_step])
 	_check(on_rails == 0 and on_track > 0, "steps between the rails, never on them (%d ticks in a lane)" % on_track)
-	_check(stretched < 0.25, "legs reach their paws (at worst %.2f short: %s)" % [stretched, when])
+	_check(stretched < 0.15, "legs reach their paws (at worst %.2f short: %s)" % [stretched, when])
 	again.reverse()
 	_check(again.all(func(was: Array) -> bool: cat.show_at(was[0], Vector3.ZERO, TICK); return cat.transform.is_equal_approx(was[1])), "is in the same place whenever it's asked about the same moment")
 
@@ -88,7 +88,7 @@ func _race() -> void:
 	game.menu.laps = 1
 	var full := 0
 	var hidden := 0.0
-	for try in 12:
+	for try in 20:
 		game.menu.robot = false
 		game._line_up()
 		game._start_race()
@@ -96,7 +96,7 @@ func _race() -> void:
 		game.driver = func() -> bool: return true
 		await _ticks(2)
 		game.cat_plan = []
-		game.cat.crossings = [game.race.clock - Cat.NOTICE - 0.4 + try * 0.1]   # paws reach the track in half a second or so
+		game.cat.crossings = [game.race.clock - Cat.NOTICE - 1.2 + try * 0.1]   # paws reach the track in half a second or so
 		game.racer.rules.dist = game.cat_place - 18
 		game.racer.rules.speed = 18
 		for i in 90:
@@ -112,7 +112,7 @@ func _race() -> void:
 			if game.racer.rules.dist > game.cat_place + 3:   # past it. The hairpin comes next
 				break
 	_check(hidden < 0.2, "the crash camera sees the car nearly all the time (hidden %.2f s at most)" % hidden)
-	_check(full >= 3 and full < 12, "holding space past the cat ends badly some of the time (%d of 12)" % full)
+	_check(full >= 3 and full < 15, "holding space past the cat ends badly some of the time (%d of 20)" % full)
 
 	AudioServer.add_bus()   # to hear the cat without the engines
 	AudioServer.set_bus_name(AudioServer.bus_count - 1, "Cat")
