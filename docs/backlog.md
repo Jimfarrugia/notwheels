@@ -4,25 +4,24 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Questions for Jim
 
-- How do the menu, the logo and the new writing on the screen feel?
-- What else should Settings have, besides full screen and the graphics levels below?
+- How do the menu, the logo and the new writing on the screen look to you?
+- What else should Settings have, besides full screen, graphics levels and probably volume?
 - Are 3 laps (35 to 40 seconds) a good default?
 
-## Start here: play it on two PCs
+## Start here: sound
 
-The two-PC mode works between Jim's PC and Dad's, driven by robots. A copy of the game is in `~/Games/notwheels` on Dad's PC, with an entry in his app menu (`~/.local/share/applications/notwheels.desktop`). Both PCs need the same version. Next:
+Jim agreed this order on 28 December 2026: sound, then the laptop and graphics levels, then the new tracks, then apps.
 
-- [ ] **Jim and Dad race each other.** Copy the latest version to Dad's PC first. Ask Jim before copying to or running anything there.
-- [ ] **Try the laptop on Wi-Fi.** Both desktops are wired, so real Wi-Fi is untested. Speed there decides how far Low has to go.
+Whenever Dad is around, he and Jim should race each other. Jim has done it alone on both PCs. A copy of the game is in `~/Games/notwheels` on Dad's PC, with an entry in his app menu (`~/.local/share/applications/notwheels.desktop`). Both PCs need the same version, so ask Jim, then copy the latest one over first.
 
 ## 1. Base game
 
-- [ ] **Single-lane mode**, with ramming. The track model exists but is hidden, and has never been looked at. It also isn't in the light bake (only the dual track is), so its shading won't match. The two tracks occupy the same space, so they need separate bakes or another way to light them.
-- [ ] **Two PCs:** built, see "Start here".
-- [ ] **Graphics settings:** Low, Medium and High, changed in the game under Settings and remembered on each PC (`user://settings.cfg` already remembers full screen). See the next section.
-- [ ] **Sound:** motor, rolling wheels, squeal, crash, explosion. (Not discussed with Jim yet.)
+- [ ] **Sound:** motor, rolling wheels, squeal, crash, explosion. The details haven't been discussed with Jim. Ask before downloading any. A squeal as the car nears its limit would warn Dad before it tips.
+- [ ] **Laptop, then graphics settings:** Low, Medium and High, changed in the game under Settings and remembered on each PC (`user://settings.cfg` already remembers full screen). See the next section. The laptop is also the first test over Wi-Fi: both desktops use cables.
+- [ ] **New tracks, designed together** because both need new shapes and light bakes:
+  - [ ] **Single lane, for solo races only.** The model exists (`Track1`) but is hidden, and has never been looked at. Only the dual track is in the light bake, so its shading won't match. The tracks occupy the same space, so they need separate bakes or another way to light them. No ramming: Jim dropped it.
+  - [ ] **Up to four lanes, for up to four players.** See "Up to four players" in section 6.
 - [ ] **Apps for each PC:** one Linux app should cover both desktops and the ThinkPad, since all three run Arch Linux. Jim has approved downloading Godot's export templates: `Godot_v4.8-stable_export_templates.tpz`, 1.35 GB, from [Godot's official release](https://github.com/godotengine/godot/releases/tag/4.8-stable). Check it against the release's `SHA512-SUMS.txt`. Leave `addons/bake_cli` out.
-
 - [ ] **Tune the driving, later:** letting go may slow the car slightly too much (Jim). It's `FRICTION` and `DRAG` at the top of `scripts/race_car.gd`. Run `tools/test_driving.gd` after any change.
 
 ## 2. Graphics settings: Low, Medium and High
@@ -101,7 +100,6 @@ They should look as described here.
 ### To settle with Jim before building these
 
 - **Do abilities apply in two-player races,** and does each player need to have unlocked them?
-- **What do Sticky Tyres do in a single-lane ram:** can the car still be knocked off?
 - **More maps come first:** progression needs the garage and backyard, or one car per robot difficulty in the living room.
 
 ### Up to four players
@@ -111,7 +109,7 @@ They should look as described here.
 What it touches:
 
 - **Track:** `Track.lane_offset()` only places one or two lanes. Four are about 2.3 units wide, but the loop's exit is only 1.8 to the side of its entrance, so the track would run into itself there. The loop, supports, table crossing and banking need widening. The lanes should stay the same length.
-- **Light:** each lane count is its own track model and needs its own bake. Ask Jim first. Single lane has the same problem.
+- **Light:** each lane count is its own track model and needs its own bake. Ask Jim first. The single lane has the same problem, so do them together.
 - **Network:** `scripts/link.gd` pairs exactly two PCs. It needs to keep track of several, and to settle what happens when one of them drops out.
 - **Race and screen:** `Race.reported` and `rival` in `game.gd` assume one other car. The place ("1st", "2nd"), map dots and results table need room for four.
 - **Cars:** only two paints exist, so four players need more to tell each other apart.
@@ -120,7 +118,7 @@ What it touches:
 ## Done
 
 - [x] **Tested on Dad's PC** (28 December 2026): 58–60 FPS on High, and races against Jim's PC over the real network with a crash, a pause, and quitting and coming back. It found two faults, both fixed: the race clocks drifted apart, and a returning player skipped the count-in.
-- [x] **Main menu and two-PC racing** (28 December 2026), as Jim asked: Single Player (robot or solo), Multiplayer (host or join), Collection and Settings, the logo, a moving view of the room behind it, and a choice of map, laps and car. Pauses and counts back in when a player drops out. Checked with two headless copies over simulated networks, including bad Wi-Fi, a cut connection and quitting, and with renders. Not yet tried by Jim, or on two PCs.
+- [x] **Main menu and two-PC racing** (28 December 2026), as Jim asked: Single Player (robot or solo), Multiplayer (host or join), Collection and Settings, the logo, a moving view of the room behind it, and a choice of map, laps and car. Pauses and counts back in when a player drops out. Checked with two headless copies over simulated networks, including bad Wi-Fi, a cut connection and quitting, and with renders. Jim then raced on both PCs: "It seemed to work very well".
 - [x] **Race replay, lap times and corner panel** (28 December 2026), as Jim asked: the race replays from the full-room angle until the next one starts, with lap times and totals. Track map, position and lap sit bottom left during a race, and messages bottom centre. Checked with headless tests, renders, and 60 FPS in the replay. Jim: "Looks fine", apart from the style of the text and panels.
 - [x] Both cars finish and get a total time (28 December 2026).
 - [x] "Clear" style for everything written on the screen (28 December 2026). Checked in renders. Not yet tried by Jim. Speed repeated on a quiet PC: 60 FPS throughout, slowest frame 25 ms in a lap and 17 ms in crashes and the replay, so the restyle costs nothing noticeable.

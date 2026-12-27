@@ -7,9 +7,9 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | Decision | Why |
 |---|---|
 | Holding space is the only race control. Three special abilities on keys 1 to 3 come after the base game, on both the number row and the number pad: see section 6 of the backlog | Dad isn't comfortable with a mouse and keyboard and can't use WASD. He can manage space, and 1 to 3 on the number pad |
-| Two modes: single lane (shared) and dual lane (barrier between) | Part of the original idea |
+| ~~Two modes: single lane (shared) and dual lane (barrier between)~~ **Replaced:** the single-lane track is only for solo races. Races against anyone are always one lane each | Jim, after racing on two PCs |
 | Going too fast into a corner throws the car off | Part of the original idea |
-| Accelerating into the back of the other car in single lane knocks it off | Part of the original idea |
+| ~~Accelerating into the back of the other car in single lane knocks it off~~ **Dropped:** no ramming | Jim, after racing on two PCs |
 | A car that leaves the track explodes violently when it lands on the floor, then returns about 3 seconds later from a standstill. **The 3 seconds are replaced by 2** | Jim's own version, chosen over losing the round or having lives. After driving it, he asked for 2 seconds, tried it and kept it |
 | Stalling never causes a crash, anywhere on the track. The car stays recoverable while it is comfortably on the track, not tipped or off-centre | Jim's request after driving it |
 | The faster the car, the less time there is to react before it tips | Jim: "the kind of realism I'm going for" |
@@ -41,7 +41,9 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | If a player quits or loses the network mid-race, the race pauses with "Opponent is reconnecting..." and a button to quit. When they're back, a count-in runs before it resumes | Jim's own version, chosen over a robot taking the car |
 | With two PCs, both players press space to start a race or a rematch | So nobody is caught out while watching the replay |
 | The Delorean is called "Great Scoot" | Jim's name for it |
-| Multiplayer should support up to 4 players, each with their own lane | Jim's request. Not started: see section 6 of the backlog |
+| Multiplayer should support up to 4 players, each with their own lane | Jim's request. Not started: see the backlog |
+| No Godot splash at launch, just a near-black screen | Jim's request |
+| The order of work: sound, then the laptop and graphics levels, then the single-lane and four-lane tracks together, then apps for each PC | Proposed by Claude, agreed by Jim |
 
 ### Godot or Unreal
 
@@ -58,7 +60,7 @@ Sources: [Unreal hardware requirements](https://dev.epicgames.com/documentation/
 
 - Releasing space makes the car coast.
 - The track has loops, banked turns and jumps. (There are no jumps yet.)
-- In a single-lane ram, the car **in front** is knocked off and the car behind takes the lead.
+- ~~In a single-lane ram, the car **in front** is knocked off and the car behind takes the lead.~~ Dropped with ramming.
 - ~~Cars and track are original designs with no Hot Wheels branding.~~ Replaced by Jim on 28 December 2026: originality isn't a concern, because the game won't be sold or shared widely. His new cars should look the way he described them.
 
 ## Technical choices made during the look test
@@ -115,7 +117,7 @@ Made by Claude on 28 December 2026, after Jim said to continue as seen fit. Jim 
 
 ## Choices made while building the menu and two PCs
 
-Made by Claude on 28 December 2026. Jim hasn't tried any of it yet.
+Made by Claude on 28 December 2026. Jim has since raced on both PCs at once, walking between them: "It seemed to work very well". He hasn't commented on the menu, the logo or the other choices here.
 
 | Choice | Why |
 |---|---|
@@ -135,8 +137,6 @@ Made by Claude on 28 December 2026. Jim hasn't tried any of it yet.
 Starting points for the build. None of this has been discussed with Jim.
 
 - **Tyre squeal** as a car nears its limit, to go with the slide and lean.
-- **Rams, oil and the cat over the network:** one PC has to decide these, because both players see the result. The host is the natural choice.
+- **Oil and the cat over the network:** one PC has to decide these, because every player sees the result. The host is the natural choice.
 - **Typing an address** as a fallback, if the PCs ever fail to find each other.
-- **Fair respawns:** for about 2 seconds after returning, a car can't be rammed.
-- **Rams:** the car behind must be accelerating. A gentle bump only passes speed along.
 - **Race length:** a clean lap takes about 11 seconds, so 3 laps are over in 35 to 40. If that feels short, consider a longer or slower track.

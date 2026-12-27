@@ -5,7 +5,7 @@ A 3D toy car racing game for Jim and his dad to play together, each on their own
 - What has been agreed, and why: [decisions.md](decisions.md)
 - What is left to do: [backlog.md](backlog.md)
 
-**Status, 28 December 2026:** the game opens on a main menu. One player can race a robot or the clock, and two PCs can race each other over the home network, one lane each, with the space bar. Robots have raced each other between Jim's PC and Dad's over the real network. **Nobody has played it on two PCs yet, and the laptop is untested.** Cars lean, tip, fly off, explode and come back. After a race, it replays on a loop from up in the corner of the room, with lap times. Jim has raced the robot: driving "feels great" and its difficulty "seems good". He hasn't tried the menu, the new writing on the screen or the two-PC mode yet. There is no sound, and Settings only has full screen. The look is the one Jim approved in the look test ("very impressive", "quite satisfied with the look").
+**Status, 28 December 2026:** the game opens on a main menu. One player can race a robot or the clock, and two PCs can race each other over the home network, one lane each, with the space bar. Jim has raced on his PC and Dad's at once, walking between them: "It seemed to work very well". **Dad hasn't played it yet, and the laptop is untested.** Cars lean, tip, fly off, explode and come back. After a race, it replays on a loop from up in the corner of the room, with lap times. Jim has raced the robot: driving "feels great" and its difficulty "seems good". There is no sound, and Settings only has full screen. The look is the one Jim approved in the look test ("very impressive", "quite satisfied with the look").
 
 ## Why we're building it
 
@@ -15,8 +15,8 @@ Jim wants something he and his dad can enjoy together. His dad is a PC gamer but
 
 - Each player has a toy car on a wild toy track and **holds space to accelerate**. That is the only control during a race.
 - Take a corner too fast and the car flies off the track.
-- **Single-lane mode:** both cars share one lane. Accelerating into the back of the other car knocks it off.
-- **Dual-lane mode:** each player has their own lane, with a barrier between them.
+- **Races:** each player has their own lane, with a barrier between them. Two lanes now, up to four planned.
+- **Solo:** one car against the clock, on a single-lane track. For now it runs on the dual track with the other lane empty.
 - A car that leaves the track tumbles, **explodes violently when it lands on the floor**, and returns to the track about 2 seconds later from a standstill (3 at first, until Jim tried 2).
 - Running out of speed is never a crash in itself. A car that stalls rolls back and can try again.
 - Physics should look and feel somewhat realistic.
