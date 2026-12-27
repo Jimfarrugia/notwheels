@@ -10,7 +10,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Start here: play it on all three PCs
 
-Everything Jim listed for the base game is built. The cat, his four cars, races for three and four, and the graphics levels haven't been played on real PCs yet. So first:
+Everything Jim listed for the base game is built. The cat, his four cars, races for three and four, and the graphics levels are on all three PCs. Robots have raced all three against each other, the laptop on Wi-Fi: same times, places and cat on each, and cars shown within about 4 cm. Nobody has played it there yet. So first:
 
 - [ ] **A race of three:** Jim's PC, Dad's PC and the laptop. It's also the first race over Wi-Fi.
 - [ ] **Jim to judge:** the look of Medium and Low, the cat's habits, and the results table covering the left of the track with four players.
@@ -41,7 +41,6 @@ Built on 28 December 2026: see Done, and "Graphics levels" in [project.md](proje
 
 Built: see Done. Left to do:
 
-- [ ] **Try it on Dad's PC.** `Graphics.fur()` sets how many layers of fur each level draws.
 - [ ] **Tune with Jim:** how often it crosses (`think_ahead`), how long the warning is (`NOTICE`) and how fast it walks (`SPEED`).
 
 ## 4. Known problems in the living room
@@ -99,6 +98,7 @@ They should look as described here.
 
 ## Done
 
+- [x] **All of it on three PCs** (28 December 2026): Jim's PC, Dad's and the laptop have the same version. Two cars, two crashes and the cat hold 60 FPS on Dad's PC on Medium (slowest frame 32 ms), and the 30 FPS cap on the laptop on Low (slowest 65 ms).
 - [x] **Races for three and four players** (28 December 2026), one lane each: a list of who has joined on the start line, names over the cars, places from 1st to 4th, results for four, and carrying on without someone who is gone for good. Checked by racing up to four headless copies over simulated networks: bad Wi-Fi, one cut off, one or two quitting and coming back, the host quitting for good, arriving late, a fifth player, and two PCs that can't hear each other. Every PC ended with the same times and places. Checked in renders too. Not yet tried by Jim, or on real PCs.
 - [x] **The cat** (28 December 2026), as Jim asked: a ginger cat in place of the rubber duck. It watches the cars, and about once a race it gets up and walks across the track. A car that hits a paw flies off, and one that doesn't can drive between its legs. The robot slows down for it. It meows as it gets up. Nobody has heard that in the game yet. Checked with headless tests of every paw on every track, two copies agreeing on it over a simulated network, renders, and 60 FPS while it crosses (slowest frame 17.4 ms). Not yet seen in a race by Jim.
 - [x] **Graphics levels** (28 December 2026): High, Medium and Low in Settings, remembered on each PC, with a sensible one picked on the first run. Low holds a steady 30 FPS on Jim's laptop through a lap, two crashes and the replay. Medium holds a steady 60 on Dad's PC, which picked it by itself. Jim then saw white flashes over the furniture on the laptop: fixed, and checked in consecutive frames there. High renders as before. Checked with a headless test, renders of all three, and a first run on the laptop, which picked Low and restarted itself. Not yet tried by Jim.
