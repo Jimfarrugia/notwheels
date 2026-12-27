@@ -17,7 +17,7 @@ Jim and Dad played it together on 28 December 2026: "Plays well and the sound is
 ## 1. Base game
 
 - [x] **Sound:** built on 28 December 2026. See Done.
-- [ ] **Laptop, then graphics settings:** Low, Medium and High, changed in the game under Settings and remembered on each PC (`user://settings.cfg` already remembers full screen). See the next section. The laptop is also the first test over Wi-Fi: both desktops use cables.
+- [x] **Laptop, then graphics settings:** built on 28 December 2026. What's left is in the next section. The laptop is also the first test over Wi-Fi: both desktops use cables.
 - [ ] **Apps for each PC:** `tools/build_app.sh` makes one Linux app for all three PCs, and it runs on Jim's. See "Putting the app on a PC" in [project.md](project.md#putting-the-app-on-a-pc). Left to do:
   - [ ] Try it on Dad's PC and on the laptop. Both need the same version, so rebuild and copy it to every PC together.
   - [ ] Replace the menu entries on Jim's PC and Dad's, which start the project version. Ask Jim first.
@@ -25,16 +25,13 @@ Jim and Dad played it together on 28 December 2026: "Plays well and the sound is
 
 ## 2. Graphics settings: Low, Medium and High
 
-Jim's request: choose between three levels in the game. **High** looks and runs like the approved look test. **Low** runs on Jim's ThinkPad X1 Carbon (5th Gen), so he can sit next to Dad at his desktop while they play.
+Built on 28 December 2026: see Done, and "Graphics levels" in [project.md](project.md#graphics-levels). Left to do:
 
-- [ ] **Try the current scene on the laptop early.** It can't be judged from Jim's desktop, which has no built-in Intel graphics. `tools/offscreen.sh` needs KDE's `kwin_wayland` and `tools/gpu_load.py` reads AMD counters, so neither will work there as they are. Run the game normally with `-- --perf` instead. The result decides how far Low has to go.
-- [ ] **High:** the settings in the look test today. Don't lower them to suit the laptop.
-- [ ] **Low:** a steady 30 FPS on the laptop's 1080p screen is good enough. The laptop's Intel graphics are, on paper, very roughly 15 times slower than the RX 580, so switching off a few effects won't be enough. Likely needs Godot's simpler Compatibility renderer, a lower render resolution, cheaper or baked sun shadows, simpler models and smaller textures. Keep the baked bounce light: it is cheap and does most of the work for realism.
-- [ ] **Medium:** somewhere between. Aim it at a steady 60 FPS on Dad's R9 380. That card has a little over half the RX 580's computing power, and High measured 58–60 FPS there with nothing to spare.
-- [ ] **Pick a sensible level on first run**, so Dad never has to open the settings.
-- [ ] The level only changes looks. Physics, the cat and race results stay the same, because players may use different levels in one race.
-
-Worth knowing: Godot chooses its renderer when the game starts. If Low uses Compatibility, changing to or from Low needs a restart, which the game can do itself. Compatibility shows baked light but has no reflections on the floor (SSR), background blur or light haze. See [Godot's renderer comparison](https://docs.godotengine.org/en/stable/tutorials/rendering/renderers.html).
+- [ ] **Jim to judge the look** of Medium and Low, and whether Low's 30 FPS cap feels right.
+- [ ] **Time Medium on Dad's R9 380.** Ask Jim first. The aim is a steady 60 FPS, where High gets 58–60. On Jim's card Medium is about 30% lighter over a lap.
+- [ ] **Time four cars** on Medium and Low, once four can race.
+- [ ] **Play on the laptop over Wi-Fi** against a desktop.
+- [ ] **Low's first race stutters** for up to 1.7 seconds at a time while shaders are built, once per PC and perhaps after driver updates. A hidden warm-up at launch didn't fix it.
 
 ## 3. The cat (replaces the rubber duck)
 
@@ -116,6 +113,7 @@ What it touches:
 
 ## Done
 
+- [x] **Graphics levels** (28 December 2026): High, Medium and Low in Settings, remembered on each PC, with a sensible one picked on the first run. Low holds a steady 30 FPS on Jim's laptop through a lap, two crashes and the replay. High renders as before. Checked with a headless test, renders of all three, and a first run on the laptop, which picked Low and restarted itself. Not yet tried by Jim.
 - [x] **Jim and Dad played it together** on their own PCs, with sound (28 December 2026): "it's good". The squeal warned Dad in time. Jim had wondered whether letting go slows the car too much: "Turned out to be fine".
 - [x] **Sound** (28 December 2026): petrol engines that change gear, rolling wheels, a tyre squeal that starts before the car tips, crashes, explosions, menu clicks and countdown beeps, plus Jim's songs from a folder on each PC and separate volumes for sound and music. Checked by measuring the mixer in a headless race. Jim chose the engine and squeal from recorded samples, and said the rest "sounds good". After playing, he found the menu's blips "too silly", so they're now dry clicks: "Sounds good".
 - [x] **Tracks for one, three and four players, and new baked light for all four tracks** (28 December 2026). Jim approved the shapes from renders. Checked with headless tests of every lane, and 60 FPS over a lap with a car in each. The bake now matches the sun's position, the dark shelf of books is lit, and the dual track's pillars no longer poke through it.

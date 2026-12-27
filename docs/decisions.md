@@ -185,6 +185,20 @@ Made by Claude on 28 December 2026. Jim has approved all three shapes from rende
 | All the tracks live in one room file, each with its own light file | Swapping takes an eighth of a second. Separate room files would repeat all the furniture |
 | Every mesh in the room has a steady name | The bake finds meshes by name. Automatic names shifted whenever anything was added, which would have broken the light |
 
+## Choices made while building the graphics levels
+
+Made by Claude on 28 December 2026. Jim hasn't seen them in the game yet.
+
+| Choice | Why |
+|---|---|
+| Low uses Godot's Compatibility renderer | About five times faster than High on the laptop, and still close to the approved look. The Mobile renderer was three to four times slower than Compatibility there |
+| Low is capped at 30 FPS | The laptop manages 37 to 48 uncapped. An even 30 looks smoother than a rate that wobbles, and keeps it cooler. Jim had said a steady 30 is acceptable |
+| Low draws the 3D at 75% resolution, and the writing at full | The biggest saving there was: a third of each frame |
+| Medium only drops the floor's reflections of the room and the blur behind the car | They cost the most and are missed the least. Everything stays at full sharpness |
+| The first run picks the level from the graphics card's name | Dad never has to open Settings. Only three PCs matter, so a benchmark would be more than is needed |
+| The button says "Low after a restart", with "Restart now" under it | The renderer can only be chosen as the game starts. It doesn't restart by itself, because Low comes between Medium and High on the button |
+| The renderer is saved in the same file as the other settings | Godot can read it from there as it starts, so nothing can get out of step |
+
 ## Proposed, not agreed or built
 
 Starting points for the build. None of this has been discussed with Jim.

@@ -31,7 +31,11 @@ void fragment() {
 	float alpha = smoothstep(0.05, 0.6, solid - age * age * 0.8) * (1.0 - smoothstep(0.55, 1.0, age)) * density;
 
 	// Fade where the puff meets the floor or furniture, instead of slicing through it.
-	vec4 behind = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth, SCREEN_UV).r, 1.0);
+	float far = texture(depth, SCREEN_UV).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	far = far * 2.0 - 1.0;   // OpenGL's depth runs from -1 to 1
+#endif
+	vec4 behind = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, far, 1.0);
 	alpha *= clamp((VERTEX.z - behind.z / behind.w) / 0.35, 0.0, 1.0);
 
 	vec3 bump = normalize(vec3(p + lump * 0.8, 0.7));

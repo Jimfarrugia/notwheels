@@ -20,6 +20,8 @@ func _initialize() -> void:
 	var track := LivingRoomLayout.track(lanes)
 	var room: Node3D = (load("res://environments/living_room.scn") as PackedScene).instantiate()
 	root.add_child(room)
+	await process_frame   # until the room is in the scene
+	Graphics.start(room)
 	LivingRoomLayout.use_track(room, lanes)
 	var cars: Array[ToyCar] = []
 	for lane in lanes:

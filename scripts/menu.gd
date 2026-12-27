@@ -10,7 +10,7 @@ signal leave                   # quit the race
 
 const MAPS := ["Living room"]
 const LAPS := [1, 3, 5, 10]
-const SAVED := "user://settings.cfg"
+static var settings := "user://settings.cfg"   # tests use their own
 const VOLUMES := [100, 75, 50, 25, 0]
 
 # What has been chosen
@@ -44,7 +44,7 @@ func _ready() -> void:
 	add_child(_list)
 	_list.add_theme_constant_override("separation", 14)
 	var saved := ConfigFile.new()
-	saved.load(SAVED)
+	saved.load(settings)
 	_full_screen(saved.get_value("screen", "full", true))
 	for bus: String in ["Sound", "Music"]:
 		_set_volume(bus, saved.get_value("volume", bus, 100))
@@ -148,9 +148,17 @@ func _cars(chosen: Callable) -> Array:
 
 
 func _settings(at := 0) -> void:
-	_open("Settings", [["Full screen: %s" % ("On" if _is_full() else "Off"), _switch_full_screen],
+	var choices := [["Full screen: %s" % ("On" if _is_full() else "Off"), _switch_full_screen],
 		["Sound: " + _volume_name("Sound"), _turn_down.bind("Sound", 1)], ["Music: " + _volume_name("Music"), _turn_down.bind("Music", 2)],
-		["Back", main]], main, at)
+		["Graphics: " + Graphics.chosen + (" after a restart" if Graphics.needs_restart() else ""), _switch_graphics]]
+	if Graphics.needs_restart():
+		choices.append(["Restart now", Graphics.restart])
+	_open("Settings", choices + [["Back", main]], main, at)
+
+
+func _switch_graphics() -> void:
+	Graphics.choose(Graphics.LEVELS[(Graphics.LEVELS.find(Graphics.chosen) + 1) % Graphics.LEVELS.size()])
+	_settings(3)
 
 
 func _switch_full_screen() -> void:
@@ -161,9 +169,9 @@ func _switch_full_screen() -> void:
 
 func _save(section: String, key: String, value: Variant) -> void:
 	var saved := ConfigFile.new()
-	saved.load(SAVED)   # or the other settings would be lost
+	saved.load(settings)   # or the other settings would be lost
 	saved.set_value(section, key, value)
-	saved.save(SAVED)
+	saved.save(settings)
 
 
 ## One step quieter, or back to full from off. `at` is the line to stay on.
