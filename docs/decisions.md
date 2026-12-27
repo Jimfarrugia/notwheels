@@ -43,6 +43,14 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The Delorean is called "Great Scoot" | Jim's name for it |
 | Multiplayer should support up to 4 players, each with their own lane | Jim's request. Not started: see the backlog |
 | No Godot splash at launch, just a near-black screen | Jim's request |
+| Cars sound like real race cars: petrol engines and screeching tyres. Some unlockable cars will get their own sounds | Jim's choice, over small electric toy motors |
+| Explosions and crashes come from CC0 recordings. ~~Engine, wheels and squeal are made by a script~~ **Replaced:** the engine and squeal are recordings too | Jim, after hearing the first version: the squeal "doesn't sound like screeching at all and the engines don't sound good". "The rest sounds good" |
+| The engine is a Toyota Supra, and the squeal a car circling in hard corners | Jim picked them by ear from three engines and two squeals. The others were a Scion FR-S, a Renault 19 and a burnout |
+| Music in the menu and in races, with its own volume | Jim's request. He'd like to use songs he owns |
+| The same songs play in the menu and in races | Jim's choice |
+| "People Who Died" is always the first song in the menu | Jim's request |
+| "The Power Of Love" unlocks with the Great Scoot, plays first in the next race, and then only joins in with that car | Jim's request |
+| Cars are heard only during a race, not in the replay or behind the menu | Jim's choice |
 | The order of work: sound, then the laptop and graphics levels, then the single-lane and four-lane tracks together, then apps for each PC | Proposed by Claude, agreed by Jim |
 
 ### Godot or Unreal
@@ -145,11 +153,28 @@ Made by Claude on 28 December 2026.
 | `install.sh` won't replace a menu entry that starts something else | Jim's PC and Dad's already have one for the project version |
 | Godot's own licences ship as a text file beside the game | They require it |
 
+## Choices made while adding sound
+
+Made by Claude on 28 December 2026. Jim has since heard them: "The music and race sounds are good".
+
+| Choice | Why |
+|---|---|
+| Songs are played from a folder on each PC, never from the project | The repository is public, and Jim's songs are copyrighted. Jim asked whether a private repository would change this. It would limit who sees them, but copies would still go to GitHub and stay in its history |
+| No music comes with the game | Jim wants his own |
+| A song carries on from the menu into the race, only quieter | The same songs play in both, so there's no reason to cut one off |
+| The squeal starts at 60% of the grip a car has, and is at its loudest as it starts to tip | It warns Dad while letting go still saves the car |
+| The engine has four gears | Revs that climb and drop make the speed easy to hear |
+| Three stretches of the Supra pulling from low to high revs, each held at a steady pitch and faded into the next. A Maserati V8 for the idle | Keeps the real engine's changing character, and still follows the car's speed. The Supra recording has no clean idle |
+| Whether a car is pulling or coasting is worked out from how its speed changes | The other PC's car sounds right without sending anything new, so old and new versions can still race |
+| The second lane's car is pitched slightly lower | Two identical engines side by side sound like one |
+| Beeps for 3-2-1 and GO | Jim asked whether they were planned. Offered, and he didn't object. After playing: "The music and race sounds are good" |
+| Menu sounds are short, dry clicks with no note, like a switch | The first ones were electronic blips. Jim: "too silly" |
+| Volume goes down in steps of 25%, from full to off, then back to full | One big button, like full screen |
+
 ## Proposed, not agreed or built
 
 Starting points for the build. None of this has been discussed with Jim.
 
-- **Tyre squeal** as a car nears its limit, to go with the slide and lean.
 - **Oil and the cat over the network:** one PC has to decide these, because every player sees the result. The host is the natural choice.
 - **Typing an address** as a fallback, if the PCs ever fail to find each other.
 - **Race length:** a clean lap takes about 11 seconds, so 3 laps are over in 35 to 40. If that feels short, consider a longer or slower track.

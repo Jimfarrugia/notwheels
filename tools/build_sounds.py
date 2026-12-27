@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Makes every sound in assets/sounds/: engine, squeal, crashes and blasts from CC0 recordings, wheels and beeps from
+scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
+The recordings (7 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game."""
+import array, hashlib, itertools, math, multiprocessing, operator, random, struct, subprocess, urllib.parse, urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "assets" / "sounds"
+CACHE = ROOT / ".sounds"
+RATE = 44100
+ARCHIVE = "https://archive.org/download/"      # USC Optical Sound Effects Library, CC0
+FREESOUND = "https://cdn.freesound.org/previews/"   # each is CC0. The page is freesound.org/s/ and the first number
+RECORDINGS = {
+    "wood": (ARCHIVE + "Red_Library_Explosions/R09-48-Huge Explosion with Wood and Sand Debris.flac", "afa8d968b702447b9b651529a35966e6eb83c359"),
+    "huge": (ARCHIVE + "Red_Library_Explosions/R09-53-Huge Explosion.flac", "75df4b23243cbd284f2a404f14d81b27a2501147"),
+    "crisp": (ARCHIVE + "Red_Library_Explosions/R30-06-Big Crisp Explosions.flac", "3d3aab8594aebc805aa936a7bc4b785377cf45a9"),
+    "vehicle": (ARCHIVE + "Red_Library_Crashes/R29-28-Large Metal Vehicle Crashes.flac", "feca4b226f6ed29a6ce4ddae144a3e599f4a2a14"),
+    "thump": (ARCHIVE + "Red_Library_Metal/R16-35-Metal Thump.flac", "b359216caf45993d547b12587e6f4f9da84fe36e"),
+    "supra": (FREESOUND + "496/496171_1784475-hq.ogg", "5e6b999bcbaa546b7bf562543ad64a19490cf6b1"),       # Toyota Supra on a dyno, editboy23
+    "maserati": (FREESOUND + "585/585215_1252192-hq.ogg", "0b6a6601fb0960ecaffe08e0a54f703099c6616f"),    # Maserati V8 idling, myeclecticself
+    "tyres": (FREESOUND + "71/71739_995351-hq.ogg", "9bc99d09c52a295c4ef5265403a747b79f89cfab"),          # car circling the microphone, audible-edge
+}
+
+
+def recording(name):
+    url, sha1 = RECORDINGS[name]
+    path = CACHE / url.rsplit("/", 1)[1]
+    if not path.exists():
+        request = urllib.request.Request(urllib.parse.quote(url, safe=":/"), headers={"User-Agent": "asset-browser/1.0"})
+        with urllib.request.urlopen(request, timeout=120) as r:
+            data = r.read()
+        if hashlib.sha1(data).hexdigest() != sha1:
+            raise SystemExit(f"checksum mismatch: {url}")
+        CACHE.mkdir(exist_ok=True)
+        path.write_bytes(data)
+    return path
+
+
+def read(name, start, length, filters="anull"):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(start), "-t", str(length), "-i", recording(name), "-af", filters,
+                          "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], check=True, capture_output=True).stdout
+    return array.array("f", raw)
+
+
+def cut(name, start, length, fade, filters="anull"):
+    """Part of a recording at full loudness, dying away over the last `fade` seconds."""
+    sound = loud(read(name, start, length, filters), 1)
+    n = len(sound)
+    return [s * min(1, i / 60) * min(1, (n - i) / (fade * RATE)) ** 2 for i, s in enumerate(sound)]
+
+
+def loud(sound, peak):
+    top = max(map(abs, sound))
+    return [s * peak / top for s in sound]
+
+
+def mix(*layers):
+    """Each layer is (sound, level, seconds late)."""
+    out = [0.0] * max(len(s) + int(late * RATE) for s, _, late in layers)
+    for sound, level, late in layers:
+        for i, s in enumerate(sound, int(late * RATE)):
+            out[i] += s * level
+    return out
+
+
+def band(sound, freq, q, loop=True):
+    """Ring at one frequency. A loop goes round twice, so its start already carries the ringing of its end."""
+    w = math.tau * freq / RATE
+    a = math.sin(w) / (2 * q)
+    b0, a1, a2 = a / (1 + a), -2 * math.cos(w) / (1 + a), (1 - a) / (1 + a)
+    x1 = x2 = y1 = y2 = 0.0
+    for _ in range(2 if loop else 1):
+        out = []
+        for x in sound:
+            y = b0 * (x - x2) - a1 * y1 - a2 * y2
+            x2, x1, y2, y1 = x1, x, y1, y
+            out.append(y)
+    return out
+
+
+def even(sound, window):
+    """The same loudness throughout, so a loop doesn't pulse."""
+    n = int(window * RATE)
+    total = [0.0, *itertools.accumulate(x * x for x in sound)]
+    out = []
+    for i, x in enumerate(sound):
+        a, b = max(0, i - n), min(len(sound), i + n)
+        out.append(x / math.sqrt((total[b] - total[a]) / (b - a) + 1e-9))
+    return out
+
+
+def alike(sound, at, gap, n):
+    """How well a stretch of sound matches the one `gap` samples later. 1 is perfectly."""
+    a, b = sound[at:at + n], sound[at + gap:at + gap + n]
+    return sum(map(operator.mul, a, b)) / math.sqrt((sum(x * x for x in a) + 1e-9) * (sum(x * x for x in b) + 1e-9))
+
+
+def engine(name, start, revs, wanted, length):
+    """A loop at `wanted` revs from an engine that is speeding up, and starts at about `revs`. Follows each cycle of the
+    engine (two turns) and stretches it to last as long as every other."""
+    seconds = (length + 0.2) * max(1, wanted / revs) + 0.35
+    sound = read(name, start, seconds)
+    skip = 4   # following needs less detail
+    rough = read(name, start, seconds, "highpass=f=35,lowpass=f=1200")[::skip]
+    cycle = RATE / skip * 120 / revs
+    n = int(cycle * 2.5)
+    track = []   # when, and how long a cycle is by then
+    at = 0
+    while at + n + cycle * 1.2 < len(rough):
+        reach = 0.035 if track else 0.12
+        gaps = range(int(cycle * (1 - reach)), int(cycle * (1 + reach)) + 2)
+        match = [alike(rough, at, gap, n) for gap in gaps]
+        best = match.index(max(match))
+        found = float(gaps[best])
+        if 0 < best < len(match) - 1:   # the peak lies between samples
+            before, peak, after = match[best - 1:best + 2]
+            found += max(-0.5, min(0.5, (before - after) / (2 * (before - 2 * peak + after) - 1e-12)))
+        cycle = 0.6 * cycle + 0.4 * found if track else found
+        track.append(((at + (n + cycle) / 2) * skip, cycle * skip))
+        at += int(0.03 * RATE / skip)
+
+    cycles = round(length * wanted / 120)
+    whole = round(RATE * 120 / wanted * cycles)
+    each = whole / cycles
+    out, pos, j = [], 0.0, 0
+    while len(out) < whole + each * max(2, round(0.15 * wanted / 120)):
+        while j < len(track) - 2 and track[j + 1][0] < pos:
+            j += 1
+        (t0, c0), (t1, c1) = track[j:j + 2]
+        i = int(pos)
+        a, b, c, d = sound[max(i - 1, 0)], *sound[i:i + 3]
+        t = pos - i
+        out.append(b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a))))
+        pos += (c0 + (c1 - c0) * max(0, min(1, (pos - t0) / (t1 - t0)))) / each
+    out = even(out, 0.25)
+    fade = len(out) - whole   # the cycles line up, so what follows the loop melts into its start
+    return [out[i] * i / fade + out[whole + i] * (1 - i / fade) for i in range(fade)] + out[fade:whole]
+
+
+def squeal():
+    """Tyres in a long hard corner, without the engine under them."""
+    fade, whole = int(0.35 * RATE), int(2.2 * RATE)
+    sound = even(read("tyres", 11.6, 2.6, "highpass=f=450"), 0.15)
+    return [sound[i] * math.sqrt(i / fade) + sound[whole + i] * math.sqrt(1 - i / fade) for i in range(fade)] + list(sound[fade:whole])
+
+
+def wheels():
+    """Rumble, with the light rattle of plastic on plastic."""
+    rng = random.Random(5)
+    n = 2 * RATE
+    hiss = [rng.uniform(-1, 1) for _ in range(n)]
+    ticks = [0.0] * n
+    for _ in range(90):
+        ticks[rng.randrange(n)] = rng.uniform(-1, 1)
+    return mix((loud(band(hiss, 170, 0.8), 1), 0.7, 0), (loud(band(hiss, 620, 1), 1), 0.35, 0), (loud(band(ticks, 1700, 5), 1), 0.4, 0))
+
+
+def beep(freq, length, slide=1.0):
+    out, phase = [], 0.0
+    for i in range(int(length * RATE)):
+        t = i / RATE
+        phase += math.tau * freq * slide ** (t / length) / RATE
+        shape = min(1, t / 0.004) * min(1, (length - t) / (length * 0.6)) ** 2
+        out.append(shape * (math.sin(phase) + 0.3 * math.sin(2 * phase) + 0.12 * math.sin(3 * phase)))
+    return out
+
+
+def click(rings, length, body=0.0):
+    """A dry switch: a tiny knock ringing in hard plastic, with no note to it. `body` adds a soft low thump."""
+    rng = random.Random(11)
+    n = int(length * RATE)
+    knock = [rng.uniform(-1, 1) * math.exp(-i / (0.0012 * RATE)) for i in range(n)]
+    sound = mix(*((loud(band(knock, freq, 2.5, loop=False), 1), level, 0) for freq, level in rings))
+    thump = [body * math.sin(math.tau * 140 * i / RATE) * math.exp(-i / (0.012 * RATE)) for i in range(n)]
+    return [(s + t) * min(1, (n - i) / (0.3 * n)) for i, (s, t) in enumerate(zip(sound, thump))]
+
+
+def boom(recorded, crunch_at):
+    """A recorded blast with a deep thud under it and the car's metal tearing on top."""
+    thud = beep(85, 0.9, 0.35)
+    crunch = cut("vehicle", crunch_at, 1.6, 1.4)
+    return [math.tanh(1.3 * s) for s in mix((recorded, 1, 0), (thud, 0.55, 0), (crunch, 0.4, 0.03))]
+
+
+def crash(thump_at, crunch_at):
+    return mix((cut("thump", thump_at, 0.4, 0.3), 0.8, 0), (cut("vehicle", crunch_at, 0.5, 0.45), 0.8, 0))
+
+
+LOOPS = {
+    "engine_1000": (engine, "maserati", 2.0, 850, 1000, 1.6), "engine_3300": (engine, "supra", 14.0, 3330, 3300, 1.2),
+    "engine_5000": (engine, "supra", 20.3, 4150, 5000, 1.2), "engine_7200": (engine, "supra", 23.75, 7000, 7200, 0.8),
+    "squeal": (squeal,), "wheels": (wheels,),
+}
+ONCE = {
+    "crash_1": lambda: crash(0.68, 7.98), "crash_2": lambda: crash(1.24, 16.64), "crash_3": lambda: crash(1.80, 17.52),
+    "blast_1": lambda: boom(cut("wood", 1.15, 5.2, 3.5, "bass=g=5:f=90"), 7.98),
+    "blast_2": lambda: boom(cut("huge", 0.08, 4.2, 3, "bass=g=5:f=90"), 9.4),
+    "blast_3": lambda: boom(cut("crisp", 3.16, 4.0, 2.5, "bass=g=5:f=90"), 16.64),
+    "move": lambda: [s * 0.1 for s in loud(click([(2300, 1), (3900, 0.4)], 0.03), 1)],
+    "choose": lambda: [s * 0.25 for s in loud(click([(950, 1), (2100, 0.6)], 0.08, 0.6), 1)],
+    "count": lambda: [s * 0.22 for s in beep(587, 0.22)], "go": lambda: [s * 0.22 for s in beep(1175, 0.7)],
+}
+
+
+def write(name):
+    """Loops are WAV, with marks that tell Godot to loop them. The rest is Ogg Vorbis."""
+    if name in LOOPS:
+        make, *args = LOOPS[name]
+        data = array.array("h", (round(s * 32767) for s in loud(make(*args), 0.8))).tobytes()
+        count = len(data) // 2
+        parts = [(b"fmt ", struct.pack("<HHIIHH", 1, 1, RATE, RATE * 2, 2, 16)), (b"data", data),
+                 (b"smpl", struct.pack("<9I6I", 0, 0, 10**9 // RATE, 60, 0, 0, 0, 1, 0, 0, 0, 0, count - 1, 0, 0))]
+        body = b"WAVE" + b"".join(tag + struct.pack("<I", len(part)) + part for tag, part in parts)
+        (OUT / f"{name}.wav").write_bytes(b"RIFF" + struct.pack("<I", len(body)) + body)
+    else:
+        sound = ONCE[name]()
+        quiet = name in ("move", "choose", "count", "go")
+        data = array.array("f", sound if quiet else loud(sound, 0.9)).tobytes()
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-c:a", "libvorbis", "-q:a", "5",
+                        "-fflags", "+bitexact", "-flags:a", "+bitexact", OUT / f"{name}.ogg"], input=data, check=True)
+    return name
+
+
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    for source in RECORDINGS:
+        recording(source)
+    with multiprocessing.Pool(8) as pool:
+        for done in pool.imap_unordered(write, [*LOOPS, *ONCE]):
+            print("sound", done)

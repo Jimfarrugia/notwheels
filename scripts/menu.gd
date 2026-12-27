@@ -11,6 +11,7 @@ signal leave                   # quit the race
 const MAPS := ["Living room"]
 const LAPS := [1, 3, 5, 10]
 const SAVED := "user://settings.cfg"
+const VOLUMES := [100, 75, 50, 25, 0]
 
 # What has been chosen
 var multiplayer_race := false
@@ -26,6 +27,7 @@ var _back := Callable()
 var _list := VBoxContainer.new()
 var _logo := TextureRect.new()
 var _keys: HBoxContainer
+var _blips := AudioStreamPlayer.new()
 
 
 func _ready() -> void:
@@ -44,6 +46,10 @@ func _ready() -> void:
 	var saved := ConfigFile.new()
 	saved.load(SAVED)
 	_full_screen(saved.get_value("screen", "full", true))
+	for bus: String in ["Sound", "Music"]:
+		_set_volume(bus, saved.get_value("volume", bus, 100))
+	_blips.bus = "Sound"
+	add_child(_blips)
 
 
 ## The other PC is there, so go on from looking for it.
@@ -141,16 +147,52 @@ func _cars(chosen: Callable) -> Array:
 		return [paint, chosen, func() -> void: car = ToyCar.PAINTS.keys().find(paint)])
 
 
-func _settings() -> void:
-	_open("Settings", [["Full screen: %s" % ("On" if _is_full() else "Off"), _switch_full_screen], ["Back", main]], main)
+func _settings(at := 0) -> void:
+	_open("Settings", [["Full screen: %s" % ("On" if _is_full() else "Off"), _switch_full_screen],
+		["Sound: " + _volume_name("Sound"), _turn_down.bind("Sound", 1)], ["Music: " + _volume_name("Music"), _turn_down.bind("Music", 2)],
+		["Back", main]], main, at)
 
 
 func _switch_full_screen() -> void:
 	_full_screen(not _is_full())
-	var saved := ConfigFile.new()
-	saved.set_value("screen", "full", _is_full())
-	saved.save(SAVED)
+	_save("screen", "full", _is_full())
 	_settings()
+
+
+func _save(section: String, key: String, value: Variant) -> void:
+	var saved := ConfigFile.new()
+	saved.load(SAVED)   # or the other settings would be lost
+	saved.set_value(section, key, value)
+	saved.save(SAVED)
+
+
+## One step quieter, or back to full from off. `at` is the line to stay on.
+func _turn_down(bus: String, at: int) -> void:
+	var percent: int = VOLUMES[(VOLUMES.find(_volume(bus)) + 1) % VOLUMES.size()]
+	_set_volume(bus, percent)
+	_save("volume", bus, percent)
+	_settings(at)
+
+
+## Squared, because halving the signal barely sounds quieter.
+func _set_volume(bus: String, percent: int) -> void:
+	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index(bus), (percent / 100.0) ** 2)
+
+
+func _volume(bus: String) -> int:
+	return roundi(sqrt(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(bus))) * 100)
+
+
+func _volume_name(bus: String) -> String:
+	return "%d%%" % _volume(bus) if _volume(bus) else "Off"
+
+
+## A short sound that isn't in the room: move, choose, count or go.
+func blip(sound: String) -> void:
+	if sound == "move" and _blips.playing:   # a new list lighting up under the mouse
+		return
+	_blips.stream = load("res://assets/sounds/%s.ogg" % sound)
+	_blips.play()
 
 
 func _is_full() -> bool:
@@ -177,6 +219,7 @@ func _open(heading: String, choices: Array, back := Callable(), at := 0, keys :=
 		_list.add_child(Style.label(heading, 92 if heading.length() < 30 else 52, 800, 3))
 	for choice: Array in choices:
 		var button := Style.choice(choice[0])
+		button.pressed.connect(blip.bind("choose"))
 		button.pressed.connect(choice[1])
 		if choice.size() > 2:
 			button.focus_entered.connect(choice[2])
@@ -186,6 +229,9 @@ func _open(heading: String, choices: Array, back := Callable(), at := 0, keys :=
 	show()
 	if at >= 0:
 		(_list.get_child(at + (1 if heading else 0)) as Button).grab_focus()
+		for button in _list.get_children():
+			if button is Button:
+				button.focus_entered.connect(blip.bind("move"))   # not for the one that starts lit up
 	if _keys:
 		_keys.queue_free()
 	_keys = Style.prompt(keys if back else "{space} Choose")
@@ -204,4 +250,5 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	if visible and e.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		if _back:
+			blip("choose")
 			_back.call()

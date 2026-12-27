@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the game on a hidden 1080p display with the real GPU, so nothing pops up on the desktop.
+# Run the game on a hidden 1080p display with the real GPU, so nothing pops up on the desktop or makes a sound.
 # Usage: tools/offscreen.sh [godot args]    e.g. tools/offscreen.sh -- --perf
 #                                                tools/offscreen.sh -- --shots=/some/folder
 #        tools/offscreen.sh look_test.tscn -- --shots=/some/folder   for the look test
@@ -12,7 +12,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 {
 	printf '#!/usr/bin/env bash\nexec '
-	printf '%q ' "$godot" --display-driver wayland --path "$project" "$@"
+	printf '%q ' "$godot" --display-driver wayland --audio-driver Dummy --path "$project" "$@"
 	printf '> %q 2>&1\n' "$work/log"
 } > "$work/run"
 chmod +x "$work/run"
