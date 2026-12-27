@@ -6,7 +6,7 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 
 | Decision | Why |
 |---|---|
-| Holding space is the only race control | Dad isn't comfortable with a mouse and keyboard and can't use WASD |
+| Holding space is the only race control. Jim plans to add three special abilities on the number keys after the base game: see section 6 of the backlog | Dad isn't comfortable with a mouse and keyboard and can't use WASD |
 | Two modes: single lane (shared) and dual lane (barrier between) | Part of the original idea |
 | Going too fast into a corner throws the car off | Part of the original idea |
 | Accelerating into the back of the other car in single lane knocks it off | Part of the original idea |
@@ -15,8 +15,9 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The faster the car, the less time there is to react before it tips | Jim: "the kind of realism I'm going for" |
 | After a race, replay it from the full-room angle until the next race starts, with the lap times and total time on screen | Jim's request |
 | Both cars finish the race, and both get a total time | Jim's request after trying the replay |
+| The writing on the screen uses the "Clear" style: white text straight on the picture over a soft dark fade, no boxes, and the space bar drawn as a key | Jim picked it from three mock-ups. The others were moulded plastic panels and TV race graphics |
 | Messages go at the bottom of the screen | Jim's request |
-| During a race, a compact panel in the bottom left corner shows the track, position and lap count | Jim's request |
+| During a race, a compact display in the bottom left corner shows the track, position and lap count | Jim's request |
 | The robot's difficulty stays as it is | Jim: "seems good" |
 | The car should always be visible during a crash | Jim's request. In the loop, the track sometimes hid it |
 | Two PCs in the same house | That's how they'll play |
@@ -101,7 +102,7 @@ Made by Claude on 28 December 2026, after Jim said to continue as seen fit. Jim 
 | The first car whose nose reaches the line wins and coasts to a stop. The replay starts once the other car is home too. ~~The race ends at the first car~~ | Replaced: Jim wants both cars to finish |
 | The replay starts 1.5 seconds after the finish and shows the whole race at normal speed, crashes included | You see the car cross the line first |
 | The replay camera is higher than the look test's full-room view, in the same corner | The old angle showed only 79% of the track. This one shows 98%, with none of it under the writing |
-| "The track" in the corner panel is a map with a dot for each car | Claude's reading of Jim's request |
+| "The track" in the corner is a map with a dot for each car. It fills in orange as you go round | Claude's reading of Jim's request |
 | Cars in separate lanes pass through each other if one is flying | Keeps dual-lane fair: another player's crash can't knock you off |
 
 ## Proposed, not agreed or built

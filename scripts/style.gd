@@ -1,0 +1,83 @@
+class_name Style
+extends RefCounted
+## The look of everything written on the screen, "Clear": white text straight on the picture, over a soft dark fade.
+## Build menus from these too.
+
+const TEXT := Color.WHITE
+const QUIET := Color(1, 1, 1, 0.78)
+const INK := Color(0.10, 0.07, 0.05)
+const TRACK := Color(1, 0.48, 0.10)
+const TRACK_AHEAD := Color(0.70, 0.67, 0.65)
+const FADE := Color(0.047, 0.031, 0.02)
+const CARS := [Color(0.21, 0.78, 0.35), Color(0.30, 0.53, 1.0)]
+const EDGE := 60          # gap between writing and the edge of the screen
+
+
+## The typeface at a weight from 100 to 900, with figures all the same width so times line up.
+static func font(weight: int, tighten := 0) -> FontVariation:
+	var tags := TextServerManager.get_primary_interface()
+	var f := FontVariation.new()
+	f.base_font = load("res://assets/fonts/AdwaitaSans-Regular.ttf")
+	f.variation_opentype = {tags.name_to_tag("wght"): weight}
+	f.opentype_features = {tags.name_to_tag("tnum"): 1}
+	f.spacing_glyph = -tighten
+	return f
+
+
+static func label(text: String, size: int, weight: int, tighten := 0) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", font(weight, tighten))
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", TEXT)
+	return l
+
+
+## A line of text where {space} is drawn as the key itself.
+static func prompt(text: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	for part in text.split(" ", false):
+		if part == "{space}":
+			row.add_child(_key("Space"))
+		elif row.get_child_count() and row.get_child(-1) is Label:
+			row.get_child(-1).text += " " + part
+		else:
+			row.add_child(label(part, 46, 600))
+	return row
+
+
+static func _key(text: String) -> PanelContainer:
+	var cap := StyleBoxFlat.new()
+	cap.bg_color = TEXT
+	cap.border_color = Color(0.70, 0.67, 0.65)
+	cap.border_width_bottom = 6
+	cap.set_corner_radius_all(12)
+	cap.content_margin_left = 34
+	cap.content_margin_right = 34
+	cap.content_margin_top = 8
+	cap.content_margin_bottom = 13
+	var key := PanelContainer.new()
+	key.add_theme_stylebox_override("panel", cap)
+	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var l := label(text, 34, 600)
+	l.add_theme_color_override("font_color", INK)
+	key.add_child(l)
+	return key
+
+
+## A dark wash that fades out away from one edge of the screen, so white text stays readable on a sunny picture.
+static func fade(from: Vector2, to: Vector2, strength: float) -> TextureRect:
+	var shades := Gradient.new()
+	shades.offsets = PackedFloat32Array([0, 0.5, 1])
+	shades.colors = PackedColorArray([Color(FADE, strength), Color(FADE, strength * 0.6), Color(FADE, 0)])
+	var wash := GradientTexture2D.new()
+	wash.gradient = shades
+	wash.width = 256
+	wash.height = 256
+	wash.fill_from = from
+	wash.fill_to = to
+	var rect := TextureRect.new()
+	rect.texture = wash
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	return rect

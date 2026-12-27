@@ -122,29 +122,29 @@ func _show_messages() -> void:
 	match race.stage:
 		Race.Stage.READY:
 			hud.hide_panels()
-			hud.say("Press SPACE to race")
+			hud.say("Press {space} to race")
 		Race.Stage.COUNTDOWN:
 			hud.show_race(race, 0)
-			hud.say("Hold SPACE to go", str(ceili(race.clock)))
+			hud.say("Hold {space} to go", str(ceili(race.clock)))
 		Race.Stage.RACING:
 			hud.show_race(race, 0)
 			var stopped := driving and not gas and absf(racer.rules.speed) < 0.5
 			var text := ""
 			if race.winner == 0:
-				text = "You win!  Waiting for Blue to finish"
+				text = "You win! Waiting for Blue"
 			elif stalled:
-				text = "Let go to roll back"
+				text = "Let go of {space} to roll back"
 			elif stopped and race.clock > 0.8:
-				text = "Hold SPACE to go"
+				text = "Hold {space} to go"
 			elif race.winner == 1 and race.clock < race.total_time(1) + 3:
-				text = "Blue wins!  Finish your race"
-			hud.say(text, "GO!" if race.clock < 0.8 else "")
+				text = "Blue wins! Finish your race"
+			hud.say(text, "Go" if race.clock < 0.8 else "")
 		Race.Stage.FINISHED:
-			var result := "You win!" if race.winner == 0 else "Blue wins!"
 			if race.clock > 1.5:
 				hud.show_results(race)
-				result += "  Press SPACE to race again"
-			hud.say(result)
+				hud.say("{space} Race again")
+			else:
+				hud.say("You win!" if race.winner == 0 else "Blue wins!")
 
 
 func _chase(delta: float) -> void:

@@ -53,6 +53,7 @@ At 02:18:31 on 28 December 2026, about three minutes into a high-quality light b
 | Engine | Godot 4.8 stable, Forward+ renderer on Vulkan, at `~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64` |
 | Language | GDScript |
 | Modelling | Blender 5.2.2, scripted in Python, at `~/.local/opt/blender-5.2.2-linux-x64/blender` |
+| Font | Adwaita Sans, based on [Inter](https://github.com/rsms/inter), SIL Open Font License. The licence sits beside it in `assets/fonts/` and must ship with the game |
 | Furniture, textures, sky | [Poly Haven](https://polyhaven.com), CC0 |
 | Toy car | [Khronos ToyCar](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ToyCar), CC0, by Guido Odendahl and Eric Chadwick. The blue car is a recoloured copy |
 
@@ -70,7 +71,8 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/race_car.gd` | **The racing rules for one car, with nothing drawn**, so a host can run one per player. Speed, grip, tipping, loops, wrecks and returns. All the driving numbers to tune are at the top |
 | `scripts/race.gd` | The race rules, also with nothing drawn: countdown, laps, winner, rematch. `LAPS` is the one place the number of laps is set |
 | `scripts/replay.gd` | Records every car's position 60 times a second during a race, and plays it back |
-| `scripts/hud.gd` | Everything written on the screen: messages, countdown, the corner panel with the track map, and the results |
+| `scripts/style.gd` | The look of everything written on the screen: font, colours, text, prompts with the drawn space bar, and the dark fades. **Build menus from it** |
+| `scripts/hud.gd` | What is written on the screen: prompts, countdown, the race corner with the track map, and the results |
 | `scripts/racer.gd` | One car in the room. Shows what the rules decide, and hands the car to the physics engine (Jolt) when it leaves the track |
 | `scripts/explosion.gd`, `effects/puff.gdshader` | The explosion. One shader draws both fire and smoke |
 | `scripts/autopilot.gd` | A robot driver: the rival, until there's a second PC, and the driver in tests and speed measurements |
