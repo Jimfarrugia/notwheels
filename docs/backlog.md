@@ -4,11 +4,11 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Questions for Jim
 
-- [ ] What operating system does the ThinkPad run? Needed before making its app.
+None right now. Add new ones here.
 
 ## Start here: one car you can drive
 
-The first step, for one player on the visible dual-lane track. It covers the first three items under "Base game" and needs none of the answers above.
+The first step, for one player on the visible dual-lane track. It covers the first three items under "Base game" and has no open questions.
 
 Build on `scripts/track.gd` (`pose()` and the centre line), `scripts/living_room_layout.gd` and `scripts/toy_car.gd`. Keep the racing rules separate from the drawing, so a host can later run them for two players.
 
@@ -32,14 +32,14 @@ It's done when:
 - [ ] **Menus and display:** big, simple buttons for mode, host and join. Lap, position and speed during the race.
 - [ ] **Graphics settings:** Low, Medium and High, changed in the game and remembered on each PC. See the next section.
 - [ ] **Sound:** motor, rolling wheels, squeal, crash, explosion. (Not discussed with Jim yet.)
-- [ ] **Apps for each PC:** one Linux app for Jim's and Dad's desktops, plus whatever the ThinkPad runs. Jim has approved downloading Godot's export templates: `Godot_v4.8-stable_export_templates.tpz`, 1.35 GB, from [Godot's official release](https://github.com/godotengine/godot/releases/tag/4.8-stable). Check it against the release's `SHA512-SUMS.txt`. Leave `addons/bake_cli` out.
+- [ ] **Apps for each PC:** one Linux app should cover both desktops and the ThinkPad, since all three run Arch Linux. Jim has approved downloading Godot's export templates: `Godot_v4.8-stable_export_templates.tpz`, 1.35 GB, from [Godot's official release](https://github.com/godotengine/godot/releases/tag/4.8-stable). Check it against the release's `SHA512-SUMS.txt`. Leave `addons/bake_cli` out.
 - [ ] **Test on Dad's PC early.** Nothing has run on his R9 380 yet. It's also Linux with an AMD card, so `tools/offscreen.sh` and `tools/gpu_load.py` should work there. Ask before running anything on his PC. If it struggles, lower the render resolution first, then reflections and light haze.
 
 ## 2. Graphics settings: Low, Medium and High
 
 Jim's request: choose between three levels in the game. **High** looks and runs like the approved look test. **Low** runs on Jim's ThinkPad X1 Carbon (5th Gen), so he can sit next to Dad at his desktop while they play.
 
-- [ ] **Try the current scene on the laptop early.** It can't be judged from Jim's desktop, which has no built-in Intel graphics. The result decides how far Low has to go.
+- [ ] **Try the current scene on the laptop early.** It can't be judged from Jim's desktop, which has no built-in Intel graphics. `tools/offscreen.sh` needs KDE's `kwin_wayland` and `tools/gpu_load.py` reads AMD counters, so neither will work there as they are. Run the game normally with `-- --perf` instead. The result decides how far Low has to go.
 - [ ] **High:** the settings in the look test today. Don't lower them to suit the laptop.
 - [ ] **Low:** a steady 30 FPS on the laptop's 1080p screen is good enough. The laptop's Intel graphics are, on paper, very roughly 15 times slower than the RX 580, so switching off a few effects won't be enough. Likely needs Godot's simpler Compatibility renderer, a lower render resolution, cheaper or baked sun shadows, simpler models and smaller textures. Keep the baked bounce light: it is cheap and does most of the work for realism.
 - [ ] **Medium:** somewhere between. Aim it at a steady 60 FPS on Dad's R9 380. That card has a little over half the RX 580's computing power, so High should land near 60 FPS there with nothing to spare. That's an estimate, so measure it.

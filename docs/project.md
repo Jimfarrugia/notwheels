@@ -27,7 +27,7 @@ Jim wants something he and his dad can enjoy together. His dad is a PC gamer but
 | | |
 |---|---|
 | Jim's PC | Arch Linux (KDE, Wayland), Ryzen 7 5700X, 32 GB RAM, Radeon RX 580 4 GB. Two 1080p monitors, one at 60 Hz and one at 100 Hz |
-| Jim's laptop | ThinkPad X1 Carbon 5th Gen: built-in Intel HD 620 graphics (HD 520 on some models), 1080p screen. Operating system not known. For sitting next to Dad while they play. Must run the Low setting. Not tested yet |
+| Jim's laptop | ThinkPad X1 Carbon 5th Gen: built-in Intel HD 620 graphics (HD 520 on some models), 1080p screen, Arch Linux with Hyprland. For sitting next to Dad while they play. Must run the Low setting. Not tested yet |
 | Dad's PC | Arch Linux (KDE, Wayland), Ryzen 5 2600, 16 GB RAM, Radeon R9 380 4 GB by Gigabyte, 1080p monitor. Current Mesa driver with Vulkan 1.4. Confirmed on his PC on 28 December 2026 |
 | Controls | Space only while racing. Menus must be simple too: big buttons, nothing to type if possible |
 | Performance | Three graphics levels. High is the approved look test: 60 FPS at 1080p on the RX 580. Low must hold a steady 30 FPS on the laptop |
