@@ -13,6 +13,7 @@ var cars: Array[RaceCar] = []
 var stage := Stage.READY
 var clock := 0.0           # seconds left in the countdown, or since the start or finish
 var winner := -1
+var crossings := []         # for each car, the time it crossed the line at the end of each lap
 
 
 func _init(racing: Array[RaceCar]) -> void:
@@ -26,6 +27,7 @@ func start() -> void:
 	stage = Stage.COUNTDOWN
 	clock = COUNTDOWN
 	winner = -1
+	crossings = cars.map(func(_car: RaceCar) -> Array: return [])
 
 
 ## Call once per physics tick, after moving the cars.
@@ -39,6 +41,9 @@ func step(delta: float) -> void:
 		Stage.RACING:
 			clock += delta
 			for i in cars.size():
+				if laps_done(i) > crossings[i].size():
+					var past := cars[i].dist - LINE - laps_done(i) * cars[i].track.length
+					crossings[i].append(clock - past / cars[i].speed)   # to better than a tick
 				# Both over the line in the same tick: the one further past it was first.
 				if laps_done(i) >= LAPS and (winner < 0 or cars[i].dist > cars[winner].dist):
 					winner = i
@@ -55,6 +60,17 @@ func can_drive() -> bool:
 
 func laps_done(car: int) -> int:
 	return floori((cars[car].dist - LINE) / cars[car].track.length)
+
+
+## Seconds, or -1 for a lap the car didn't finish.
+func lap_time(car: int, lap: int) -> float:
+	if lap >= crossings[car].size():
+		return -1
+	return crossings[car][lap] - (crossings[car][lap - 1] if lap > 0 else 0.0)
+
+
+func total_time(car: int) -> float:
+	return crossings[car][LAPS - 1] if crossings[car].size() == LAPS else -1.0
 
 
 ## 1 for the leader.

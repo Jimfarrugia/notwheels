@@ -13,6 +13,10 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | A car that leaves the track explodes violently when it lands on the floor, then returns about 3 seconds later from a standstill. **The 3 seconds are replaced by 2** | Jim's own version, chosen over losing the round or having lives. After driving it, he asked for 2 seconds, tried it and kept it |
 | Stalling never causes a crash, anywhere on the track. The car stays recoverable while it is comfortably on the track, not tipped or off-centre | Jim's request after driving it |
 | The faster the car, the less time there is to react before it tips | Jim: "the kind of realism I'm going for" |
+| After a race, replay it from the full-room angle until the next race starts, with the lap times and total time on screen | Jim's request |
+| Messages go at the bottom of the screen | Jim's request |
+| During a race, a compact panel in the bottom left corner shows the track, position and lap count | Jim's request |
+| The robot's difficulty stays as it is | Jim: "seems good" |
 | The car should always be visible during a crash | Jim's request. In the loop, the track sometimes hid it |
 | Two PCs in the same house | That's how they'll play |
 | A downloaded app, not a web page | Jim's choice |
@@ -86,7 +90,7 @@ Made by Claude on 28 December 2026. Jim has since driven it, including the stall
 
 ## Choices made while building the race
 
-Made by Claude on 28 December 2026, after Jim said to continue as seen fit. Jim hasn't tried them yet.
+Made by Claude on 28 December 2026, after Jim said to continue as seen fit. Jim has since raced it a few times.
 
 | Choice | Why |
 |---|---|
@@ -94,6 +98,10 @@ Made by Claude on 28 December 2026, after Jim said to continue as seen fit. Jim 
 | Space starts the race, and starts a rematch from 1.5 seconds after the finish | It's the only control, and someone still tapping space shouldn't skip the result |
 | 3-2-1 countdown. Holding space early does nothing until GO | Simple for Dad, and no penalty for a false start |
 | The race ends when the first car's nose reaches the line. Both cars then coast to a stop | Nobody waits for the other to finish |
+| The replay starts 1.5 seconds after the finish and shows the whole race at normal speed, crashes included | You see the car cross the line first |
+| The replay camera is higher than the look test's full-room view, in the same corner | The old angle showed only 79% of the track. This one shows 98%, with none of it under the writing |
+| "The track" in the corner panel is a map with a dot for each car | Claude's reading of Jim's request |
+| Laps the losing car didn't finish show a dash, and so does its total | The race ends when the first car crosses the line |
 | Cars in separate lanes pass through each other if one is flying | Keeps dual-lane fair: another player's crash can't knock you off |
 
 ## Proposed, not agreed or built

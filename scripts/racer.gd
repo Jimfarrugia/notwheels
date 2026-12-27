@@ -71,6 +71,23 @@ func appear() -> void:
 	reset_physics_interpolation()
 
 
+## How the car looks right now, for a replay.
+func snapshot() -> Array:
+	return [transform, visible, car.shadow.transparency]
+
+
+## Show a recorded moment. Needs the moment before it too, to see an explosion or a return to the track.
+func show_snapshot(now: Array, before: Array) -> void:
+	freeze = true
+	transform = now[0]
+	visible = now[1]
+	car.shadow.transparency = now[2]
+	if before and before[1] and not visible:
+		get_parent().add_child(Explosion.new(self, (now[0].origin - before[0].origin) * Engine.physics_ticks_per_second))
+	if not before or visible != before[1]:
+		reset_physics_interpolation()
+
+
 ## On its lane, sliding and leaning outwards as the bend gets too much for it.
 func _on_track() -> Transform3D:
 	var out := -signf(rules.strain)
@@ -94,7 +111,7 @@ func _take_off() -> void:
 
 func _explode() -> void:
 	rules.land()
-	get_parent().add_child(Explosion.new(self))
+	get_parent().add_child(Explosion.new(self, linear_velocity))
 	freeze = true
 	collision_layer = 0
 	hide()

@@ -8,10 +8,17 @@ static var _effects: PackedScene    # kept, or every blast would stutter while i
 static var _scorch: Texture2D
 
 var _racer: Racer
+var _speed: Vector3
 
 
-func _init(racer: Racer) -> void:
+func _init(racer: Racer, speed: Vector3) -> void:
 	_racer = racer
+	_speed = speed
+	add_to_group("explosions")
+
+
+static func clear_all(tree: SceneTree) -> void:
+	tree.call_group("explosions", "queue_free")
 
 
 func _ready() -> void:
@@ -77,7 +84,7 @@ func _piece(mesh: Mesh, middle: Vector3) -> MeshInstance3D:
 	body.position.y += 0.15
 	var away := (body.position - position) * Vector3(1, 0, 1)
 	away = (away.normalized() + Vector3(randf_range(-0.7, 0.7), 0, randf_range(-0.7, 0.7))) * randf_range(3, 10)
-	body.linear_velocity = away + Vector3.UP * randf_range(7, 18) + _racer.linear_velocity * Vector3(0.3, 0, 0.3)
+	body.linear_velocity = away + Vector3.UP * randf_range(7, 18) + _speed * Vector3(0.3, 0, 0.3)
 	body.angular_velocity = Vector3(randf_range(-25, 25), randf_range(-25, 25), randf_range(-25, 25))
 	add_child(body)
 	return shown

@@ -9,9 +9,9 @@ var race := Race.new([racer.rules, rival.rules])
 var robot := Autopilot.new(track, 0.5)   # stands in for the other player until there's networking
 var cam := Camera3D.new()
 var lens := CameraAttributesPractical.new()
-var message := _label(64, Control.PRESET_CENTER_TOP, 80)
-var count := _label(260, Control.PRESET_CENTER, 0)
-var standing := _label(40, Control.PRESET_TOP_LEFT, 36)
+var hud := Hud.new(track)
+var racers: Array[Racer] = [racer, rival]
+var replay: Replay
 var shake := 0.0
 var gas := false
 var unseen := 0.0       # how long something has hidden a crashing car
@@ -29,8 +29,8 @@ func _ready() -> void:
 	cam.far = 250
 	add_child(cam)
 	cam.make_current()
-	count.position.y -= 200   # above the cars
-	for car: Racer in [racer, rival]:
+	add_child(hud)
+	for car in racers:
 		add_child(car)
 		car.rules.put_at(Race.START)
 	_chase(1000)
@@ -40,19 +40,6 @@ func _ready() -> void:
 			_shots(a.trim_prefix("--shots="))
 		elif a == "--perf":
 			_perf()
-
-
-func _label(size: int, where: Control.LayoutPreset, margin: int) -> Label:
-	var label := Label.new()
-	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_constant_override("outline_size", size / 4)
-	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(label)
-	label.set_anchors_and_offsets_preset(where, Control.PRESET_MODE_MINSIZE, margin)
-	if where != Control.PRESET_TOP_LEFT:
-		label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	return label
 
 
 ## Chequered strip painted on the track, a little ahead of the waiting cars.
@@ -76,14 +63,35 @@ func _unhandled_key_input(e: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	# After a finish, wait a moment so a player still tapping space doesn't skip the result.
-	if Input.is_action_just_pressed("ui_accept") and (race.stage == Race.Stage.READY or (race.stage == Race.Stage.FINISHED and race.clock > 1.5)):
+	var replaying := race.stage == Race.Stage.FINISHED and race.clock > 1.5   # after seeing the finish
+	if Input.is_action_just_pressed("ui_accept") and (race.stage == Race.Stage.READY or replaying):
 		_start_race()
+	elif replaying:
+		race.step(delta)
+		_replay()
+	else:
+		_race(delta)
+	_show_messages()
+
+
+func _start_race() -> void:
+	race.start()
+	replay = Replay.new()
+	Explosion.clear_all(get_tree())
+	for car in racers:
+		car.appear()
+	_chase(1000)
+	cam.reset_physics_interpolation()
+
+
+func _race(delta: float) -> void:
 	gas = race.can_drive() and (driver.call() if driver else Input.is_action_pressed("ui_accept"))
 	var before := racer.rules.state
 	racer.drive(delta, gas)
 	rival.drive(delta, race.can_drive() and robot.gas(rival.rules))
 	race.step(delta)
+	if race.stage >= Race.Stage.RACING:
+		replay.record(racers)
 	if racer.rules.state != RaceCar.State.DRIVING:
 		_watch_crash(delta)
 	elif before == RaceCar.State.WRECKED:
@@ -95,41 +103,39 @@ func _physics_process(delta: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	cam.h_offset = shake * shake * 0.22 * sin(t * 71)
 	cam.v_offset = shake * shake * 0.22 * sin(t * 83 + 1)
-	_show_messages()
 
 
-func _start_race() -> void:
-	race.start()
-	for car: Racer in [racer, rival]:
-		car.appear()
-	_chase(1000)
+## The whole race again from up in a corner of the room, over and over until the next one.
+func _replay() -> void:
+	replay.play(racers)
+	cam.look_at_from_position(LivingRoomLayout.WHOLE_ROOM_FROM, LivingRoomLayout.WHOLE_ROOM_AT)
 	cam.reset_physics_interpolation()
+	cam.h_offset = 0
+	cam.v_offset = 0
+	shake = 0
+	lens.dof_blur_far_enabled = false
 
 
 func _show_messages() -> void:
 	var driving := racer.rules.state == RaceCar.State.DRIVING
 	stalled = driving and gas and (stalled or (racer.rules.speed < 0 and racer.basis.y.y < 0.9))
-	message.text = ""
-	count.text = ""
-	standing.text = ""
 	match race.stage:
 		Race.Stage.READY:
-			message.text = "Press SPACE to race"
+			hud.hide_panels()
+			hud.say("Press SPACE to race")
 		Race.Stage.COUNTDOWN:
-			count.text = str(ceili(race.clock))
-			message.text = "Hold SPACE to go"
+			hud.show_race(race, 0)
+			hud.say("Hold SPACE to go", str(ceili(race.clock)))
 		Race.Stage.RACING:
-			if race.clock < 0.8:
-				count.text = "GO!"
-			elif stalled:
-				message.text = "Let go to roll back"
-			elif driving and not gas and absf(racer.rules.speed) < 0.5:
-				message.text = "Hold SPACE to go"
-			standing.text = "Lap %d of %d\n%s" % [clampi(race.laps_done(0) + 1, 1, Race.LAPS), Race.LAPS, "1st" if race.place(0) == 1 else "2nd"]
+			hud.show_race(race, 0)
+			var stopped := driving and not gas and absf(racer.rules.speed) < 0.5
+			hud.say("Let go to roll back" if stalled else "Hold SPACE to go" if stopped and race.clock > 0.8 else "", "GO!" if race.clock < 0.8 else "")
 		Race.Stage.FINISHED:
-			message.text = "You win!" if race.winner == 0 else "Blue wins!"
+			var result := "You win!" if race.winner == 0 else "Blue wins!"
 			if race.clock > 1.5:
-				message.text += "\nPress SPACE to race again"
+				hud.show_results(race)
+				result += "  Press SPACE to race again"
+			hud.say(result)
 
 
 func _chase(delta: float) -> void:
@@ -238,11 +244,20 @@ func _shots(dir: String) -> void:
 	await _until(func() -> bool: return racer.rules.tip > 0.5)
 	await snap.call("tipping")
 	await crash.call("bend")
-	driver = func() -> bool: return false
-	rival.rules.dist = Race.LINE + Race.LAPS * track.length - 4
-	await _until(func() -> bool: return race.stage == Race.Stage.FINISHED and race.clock > 1.6)
-	await snap.call("finished")
+	driver = func() -> bool: return pilot.gas(racer.rules)
+	await _to_replay()
+	for second: int in [3, 6, 9]:
+		await get_tree().create_timer(3).timeout
+		await snap.call("replay_%d" % second)
 	get_tree().quit()
+
+
+## Hurry through the rest of the race.
+func _to_replay() -> void:
+	Engine.time_scale = 8
+	await _until(func() -> bool: return race.stage == Race.Stage.FINISHED)
+	Engine.time_scale = 1
+	await _until(func() -> bool: return race.clock > 1.6)
 
 
 ## Wall-clock time of every frame over a lap, then over a crash at full speed.
@@ -256,10 +271,15 @@ func _perf() -> void:
 	race.clock = 0
 	await _time_frames("a lap", func() -> bool: return racer.rules.dist > track.length + 10)
 	robot.limit.fill(RaceCar.TOP_SPEED)   # the rival crashes too
+	var first := replay.frames.size()
 	for crash in 2:
 		driver = func() -> bool: return true
 		await _until(func() -> bool: return racer.rules.state == RaceCar.State.FLYING)
 		await _time_frames("crash %d, until the car is back" % (crash + 1), func() -> bool: return racer.rules.state == RaceCar.State.DRIVING)
+	robot = pilot
+	await _to_replay()
+	replay.at = first
+	await _time_frames("the replay, both crashes", func() -> bool: return replay.at > first + 600)
 	get_tree().quit()
 
 

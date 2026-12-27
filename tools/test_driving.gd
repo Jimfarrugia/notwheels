@@ -88,6 +88,12 @@ func _race() -> void:
 		_check(early == 0, "nobody moves during the countdown")
 		_check(race.winner == 1 and race.laps_done(1) == Race.LAPS and race.laps_done(0) < Race.LAPS and race.place(1) == 1 and race.place(0) == 2,
 			"the faster car wins %s after %d laps (%.1f s)" % ["the rematch" if again else "the race", Race.LAPS, time])
+		var laps := 0.0
+		for lap in Race.LAPS:
+			laps += race.lap_time(1, lap)
+		_check(is_equal_approx(laps, race.total_time(1)) and absf(race.total_time(1) - (time - Race.COUNTDOWN)) < 0.05,
+			"lap times add up to the total (%.2f = %.2f + %.2f + %.2f)" % [race.total_time(1), race.lap_time(1, 0), race.lap_time(1, 1), race.lap_time(1, 2)])
+		_check(race.lap_time(0, 0) > 0 and race.total_time(0) < 0, "a car that didn't finish has no total")
 
 
 func _run(car: RaceCar, gas: bool, seconds: float) -> void:

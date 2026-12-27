@@ -5,7 +5,7 @@ A 3D toy car racing game for Jim and his dad to play together, each on their own
 - What has been agreed, and why: [decisions.md](decisions.md)
 - What is left to do: [backlog.md](backlog.md)
 
-**Status, 28 December 2026:** one player can race a robot over 3 laps of the living room with the space bar, one lane each. Cars lean, tip, fly off, explode and come back. Jim has driven the car ("Feels great") but hasn't tried the race yet. There is no second player, networking, sound or menu. The look is the one Jim approved in the look test ("very impressive", "quite satisfied with the look").
+**Status, 28 December 2026:** one player can race a robot over 3 laps of the living room with the space bar, one lane each. Cars lean, tip, fly off, explode and come back. After a race, it replays on a loop from up in the corner of the room, with lap times. Jim has raced it: driving "feels great" and the robot's difficulty "seems good". There is no second player, networking, sound or menu. The look is the one Jim approved in the look test ("very impressive", "quite satisfied with the look").
 
 ## Why we're building it
 
@@ -66,9 +66,11 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 
 | File | What it does |
 |---|---|
-| `game.gd`, `game.tscn` | The game, and the main scene: space bar, cameras, on-screen messages, the robot rival, and the `--shots` and `--perf` tools |
+| `game.gd`, `game.tscn` | The game, and the main scene: space bar, cameras, the robot rival, the replay, and the `--shots` and `--perf` tools |
 | `scripts/race_car.gd` | **The racing rules for one car, with nothing drawn**, so a host can run one per player. Speed, grip, tipping, loops, wrecks and returns. All the driving numbers to tune are at the top |
 | `scripts/race.gd` | The race rules, also with nothing drawn: countdown, laps, winner, rematch. `LAPS` is the one place the number of laps is set |
+| `scripts/replay.gd` | Records every car's position 60 times a second during a race, and plays it back |
+| `scripts/hud.gd` | Everything written on the screen: messages, countdown, the corner panel with the track map, and the results |
 | `scripts/racer.gd` | One car in the room. Shows what the rules decide, and hands the car to the physics engine (Jolt) when it leaves the track |
 | `scripts/explosion.gd`, `effects/puff.gdshader` | The explosion. One shader draws both fire and smoke |
 | `scripts/autopilot.gd` | A robot driver: the rival, until there's a second PC, and the driver in tests and speed measurements |
@@ -106,7 +108,7 @@ Run these from the project folder. From anywhere else, replace `--path .` with `
 ~/.local/opt/blender-5.2.2-linux-x64/blender -b --factory-startup -P blender/living_room.py
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . --import
 
-# Speed test (a lap and two crashes), and stills of driving and crashing, on a hidden display (under 30 seconds each).
+# Speed test (a lap, two crashes and their replay), and stills of a race and its replay, on a hidden display (under a minute each).
 # Put look_test.tscn before the "--" to do the same for the look test
 tools/offscreen.sh -- --perf
 tools/offscreen.sh -- --shots=/absolute/existing/folder
@@ -125,7 +127,7 @@ A bake is needed after changing baked objects, the track shape or the sun. Movin
 
 ## Performance: where it stands and what we learned
 
-At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4 ms when uncapped. Real GPU load was a steady 48% in Jim's own window. In the game with two cars, a lap averages 60 FPS (slowest single frame 20.3 ms), and so do crashes with both cars exploding (slowest 17.3 ms). How much is left over during an explosion hasn't been measured.
+At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4 ms when uncapped. Real GPU load was a steady 48% in Jim's own window. In the game with two cars, a lap averages 60 FPS (slowest single frame 20.5 ms). So do crashes with both cars exploding, and the replay (slowest 17.2 ms). How much is left over during an explosion hasn't been measured.
 
 - **Time whole laps by the clock.** An early figure of "70–90 FPS" came from Godot's own GPU timer. A real drive averaged 54 FPS, with drops to about 33.
 - **Don't trust snapshot load graphs.** The card is at 100% while drawing each frame and 0% while waiting for the next, so btop shows false waves of 100%. `tools/gpu_load.py` reads the driver's exact counter.

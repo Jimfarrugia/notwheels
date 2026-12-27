@@ -4,7 +4,8 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Questions for Jim
 
-- How does the race feel? Is the robot too easy or too hard, and are 3 laps (35 to 40 seconds) long enough?
+- Are 3 laps (35 to 40 seconds) long enough?
+- Should the losing car also get a total time? It would have to finish its race after the winner.
 - Once two PCs work, should the robot stay, for playing alone?
 
 ## Start here: two PCs
@@ -72,7 +73,8 @@ To settle with Jim: how often it crosses, and whether players get a warning, suc
 
 ## Done
 
-- [x] **Dual-lane race against a robot** (28 December 2026): second car in its own lane, start line, countdown, 3 laps, winner, rematch. Checked with the headless test, whole races played by key press, renders, and 60 FPS with both cars crashing. Not yet tried by Jim.
+- [x] **Race replay, lap times and corner panel** (28 December 2026), as Jim asked: the race replays from the full-room angle until the next one starts, with lap times and totals. Track map, position and lap sit bottom left during a race, and messages bottom centre. Checked with headless tests, renders, and 60 FPS in the replay. Not yet tried by Jim.
+- [x] **Dual-lane race against a robot** (28 December 2026): second car in its own lane, start line, countdown, 3 laps, winner, rematch. Checked with the headless test, whole races played by key press, renders, and 60 FPS with both cars crashing. Jim raced it a few times: the robot's difficulty "seems good".
 - [x] **One car you can drive** (28 December 2026): hold space to go, slide and tip as a warning, fly off in bends or fall out of the loop, explode on the floor, and return after 2 seconds. Stalls roll back instead of crashing, and the crash camera keeps the car in view. Checked with a headless test, renders, and 60 FPS over a lap and two crashes. Driven and approved by Jim: "Feels great".
 - [x] Chase camera through the loop. Jim: "the camera is fine in the loop".
 - [x] Look test approved by Jim (28 December 2026).
