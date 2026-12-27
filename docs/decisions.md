@@ -6,7 +6,7 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 
 | Decision | Why |
 |---|---|
-| Holding space is the only race control. Jim plans to add three special abilities on the number keys after the base game: see section 6 of the backlog | Dad isn't comfortable with a mouse and keyboard and can't use WASD |
+| Holding space is the only race control. Three special abilities on keys 1 to 3 come after the base game, on both the number row and the number pad: see section 6 of the backlog | Dad isn't comfortable with a mouse and keyboard and can't use WASD. He can manage space, and 1 to 3 on the number pad |
 | Two modes: single lane (shared) and dual lane (barrier between) | Part of the original idea |
 | Going too fast into a corner throws the car off | Part of the original idea |
 | Accelerating into the back of the other car in single lane knocks it off | Part of the original idea |
@@ -51,7 +51,7 @@ Sources: [Unreal hardware requirements](https://dev.epicgames.com/documentation/
 - Releasing space makes the car coast.
 - The track has loops, banked turns and jumps. (There are no jumps yet.)
 - In a single-lane ram, the car **in front** is knocked off and the car behind takes the lead.
-- Cars and track are original designs with no Hot Wheels branding.
+- ~~Cars and track are original designs with no Hot Wheels branding.~~ Replaced by Jim on 28 December 2026: originality isn't a concern, because the game won't be sold or shared widely. His new cars should look the way he described them.
 
 ## Technical choices made during the look test
 

@@ -76,7 +76,7 @@ Jim's requests, 28 December 2026. Not started. Do these once the base game is re
 
 ### Special abilities
 
-Each can be used once per race, with the number keys 1 to 3, including the number pad.
+Each can be used once per race, with 1 to 3. Both sets of keys must work: Dad will use the number pad, and Jim's keyboard doesn't have one, so he'll use the number row. Make the number pad work with Num Lock off too.
 
 - [ ] **Rocket Boost:** a short burst of super speed.
 - [ ] **Sticky Tyres:** for a few seconds the car can't come off the track.
@@ -88,17 +88,17 @@ Each can be used once per race, with the number keys 1 to 3, including the numbe
 
 ### New cars
 
+They should look as described here.
+
 - [ ] **Not Rod:** a black hot rod with flames painted on the sides and a ridiculously large exhaust system poking out of the back. Lots of pipes: from behind, the exhaust should be most of what you see.
-- [ ] **Delorean:** the one from *Back to the Future*. Near top speed it leaves a trail of blue flames behind the wheels, with blue and white lightning or sparks around them.
+- [ ] **Doc's Delorean** (name for now, Jim would like some wordplay like "Not Rod"): the one from *Back to the Future*. Near top speed it leaves a trail of blue flames behind the wheels, with blue and white lightning or sparks around them.
 - [ ] **Kind Man Van:** a dirty white panel van with "Free Candy" crudely painted on both sides and a bloody handprint on the rear.
 - [ ] **Match Box:** literally a box of matches, with toothpicks for axles and buttons for wheels. The match heads are at the rear of the box and look like they're igniting near top speed.
 
 ### To settle with Jim before building these
 
-- **Dad and the number keys.** Space has been the only race control because Dad isn't comfortable with a keyboard. Could an ability also have a one-button way, such as a double tap of space? Or is reaching for 1 to 3 fine for him?
 - **Do abilities apply in two-player races,** and does each player need to have unlocked them?
 - **What do Sticky Tyres do in a single-lane ram:** can the car still be knocked off?
-- **Real brands in a public repository.** The project's rule is original cars only. The Delorean is a real car from a film, and Matchbox is a toy car brand. Either make them original look-alikes with other names, or keep those files out of the public repository.
 - **More maps come first:** progression needs the garage and backyard, or one car per robot difficulty in the living room.
 
 ## Done
