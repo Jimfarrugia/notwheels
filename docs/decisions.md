@@ -43,6 +43,10 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The Delorean is called "Great Scoot" | Jim's name for it |
 | Multiplayer should support up to 4 players, each with their own lane | Jim's request. Not started: see the backlog |
 | No Godot splash at launch, just a near-black screen | Jim's request |
+| Cars sound like real race cars: petrol engines and screeching tyres. Some unlockable cars will get their own sounds | Jim's choice, over small electric toy motors |
+| Explosions and crashes come from CC0 recordings. Engine, wheels and squeal are made by a script | Jim's choice. A script's sounds can follow the speed smoothly |
+| Music in the menu and in races, with its own volume | Jim's request. He'd like to use songs he owns |
+| Cars are heard only during a race, not in the replay or behind the menu | Jim's choice |
 | The order of work: sound, then the laptop and graphics levels, then the single-lane and four-lane tracks together, then apps for each PC | Proposed by Claude, agreed by Jim |
 
 ### Godot or Unreal
@@ -132,11 +136,25 @@ Made by Claude on 28 December 2026. Jim has since raced on both PCs at once, wal
 | A player who quits and returns restarts where they were, from a standstill, even if they pick the other button | Otherwise "reconnecting" would only ever work after a network fault |
 | The logo is lettering on flames with a toy wheel for the "o" | Jim asked for something fancy |
 
+## Choices made while adding sound
+
+Made by Claude on 28 December 2026. Jim hasn't heard any of it yet.
+
+| Choice | Why |
+|---|---|
+| Songs are played from a folder on each PC, never from the project | The repository is public, and Jim's songs are copyrighted. Jim asked whether a private repository would change this. It would limit who sees them, but copies would still go to GitHub and stay in its history |
+| No music comes with the game | Jim wants his own |
+| The squeal starts at 60% of the grip a car has, and is at its loudest as it starts to tip | It warns Dad while letting go still saves the car |
+| The engine is a V8 with four gears | Revs that climb and drop make the speed easy to hear |
+| Whether a car is pulling or coasting is worked out from how its speed changes | The other PC's car sounds right without sending anything new, so old and new versions can still race |
+| The second lane's car is pitched slightly lower | Two identical engines side by side sound like one |
+| Menu clicks, and beeps for 3-2-1 and GO | Jim asked whether they were planned. Offered, and he didn't object |
+| Volume goes down in steps of 25%, from full to off, then back to full | One big button, like full screen |
+
 ## Proposed, not agreed or built
 
 Starting points for the build. None of this has been discussed with Jim.
 
-- **Tyre squeal** as a car nears its limit, to go with the slide and lean.
 - **Oil and the cat over the network:** one PC has to decide these, because every player sees the result. The host is the natural choice.
 - **Typing an address** as a fallback, if the PCs ever fail to find each other.
 - **Race length:** a clean lap takes about 11 seconds, so 3 laps are over in 35 to 40. If that feels short, consider a longer or slower track.

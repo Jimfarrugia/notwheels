@@ -11,6 +11,7 @@ const LONGEST_FLIGHT := 2.5  # a car that comes to rest on furniture explodes th
 
 var rules: RaceCar
 var car: ToyCar
+var sound: CarSound
 var _air := 0.0
 
 
@@ -18,6 +19,8 @@ func _init(track: Track, lane_offset: float) -> void:
 	rules = RaceCar.new(track, lane_offset)
 	car = ToyCar.create()
 	add_child(car)
+	sound = CarSound.new(1.0 if lane_offset < 0 else 0.93)
+	add_child(sound)
 	car.pieces()
 	Explosion.prepare()
 	var box := BoxShape3D.new()
@@ -60,6 +63,7 @@ func drive(delta: float, gas: bool) -> void:
 			var landed := get_colliding_bodies().any(func(b: Node) -> bool: return b.is_in_group("floor"))
 			if landed or _air > LONGEST_FLIGHT:
 				_explode()
+	sound.follow(rules, linear_velocity)
 
 
 func wear(model: int) -> void:
@@ -83,6 +87,7 @@ func mirror(report: Dictionary, age: float) -> void:
 	elif rules.state == RaceCar.State.FLYING:
 		at.origin += report.velocity * age
 		car.shadow.transparency = 1
+	sound.follow(rules, report.velocity)
 	show_snapshot([at, rules.state != RaceCar.State.WRECKED, car.shadow.transparency], before)
 
 
@@ -91,6 +96,7 @@ func appear() -> void:
 	freeze = true
 	collision_layer = CARS
 	transform = _on_track()
+	sound.hush()
 	show()
 	reset_physics_interpolation()
 

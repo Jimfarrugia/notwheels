@@ -21,11 +21,13 @@ var cam := Camera3D.new()
 var lens := CameraAttributesPractical.new()
 var hud := Hud.new(track)
 var menu := Menu.new()
+var music := Music.new()
 var replay: Replay
 var shake := 0.0
 var gas := false
 var unseen := 0.0       # how long something has hidden a crashing car
 var stalled := false    # rolled back down a loop with space still held
+var beeped := 0         # the last number of a countdown that beeped
 var driver: Callable    # dev flags put a robot at the player's wheel
 
 
@@ -41,6 +43,7 @@ func _ready() -> void:
 	cam.make_current()
 	add_child(hud)
 	add_child(menu)
+	add_child(music)
 	for car in lanes:
 		add_child(car)
 		car.exploded.connect(func() -> void:
@@ -94,6 +97,8 @@ func _go_offline() -> void:
 ## Back to the main menu, with both cars lapping behind it.
 func _to_menu() -> void:
 	racing = false
+	_hear_cars(false)
+	music.play_in("menu")
 	link = null
 	get_tree().paused = false
 	Explosion.clear_all(get_tree())
@@ -106,6 +111,8 @@ func _to_menu() -> void:
 func _line_up() -> void:
 	_set_up(not menu.multiplayer_race and not menu.robot, menu.laps)
 	racing = true
+	beeped = 0
+	music.play_in("race")
 	menu.close()
 	hud.show()
 	hud.me = me
@@ -183,6 +190,7 @@ func _physics_process(delta: float) -> void:
 	var held := _held(delta)
 	get_tree().paused = held
 	hud.visible = not menu.visible
+	_hear_cars(not replaying)
 	if replaying and race.stage == Race.Stage.FINISHED:
 		race.step(delta)
 		_replay()
@@ -191,7 +199,24 @@ func _physics_process(delta: float) -> void:
 			_follow_other_pc()
 		if not held:
 			_race(delta)
+	_beep()
 	_show_messages()
+
+
+## Cars are only heard in a race, not in its replay or behind the menu. That goes for explosions too.
+func _hear_cars(on: bool) -> void:
+	AudioServer.set_bus_mute(AudioServer.get_bus_index("Cars"), not on)
+
+
+## Beep for each number of a countdown, and for GO.
+func _beep() -> void:
+	if menu.visible:   # paused, and counting in again afterwards
+		beeped = 0
+		return
+	var left := ceili(race.clock if race.stage == Race.Stage.COUNTDOWN else race.hold)
+	if left != beeped:
+		menu.blip("count" if left else "go")
+	beeped = left
 
 
 ## Everything the other PC needs to know, all of it every time.
@@ -560,3 +585,11 @@ func _time_frames(what: String, done: Callable) -> void:
 		total += m
 	ms.sort()
 	print("PERF %s: average %.1f FPS, worst 1%% %.1f ms, slowest %.1f ms" % [what, ms.size() * 1000 / total, ms[int(ms.size() * 0.99)], ms[-1]])
+
+
+## Stop every sound and give the mixer a moment to let go, or Godot complains about it on the way out.
+func _exit_tree() -> void:
+	for kind: String in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for player in find_children("*", kind, true, false):
+			player.stop()
+	OS.delay_msec(200)

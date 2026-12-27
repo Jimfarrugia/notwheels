@@ -1,0 +1,166 @@
+extends SceneTree
+## Checks what is heard and when, by measuring what comes out of the mixer. No GPU, and nothing is played aloud.
+## Run: godot --headless --path . -s tools/test_sound.gd
+## Add "-- --record=/absolute/file.wav" to save a sample race to listen to instead: start, lap, squeal, crash, blast.
+
+const SILENT := -60.0
+var game: Node
+var failed := false
+
+
+func _initialize() -> void:
+	game = (load("res://game.tscn") as PackedScene).instantiate()
+	root.add_child(game)
+	AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"), true)
+	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index("Sound"), 1)   # whatever this PC's settings say
+	seed(1)
+	var record := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--record="):
+			record = arg.trim_prefix("--record=")
+	await create_timer(0.5).timeout
+	if record:
+		await _record(record)
+	else:
+		_gears()
+		await _race()
+		await _music()
+		print("FAILED" if failed else "All sound checks passed")
+	quit(1 if failed else 0)
+
+
+func _gears() -> void:
+	var gear := 0
+	var changes := 0
+	for i in 480:   # up to top speed and back down, wobbling as it goes
+		var speed := 24.0 * (1 - absf(i - 240) / 240.0) + 0.3 * sin(i)
+		var next := CarSound.gear_for(speed, gear)
+		changes += absi(next - gear)
+		gear = next
+	_check(changes == 6 and gear == 0, "the engine goes up and down its gears once each (%d changes)" % changes)
+	var even := true
+	for revs in range(1000, 7500, 50):
+		var power := 0.0
+		for level in CarSound.loops_for(revs):
+			power += level * level
+		even = even and is_equal_approx(power, 1)
+	_check(even, "the engine is equally loud at all revs")
+
+
+func _race() -> void:
+	var me: Racer = game.racer
+	var rival: Racer = game.rival
+	var pilot := Autopilot.new(game.track)
+	_check(await _loudest(0.7) < SILENT, "the cars behind the menu are silent")
+	game.menu._choose_car()
+	_check(await _loudest(0.5) < SILENT, "so is the car being chosen")
+	game.menu.robot = false
+	game._line_up()
+	await create_timer(0.3).timeout
+	_check(me.sound._engine[0].playing and not rival.sound._engine[0].playing, "racing solo, only one car is heard")
+	game._to_menu()
+
+	game.menu.robot = true
+	game._line_up()
+	await create_timer(0.4).timeout
+	_check(await _loudest(0.5) > -40, "engines idle on the start line")
+	game.race.clock = 0
+	game.driver = func() -> bool: return pilot.gas(me.rules)
+	await create_timer(1.5).timeout
+	_check(me.sound.revs > 3000 and me.sound.throttle > 0.9, "holding space revs the engine (%.0f)" % me.sound.revs)
+	_check(rival.sound.revs > 2500 and rival.sound._engine[1].playing, "the other car's engine revs too (%.0f)" % rival.sound.revs)
+	var racing: float = await _loudest(0.5)
+	_check(racing > -30, "a race is loud (%.0f dB)" % racing)
+	game.driver = func() -> bool: return false
+	await create_timer(0.5).timeout
+	_check(me.sound.throttle < 0.1, "letting go quietens it")
+	game.menu.pause()
+	await create_timer(0.3).timeout
+	_check(await _loudest(0.7) < SILENT, "a pause is silent")
+	game.menu.close()
+	game.race.hold = 0
+
+	me.rules.dist = 40
+	game.driver = func() -> bool: return true
+	await _until(func() -> bool: return me.rules.tip > 0)
+	_check(me.sound.squeal > 0.95 and me.sound._squeal.playing, "the tyres are squealing before the car tips")
+	await _until(func() -> bool: return me.rules.state == RaceCar.State.FLYING)
+	me.sound._knock.stop()
+	me.sound._listen_for_knocks(me.linear_velocity + Vector3.UP * 8)
+	_check(me.sound._knock.playing, "hitting something is heard")
+	await me.exploded
+	await process_frame
+	var blast := get_nodes_in_group("explosions")[0].get_children().filter(func(n: Node) -> bool: return n is AudioStreamPlayer3D)
+	_check(blast.size() == 1 and blast[0].playing and not me.sound._engine[3].playing, "the blast is heard, and the engine stops")
+	game.driver = func() -> bool: return pilot.gas(me.rules)
+
+	var copy := {"state": RaceCar.State.DRIVING, "speed": 12.0, "strain": 0.95, "tip": 0.0, "dist": 40.0, "at": Transform3D(), "velocity": Vector3.ZERO}
+	rival.mirror(copy, 0)
+	_check(rival.sound.squeal > 0.9, "a car driven on the other PC squeals too")
+
+	await game._to_replay()
+	await create_timer(0.3).timeout
+	_check(await _loudest(1.5) < SILENT, "the replay is silent")
+	game._to_menu()
+	_check(await _loudest(0.5) < SILENT, "and so is the menu afterwards")
+
+
+## A song and a file that isn't one, in a folder of their own.
+func _music() -> void:
+	var real := Music.folder
+	Music.folder = "user://test_music/"
+	DirAccess.make_dir_recursive_absolute(Music.folder + "menu")
+	DirAccess.copy_absolute("res://assets/sounds/wheels.wav", Music.folder + "menu/song.wav")
+	FileAccess.open(Music.folder + "menu/notes.txt", FileAccess.WRITE).store_string("not a song")
+	var music := Music.new()
+	root.add_child(music)
+	music.play_in("menu")
+	await create_timer(0.5).timeout
+	_check(music.playing, "a song in the menu folder plays in the menu")
+	music.play_in("race")
+	await create_timer(0.5).timeout
+	_check(not music.playing, "and stops in a race when that folder is empty")
+	music.free()
+	for file in ["menu/song.wav", "menu/notes.txt", "menu", "race", ""]:
+		DirAccess.remove_absolute(Music.folder + file)
+	Music.folder = real
+
+
+func _record(path: String) -> void:
+	var tape := AudioEffectRecord.new()
+	AudioServer.add_bus_effect(0, tape)
+	var me: Racer = game.racer
+	var pilot := Autopilot.new(game.track)
+	game.driver = func() -> bool: return pilot.gas(me.rules)
+	game.menu.robot = true
+	game._line_up()
+	tape.set_recording_active(true)
+	await _until(func() -> bool: return me.rules.dist > game.track.length)
+	game.driver = func() -> bool: return true
+	await me.exploded
+	game.driver = func() -> bool: return pilot.gas(me.rules)
+	await create_timer(7).timeout
+	tape.set_recording_active(false)
+	tape.get_recording().save_to_wav(path)
+	print("Saved ", path)
+
+
+## The loudest moment of the next few seconds, in dB. Beeps are over by then.
+func _loudest(seconds: float) -> float:
+	var most := -200.0
+	var end := Time.get_ticks_msec() + seconds * 1000
+	await create_timer(0.1).timeout   # what was already mixed
+	while Time.get_ticks_msec() < end:
+		await process_frame
+		most = maxf(most, AudioServer.get_bus_peak_volume_left_db(AudioServer.get_bus_index("Cars"), 0))
+	return most
+
+
+func _until(done: Callable) -> void:
+	while not done.call():
+		await physics_frame
+
+
+func _check(ok: bool, what: String) -> void:
+	print("ok    " if ok else "FAIL  ", what)
+	failed = failed or not ok

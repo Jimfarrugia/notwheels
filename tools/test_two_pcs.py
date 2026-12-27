@@ -184,6 +184,7 @@ def same_button():
             pc.play(role=role)
         for pc in (a, b):
             pc.wait_for(plea, 15)
+        for pc in (a, b):   # only once both have said it: closing one PC silences the other
             pc.game.kill()
     return "both told to choose differently"
 

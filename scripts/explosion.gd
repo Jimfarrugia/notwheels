@@ -6,6 +6,7 @@ const LASTS := 15.0
 
 static var _effects: PackedScene    # kept, or every blast would stutter while its shaders compile again
 static var _scorch: Texture2D
+static var _blast: AudioStreamRandomizer
 
 var _racer: Racer
 var _speed: Vector3
@@ -41,6 +42,15 @@ func _ready() -> void:
 	flash.light_color = Color(1, 0.55, 0.2)
 	flash.light_energy = 45
 	add_child(flash)
+
+	var blast := AudioStreamPlayer3D.new()
+	blast.stream = _blast
+	blast.position.y = 0.9
+	blast.unit_size = 14   # loud right across the room
+	blast.max_db = 0
+	blast.bus = "Cars"
+	blast.autoplay = true
+	add_child(blast)
 
 	var glare := create_tween()
 	glare.tween_property(flash, "light_energy", 0.0, 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
@@ -95,6 +105,7 @@ func _piece(mesh: Mesh, middle: Vector3) -> MeshInstance3D:
 static func prepare() -> void:
 	if _effects:
 		return
+	_blast = CarSound.pick("blast")
 	var rough := FastNoiseLite.new()
 	rough.frequency = 0.018
 	rough.fractal_octaves = 5

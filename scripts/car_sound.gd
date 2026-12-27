@@ -1,0 +1,139 @@
+class_name CarSound
+extends Node3D
+## The engine, wheels, squeal and knocks of one car, worked out from what its RaceCar is doing. That works for the
+## other PC's car too, without the network saying whether its player is holding space.
+
+const GEARS := [9.0, 14.0, 19.0, 25.0]   # the speed each gear reaches at full revs
+const IDLE := 1000.0
+const FULL := 7500.0
+const LOOPS := [1000.0, 2500.0, 4500.0, 7500.0]   # recorded engine speeds, faded into each other
+const KNOCK := 2.5         # smallest sudden change of speed in the air that counts as hitting something
+
+static var _knocks: AudioStreamRandomizer
+
+var gear := 0
+var revs := IDLE
+var throttle := 0.0        # 0 is coasting, 1 is pulling
+var squeal := 0.0
+var _voice := 1.0          # so two cars side by side don't sound like one
+var _was := 0.0            # last tick's speed...
+var _moving := Vector3.ZERO   # ...and movement through the air
+var _flying := false
+var _engine: Array[AudioStreamPlayer3D] = []
+var _wheels := _player("wheels", 3.0)
+var _squeal := _player("squeal", 4.0)
+var _knock := AudioStreamPlayer3D.new()
+
+
+func _init(voice: float) -> void:
+	_voice = voice
+	process_mode = PROCESS_MODE_PAUSABLE   # the cars themselves carry on through a pause
+	for at: float in LOOPS:
+		_engine.append(_player("engine_%d" % at, 3.0))
+	if not _knocks:
+		_knocks = pick("crash")
+	_knock.stream = _knocks
+	_knock.unit_size = 5
+	_knock.max_polyphony = 3
+	_knock.bus = "Cars"
+	add_child(_knock)
+	visibility_changed.connect(func() -> void:
+		if not is_visible_in_tree():
+			hush())
+
+
+func _player(sound: String, loudness: float) -> AudioStreamPlayer3D:
+	var p := AudioStreamPlayer3D.new()
+	p.stream = load("res://assets/sounds/%s.wav" % sound)
+	p.unit_size = loudness   # full volume within this distance
+	p.bus = "Cars"
+	add_child(p)
+	return p
+
+
+## One of three versions of a sound at random, never quite the same twice.
+static func pick(sound: String) -> AudioStreamRandomizer:
+	var any := AudioStreamRandomizer.new()
+	for i in 3:
+		any.add_stream(i, load("res://assets/sounds/%s_%d.ogg" % [sound, i + 1]))
+	any.random_pitch = 1.08
+	return any
+
+
+## Silent and back to idling, until the next follow().
+func hush() -> void:
+	for p: AudioStreamPlayer3D in _engine + [_wheels, _squeal]:
+		p.stop()
+	gear = 0
+	revs = IDLE
+	throttle = 0
+	squeal = 0
+	_was = 0
+	_flying = false
+
+
+## Call once per physics tick while the car is racing. `velocity` only matters while it flies.
+func follow(car: RaceCar, velocity: Vector3) -> void:
+	if car.state == RaceCar.State.WRECKED:
+		return
+	var delta := get_physics_process_delta_time()
+	var flying := car.state == RaceCar.State.FLYING
+	if flying and _flying:
+		_listen_for_knocks(velocity)
+	_moving = velocity
+	_flying = flying
+
+	var speed := absf(car.speed)
+	gear = gear_for(speed, gear)
+	var push := (car.speed - _was) / delta - RaceCar.GRAVITY * global_basis.z.y   # what the hill doesn't explain
+	_was = car.speed
+	var pulling := not flying and push > 1 - 0.3 * speed   # halfway between holding space and coasting
+	throttle = lerpf(throttle, float(pulling), 1 - exp(-10 * delta))
+	revs = lerpf(revs, clampf(speed / GEARS[gear] * FULL, IDLE, FULL), 1 - exp(-16 * delta))
+	squeal = 0.0 if flying else smoothstep(0.6, 1.0, absf(car.strain))
+
+	var mix := loops_for(revs)
+	for i in LOOPS.size():
+		_play(_engine[i], mix[i] * lerpf(0.14, 0.32, throttle), revs / LOOPS[i] * _voice)
+	var rolling := 0.0 if flying else speed / RaceCar.TOP_SPEED
+	_play(_wheels, rolling * 0.25, 0.6 + 0.8 * rolling)
+	_play(_squeal, squeal * 0.4, (0.88 + 0.12 * squeal + 0.3 * car.tip) * _voice)
+
+
+func _play(p: AudioStreamPlayer3D, volume: float, pitch: float) -> void:
+	p.volume_linear = volume
+	p.max_db = p.volume_db   # or a camera closer than its unit_size would make it louder still
+	p.pitch_scale = pitch
+	if not p.playing:
+		p.play(randf() * p.stream.get_length())
+
+
+## Gravity and the odd lost report only ever pull a flying car down, so any other jolt is something it hit.
+func _listen_for_knocks(velocity: Vector3) -> void:
+	var jolt := velocity - _moving
+	jolt.y = maxf(jolt.y, 0)
+	if jolt.length() > KNOCK:
+		_knock.volume_linear = clampf(jolt.length() / 12, 0.2, 1)
+		_knock.max_db = _knock.volume_db
+		_knock.play()
+
+
+## Change up near full revs, and down only well below them, so it never flutters between two gears.
+static func gear_for(speed: float, now: int) -> int:
+	while now < GEARS.size() - 1 and speed > GEARS[now] * 0.96:
+		now += 1
+	while now > 0 and speed < GEARS[now] * 0.5:
+		now -= 1
+	return now
+
+
+## How loud each engine loop is. The two nearest the engine's speed share it.
+static func loops_for(at: float) -> Array[float]:
+	var mix: Array[float] = [0, 0, 0, 0]
+	for i in LOOPS.size() - 1:
+		if at <= LOOPS[i + 1] or i == LOOPS.size() - 2:
+			var t := clampf(inverse_lerp(log(LOOPS[i]), log(LOOPS[i + 1]), log(at)), 0, 1)
+			mix[i] = cos(t * PI / 2)
+			mix[i + 1] = sin(t * PI / 2)
+			break
+	return mix

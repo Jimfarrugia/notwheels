@@ -55,6 +55,7 @@ At 02:18:31 on 28 December 2026, about three minutes into a high-quality light b
 | Modelling | Blender 5.2.2, scripted in Python, at `~/.local/opt/blender-5.2.2-linux-x64/blender` |
 | Font | Adwaita Sans, based on [Inter](https://github.com/rsms/inter), SIL Open Font License. The licence sits beside it in `assets/fonts/` and must ship with the game |
 | Furniture, textures, sky | [Poly Haven](https://polyhaven.com), CC0 |
+| Explosions and crashes | [USC Optical Sound Effects Library](https://archive.org/details/Red_Library_Explosions), CC0: old film studio recordings. Every other sound is made by `tools/build_sounds.py` |
 | Toy car | [Khronos ToyCar](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ToyCar), CC0, by Guido Odendahl and Eric Chadwick. The blue car is a recoloured copy |
 
 Code: <https://github.com/Jimfarrugia/notwheels>, public, so keep private details out of it.
@@ -77,9 +78,14 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/hud.gd` | What is written on the screen: prompts, countdown, the race corner with the track map, and the results |
 | `scripts/racer.gd` | One car in the room. Shows what the rules decide, and hands the car to the physics engine (Jolt) when it leaves the track |
 | `scripts/explosion.gd`, `effects/puff.gdshader` | The explosion. One shader draws both fire and smoke |
+| `scripts/car_sound.gd` | What one car sounds like: engine with gears, wheels, tyre squeal, and knocks in a crash. Worked out from its `RaceCar`, so it needs nothing extra from the other PC |
+| `scripts/music.gd` | Plays the players' own songs from two folders on each PC. See "Sound and music" below |
+| `default_bus_layout.tres` | The mixer: "Cars" goes into "Sound", beside "Music". `game.gd` mutes "Cars" whenever there's no race going on |
 | `scripts/autopilot.gd` | A robot driver: the rival in Single Player, the cars behind the main menu, and the driver in tests and speed measurements |
 | `tools/test_driving.gd` | Headless test of the speed, corner, loop and race rules |
 | `tools/test_two_pcs.py`, `tools/two_pcs_player.gd` | Races two headless copies against each other over private test networks: clean, bad Wi-Fi, cut off, quitting and coming back |
+| `tools/test_sound.gd` | Headless test of what is heard and when. Can also record a sample race to a file |
+| `tools/build_sounds.py` | Makes everything in `assets/sounds/`. **Edit this, not the sounds** |
 | `tools/build_logo.gd` | Draws `assets/logo.svg` from the game's own typeface. **Edit this, not the `.svg`** |
 | `scripts/track.gd` | A closed track: an evenly sampled centre line, plus the plastic built around it. `pose(s, offset)` gives the position at any distance, `bend_at(s)` how sharply it curves. The racing rules use the same line |
 | `scripts/living_room_layout.gd` | The living room's track path. The single and dual tracks both come from it |
@@ -103,6 +109,13 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 - A firewall must let UDP port 47810 in. Neither Jim's PC nor Dad's has one running.
 - **Keep `run/delta_smoothing` off** in `project.godot`. With it on, the game on Dad's PC ran up to 2% fast whenever his frame times wobbled, so the two races drifted 0.3 seconds apart in one lap and the other car was drawn 18 cm out of place. With it off, it's within about 4 cm.
 
+### Sound and music
+
+- Cars and explosions are only heard during a race, not in its replay or behind the menu. Jim's choice.
+- Settings has separate volumes for sound and music, remembered in `user://settings.cfg`.
+- **Songs go in `~/.local/share/godot/app_userdata/Not Wheels/music/`**, in `menu` or `race`. MP3, OGG and WAV work. The game makes the folders when it starts, and plays them shuffled. Each PC needs its own copy.
+- **Never put songs in this repository.** It's public, and Jim's songs are copyrighted.
+
 The room is lit by one real-time sun with shadows. Bounced light is baked. Small and leafy props take light from probes instead of the bake.
 
 ## Commands
@@ -123,6 +136,12 @@ For a second checkout on the same PC, copying `.godot` and `environments/living_
 
 # Test two PCs racing. No GPU, about 35 seconds. Add names from the script to run only some, and VERBOSE=1 for details
 tools/test_two_pcs.py
+
+# Test the sound. No GPU, silent, about 40 seconds. Add "-- --record=/absolute/file.wav" to save a sample race instead
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_sound.gd
+
+# Make the sounds again. No GPU. Downloads its recordings (6 MB) the first time. Then import
+tools/build_sounds.py
 
 # Redraw the logo. No GPU. Then import
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/build_logo.gd

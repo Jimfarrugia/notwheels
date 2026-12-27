@@ -5,7 +5,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 ## Questions for Jim
 
 - How do the menu, the logo and the new writing on the screen look to you?
-- What else should Settings have, besides full screen, graphics levels and probably volume?
+- What else should Settings have, besides full screen, volumes and graphics levels?
 - Are 3 laps (35 to 40 seconds) a good default?
 
 ## Start here: sound
@@ -16,7 +16,7 @@ Whenever Dad is around, he and Jim should race each other. Jim has done it alone
 
 ## 1. Base game
 
-- [ ] **Sound:** motor, rolling wheels, squeal, crash, explosion. The details haven't been discussed with Jim. Ask before downloading any. A squeal as the car nears its limit would warn Dad before it tips.
+- [x] **Sound:** built on 28 December 2026. See Done. Jim still has to judge how it sounds.
 - [ ] **Laptop, then graphics settings:** Low, Medium and High, changed in the game under Settings and remembered on each PC (`user://settings.cfg` already remembers full screen). See the next section. The laptop is also the first test over Wi-Fi: both desktops use cables.
 - [ ] **New tracks, designed together** because both need new shapes and light bakes:
   - [ ] **Single lane, for solo races only.** The model exists (`Track1`) but is hidden, and has never been looked at. Only the dual track is in the light bake, so its shading won't match. The tracks occupy the same space, so they need separate bakes or another way to light them. No ramming: Jim dropped it.
@@ -92,6 +92,7 @@ Each can be used once per race, with 1 to 3. Both sets of keys must work: Dad wi
 
 They should look as described here.
 
+- [ ] **Their own sounds** (Jim): exhaust backfire and spitting flames for the Not Rod, sparks and lightning for the Great Scoot. Every car has the same engine for now.
 - [ ] **Not Rod:** a black hot rod with flames painted on the sides and a ridiculously large exhaust system poking out of the back. Lots of pipes: from behind, the exhaust should be most of what you see.
 - [ ] **Great Scoot:** the Delorean from *Back to the Future*. Near top speed it leaves a trail of blue flames behind the wheels, with blue and white lightning or sparks around them.
 - [ ] **Kind Man Van:** a dirty white panel van with "Free Candy" crudely painted on both sides and a bloody handprint on the rear.
@@ -116,6 +117,8 @@ What it touches:
 - **Speed:** four cars and up to four explosions at once, measured on Dad's card and the laptop.
 
 ## Done
+
+- [x] **Sound** (28 December 2026): petrol engines that change gear, rolling wheels, a tyre squeal that starts before the car tips, crashes, explosions, menu clicks and countdown beeps, plus music from folders on each PC and separate volumes for sound and music. Checked by measuring the mixer in a headless race. Nobody has listened to it yet.
 
 - [x] **Tested on Dad's PC** (28 December 2026): 58–60 FPS on High, and races against Jim's PC over the real network with a crash, a pause, and quitting and coming back. It found two faults, both fixed: the race clocks drifted apart, and a returning player skipped the count-in.
 - [x] **Main menu and two-PC racing** (28 December 2026), as Jim asked: Single Player (robot or solo), Multiplayer (host or join), Collection and Settings, the logo, a moving view of the room behind it, and a choice of map, laps and car. Pauses and counts back in when a player drops out. Checked with two headless copies over simulated networks, including bad Wi-Fi, a cut connection and quitting, and with renders. Jim then raced on both PCs: "It seemed to work very well".
