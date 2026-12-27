@@ -41,7 +41,7 @@ Jim wants something he and his dad can enjoy together. His dad is a PC gamer but
 At 02:18:31 on 28 December 2026, about three minutes into a high-quality light bake, the RX 580 dropped off the PCIe bus and the PC had to be rebooted. The cause is unknown (see the backlog).
 
 - **Ask Jim before any long or full-load GPU job.** That includes every light bake.
-- Never raise `gi.quality` above `BAKE_QUALITY_MEDIUM` on this PC. Medium bakes have finished every time. The latest three took 42 seconds (single lane), 47 (dual) and 61 (four lanes), at up to 66°C and about 105 W, with peaks near 159 W.
+- Never raise `gi.quality` above `BAKE_QUALITY_MEDIUM` on this PC. Medium bakes have finished every time. The latest took 42, 47, 54 and 61 seconds for one to four lanes, at up to 66°C and about 105 W, with peaks near 159 W.
 - Never run two copies of the game at once. That alone reached 154 W and 71°C.
 - `tools/offscreen.sh` and `tools/bake.sh` take turns, even between checkouts, and refuse if a copy is open (`tools/gpu_turn.sh`). A copy started any other way isn't in that queue.
 - Anything run with `--headless` (rebuilding the room, importing art, logic tests) doesn't touch the GPU. Checked.
@@ -88,7 +88,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/toy_car.gd` | Builds the car, its paint (`PAINTS` lists the cars to choose from) and its contact shadow, and cuts it into the pieces an explosion throws |
 | `blender/living_room.py` | Models walls, windows, curtains, skirting and rug into `assets/room/room.glb` |
 | `tools/build_living_room.gd` | Places furniture, track, lights and collision shapes, and saves `environments/living_room.scn`. **Edit this, not the `.scn`: rebuilding overwrites it** |
-| `environments/living_room*.lmbake`, `.exr` | Baked bounce light: `living_room` for the dual track, and `living_room_1`, `_3` and `_4` for the others (3 isn't baked yet) |
+| `environments/living_room*.lmbake`, `.exr` | Baked bounce light: `living_room` for the dual track, and `living_room_1`, `_3` and `_4` for the others |
 | `addons/bake_cli/` | Presses the editor's bake button, because Godot has no command-line bake |
 | `look_test.gd`, `look_test.tscn` | The self-driving demo Jim approved, kept to compare against |
 | `look_test_stills/` | Renders of the current look |

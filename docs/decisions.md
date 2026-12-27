@@ -134,7 +134,7 @@ Made by Claude on 28 December 2026. Jim has since raced on both PCs at once, wal
 
 ## Choices made while building the one, three and four-lane tracks
 
-Made by Claude on 28 December 2026. Jim has approved the one and four-lane shapes from renders, but hasn't judged three lanes yet. He also chose to bake on the graphics card rather than the processor, and to have the dual track's pillars lowered where they poked through the plastic.
+Made by Claude on 28 December 2026. Jim has approved all three shapes from renders. He also chose to bake on the graphics card rather than the processor, and to have the dual track's pillars lowered where they poked through the plastic.
 
 | Choice | Why |
 |---|---|

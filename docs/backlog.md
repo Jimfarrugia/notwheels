@@ -18,7 +18,6 @@ Whenever Dad is around, he and Jim should race each other. Jim has done it alone
 
 - [ ] **Sound:** motor, rolling wheels, squeal, crash, explosion. The details haven't been discussed with Jim. Ask before downloading any. A squeal as the car nears its limit would warn Dad before it tips.
 - [ ] **Laptop, then graphics settings:** Low, Medium and High, changed in the game under Settings and remembered on each PC (`user://settings.cfg` already remembers full screen). See the next section. The laptop is also the first test over Wi-Fi: both desktops use cables.
-- [ ] **Three-lane track:** built, with supports and collision, and passes every check. Still to do: Jim to judge the shape, then bake its light with `tools/bake.sh 3`. **Ask him first.** Expect 50 to 60 seconds of full load and about 47 MB. The other tracks don't need baking again.
 - [ ] **Use the new tracks in the game** (`game.gd`): one lane for solo races, and one lane each for three or four players. Pick the track from the number of players, call `LivingRoomLayout.use_track()`, and make the cars, robot, race screen and start line from `LivingRoomLayout.track(lanes)`. The start line's width is `lanes * 0.57 + 0.16`. Solo races can use the single lane straight away.
 - [ ] **Apps for each PC:** one Linux app should cover both desktops and the ThinkPad, since all three run Arch Linux. Jim has approved downloading Godot's export templates: `Godot_v4.8-stable_export_templates.tpz`, 1.35 GB, from [Godot's official release](https://github.com/godotengine/godot/releases/tag/4.8-stable). Check it against the release's `SHA512-SUMS.txt`. Leave `addons/bake_cli` out.
 - [ ] **Tune the driving, later:** letting go may slow the car slightly too much (Jim). It's `FRICTION` and `DRAG` at the top of `scripts/race_car.gd`. Run `tools/test_driving.gd` after any change.
@@ -107,7 +106,7 @@ They should look as described here.
 
 What it touches:
 
-- **Track:** built for three and four. Three lanes still need a bake. See section 1.
+- **Track:** built and baked for three and four. See section 1.
 - **Network:** `scripts/link.gd` pairs exactly two PCs. It needs to keep track of several, and to settle what happens when one of them drops out.
 - **Race and screen:** `Race.reported` and `rival` in `game.gd` assume one other car. The place ("1st", "2nd"), map dots and results table need room for four.
 - **Cars:** only two paints exist, so four players need more to tell each other apart.
@@ -115,7 +114,7 @@ What it touches:
 
 ## Done
 
-- [x] **Single-lane and four-lane tracks, and new baked light for all three** (28 December 2026). Jim approved the shapes from renders. Checked with headless tests of every lane, and 60 FPS over a four-car lap. The bake now matches the sun's position, the dark shelf of books is lit, and the dual track's pillars no longer poke through it.
+- [x] **Tracks for one, three and four players, and new baked light for all four tracks** (28 December 2026). Jim approved the shapes from renders. Checked with headless tests of every lane, and 60 FPS over a lap with a car in each. The bake now matches the sun's position, the dark shelf of books is lit, and the dual track's pillars no longer poke through it.
 - [x] **Tested on Dad's PC** (28 December 2026): 58–60 FPS on High, and races against Jim's PC over the real network with a crash, a pause, and quitting and coming back. It found two faults, both fixed: the race clocks drifted apart, and a returning player skipped the count-in.
 - [x] **Main menu and two-PC racing** (28 December 2026), as Jim asked: Single Player (robot or solo), Multiplayer (host or join), Collection and Settings, the logo, a moving view of the room behind it, and a choice of map, laps and car. Pauses and counts back in when a player drops out. Checked with two headless copies over simulated networks, including bad Wi-Fi, a cut connection and quitting, and with renders. Jim then raced on both PCs: "It seemed to work very well".
 - [x] **Race replay, lap times and corner panel** (28 December 2026), as Jim asked: the race replays from the full-room angle until the next one starts, with lap times and totals. Track map, position and lap sit bottom left during a race, and messages bottom centre. Checked with headless tests, renders, and 60 FPS in the replay. Jim: "Looks fine", apart from the style of the text and panels.
