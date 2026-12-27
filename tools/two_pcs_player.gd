@@ -2,7 +2,7 @@ extends SceneTree
 ## One player for tools/test_two_pcs.py: works the real menus by key press, races, and prints what it saw.
 
 var game: Node
-var opts := {"role": "host", "laps": 1, "care": 0.9, "races": 1, "crash": 0, "pause": 0, "quit": 0, "skip": 0, "players": 2, "carry": 0, "full": 0, "limit": 38, "shots": "", "drawn": 0}
+var opts := {"role": "host", "laps": 1, "care": 0.9, "races": 1, "crash": 0, "pause": 0, "quit": 0, "skip": 0, "players": 2, "carry": 0, "full": 0, "limit": 38, "shots": "", "drawn": 0, "cat": 20}
 var seen := {}          # for each half second of the race: where each car was, what it was doing, and how far apart our clocks were at most
 var blasts := 0
 var worst_hop := 0.0    # furthest another car strayed in one tick from where its speed should take it
@@ -56,7 +56,7 @@ func _play() -> void:
 			pilots[car.track] = Autopilot.new(car.track, opts.care)
 		var pilot: Autopilot = pilots[car.track]
 		crashed[0] = crashed[0] or car.state != RaceCar.State.DRIVING
-		return (opts.crash and not crashed[0] and car.dist > 35) or pilot.gas(car)
+		return (opts.crash and not crashed[0] and car.dist > 35) or (pilot.gas(car) and not game._cat_ahead(car))
 	var i := 0
 	var left_out := false
 	while i < opts.races:
@@ -67,6 +67,7 @@ func _play() -> void:
 			await _snap("joined_%d" % i)
 			await _press(KEY_SPACE)
 		await _until(func() -> bool: return game.race.stage == Race.Stage.RACING)
+		game.cat_plan = [[opts.cat, game.me]] if opts.cat else []   # early, so there's a crossing to forget for whoever quits later
 		if not game.racer.rules.dist > 50:       # not straight back into a race that was waiting
 			seen.clear()
 		if opts.skip and (i >= opts.full or left_out):        # most of the lap
@@ -89,7 +90,7 @@ func _play() -> void:
 		var race: Race = game.race
 		_tell("RESULT " + JSON.stringify({"me": game.me, "won": race.winner == game.me, "models": race.cars.map(func(c: RaceCar) -> int: return c.model),
 			"places": range(race.cars.size()).map(race.place), "out": race.out.filter(func(car: int) -> bool: return not race.finished(car)),
-			"times": race.crossings, "blasts": blasts, "hop": worst_hop, "seen": seen}))
+			"times": race.crossings, "blasts": blasts, "hop": worst_hop, "seen": seen, "cat": game.cat.crossings if game.cat else []}))
 		_tell_frames("a race")
 		await _until(func() -> bool: return race.stage == Race.Stage.FINISHED and race.clock > 1.6)
 		await _snap("results_%d" % (i - 1))

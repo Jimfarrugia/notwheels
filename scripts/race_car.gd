@@ -88,6 +88,17 @@ func launch() -> Vector3:
 	return -at.basis.z * speed - at.basis.x * signf(strain) * 2.5 + Vector3.UP * (4 + speed * 0.25)
 
 
+## Something is in the way on the track. A crawling car stops at it, a faster one is thrown off. True if it was.
+func trip() -> bool:
+	if absf(speed) < 4:
+		speed = 0
+		return false
+	speed *= 0.45
+	strain = 1 if randf() < 0.5 else -1
+	state = State.FLYING
+	return true
+
+
 ## Call when a flying car hits the floor.
 func land() -> void:
 	state = State.WRECKED

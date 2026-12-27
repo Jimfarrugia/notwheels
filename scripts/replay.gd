@@ -3,10 +3,12 @@ extends RefCounted
 ## Remembers where every car was at each tick of a race, and plays it back on a loop.
 
 var frames := []   # for each tick, one Racer snapshot per car
+var clocks := PackedFloat32Array()   # what the cat's clock said
 var at := 0
 
 
-func record(racers: Array[Racer]) -> void:
+func record(racers: Array[Racer], clock: float) -> void:
+	clocks.append(clock)
 	frames.append(racers.map(func(r: Racer) -> Array: return r.snapshot()))
 
 

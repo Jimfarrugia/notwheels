@@ -30,6 +30,10 @@ var hud := Hud.new()
 var menu := Menu.new()
 var music := Music.new()
 var replay: Replay
+var cat := Cat.create()  # or null on a PC without its model
+var cat_clock := 0.0    # the race clock, carrying on after the finish
+var cat_place := Cat.place_on(track)   # how far round the track it crosses
+var cat_plan := []      # when it will cross, if this PC is the one to send it
 var shake := 0.0
 var gas := false
 var unseen := 0.0       # how long something has hidden a crashing car
@@ -48,6 +52,8 @@ func _ready() -> void:
 	cam.far = 250
 	add_child(cam)
 	cam.make_current()
+	if cat:
+		add_child(cat)
 	add_child(hud)
 	add_child(menu)
 	add_child(music)
@@ -150,6 +156,9 @@ func _set_up(count: int, laps: int) -> void:
 		if car not in racers:
 			car.hide()
 			car.collision_layer = 0
+	if cat:
+		cat.use_track(track, count)
+		cat.crossings = []
 	hud.me = me
 	hud.names = range(count).map(func(lane: int) -> String:
 		return "You" if lane == me else "Robot" if not link else _names([lane], "Opponent"))
@@ -166,6 +175,7 @@ func _lay_track(count: int) -> void:
 		racers[lane].rules.track = track
 		racers[lane].rules.offset = Track.lane_offset(count, lane)
 	LivingRoomLayout.use_track(room, count)
+	cat_place = Cat.place_on(track)
 	line.size = Vector3(count * 0.57 + 0.16, 0.4, 0.32)
 	line.transform = track.pose(Race.LINE + (ToyCar.LENGTH + 0.32) / 2)
 	hud.show_track(track)
@@ -174,6 +184,9 @@ func _lay_track(count: int) -> void:
 func _start_race() -> void:
 	race.start()
 	replay = Replay.new()
+	cat_plan = Cat.think_ahead(track, race.laps)
+	if cat:
+		cat.crossings = []
 	Explosion.clear_all(get_tree())
 	for car in racers:
 		car.appear()
@@ -224,6 +237,8 @@ func _rejoin(held: Dictionary, lane: int) -> void:
 		race.stage = Race.Stage.RACING
 		race.clock = held.clock
 		race.pause()   # count back in together
+	if cat:
+		cat.crossings = Array(held.cat)   # it carried on without us
 	_jump_to_car()
 
 
@@ -234,6 +249,7 @@ func _physics_process(delta: float) -> void:
 			_look_for_our_place()
 	if not racing:
 		_behind_the_menu(delta)
+		_show_cat(cat_clock + delta, delta)
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if menu.visible else Input.MOUSE_MODE_HIDDEN
 	var replaying := race.stage == Race.Stage.FINISHED and race.clock > 1.5   # after seeing the finish
@@ -300,6 +316,7 @@ func _report() -> Dictionary:
 		"grid": grid, "laps": laps, "cars": cars, "dists": dists, "homes": homes, "times": times, "missing": missing, "out": out,
 		"car": menu.car, "state": car.state, "dist": car.dist, "speed": car.speed, "strain": car.strain, "tip": car.tip,
 		"at": racer.transform, "velocity": racer.linear_velocity,
+		"cat": PackedFloat64Array(cat.crossings if cat else []),
 	}
 
 
@@ -479,6 +496,8 @@ func _follow_others() -> void:
 					return
 		if race.stage >= Race.Stage.RACING:
 			racers[lane].mirror(them, clampf(race.clock - them.clock, -0.25, 0.25) if race.stage == them.stage else 0.0)
+		if cat and them.cat.size() > cat.crossings.size():
+			cat.crossings = Array(them.cat)
 
 
 func _race(delta: float) -> void:
@@ -486,10 +505,11 @@ func _race(delta: float) -> void:
 	var before := racer.rules.state
 	racer.drive(delta, gas)
 	if racers.size() > 1 and not link:
-		rival.drive(delta, race.can_drive(1) and robot.gas(rival.rules))
+		rival.drive(delta, race.can_drive(1) and robot.gas(rival.rules) and not _cat_ahead(rival.rules))
 	race.step(delta)
+	_run_cat(delta)
 	if race.stage >= Race.Stage.RACING:
-		replay.record(racers)
+		replay.record(racers, cat_clock)
 	if racer.rules.state != RaceCar.State.DRIVING:
 		_watch_crash(delta)
 	elif before == RaceCar.State.WRECKED:
@@ -502,8 +522,54 @@ func _race(delta: float) -> void:
 	cam.v_offset = shake * shake * 0.22 * sin(t * 83 + 1)
 
 
+## Move the cat along, and trip any car driven here that runs into its paws.
+func _run_cat(delta: float) -> void:
+	match race.stage:
+		Race.Stage.COUNTDOWN:
+			cat_clock = -race.clock
+		Race.Stage.RACING:
+			cat_clock = race.clock
+		_:
+			cat_clock += delta
+	if cat and race.stage == Race.Stage.RACING:
+		if _sends_the_cat():
+			cat.decide(cat_clock, cat_plan, racers)
+		for car in racers:
+			if (car == racer or not link) and car.rules.state == RaceCar.State.DRIVING and cat.trips(cat_clock, car.transform):
+				car.trip()
+	_show_cat(cat_clock, delta)
+
+
+## Every PC has a plan for the cat, but only the first player still in the race puts theirs into effect, and the others copy
+## it. So if the host leaves, the next one takes over.
+func _sends_the_cat() -> bool:
+	for lane in racers.size():
+		if lane not in race.out and (lane == me or link and link.here(grid[lane])):
+			return lane == me
+	return false
+
+
+## It watches whichever car is nearest.
+func _show_cat(clock: float, delta: float) -> void:
+	cat_clock = clock
+	if not cat:
+		return
+	var nearest := racer
+	for car in racers:
+		if car.visible and car.position.distance_to(cat.position) < nearest.position.distance_to(cat.position):
+			nearest = car
+	cat.show_at(clock, nearest.position, delta)
+
+
+## Should a careful driver let go because of the cat?
+func _cat_ahead(car: RaceCar) -> bool:
+	var gap := fposmod(cat_place - car.dist, track.length)
+	return cat != null and cat.in_the_way(cat_clock) and gap > 1.2 and gap < 20
+
+
 ## The whole race again from up in a corner of the room, over and over until the next one.
 func _replay() -> void:
+	_show_cat(replay.clocks[replay.at], 1.0 / Engine.physics_ticks_per_second)
 	replay.play(racers)
 	cam.look_at_from_position(LivingRoomLayout.WHOLE_ROOM_FROM, LivingRoomLayout.WHOLE_ROOM_AT)
 	cam.reset_physics_interpolation()
@@ -664,6 +730,8 @@ func _watch_crash(delta: float) -> void:
 		for turn: float in [0, 35, -35, 70, -70, 105, -105, 140, -140, 180]:
 			var spot := car + away.rotated(Vector3.UP, deg_to_rad(turn)) * 4.2 + Vector3.UP * rise
 			# Best is a clear view of the car and of the floor below, where it's about to land. Stay put if the car is clear.
+			if _by_the_cat(spot, 4.0):
+				continue
 			var score := (2 if _sees(spot, car) else 0) + (1 if _sees(spot, car * Vector3(1, 0, 1)) else 0)
 			if score == 2 and turn == 0:
 				score = 3
@@ -674,7 +742,7 @@ func _watch_crash(delta: float) -> void:
 				break
 		if best == 3:
 			break
-	unseen = 0.0 if _sees(cam.position, car) else unseen + delta
+	unseen = 0.0 if _sees(cam.position, car) and not _by_the_cat(cam.position, 3.0) else unseen + delta
 	if unseen > 0.04:   # gliding would take too long, so cut
 		unseen = 0
 		cam.position = eye
@@ -685,6 +753,11 @@ func _watch_crash(delta: float) -> void:
 	cam.basis = cam.basis.orthonormalized().slerp(Basis.looking_at(look - cam.position), 1.0 - exp(-14.0 * delta))
 	cam.fov = 62
 	_focus_on(cam.position.distance_to(look), 0.055)
+
+
+## Too near the cat for a camera: it would fill the picture, or walk into it.
+func _by_the_cat(spot: Vector3, distance: float) -> bool:
+	return cat != null and spot.distance_to(cat.position + Vector3.UP * 1.4) < distance
 
 
 func _sees(eye: Vector3, car: Vector3) -> bool:

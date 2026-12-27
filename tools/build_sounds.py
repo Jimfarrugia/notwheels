@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes every sound in assets/sounds/: engine, squeal, crashes and blasts from CC0 recordings, wheels and beeps from
+"""Makes every sound in assets/sounds/: engine, squeal, crashes, blasts and meow from CC0 recordings, wheels and beeps from
 scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
 The recordings (7 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game."""
 import array, hashlib, itertools, math, multiprocessing, operator, random, struct, subprocess, urllib.parse, urllib.request
@@ -20,6 +20,7 @@ RECORDINGS = {
     "supra": (FREESOUND + "496/496171_1784475-hq.ogg", "5e6b999bcbaa546b7bf562543ad64a19490cf6b1"),       # Toyota Supra on a dyno, editboy23
     "maserati": (FREESOUND + "585/585215_1252192-hq.ogg", "0b6a6601fb0960ecaffe08e0a54f703099c6616f"),    # Maserati V8 idling, myeclecticself
     "tyres": (FREESOUND + "71/71739_995351-hq.ogg", "9bc99d09c52a295c4ef5265403a747b79f89cfab"),          # car circling the microphone, audible-edge
+    "cat": (FREESOUND + "156/156643_2792951-hq.mp3", "424958b0e0cf87f586e521d0f57d3e91ab5b861b"),           # a cat longing for sun, Yoyodaman234
 }
 
 
@@ -197,6 +198,7 @@ ONCE = {
     "blast_1": lambda: boom(cut("wood", 1.15, 5.2, 3.5, "bass=g=5:f=90"), 7.98),
     "blast_2": lambda: boom(cut("huge", 0.08, 4.2, 3, "bass=g=5:f=90"), 9.4),
     "blast_3": lambda: boom(cut("crisp", 3.16, 4.0, 2.5, "bass=g=5:f=90"), 16.64),
+    "meow": lambda: cut("cat", 0, 0.86, 0.05),
     "move": lambda: [s * 0.1 for s in loud(click([(2300, 1), (3900, 0.4)], 0.03), 1)],
     "choose": lambda: [s * 0.25 for s in loud(click([(950, 1), (2100, 0.6)], 0.08, 0.6), 1)],
     "count": lambda: [s * 0.22 for s in beep(587, 0.22)], "go": lambda: [s * 0.22 for s in beep(1175, 0.7)],

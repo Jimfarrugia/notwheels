@@ -127,7 +127,7 @@ def agree(*pcs, races=1):
 
 def same_race(seen):
     """These results, one from each PC, all tell the same story."""
-    for what in ("times", "places", "out", "models"):
+    for what in ("times", "places", "out", "models", "cat"):
         told = [x[what] for x in seen]
         assert all(t == told[0] for t in told), f"different {what}: {told}"
     assert len({x["me"] for x in seen}) == len(seen), "two think they're the same car"
@@ -296,12 +296,13 @@ def host_of_four_quits():
 
 def host_gone_for_good():
     pcs = network(4)
-    join(pcs, quit=[80, 0, 0, 0], carry=[0, 2, 0, 0])
+    join(pcs, quit=[80, 0, 0, 0], carry=[0, 2, 0, 0], cat=[0, 100, 100, 100])   # the host never sends the cat
     pcs[0].wait_for("QUIT")
     left = pcs[1:]
     *results, _ = agree(*left)
     assert results[0][0]["out"] == [0] and results[0][0]["places"][0] == 4, results[0][0]
-    return "the host quit for good, one of the others chose to carry on, and all three finished with the same times and places"
+    assert len(results[0][0]["cat"]) == 1, "nobody took over the cat from the host"
+    return "the host quit for good, the others carried on and took over the cat, and all three finished with the same times and places"
 
 
 def back_too_late():
