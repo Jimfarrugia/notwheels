@@ -166,6 +166,16 @@ def beep(freq, length, slide=1.0):
     return out
 
 
+def click(rings, length, body=0.0):
+    """A dry switch: a tiny knock ringing in hard plastic, with no note to it. `body` adds a soft low thump."""
+    rng = random.Random(11)
+    n = int(length * RATE)
+    knock = [rng.uniform(-1, 1) * math.exp(-i / (0.0012 * RATE)) for i in range(n)]
+    sound = mix(*((loud(band(knock, freq, 2.5, loop=False), 1), level, 0) for freq, level in rings))
+    thump = [body * math.sin(math.tau * 140 * i / RATE) * math.exp(-i / (0.012 * RATE)) for i in range(n)]
+    return [(s + t) * min(1, (n - i) / (0.3 * n)) for i, (s, t) in enumerate(zip(sound, thump))]
+
+
 def boom(recorded, crunch_at):
     """A recorded blast with a deep thud under it and the car's metal tearing on top."""
     thud = beep(85, 0.9, 0.35)
@@ -187,8 +197,8 @@ ONCE = {
     "blast_1": lambda: boom(cut("wood", 1.15, 5.2, 3.5, "bass=g=5:f=90"), 7.98),
     "blast_2": lambda: boom(cut("huge", 0.08, 4.2, 3, "bass=g=5:f=90"), 9.4),
     "blast_3": lambda: boom(cut("crisp", 3.16, 4.0, 2.5, "bass=g=5:f=90"), 16.64),
-    "move": lambda: [s * 0.2 for s in beep(1500, 0.035, 0.6)],
-    "choose": lambda: [s * 0.3 for s in beep(620, 0.11, 1.5)],
+    "move": lambda: [s * 0.1 for s in loud(click([(2300, 1), (3900, 0.4)], 0.03), 1)],
+    "choose": lambda: [s * 0.25 for s in loud(click([(950, 1), (2100, 0.6)], 0.08, 0.6), 1)],
     "count": lambda: [s * 0.22 for s in beep(587, 0.22)], "go": lambda: [s * 0.22 for s in beep(1175, 0.7)],
 }
 

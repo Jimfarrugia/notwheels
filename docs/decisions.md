@@ -141,7 +141,7 @@ Made by Claude on 28 December 2026. Jim has since raced on both PCs at once, wal
 
 ## Choices made while adding sound
 
-Made by Claude on 28 December 2026. Jim has heard a recorded sample race, but hasn't played with sound yet.
+Made by Claude on 28 December 2026. Jim has since heard them: "The music and race sounds are good".
 
 | Choice | Why |
 |---|---|
@@ -153,7 +153,8 @@ Made by Claude on 28 December 2026. Jim has heard a recorded sample race, but ha
 | Three stretches of the Supra pulling from low to high revs, each held at a steady pitch and faded into the next. A Maserati V8 for the idle | Keeps the real engine's changing character, and still follows the car's speed. The Supra recording has no clean idle |
 | Whether a car is pulling or coasting is worked out from how its speed changes | The other PC's car sounds right without sending anything new, so old and new versions can still race |
 | The second lane's car is pitched slightly lower | Two identical engines side by side sound like one |
-| Menu clicks, and beeps for 3-2-1 and GO | Jim asked whether they were planned. Offered, and he didn't object |
+| Beeps for 3-2-1 and GO | Jim asked whether they were planned. Offered, and he didn't object. After playing: "The music and race sounds are good" |
+| Menu sounds are short, dry clicks with no note, like a switch | The first ones were electronic blips. Jim: "too silly" |
 | Volume goes down in steps of 25%, from full to off, then back to full | One big button, like full screen |
 
 ## Proposed, not agreed or built
