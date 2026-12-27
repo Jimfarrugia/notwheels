@@ -1,15 +1,23 @@
 class_name ToyCar
 extends Node3D
-## The die-cast car, scaled to 7.8 cm and turned to face -Z, with its wheels on y = 0.
+## A toy car 7.8 cm long, facing -Z, with its wheels on y = 0: the die-cast one in either paint, or one of Jim's own.
 
 const LENGTH := 0.78
 const VISUAL_LAYER := 2   # apart from the room, so scorch marks don't land on cars
 const SIZE := Vector3(0.38, 0.236, LENGTH)
-const PAINTS := {"Green": null, "Blue": preload("res://assets/models/toy_car/paint_blue.png")}   # in the order of Style.CARS
+## Every car there is, in the order of Style.CARS: a paint for the die-cast car, or the name of a model of its own.
+const PAINTS := {"Green": null, "Blue": preload("res://assets/models/toy_car/paint_blue.png"), "Not Rod": "not_rod",
+	"Great Scoot": "great_scoot", "Kind Man Van": "kind_man_van", "Match Box": "match_box"}
+const TURN := 0.55         # most a wheel turns in a tick. Any more and its spokes would seem to stand still or run backwards
 
-static var _pieces := []
+static var _pieces := []   # of the die-cast car
+static var _models := {}   # Jim's cars that have been worn, as [scene, paint, burnt paint]. Kept, so they load only once
 var shadow: MeshInstance3D
-var burnt: StandardMaterial3D
+var burnt: BaseMaterial3D
+var _diecast_burnt: BaseMaterial3D
+var _model: Node3D         # one of Jim's cars, instead of the die-cast one
+var _wheels: Array[Node3D] = []
+var _effect: SpeedEffect
 
 
 static func create(paint: Texture2D = null) -> ToyCar:
@@ -48,6 +56,7 @@ static func create(paint: Texture2D = null) -> ToyCar:
 	var fit := Transform3D(Basis(Vector3.UP, PI).scaled(Vector3.ONE * k), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -Vector3(c.x, box.position.y, c.z))
 	for mi: Node3D in car.get_children():
 		mi.transform = fit * mi.transform
+	car._diecast_burnt = car.burnt
 	car.shadow = _contact_shadow()
 	car.add_child(car.shadow)
 	return car
@@ -55,16 +64,73 @@ static func create(paint: Texture2D = null) -> ToyCar:
 
 ## Change to another of the PAINTS.
 func wear(model: int) -> void:
+	var look: Variant = PAINTS.values()[model]
+	if _model:
+		_model.free()
+		_model = null
+	if _effect:
+		_effect.free()
+		_effect = null
+	_wheels.clear()
+	for i in 2:   # the die-cast body and its glass
+		get_child(i).visible = look is not String
+	if look is String:
+		_wear_model(look)
+		return
+	burnt = _diecast_burnt
 	var body: MeshInstance3D = get_child(0)
-	var paint: Texture2D = PAINTS.values()[model]
+	var paint: Texture2D = look
 	if not paint:
 		paint = (body.mesh.surface_get_material(0) as StandardMaterial3D).albedo_texture
 	(body.material_override as StandardMaterial3D).albedo_texture = paint
 	burnt.albedo_texture = paint
 
 
+## One of the cars made by the scripts in blender/: separate parts that share one set of textures.
+func _wear_model(look: String) -> void:
+	if look not in _models:
+		var file := "res://assets/models/%s/%s" % [look, look]
+		var paint := ORMMaterial3D.new()
+		paint.albedo_texture = load(file + "_color.png")
+		paint.orm_texture = load(file + "_orm.png")
+		paint.normal_enabled = true
+		paint.normal_texture = load(file + "_normal.png")
+		var charred: ORMMaterial3D = paint.duplicate()
+		charred.albedo_color = Color(0.6, 0.54, 0.5)
+		charred.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_models[look] = [load(file + ".glb"), paint, charred]
+	_model = _models[look][0].instantiate()
+	burnt = _models[look][2]
+	for part: MeshInstance3D in _model.get_children():
+		part.material_override = _models[look][1]
+		part.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+		part.layers = VISUAL_LAYER
+		if part.name.begins_with("Wheel"):
+			_wheels.append(part)
+	add_child(_model)
+	_effect = SpeedEffect.of(look)
+	if _effect:
+		add_child(_effect)
+
+
+## Turn the wheels, if they're separate, and show what the car does near top speed. Call once per physics tick.
+func roll(speed: float) -> void:
+	for wheel in _wheels:
+		wheel.rotate_x(-clampf(speed / wheel.position.y / Engine.physics_ticks_per_second, -TURN, TURN))
+	if _effect:
+		_effect.follow(speed, 1 - shadow.transparency)
+
+
+## Standing still, with nothing burning. For a car that has just been put somewhere.
+func settle() -> void:
+	if _effect:
+		_effect.stop()
+
+
 ## The car torn into chunks, as [mesh, centre] pairs in the car's own space. Slow the first time, so call it while loading.
 func pieces() -> Array:
+	if _model:
+		return _model.get_children().map(func(part: MeshInstance3D) -> Array: return [part.mesh, part.position])
 	if _pieces:
 		return _pieces
 	var body: MeshInstance3D = get_child(0)

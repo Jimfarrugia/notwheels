@@ -63,6 +63,7 @@ func drive(delta: float, gas: bool) -> void:
 			var landed := get_colliding_bodies().any(func(b: Node) -> bool: return b.is_in_group("floor"))
 			if landed or _air > LONGEST_FLIGHT:
 				_explode()
+	car.roll(rules.speed)
 	sound.follow(rules, linear_velocity)
 
 
@@ -96,6 +97,7 @@ func appear() -> void:
 	freeze = true
 	collision_layer = CARS
 	transform = _on_track()
+	car.settle()
 	sound.hush()
 	show()
 	reset_physics_interpolation()
@@ -112,8 +114,11 @@ func show_snapshot(now: Array, before: Array) -> void:
 	transform = now[0]
 	visible = now[1]
 	car.shadow.transparency = now[2]
+	var moved: Vector3 = (now[0].origin - before[0].origin) * Engine.physics_ticks_per_second if before and before[1] else Vector3.ZERO
+	if not get_tree().paused:   # the other PC's car is still followed then, but its flames should hold still
+		car.roll(moved.dot(-now[0].basis.z))
 	if before and before[1] and not visible:
-		get_parent().add_child(Explosion.new(self, ((now[0].origin - before[0].origin) * Engine.physics_ticks_per_second).limit_length(30)))
+		get_parent().add_child(Explosion.new(self, moved.limit_length(30)))
 	if not before or visible != before[1]:
 		reset_physics_interpolation()
 

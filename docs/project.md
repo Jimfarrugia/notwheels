@@ -95,7 +95,12 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `tools/build_logo.gd` | Draws `assets/logo.svg` from the game's own typeface. **Edit this, not the `.svg`** |
 | `scripts/track.gd` | A closed track: an evenly sampled centre line, plus the plastic built around it. `pose(s, offset)` gives the position at any distance, `bend_at(s)` how sharply it curves. The racing rules use the same line |
 | `scripts/living_room_layout.gd` | The living room's track paths: `track(lanes)`. One and two lanes share a path, and so do three and four. `use_track(room, lanes)` shows one of them |
-| `scripts/toy_car.gd` | Builds the car, its paint (`PAINTS` lists the cars to choose from) and its contact shadow, and cuts it into the pieces an explosion throws |
+| `scripts/toy_car.gd` | Builds the car and its contact shadow, turns its wheels, and hands an explosion its pieces. `PAINTS` lists the cars to choose from: paints for the die-cast car, or the name of a model. See "Adding a car" below |
+| `scripts/speed_effect.gd`, `effects/speed_flame.gdshader`, `effects/lightning.gdshader` | What some cars do near top speed: blue flame trails and lightning, or burning match heads |
+| `blender/not_rod.py`, `great_scoot.py`, `kind_man_van.py`, `match_box.py` | Model Jim's cars into `assets/models/`. **Edit these, not the models** |
+| `blender/car_kit.py` | Shared by those: shapes, paint worked out for every texel, and baking on the processor |
+| `tools/test_cars.gd` | Headless test of every car: its size, its wheels, its colour on the map and its pieces |
+| `tools/car_shots.gd` | Saves stills of one car: from all round, from the chase camera, and blowing up |
 | `blender/living_room.py` | Models walls, windows, curtains, skirting and rug into `assets/room/room.glb` |
 | `tools/build_living_room.gd` | Places furniture, track, lights and collision shapes, and saves `environments/living_room.scn`. **Edit this, not the `.scn`: rebuilding overwrites it** |
 | `environments/living_room*.lmbake`, `.exr` | Baked bounce light: `living_room` for the dual track, and `living_room_1`, `_3` and `_4` for the others |
@@ -126,6 +131,16 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 - Songs in folders inside that one don't play. `music/great_scoot/` holds the song that comes with the Great Scoot.
 - Match a new song's loudness to the rest: they're all at -16 LUFS. For example `ffmpeg -i in.flac -map 0:a -af volume=-4dB -c:a libvorbis -q:a 6 out.ogg`, with the volume set from what `ffmpeg -i in.flac -af ebur128 -f null -` measures.
 - **Never put songs in this repository.** It's public, and Jim's songs are copyrighted.
+
+### Adding a car
+
+1. Write `blender/<name>.py`, like `not_rod.py`. It must fit `ToyCar.SIZE` (0.38 wide, 0.236 high, 0.78 long) and stand on its wheels.
+2. Each object it exports is a piece of its explosion. The ones called `Wheel...` turn. All share one set of textures: `_color`, `_orm` and `_normal`.
+3. Import, then in the new `.import` files set the model's `root_scale` to 1 and `light_baking` to 0, and make the textures VRAM-compressed in high quality with mipmaps. Copy the values from `assets/models/not_rod/`. Import again.
+4. Add it to `PAINTS` in `scripts/toy_car.gd`, and its dot on the map to `CARS` in `scripts/style.gd`. Both PCs need the same list, because the network sends a car's place in it.
+5. If it does something near top speed, add it to `SpeedEffect.of()`.
+
+Cars differ in looks only. The rules and the collision box are the same for all.
 
 ### Four tracks in one room
 
@@ -158,6 +173,15 @@ For a second checkout on the same PC, copying `.godot` and `environments/living_
 
 # Check every track's shape and clearances in the room as last built. No GPU, about 2 seconds
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_tracks.gd
+
+# Check every car. No GPU, about a second
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_cars.gd
+
+# Stills of one car, by its place in ToyCar.PAINTS from 0, on a hidden display (about 15 seconds)
+tools/offscreen.sh -s tools/car_shots.gd -- 2 /absolute/existing/folder
+
+# Model a car again. No GPU, about a minute. SIZE=512 makes a quick draft. Then import
+~/.local/opt/blender-5.2.2-linux-x64/blender -b --factory-startup -P blender/not_rod.py
 
 # Stills of the track with 1 to 4 lanes, on a hidden display (about 15 seconds)
 tools/offscreen.sh -s tools/track_shots.gd -- 4 /absolute/existing/folder
@@ -223,6 +247,8 @@ A bake is needed after changing baked objects, the track shape or the sun. Baked
 ## Performance: where it stands and what we learned
 
 At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4 ms when uncapped. Real GPU load was a steady 48% in Jim's own window. In the game with two cars, a lap averages 60 FPS (slowest single frame 20.5 ms). So do crashes with both cars exploding, and the replay (slowest 17.2 ms). The main menu averages 60 FPS too. How much is left over during an explosion hasn't been measured. A lap of the four-lane track with four cars also holds 60 FPS (slowest 16.7 ms), without explosions or the race screen. A whole race of four over the network, with every car crashing once and the race screen showing, averages 60 FPS (slowest 18.5 ms), and so does its replay (slowest 21.4 ms).
+
+Jim's cars cost nothing noticeable: with the Great Scoot and Match Box racing, effects and all, a lap averages 60 FPS (slowest frame 21 ms), and so do crashes and the replay (slowest 17.7 ms). They're lighter than the die-cast car, which has the most detail of all. Not measured on Dad's card.
 
 The built app is as fast as the project version: 60 FPS throughout, slowest frame 24 ms in a lap, the same GPU load, and the same picture.
 

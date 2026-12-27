@@ -205,6 +205,24 @@ Made by Claude on 28 December 2026. Jim hasn't tried any of it yet.
 | If the host leaves between races, one of the others has to host a new one | Rare, and handing over the job could leave two hosts after a short Wi-Fi drop |
 | A dead heat goes to the car further left | Somebody has to be first, and every PC must agree |
 
+## Choices made while building Jim's cars
+
+Made by Claude on 28 December 2026. Jim has approved the Not Rod: "The Not Rod looks good. You can design the rest." He then approved the other three from renders: "All look right".
+
+| Choice | Why |
+|---|---|
+| Each car's paint, rust and dirt are worked out by its script and baked into one set of textures | One material a car keeps it cheap to draw, and every detail can be changed by editing a number |
+| Windows are dark, glossy plastic, not see-through | As on most die-cast toys, and it saves modelling an inside nobody can see at speed |
+| Every separate part is also a piece of the explosion | The Not Rod throws its own pipes, wheels and engine about |
+| Wheels turn at most 31° a tick | At top speed they'd really turn several times faster, and spokes would seem to stand still or run backwards |
+| Effects start at a speed of 18 and are full at 21, out of 24 | A good driver is above 20 for about a fifth of a lap, so they stay a reward |
+| Effects are worked out from the car's speed and place alone | The other PC's car and the replay show them without sending or storing anything new |
+| The Not Rod's dot on the map is the yellow of its flames | Black disappeared against the results screen |
+| The Great Scoot has the time machine's vents, cables, Mr Fusion and OUTATIME plate | Without them it's just a Delorean |
+| "Free Candy" is in black paint | The bloody handprint should be the only red thing on the van apart from its tail lamps |
+| The Match Box's tray is pulled out a little, with its end cut low | A closed box would hide the match heads |
+| Two of the Match Box's buttons are blue and two are brown horn | They look like they came out of a tin of odd buttons |
+
 ## Proposed, not agreed or built
 
 Starting points for the build. None of this has been discussed with Jim.

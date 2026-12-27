@@ -5,6 +5,7 @@ extends Node3D
 const LASTS := 15.0
 
 static var _effects: PackedScene    # kept, or every blast would stutter while its shaders compile again
+static var clouds: Texture2D          # soft noise, for flames of every kind
 static var _scorch: Texture2D
 static var _blast: AudioStreamRandomizer
 
@@ -109,24 +110,24 @@ static func prepare() -> void:
 	var rough := FastNoiseLite.new()
 	rough.frequency = 0.018
 	rough.fractal_octaves = 5
-	var clouds := rough.get_seamless_image(256, 256)
-	clouds.generate_mipmaps()
+	var lumps := rough.get_seamless_image(256, 256)
+	lumps.generate_mipmaps()
+	clouds = ImageTexture.create_from_image(lumps)
 
 	var ink := Image.create_empty(192, 192, true, Image.FORMAT_RGBA8)
 	for y in 192:
 		for x in 192:
 			var p := Vector2(x - 95.5, y - 95.5) / 95.5
-			var streak := clouds.get_pixel(int(p.angle() / TAU * 255) & 255, 40).r - 0.5   # rays thrown outwards
-			var a := 1.0 - p.length() * 1.15 + streak * 1.1 * p.length() + (clouds.get_pixel(x, y).r - 0.5) * 0.5
+			var streak := lumps.get_pixel(int(p.angle() / TAU * 255) & 255, 40).r - 0.5   # rays thrown outwards
+			var a := 1.0 - p.length() * 1.15 + streak * 1.1 * p.length() + (lumps.get_pixel(x, y).r - 0.5) * 0.5
 			ink.set_pixel(x, y, Color(0.012, 0.01, 0.008, smoothstep(0.0, 0.55, a) * 0.93 * smoothstep(1.0, 0.8, p.length())))
 	ink.generate_mipmaps()
 	_scorch = ImageTexture.create_from_image(ink)
 
 	var root := Node3D.new()
-	var noise := ImageTexture.create_from_image(clouds)
-	_add(root, _puffs(noise, 1.0, Color(0.14, 0.12, 0.11), Color(0.5, 0.42, 0.35), 1.0), 28, 0.8, 2.3, Vector2(4, 17), 85, 38, 3)
-	_add(root, _puffs(noise, 0.0, Color(0.16, 0.14, 0.13), Color(0.62, 0.54, 0.46), 0.85), 28, 3.2, 2.5, Vector2(2, 11), 65, 13, 2)
-	var ring := _add(root, _puffs(noise, 0.0, Color(0.5, 0.45, 0.4), Color(0.85, 0.78, 0.68), 0.45), 24, 1.1, 1.5, Vector2(14, 20), 180, 30, 0.5)
+	_add(root, _puffs(1.0, Color(0.14, 0.12, 0.11), Color(0.5, 0.42, 0.35), 1.0), 28, 0.8, 2.3, Vector2(4, 17), 85, 38, 3)
+	_add(root, _puffs(0.0, Color(0.16, 0.14, 0.13), Color(0.62, 0.54, 0.46), 0.85), 28, 3.2, 2.5, Vector2(2, 11), 65, 13, 2)
+	var ring := _add(root, _puffs(0.0, Color(0.5, 0.45, 0.4), Color(0.85, 0.78, 0.68), 0.45), 24, 1.1, 1.5, Vector2(14, 20), 180, 30, 0.5)
 	ring.process_material.direction = Vector3.RIGHT
 	ring.process_material.flatness = 1.0
 
@@ -153,10 +154,10 @@ static func prepare() -> void:
 	root.free()
 
 
-static func _puffs(noise: Texture2D, heat: float, shade: Color, sunlit: Color, density: float) -> ShaderMaterial:
+static func _puffs(heat: float, shade: Color, sunlit: Color, density: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://effects/puff.gdshader")
-	m.set_shader_parameter("noise", noise)
+	m.set_shader_parameter("noise", clouds)
 	m.set_shader_parameter("heat", heat)
 	m.set_shader_parameter("shade", shade)
 	m.set_shader_parameter("sunlit", sunlit)
