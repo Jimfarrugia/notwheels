@@ -107,3 +107,4 @@ func path(lanes: int) -> Track:
 - **Things that move:** the swing, and maybe the noodles and lilo. They must follow the race clock, so the replay and other PCs show the same.
 - **Speed past 24 on the slide:** check the effects and the engine's sound there, as for Rocket Boost.
 - **Baked light and Low's sun and haze,** as in the Garage.
+- **Trails can vanish at the edges of the yard.** The Great Scoot's flames and 007's bubbles are only drawn while a box of 40 units each way from the middle of the room is in view (`custom_aabb` in `scripts/speed_effect.gd`). The yard reaches 76, so the box must grow.
