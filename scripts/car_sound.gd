@@ -1,15 +1,14 @@
 class_name CarSound
 extends Node3D
-## The engine, wheels, squeal and knocks of one car, worked out from what its RaceCar is doing. That works for the
-## other PC's car too, without the network saying whether its player is holding space.
+## The engine, wheels, squeal and knocks of one car, worked out from what its RaceCar is doing, and what goes with its
+## SpeedEffect. That works for the other PC's car too, without the network saying whether its player is holding space.
 
 const GEARS := [9.0, 14.0, 19.0, 25.0]   # the speed each gear reaches at full revs
 const IDLE := 1000.0
-const FULL := 7500.0
+const FULL := 7500.0       # only a boost takes the engine past this
 const LOOPS := [1000.0, 3300.0, 5000.0, 7200.0]   # recorded engine speeds, faded into each other
+const DEEP := 0.62         # the pitch of the Batmobile's backfire, out of one big exhaust
 const KNOCK := 2.5         # smallest sudden change of speed in the air that counts as hitting something
-
-static var _knocks: AudioStreamRandomizer
 
 var gear := 0
 var revs := IDLE
@@ -22,7 +21,10 @@ var _flying := false
 var _engine: Array[AudioStreamPlayer3D] = []
 var _wheels := _player("wheels", 3.0)
 var _squeal := _player("squeal", 4.0)
-var _knock := AudioStreamPlayer3D.new()
+var _lightning := _player("lightning", 4.0)
+var _knock := _shots("crash", 5.0)
+var _backfire := _shots("backfire", 5.0)
+var _flames := 0.0         # how strongly it was backfiring last tick
 
 
 func _init(voice: float) -> void:
@@ -30,21 +32,25 @@ func _init(voice: float) -> void:
 	process_mode = PROCESS_MODE_PAUSABLE   # the cars themselves carry on through a pause
 	for at: float in LOOPS:
 		_engine.append(_player("engine_%d" % at, 3.0))
-	if not _knocks:
-		_knocks = pick("crash")
-	_knock.stream = _knocks
-	_knock.unit_size = 5
-	_knock.max_polyphony = 3
-	_knock.bus = "Cars"
-	add_child(_knock)
 	visibility_changed.connect(func() -> void:
 		if not is_visible_in_tree():
 			hush())
 
 
 func _player(sound: String, loudness: float) -> AudioStreamPlayer3D:
+	return _add(load("res://assets/sounds/%s.wav" % sound), loudness)
+
+
+## For short sounds, a few of which can overlap.
+func _shots(sound: String, loudness: float) -> AudioStreamPlayer3D:
+	var p := _add(pick(sound), loudness)
+	p.max_polyphony = 3
+	return p
+
+
+func _add(stream: AudioStream, loudness: float) -> AudioStreamPlayer3D:
 	var p := AudioStreamPlayer3D.new()
-	p.stream = load("res://assets/sounds/%s.wav" % sound)
+	p.stream = stream
 	p.unit_size = loudness   # full volume within this distance
 	p.bus = "Cars"
 	add_child(p)
@@ -62,12 +68,13 @@ static func pick(sound: String) -> AudioStreamRandomizer:
 
 ## Silent and back to idling, until the next follow().
 func hush() -> void:
-	for p: AudioStreamPlayer3D in _engine + [_wheels, _squeal]:
+	for p: AudioStreamPlayer3D in _engine + [_wheels, _squeal, _lightning, _backfire]:
 		p.stop()
 	gear = 0
 	revs = IDLE
 	throttle = 0
 	squeal = 0
+	_flames = 0
 	_was = 0
 	_flying = false
 
@@ -88,7 +95,7 @@ func follow(car: RaceCar, velocity: Vector3) -> void:
 	var pulling := not flying and not is_coasting(car.speed, _was, global_basis)
 	_was = car.speed
 	throttle = lerpf(throttle, float(pulling), 1 - exp(-10 * delta))
-	revs = lerpf(revs, clampf(speed / GEARS[gear] * FULL, IDLE, FULL), 1 - exp(-16 * delta))
+	revs = lerpf(revs, maxf(speed / GEARS[gear] * FULL, IDLE), 1 - exp(-16 * delta))
 	squeal = 0.0 if flying else smoothstep(0.6, 1.0, absf(car.strain))
 
 	var mix := loops_for(revs)
@@ -97,6 +104,11 @@ func follow(car: RaceCar, velocity: Vector3) -> void:
 	var rolling := 0.0 if flying else speed / RaceCar.TOP_SPEED
 	_play(_wheels, rolling * 0.25, 0.6 + 0.8 * rolling)
 	_play(_squeal, squeal * 0.4, (0.92 + 0.08 * squeal + 0.15 * car.tip) * _voice)
+	var effect := (get_parent() as Racer).car._effect
+	if effect is SpeedEffect.TimeTravel:
+		_play(_lightning, effect.strength * 0.95, 1)
+	elif effect is SpeedEffect.Backfire and can_process():
+		_bang(effect.strength, DEEP if ToyCar.PAINTS.keys()[car.model] == "Batmobile" else 1.0)
 
 
 func _play(p: AudioStreamPlayer3D, volume: float, pitch: float) -> void:
@@ -105,6 +117,16 @@ func _play(p: AudioStreamPlayer3D, volume: float, pitch: float) -> void:
 	p.pitch_scale = pitch
 	if not p.playing:
 		p.play(randf() * p.stream.get_length())
+
+
+## A bang as the flames burst out, then crackles that come less often as they die down.
+func _bang(flames: float, pitch: float) -> void:
+	if flames > _flames + 0.5 or randf() < flames * 0.25:
+		_backfire.volume_linear = lerpf(0.21, 0.53, flames) * sqrt(pitch)   # a deeper bang lasts longer, and would seem louder
+		_backfire.max_db = _backfire.volume_db
+		_backfire.pitch_scale = pitch
+		_backfire.play()
+	_flames = flames
 
 
 ## Gravity and the odd lost report only ever pull a flying car down, so any other jolt is something it hit.
@@ -120,7 +142,8 @@ func _listen_for_knocks(velocity: Vector3) -> void:
 ## Has the driver let go? Told from how the speed changed in the last tick, less what the hill explains.
 static func is_coasting(speed: float, was: float, facing: Basis) -> bool:
 	var push := (speed - was) * Engine.physics_ticks_per_second - RaceCar.GRAVITY * facing.z.y
-	return push <= 1 - 0.3 * absf(speed)   # halfway between holding space and coasting
+	# Halfway between holding space and coasting. After a boost, holding space slows the car too, down to top speed.
+	return push <= minf(1 - 0.3 * absf(speed), 16 - absf(speed))
 
 
 ## Change up near full revs, and down only well below them, so it never flutters between two gears.
