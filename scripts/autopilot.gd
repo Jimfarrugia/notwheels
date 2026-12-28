@@ -54,7 +54,7 @@ func plan_blunders(track: Track, offset: float, laps: int) -> void:
 		for s: int in weak:
 			spots.append(lap * track.length + s)
 	var last := Race.LINE + laps * track.length - SOON * 2
-	spots = spots.filter(func(at: float) -> bool: return at > Race.START + 20 and at < last)
+	spots = spots.filter(func(at: float) -> bool: return at > Race.START + 12 and at < last)
 	var count := randi_range(1, 2)
 	blunders = []
 	for i in count:   # one in each half of the race, if there are two

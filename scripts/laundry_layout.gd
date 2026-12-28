@@ -25,6 +25,15 @@ const WHOLE_ROOM_AT := Vector3(-3, 0, 1)
 const BLASTS := [Vector3(-10, 0, 2), Vector3(8, 0, -11)]
 const STILLS := {   # for tools/track_shots.gd, as in LivingRoomLayout
 	"whole_room": [10.0, WHOLE_ROOM_FROM, WHOLE_ROOM_AT, 62.0],
+	"room": [10.0, Vector3(12, 21, 17), Vector3(-3, 1.5, -2.5), 62.0],
+	"basket": [36.0, Vector3(-6, 9.5, 16.5), Vector3(-14.5, 3, 8.5), 60.0],
+	"door": [59.0, Vector3(-6.5, 6.6, 8.5), Vector3(-1.0, 3.6, -1.5), 58.0],
+	"barrel": [80.0, Vector3(-1.9, 4.5, 1.6), Vector3(-1.4, 3.7, -5), 75.0],
+	"behind": [104.0, Vector3(15.5, 5.0, -11.5), Vector3(2, 1.4, -10.4), 62.0],
+	"out_of_the_back": [97.0, Vector3(-5.8, 6.5, -13.0), Vector3(0.5, 3.0, -7.5), 65.0],
+	"sink": [120.0, Vector3(19.5, 5.5, 7), Vector3(14, 1.5, -4), 62.0],
+	"chase_start": [6.0], "chase_basket": [34.0], "chase_door": [57.0], "chase_into": [62.0], "chase_barrel": [72.0], "chase_second": [86.0],
+	"chase_out": [97.0], "chase_behind": [104.0], "chase_sink": [119.0],
 }
 
 
@@ -92,6 +101,6 @@ static func _lean(t: Track, from: int, to: int, degrees: float) -> void:
 		t._u[i] = t._u[i].rotated(ahead, deg_to_rad(degrees))
 
 
-## Height of whatever the track stands on.
-static func ground(_x: float, _z: float) -> float:
-	return 0.0
+## Height of whatever the track stands on. Nothing can stand in the washer: there the track is clipped to the barrel.
+static func ground(x: float, z: float) -> float:
+	return 100.0 if absf(x - WASHER.x) < 4.8 and z < 0.7 and z > -8.7 else 0.0
