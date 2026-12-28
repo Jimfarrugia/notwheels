@@ -478,12 +478,13 @@ func _show_prize() -> void:
 ## Stand the player's car by itself, out in the open.
 func _put_on_show(turned: Basis) -> void:
 	var spot: Vector3 = level.layout.SHOW_CAR
-	if racer.position != spot:
+	var elsewhere := not racer.position.is_equal_approx(spot)   # after each tick the physics engine gives it back a hair off
+	if elsewhere:
 		racer.rules.put_at(Race.START)
 		racer.appear()
-		racer.position = spot
-		racer.reset_physics_interpolation()
 	racer.transform = Transform3D(turned, spot)
+	if elsewhere:   # last, or it's drawn on its way from how it stood on the track
+		racer.reset_physics_interpolation()
 
 
 ## Cars are only heard in a race, not in its replay or behind the menu. That goes for explosions too.
