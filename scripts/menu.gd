@@ -11,7 +11,7 @@ signal leave                   # quit the race
 const LAPS := [1, 3, 5, 10]
 static var settings := "user://settings.cfg"   # tests use their own
 const VOLUMES := [100, 75, 50, 25, 0]
-## Every ability, and what it does. None can be used or earned yet. Their pictures are in assets/abilities/.
+## Every ability, and what it does. None can be earned yet. In the order of RaceCar.Ability. Their pictures are in assets/abilities/.
 const ABILITIES := {"Rocket Boost": "A short burst of super speed.", "Sticky Tyres": "For a few seconds, nothing can throw you off the track.",
 	"Oil Slick": "Oils rivals' lanes, so letting go barely slows them."}
 
@@ -152,11 +152,18 @@ func _collection() -> void:
 	add_child(_shelf)
 
 
-## A picture of each ability with what it does, down the right of the screen. One still to be earned is only a shape with a question mark.
-func _abilities() -> Control:
+## The abilities this player can use. "--abilities" after "--" lends all of them, to try them out, and saves nothing.
+static func earned_abilities() -> Array:
+	if "--abilities" in OS.get_cmdline_user_args():
+		return ABILITIES.keys()
 	var saved := ConfigFile.new()
 	saved.load(settings)
-	var earned: Array = saved.get_value("unlocked", "abilities", [])
+	return saved.get_value("unlocked", "abilities", [])
+
+
+## A picture of each ability with what it does, down the right of the screen. One still to be earned is only a shape with a question mark.
+func _abilities() -> Control:
+	var earned := earned_abilities()
 	var side := Style.fade(Vector2(1, 0), Vector2(0, 0), 0.9)
 	side.position.x = 1920 - 620
 	side.size = Vector2(620, 1080)

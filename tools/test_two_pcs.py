@@ -131,7 +131,7 @@ def agree(*pcs, races=1):
 
 def same_race(seen):
     """These results, one from each PC, all tell the same story."""
-    for what in ("level", "long", "times", "places", "out", "models", "cat"):
+    for what in ("level", "long", "times", "places", "out", "models", "cat", "marks"):
         told = [x[what] for x in seen]
         assert all(t == told[0] for t in told), f"different {what}: {told}"
     assert len({x["me"] for x in seen}) == len(seen), "two think they're the same car"
@@ -381,6 +381,36 @@ def different_versions():
     return "one PC has a level the other lacks, and both are told their versions differ"
 
 
+BOOST, STICKY, OIL, SPOT, SLIP = range(5)   # places in Race.marks, where -1 is "hasn't happened"
+
+
+def abilities():
+    """The joiner boosts and quits. Back again, it tries once more. Each PC has earned different ones."""
+    a, b = network(2, WIFI)
+    a.play(role="host", oil=20, sticky=40, laps=3, limit=70)
+    b.play(role="join", boost=30, quit=80, laps=3)
+    b.wait_for("QUIT")
+    a.wait_for("SCREEN Opponent is reconnecting")
+    b.game.wait(10)
+    b.play(role="join", boost=30, limit=60)
+    b.wait_for("REJOINED")
+    ra, _, _ = agree(a, b)
+    host, joiner = ra[0]["marks"]
+    assert host[OIL] > 0 and host[STICKY] > 0 and host[BOOST] == -1 and 19 < host[SPOT] < 26, f"the host's: {host}"
+    assert 0 < joiner[BOOST] < 6 and joiner[OIL] == joiner[STICKY] == -1, f"the joiner's: {joiner}"   # used before it quit, not again after
+    assert joiner[SLIP] > host[OIL] and host[SLIP + 1] == -1, f"oil: {host}, {joiner}"
+    return f"{WIFI}: both know what was used and who ran over the oil, and coming back gave no second boost"
+
+
+def oil_for_all():
+    pcs = network(3)
+    join(pcs, laps=3, oil=[60, 0, 0], boost=[0, 30, 0], limit=70)
+    *results, _ = agree(*pcs)
+    marks = results[0][0]["marks"]
+    assert marks[0][OIL] > 0 and marks[0][SLIP] == -1 and marks[1][SLIP] > 0 and marks[2][SLIP] > 0, marks
+    return "one player's oil caught both rivals, and all three agree on when"
+
+
 def two_cannot_hear_each_other():
     pcs = network(3)
     join(pcs)
@@ -441,8 +471,8 @@ def main():
     by_name = {speed: 4, shots: 4}
     everything = {   # and how many PCs each needs
         fifth_player: 5, four_on_bad_wifi: 4, one_of_four_cut: 4, one_of_four_quits: 4, two_of_four_quit: 4, host_of_four_quits: 4, host_gone_for_good: 4,
-        back_too_late: 3, late_arrival: 3, late_on_other_level: 3, three: 3, two_cannot_hear_each_other: 3,
-        rematch: 2, other_level: 2, new_host_on_other_level: 2, different_versions: 2, quit_and_return: 2, wrong_button: 2, host_quits: 2, same_button: 4, pause: 2, bad_wifi: 2, cut: 2}
+        back_too_late: 3, late_arrival: 3, late_on_other_level: 3, three: 3, oil_for_all: 3, two_cannot_hear_each_other: 3,
+        rematch: 2, other_level: 2, new_host_on_other_level: 2, different_versions: 2, quit_and_return: 2, wrong_button: 2, host_quits: 2, same_button: 4, pause: 2, abilities: 2, bad_wifi: 2, cut: 2}
     scenarios = [s for name in wanted for s in [*everything, *by_name] if s.__name__ == name] or list(everything)
     everything |= by_name
     failed = []

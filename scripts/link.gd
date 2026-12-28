@@ -123,7 +123,7 @@ static func _same_shape(a: Dictionary, b: Dictionary) -> bool:
 	if a.version != b.version or a.level < 0 or a.level >= Level.all.size():
 		return false
 	var lanes: int = a.grid.size()
-	return lanes <= MOST and a.laps > 0 and a.times.size() == lanes * a.laps and [a.cars, a.dists, a.homes].all(func(each: Variant) -> bool: return each.size() == lanes)
+	return lanes <= MOST and a.laps > 0 and a.times.size() == lanes * a.laps and a.marks.size() == lanes * (Race.SLIP + lanes) and [a.cars, a.dists, a.homes].all(func(each: Variant) -> bool: return each.size() == lanes)
 
 
 static func _now() -> float:

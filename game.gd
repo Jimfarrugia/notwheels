@@ -2,8 +2,12 @@ extends Node3D
 ## The game: the menus, and races on any of the levels against a robot, up to three other PCs or the clock.
 ## Hold space to go, let go to coast. Escape pauses.
 ## Dev flags after "--": --shots=<dir> saves stills of racing and crashing (made for the living room's loop and bends);
-## --perf times the menu, a lap and crashes; --level=<id> starts on that level instead of the first.
+## --perf times the menu, a lap and crashes; --level=<id> starts on that level instead of the first;
+## --abilities lets this player use every special ability, earned or not.
 
+## By where a key is, not what it types, so the number pad works with Num Lock off too.
+const ABILITY_KEYS := {KEY_1: RaceCar.Ability.BOOST, KEY_2: RaceCar.Ability.STICKY, KEY_3: RaceCar.Ability.OIL,
+	KEY_KP_1: RaceCar.Ability.BOOST, KEY_KP_2: RaceCar.Ability.STICKY, KEY_KP_3: RaceCar.Ability.OIL}
 const VOICES := [1.0, 0.93, 1.07, 0.87]   # so cars side by side don't sound like one
 
 var level: Level        # the one in use. menu.level is the one it should be
@@ -25,6 +29,7 @@ var grid := PackedInt64Array()    # who is in this race, by lane: the PCs' ids i
 var lobby := PackedInt64Array()   # who will be in the next one. The host decides
 var race_id := 0        # counts the races run with the other PCs...
 var ready_for := 0      # ...and which one this player has pressed space for
+var abilities := []     # the names of those this player can use
 var racing := false     # at the track, not in the menus
 var cam := Camera3D.new()
 var lens := CameraAttributesPractical.new()
@@ -152,6 +157,13 @@ func _unhandled_key_input(e: InputEvent) -> void:
 			menu.pause()
 		else:
 			_to_menu()
+	elif racing and e.is_pressed() and not e.is_echo() and e is InputEventKey and ABILITY_KEYS.has(e.physical_keycode):
+		_use(ABILITY_KEYS[e.physical_keycode])
+
+
+func _use(ability: RaceCar.Ability) -> void:
+	if not menu.visible and race.hold <= 0 and Menu.ABILITIES.keys()[ability] in abilities:
+		race.use(me, ability)
 
 
 func _go_online(hosting: bool) -> void:
@@ -186,6 +198,7 @@ func _line_up() -> void:
 	grid = []
 	_set_up(2 if link or menu.robot else 1, menu.laps)
 	racing = true
+	abilities = Menu.earned_abilities()
 	beeped = 0
 	music.set_racing(true)
 	menu.close()
@@ -392,6 +405,7 @@ func _report(busy := false) -> Dictionary:
 	var dists := PackedFloat64Array()
 	var homes := PackedStringArray()
 	var times := PackedFloat64Array()
+	var marks := PackedFloat64Array()
 	var missing := PackedInt64Array()
 	var out := PackedInt64Array()
 	var laps := race.laps if racing else menu.laps
@@ -399,6 +413,7 @@ func _report(busy := false) -> Dictionary:
 		cars.append(racers[lane].rules.model)
 		dists.append(racers[lane].rules.dist)
 		homes.append(link.home(grid[lane]))
+		marks.append_array(race.marks[lane].slice(0, Race.SLIP + grid.size()))   # a host waiting alone has a second lane laid out
 		for lap in laps:
 			times.append(race.crossings[lane][lap] if lap < race.crossings[lane].size() else 0.0)
 		if lane in race.out:
@@ -407,7 +422,7 @@ func _report(busy := false) -> Dictionary:
 			missing.append(grid[lane])
 	return {
 		"busy": busy, "lobby": lobby, "at_line": racing, "level": menu.level, "race": race_id, "ready": ready_for, "stage": race.stage, "clock": race.clock, "paused": menu.pausing,
-		"grid": grid, "laps": laps, "cars": cars, "dists": dists, "homes": homes, "times": times, "missing": missing, "out": out,
+		"grid": grid, "laps": laps, "cars": cars, "dists": dists, "homes": homes, "times": times, "marks": marks, "missing": missing, "out": out,
 		"car": menu.car, "state": car.state, "dist": car.dist, "speed": car.speed, "strain": car.strain, "tip": car.tip,
 		"at": racer.transform, "velocity": racer.linear_velocity,
 		"cat": PackedFloat64Array(cat.crossings if cat else []),
@@ -579,6 +594,7 @@ func _follow_others() -> void:
 			var times := _times_in(them, each)
 			if each != me and times.size() > race.crossings[each].size():
 				race.crossings[each] = times
+		race.learn(them.marks)
 		if lane in race.out:
 			continue
 		for each in racers.size():
@@ -602,6 +618,7 @@ func _race(delta: float) -> void:
 		rival.drive(delta, race.can_drive(1) and robot.gas(rival.rules) and not _cat_ahead(rival.rules))
 	race.step(delta)
 	_run_cat(delta)
+	race.apply_abilities(cat_clock)
 	if race.stage >= Race.Stage.RACING:
 		replay.record(racers, cat_clock)
 	if racer.rules.state != RaceCar.State.DRIVING:
@@ -664,6 +681,7 @@ func _cat_ahead(car: RaceCar) -> bool:
 ## The whole race again from up in a corner of the room, over and over until the next one.
 func _replay() -> void:
 	_show_cat(replay.clocks[replay.at], 1.0 / Engine.physics_ticks_per_second)
+	race.apply_abilities(cat_clock)
 	replay.play(racers)
 	cam.look_at_from_position(level.layout.WHOLE_ROOM_FROM, level.layout.WHOLE_ROOM_AT)
 	cam.reset_physics_interpolation()
