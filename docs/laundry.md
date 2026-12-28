@@ -120,4 +120,15 @@ func lean() -> void:
 - **The chase camera** inside the barrel, and light in there and behind the machines.
 - **A 3-lap race is short.** Unlocking asks for 3 laps.
 - **The washer's size:** 77 cm wide and 86 deep, bigger than most, with a barrel 64 across. The door opening is 62 across, so its door is folded back against the dryer.
-- **Art.** Nothing chosen or approved for download.
+
+## Art
+
+**From Poly Haven,** CC0, about 25 MB. Jim approved it on 28 December 2026. Anything else needs asking again.
+
+- Models at 1K (12 MB): `all_purpose_cleaner`, `bleach_bottle`, `multi_cleaner_5_litre`, `drain_cleaner`, `plunger`, `WetFloorSign_01`, `plastic_container`, `plastic_crate_02`, `wall_clock`
+- Texture at 2K (3 MB): `floor_tiles_06` for the floor, recoloured to the blue and white of the sketch
+- Textures at 1K (11 MB), for the washing: `terry_cloth`, `waffle_pique_cotton`, `gingham_check`, `denim_fabric`
+
+**Already in the project:** `wicker_basket_01`, `cardboard_box_01`, `plastic_broom`, `rubber_duck_toy`, `painted_plaster_wall`, `rough_linen`.
+
+**Made in Blender:** the washer, dryer, sink, pipes, and the washing and socks.

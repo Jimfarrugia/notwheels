@@ -105,6 +105,14 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | Bot Difficulty in Settings. Normal is as before, Easy crashes once or twice a race, and Hard must be beatable without abilities | Jim's request |
 | The Roof's straight climb is a launch ramp, less steep than the roof, and clean landings are mainly for it | Jim's request after playing |
 | How strongly slopes speed cars up and slow them down stays as it is until every track is finished | Jim: fine for now, but maybe slightly too strong |
+| An ability can be used again 30 seconds after it was used. **Replaces** once per race. While it waits, its picture fills from the bottom up at 50 to 70% opacity over a used-up one at about 25%. Those two and a ready one at full must be easy to tell apart | Jim's request |
+| Menu titles, menu choices, and the names of levels and cars are Capitalized: "Choose a Map", "Restart Race", "Full Screen", "Join a Race" | Jim's request |
+| The choice of laps always starts on 3 | Jim's request |
+| After a race: "Next Level", "Race Again", "Main Menu", from left to right, with "Next Level" selected if it's there | Jim's request |
+| "Continue" instead of "Carry on" in the pause menu | Jim's request |
+| The fourth round is four sessions side by side: the Laundry, finishing the Roof and Back Yard, these menu and ability changes, and the Attic from its sketch on | Suggested by Claude. The Attic as a session of its own was Jim's idea |
+| The Laundry's art (25 MB) may be downloaded from Poly Haven | Jim approved the list from pictures |
+| The Roof's light may be baked once Jim is happy with its ramp | Jim: "yes" |
 
 ### Godot or Unreal
 

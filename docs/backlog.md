@@ -14,17 +14,21 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 Built so far: the base game, the living room, the Garage, the Back Yard and the Roof, with unlocking. Four levels are left in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
-All PCs need the same version. **Jim's PC and Dad's have the third round's app, from before the changes to Jim's playtest notes** (28 December 2026). So neither has those changes. The version before it is kept in a folder ending in `.old` beside each. **The laptop still has the version from before the second round** and can't race the others. Ask Jim before touching Dad's PC or the laptop.
+All PCs need the same version. **Jim's PC has the version with the changes to his playtest notes** (28 December 2026). **Dad's PC has the one before that,** so the two can't race each other yet, and **the laptop has one from before the second round.** Each desktop keeps its previous version in a folder ending in `.old`. Ask Jim before touching Dad's PC or the laptop.
 
-### What can be done next
+### The fourth round
 
-Suggested by Claude, not agreed with Jim. His feedback comes first.
+Agreed with Jim on 28 December 2026, four sessions side by side:
 
-- **Bake the Roof's light.** Needs his OK. See [roof.md](roof.md#still-to-do).
-- **Build the Laundry,** from [laundry.md](laundry.md). Needs an art list for him to approve.
-- **Time the two new levels** on Medium, on Dad's PC and on the laptop. On 28 December 2026 Dad's PC was set to High, which is too much for his card even indoors, and Jim's to Medium.
-- **Low's freezes** at the first explosion on both new levels.
-- **Sketch the Attic's track** with Jim.
+- [ ] **The Laundry,** from [laundry.md](laundry.md). Its art is approved.
+- [ ] **Finishing the Roof and Back Yard:** speed on Medium, Low's freezes at the first explosion, then the Roof's baked light **once Jim is happy with the ramp.** See [roof.md](roof.md#still-to-do) and [back_yard.md](back_yard.md#still-to-do).
+- [ ] **Jim's notes on menus and abilities:**
+  - The choice of laps always starts on 3.
+  - Menu titles, menu choices, and the names of levels and cars are Capitalized.
+  - After a race: "Next Level" (selected, if it's there), "Race Again", "Main Menu".
+  - "Continue" instead of "Carry on" in the pause menu.
+  - Abilities can be used again after 30 seconds, with the picture filling up from the bottom meanwhile.
+- [ ] **The Attic:** a sketch of its track for Jim first, then the level.
 
 ### Three rounds so far
 
@@ -35,6 +39,7 @@ All on 28 December 2026. First: room for more than one level, and five new cars.
 - Only one may use the graphics card at a time. `tools/offscreen.sh` and `tools/bake.sh` queue by themselves. Ask Jim before every bake.
 - Only one may run `tools/test_two_pcs.py` at a time.
 - **Branches that merge without a conflict can still break each other.** In the second round one session changed how a flame is set up, and another used the old way. Merge in a scratch checkout and run the tests there first.
+- **`tools/offscreen.sh` and `tools/bake.sh` used to leave three or four KDE helpers running after every use.** By 28 December 2026 there were over 1,300 of them, holding about 8 GB, which probably helped the PC run out of memory. Both scripts stop them now (`tools/bake.sh` hasn't run a bake since).
 - A new checkout lacks what git ignores: `.godot`, every `environments/*.scn`, `assets/models/cat/`, `assets/models/dog/` and Jim's photos in `docs/images/`. Copy them from the main checkout.
 - **Mind the memory.** At 19:01 on 28 December 2026 the PC ran out and the Claude app was closed, with three sessions, four Blender renders and copies of the project in `/tmp` at once. `/tmp` is in memory here: put copies in `build/`, and run no more than two renders side by side.
 - Commit the main checkout first, or new ones start from old code.
