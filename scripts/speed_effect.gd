@@ -84,7 +84,7 @@ func _put_away() -> void:
 ## Let a swarm stay where it was lit, anywhere in the room, instead of moving with the car.
 func _stay(swarm: MultiMeshInstance3D) -> void:
 	swarm.top_level = true
-	swarm.custom_aabb = AABB(Vector3(-40, -5, -40), Vector3(80, 40, 80))
+	swarm.custom_aabb = AABB(Vector3(-90, -5, -90), Vector3(180, 50, 180))
 
 
 ## A lot of quads drawn at once by one of the shaders in effects/.

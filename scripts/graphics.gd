@@ -101,7 +101,7 @@ static func _apply() -> void:
 	env.ssao_enabled = false
 	env.fog_enabled = true   # a plain haze instead of the sunlit one
 	env.fog_light_color = Color(0.80, 0.66, 0.50)
-	env.fog_density = 0.003
+	env.fog_density = _room.get_node("Environment").get_meta("low_haze", 0.003)   # a level may ask for less
 	env.fog_sky_affect = 0
 	_room.get_node("Dust").hide()
 	var sun: DirectionalLight3D = _room.get_node("Sun")

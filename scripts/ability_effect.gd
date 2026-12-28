@@ -40,7 +40,7 @@ func _init() -> void:
 	_smear_look.layers = ToyCar.VISUAL_LAYER
 	_smear_look.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 	_smear_look.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_smear_look.custom_aabb = AABB(Vector3(-40, -5, -40), Vector3(80, 40, 80))   # anywhere in the room
+	_smear_look.custom_aabb = AABB(Vector3(-90, -5, -90), Vector3(180, 50, 180))   # anywhere in the room
 	add_child(_smear_look)
 	stop()
 	# Never seen, but the graphics card gets ready for the first real puddle before the race, not during it
