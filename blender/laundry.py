@@ -198,7 +198,7 @@ for i, (wall, a, b) in enumerate(WINDOWS):
     bars += [((x, y, middle), (0.55, 0.6, b - a)) for y in (SILL, LINTEL - 0.6)] + [((x, (SILL + LINTEL) / 2 - 0.15, middle), (0.35, 0.3, b - a))]
     boxes(f"Window{i}", "trim", *bars, bevel=0.06)
 boxes("Skirting", "trim", ((-1.75, 0, BACK + 0.12), (RIGHT - LEFT, 1.1, 0.24)), ((-1.75, 0, FRONT - 0.12), (RIGHT - LEFT, 1.1, 0.24)),
-      ((LEFT + 0.12, 0, 2.25), (0.24, 1.1, FRONT - BACK)), ((RIGHT - 0.12, 0, 2.25), (0.24, 1.1, FRONT - BACK)), bevel=0.08)
+      ((LEFT + 0.12, 0, 2.25), (0.24, 1.1, FRONT - BACK)), ((RIGHT - 0.12, 0, 2.25), (0.24, 1.1, FRONT - BACK)), bevel=0)   # a rounded foot is thinner than a light sample, which then lands under the floor and bakes as bright as the sky
 
 TILED = 8.4                         # tiles up to here
 sheets("TilesBack", "tiles", (0, 0, 1), upright(LEFT, RIGHT, 0, TILED, BACK + 0.08))
