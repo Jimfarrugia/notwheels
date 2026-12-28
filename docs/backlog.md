@@ -28,7 +28,7 @@ All PCs need the same version. **Jim's PC has the fourth round's version, with s
 
 ### Jim's notes of 29 December 2026
 
-From playing the fourth round. **Still to do: the Hard bot,** after the web above. The crashes, "Change Car", the Firebird's flame and the Great Scoot's fire and cables are finished: see [history.md](history.md#the-fifth-round). They're in `master`, but not yet in any built app.
+From playing the fourth round. **Still to do: the Hard bot,** after the web above. Jim put it off until the week's usage resets, on 31 December 2026 at 20:00 UTC. The crashes, "Change Car", the Firebird's flame and the Great Scoot's fire and cables are finished: see [history.md](history.md#the-fifth-round). They're in `master`, but not yet in any built app.
 
 - [ ] **A much harder Hard bot, which uses abilities.** Jim: "Hard difficulty feels too easy." It should be extremely difficult to beat without using your own abilities effectively.
   - It uses each ability once in every race, and only those the player has unlocked (`Unlocks.abilities()`).
