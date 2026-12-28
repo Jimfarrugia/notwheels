@@ -969,6 +969,8 @@ func _show_messages() -> void:
 				text = "Hold {space} to go"
 			elif driving and racer.rules.oily:
 				text = "Oil on your tyres! Let go early"
+			elif driving and racer.rules.webbed and not racer.rules.boosted:
+				text = "Caught in the spider's web!"
 			elif not solo and race.winner not in [-1, me] and race.clock < race.total_time(race.winner) + 3:
 				text = (_names([race.winner], "Your opponent") if link else "The bot") + " wins! Finish your race"
 			if race.hold > 0:
