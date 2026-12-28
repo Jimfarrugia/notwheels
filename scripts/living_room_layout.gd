@@ -7,6 +7,7 @@ const TABLE_Y := 3.9
 const RUG := Rect2(-11, -4.5, 29, 20)
 const FLOOR_Y := 0.1
 const RUG_Y := 0.22
+const SHOW_CAR := Vector3(10, 0.115, 9)   # on the sunny part of the rug, where the menu shows one car from all round
 const WHOLE_ROOM_FROM := Vector3(25, 17, 11)   # from here 98% of the track is in view, and none of it is under the writing
 const WHOLE_ROOM_AT := Vector3(-1, -3, 3)
 

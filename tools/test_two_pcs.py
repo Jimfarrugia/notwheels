@@ -4,6 +4,7 @@ each other, dropped connections and bad Wi-Fi are real. No GPU and no admin righ
 
 Usage: tools/test_two_pcs.py [scenario ...]    name one several times to repeat it
 "speed" measures a race of four on the graphics card, and "SHOTS=/existing/folder tools/test_two_pcs.py shots" saves stills of one
+Set LEVEL=Medium or LEVEL=Low to draw those two on that graphics level instead of this PC's own
 Set APP=build/NotWheels/NotWheels to race the built app instead of the project
 """
 import json, os, pathlib, re, shutil, subprocess, sys, tempfile, threading, time
@@ -15,6 +16,7 @@ SPARE = int(re.search(r"MemAvailable: +(\d+)", open("/proc/meminfo").read())[1])
 MOST_AT_ONCE = max(5, min(2 * os.cpu_count(), int(SPARE / 0.45)))   # copies of the game, each about 0.4 GB and a quarter of a processor core
 PCS = []
 APP = os.environ.get("APP")
+LEVEL = os.environ.get("LEVEL")
 # The app can't be given a script to run, but it does read settings from a file beside it: so start in a scene that puts the player in charge.
 START = """[gd_scene format=3]
 [sub_resource type="GDScript" id="1"]
@@ -43,7 +45,9 @@ class PC:
         args = [f"{k}={v}" for k, v in opts.items()]
         game = [APP, "--headless"] if APP else [GODOT, "--headless", "--path", str(PROJECT), "-s", "tools/two_pcs_player.gd"]
         if "shots" in opts or "drawn" in opts:
-            game = ["env", "LIMIT=150", str(PROJECT / "tools/offscreen.sh"), "-s", "tools/two_pcs_player.gd"]
+            renderer = ["--rendering-method", "gl_compatibility"] if LEVEL == "Low" else []
+            game = ["env", "LIMIT=150", str(PROJECT / "tools/offscreen.sh"), *renderer, "-s", "tools/two_pcs_player.gd"]
+            args += [f"--graphics={LEVEL}"] if LEVEL else []
         self.game = subprocess.Popen(["nsenter", "-t", str(self.net.pid), "-n", *game, "--", *args],
                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         threading.Thread(target=self._read, args=(self.game,), daemon=True).start()

@@ -88,6 +88,26 @@ static func fade(from: Vector2, to: Vector2, strength: float) -> TextureRect:
 	return rect
 
 
+## A picture, or only its shape with a question mark in it if it's still a secret.
+static func picture(image: Texture2D, size: int, known: bool) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = image
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.custom_minimum_size.y = size
+	if not known:
+		var shape := Shader.new()
+		shape.code = "shader_type canvas_item; void fragment() { COLOR = vec4(0.45, 0.42, 0.40, texture(TEXTURE, UV).a); }"
+		rect.material = ShaderMaterial.new()
+		rect.material.shader = shape
+		var mark := label("?", roundi(size * 0.6), 800)
+		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		rect.add_child(mark)
+		mark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	return rect
+
+
 ## A big line of text to choose from a list. The one that's chosen lights up, with an orange bar beside it.
 static func choice(text: String) -> Button:
 	var b := Button.new()

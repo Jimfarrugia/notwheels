@@ -39,7 +39,7 @@ func _initialize() -> void:
 	quit(1 if failed else 0)
 
 
-## A replay stores only where a car was, so its wheels and effects must follow from that.
+## A replay stores only where a car was and its speed, so its wheels and effects must follow from that.
 func _replay() -> void:
 	var racer := Racer.new(LivingRoomLayout.track(), 0)
 	root.add_child(racer)
@@ -47,20 +47,26 @@ func _replay() -> void:
 		racer.wear(i)
 		racer.rules.put_at(3)   # on the level
 		racer.appear()
+		var lets_go: bool = racer.car._effect is SpeedEffect.Backfire
+		racer.rules.speed = 22
 		var before := racer.snapshot()
-		for tick in 3:
+		for tick in 12:
 			racer.rules.dist += 22.0 / 60
+			if lets_go and tick >= 6:
+				racer.rules.speed -= 14.0 / 60   # as fast as coasting slows it
 			racer.transform = racer._on_track()
 			var now := racer.snapshot()
 			racer.show_snapshot(now, before)
 			before = now
+			if lets_go and tick == 5:
+				_check(racer.car._effect.strength == 0, "%s spits no flames while it isn't slowing down" % ToyCar.PAINTS.keys()[i])
 		var wheels := racer.car._wheels
 		if wheels:
 			_check(wheels.all(func(w: Node3D) -> bool: return absf(w.basis.y.y) < 0.99), "%s turns its wheels in a replay" % ToyCar.PAINTS.keys()[i])
 		var effect := racer.car._effect
 		if effect:
-			_check(effect.strength > 0.9, "and shows what it does near top speed")
-			racer.show_snapshot([before[0], true, 1.0], before)
+			_check(effect.strength > (0.5 if lets_go else 0.9), "and spits them once it does" if lets_go else "and shows what it does near top speed")
+			racer.show_snapshot([before[0], true, 1.0, before[3]], before)
 			_check(effect.strength == 0, "but not once it has left the track")
 	racer.free()
 

@@ -21,7 +21,7 @@ Jim wants something he and his dad can enjoy together. His dad is a PC gamer but
 - Running out of speed is never a crash in itself. A car that stalls rolls back and can try again.
 - Physics should look and feel somewhat realistic.
 - The art style is realistic, and ambitious for the hardware.
-- Several environments: living room first, then a garage workshop and a backyard.
+- Several environments: living room first, then seven more that Jim has planned. In single player, beating the robot on a level unlocks cars and abilities. The plans are in the backlog.
 
 ## Constraints
 
@@ -75,7 +75,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/link.gd` | The other PCs: finds them on the home network and swaps reports with each of them. See "How two to four PCs race" below |
 | `scripts/race_car.gd` | **The racing rules for one car, with nothing drawn**, so tests can run it. Speed, grip, tipping, loops, wrecks and returns. All the driving numbers to tune are at the top |
 | `scripts/race.gd` | The race rules, also with nothing drawn: countdown, laps, pauses and their count-in, winner, rematch |
-| `scripts/replay.gd` | Records every car's position 60 times a second during a race, and plays it back |
+| `scripts/replay.gd` | Records every car's position and speed 60 times a second during a race, and plays it back |
 | `scripts/graphics.gd` | The graphics levels: picks one on the first run, and changes the room to suit it |
 | `scripts/style.gd` | The look of everything written on the screen: font, colours, text, prompts with the drawn space bar, and the dark fades. **Build menus from it** |
 | `scripts/hud.gd` | What is written on the screen: prompts, countdown, who has joined, names over the cars, the race corner with the track map, and the results |
@@ -97,6 +97,8 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `tools/build_app.sh`, `export_presets.cfg` | Builds the Linux app, and says what stays out of it. `tools/godot_license.gd` writes the licences that must go with Godot |
 | `tools/app/` | Goes into the app's folder as it is: the menu entry script and the icon |
 | `tools/run_app.sh` | Runs the built app in place of Godot, for the hidden display |
+| `assets/abilities/` | A picture of each ability, drawn by hand as SVG. Edit these directly, then import |
+| `tools/test_menu.gd` | Headless test of the way back from every menu, and of the abilities in the Collection |
 | `tools/test_graphics.gd` | Headless test of which level a PC gets, and what the button in Settings does and saves |
 | `tools/test_sound.gd` | Headless test of what is heard and when. Can also record a sample race to a file |
 | `tools/build_sounds.py` | Makes everything in `assets/sounds/`. **Edit this, not the sounds** |
@@ -104,7 +106,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/track.gd` | A closed track: an evenly sampled centre line, plus the plastic built around it. `pose(s, offset)` gives the position at any distance, `bend_at(s)` how sharply it curves. The racing rules use the same line |
 | `scripts/living_room_layout.gd` | The living room's track paths: `track(lanes)`. One and two lanes share a path, and so do three and four. `use_track(room, lanes)` shows one of them |
 | `scripts/toy_car.gd` | Builds the car and its contact shadow, turns its wheels, and hands an explosion its pieces. `PAINTS` lists the cars to choose from: paints for the die-cast car, or the name of a model. See "Adding a car" below |
-| `scripts/speed_effect.gd`, `effects/speed_flame.gdshader`, `effects/lightning.gdshader` | What some cars do near top speed: blue flame trails and lightning, or burning match heads |
+| `scripts/speed_effect.gd`, `effects/speed_flame.gdshader`, `effects/lightning.gdshader` | What some cars do near top speed: blue flame trails and lightning, or burning match heads. Also the flames from the Not Rod's exhaust when it slows down |
 | `blender/not_rod.py`, `great_scoot.py`, `kind_man_van.py`, `match_box.py` | Model Jim's cars into `assets/models/`. **Edit these, not the models** |
 | `blender/car_kit.py` | Shared by those: shapes, paint worked out for every texel, and baking on the processor |
 | `tools/test_cars.gd` | Headless test of every car: its size, its wheels, its colour on the map and its pieces |
@@ -146,7 +148,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 2. Each object it exports is a piece of its explosion. The ones called `Wheel...` turn. All share one set of textures: `_color`, `_orm` and `_normal`.
 3. Import, then in the new `.import` files set the model's `root_scale` to 1 and `light_baking` to 0, and make the textures VRAM-compressed in high quality with mipmaps. Copy the values from `assets/models/not_rod/`. Import again.
 4. Add it to `PAINTS` in `scripts/toy_car.gd`, and its dot on the map to `CARS` in `scripts/style.gd`. Both PCs need the same list, because the network sends a car's place in it.
-5. If it does something near top speed, add it to `SpeedEffect.of()`.
+5. If it does something near top speed or when slowing down, add it to `SpeedEffect.of()`.
 
 Cars differ in looks only. The rules and the collision box are the same for all.
 
@@ -233,8 +235,14 @@ tools/test_two_pcs.py
 tools/test_two_pcs.py speed
 SHOTS=/absolute/existing/folder tools/test_two_pcs.py shots
 
+# The same on another graphics level
+LEVEL=Low tools/test_two_pcs.py speed
+
 # Test the sound. No GPU, silent, about 40 seconds. Add "-- --record=/absolute/file.wav" to save a sample race instead
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_sound.gd
+
+# Test the menus. No GPU, about 2 seconds
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_menu.gd
 
 # Test the graphics levels. No GPU, about 2 seconds
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_graphics.gd
@@ -288,7 +296,7 @@ A bake is needed after changing baked objects, the track shape or the sun. Baked
 
 ### Putting the app on a PC
 
-`tools/build_app.sh` leaves a folder, `build/NotWheels/`, and the same folder packed as `build/NotWheels.tar.zst`. Copy either to the PC and unpack it where it should stay. Run `NotWheels` to play, or `install.sh` once to add it to the app menu. If the menu already has a Not Wheels that starts something else, `install.sh` leaves it alone and says how to replace it. Settings are shared with the project version.
+`tools/build_app.sh` leaves a folder, `build/NotWheels/`, and the same folder packed as `build/NotWheels.tar.zst`. Copy either to the PC and unpack it where it should stay. Run `NotWheels` to play, or `install.sh` once to add it to the app menu. If the menu already has a Not Wheels that starts something else, `install.sh` leaves it alone and says how to replace it. Settings are shared with the project version. On all three PCs, the menu entry starts the app, so **after changing the game, build it and copy it to each of them**, or they'll play an old version.
 
 ## Performance: where it stands and what we learned
 
@@ -311,9 +319,12 @@ The three levels, over a lap, two crashes and their replay (28 December 2026):
 | Low | RX 580 | 30 FPS (its cap) | 5% |
 | Low | Laptop | 30 FPS (its cap), 99% of frames within 37 ms, slowest 68 ms | Not measured |
 
-On Dad's PC, Medium peaked at 68°C and 112 W, and High at 72°C and 125 W. Four cars haven't been timed on Medium or Low. The laptop's longest test was about two and a half minutes.
+On Dad's PC, Medium peaked at 68°C and 112 W, and High at 72°C and 125 W. A race of four over the network, with every car crashing once, holds 60 FPS on Medium (slowest frame 19.5 ms, replay 20.4 ms) and Low's 30 FPS cap (slowest 66.5 ms, replay 38.2 ms), both on the RX 580. Four cars haven't been timed on Dad's PC or the laptop. The laptop's longest test was about two and a half minutes.
 
-- **The first race on Low stutters once.** With nothing cached, the laptop froze a few times for up to half a second, and once for 1.7 seconds. Compatibility builds each shader when it's first needed, then keeps it on disk. It can happen again after a graphics driver update. Setting off a hidden explosion and looking round the room at launch didn't help, so that was taken out.
+- **Low gets ready behind a dark screen.** Compatibility builds each shader when it's first needed, then keeps it on disk. That froze the first race on the laptop for up to 1.7 seconds at a time, and could happen again after a graphics driver update. `_warm_up()` in `game.gd` now draws one of everything before the menu: every car, a blast with each of them with and without its flash, the race screen, and views from round the lap. **Anything new that first appears mid-race must be drawn there too.**
+  - Worst freeze in a first race: from 0.79 to 0.07 seconds on the RX 580, and from 1.7 to about 0.3 on the laptop. The laptop still hitches two or three times in that race: at the top of the loop, at a blast in the replay, and sometimes in the first crash. Drawing those views in the warm-up made no difference, so the cause is something else.
+  - The very first start takes about 24 seconds on the laptop. Later ones take about 10 there, and 3 on the RX 580.
+  - Godot's own shader files aren't the whole story. The driver also builds something for each new mix of light and material it draws, which is why a blast has to be drawn without its flash too.
 - **What Low is up against:** the laptop runs High at 5 to 7 FPS and Godot's Mobile renderer at 7 to 18, but Compatibility at 26 to 31 before any cuts. After that it's nearly all pixels: 75% resolution took a frame from 30 to 21 ms. Curing the white flashes cost several of those in views of the whole room, so it went down to 67%. The heaviest view, the menu, now takes about 30 ms: there's nothing to spare for more in the room.
 - **What High spends on the RX 580,** out of 9.4 ms a frame behind the car: background blur 1.4, floor reflections 1.1, TAA 1.0, glow 0.4, haze 0.3, contact shading 0.3.
 - **Split shadows go missing in Compatibility** near the camera when what casts them is far away, like the window wall. Low uses a single shadow map.

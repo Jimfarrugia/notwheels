@@ -1,7 +1,7 @@
 class_name Menu
 extends Control
 ## The main menu, every choice before a race, and the screens over a paused one.
-## Arrow keys and space, or the mouse. Escape goes back.
+## Arrow keys and space, or the mouse. Escape goes back, and closes the game from the main menu.
 
 signal online(hosting: bool)   # look for the other PCs
 signal offline
@@ -12,6 +12,9 @@ const MAPS := ["Living room"]
 const LAPS := [1, 3, 5, 10]
 static var settings := "user://settings.cfg"   # tests use their own
 const VOLUMES := [100, 75, 50, 25, 0]
+## Every ability, and what it does. None can be used or earned yet. Their pictures are in assets/abilities/.
+const ABILITIES := {"Rocket Boost": "A short burst of super speed.", "Sticky Tyres": "For a few seconds, nothing can throw you off the track.",
+	"Oil Slick": "Oils rivals' lanes, so letting go barely slows them."}
 
 # What has been chosen
 var multiplayer_race := false
@@ -27,6 +30,7 @@ var _back := Callable()
 var _list := VBoxContainer.new()
 var _logo := TextureRect.new()
 var _keys: HBoxContainer
+var _shelf: Control         # the abilities, beside the cars in the Collection
 var _blips := AudioStreamPlayer.new()
 
 
@@ -62,13 +66,14 @@ func found() -> void:
 func look(problem := "") -> void:
 	var heading := problem if problem else "Looking for a race..."
 	if looking and title != heading:
-		_open(heading, [["Back", _multi]], _multi)
+		_open(heading, [], _multi)
 		looking = true
 
 
 func main() -> void:
 	offline.emit()
-	_open("", [["Single Player", _single], ["Multiplayer", _multi], ["Collection", _collection], ["Settings", _settings], ["Quit", get_tree().quit]])
+	_open("", [["Single Player", _single], ["Multiplayer", _multi], ["Collection", _collection], ["Settings", _settings], ["Quit", get_tree().quit]],
+		get_tree().quit, 0, "{space} Choose | {esc} Quit")
 
 
 ## Over a paused race. The race carries on when this closes.
@@ -138,11 +143,42 @@ func _choose_car() -> void:
 
 func _collection() -> void:
 	_open("Collection", _cars(func() -> void: pass), main, car, "{esc} Back")
-	var abilities := Style.label("Abilities: none unlocked yet", 40, 500)
-	abilities.add_theme_color_override("font_color", Style.QUIET)
-	_list.add_child(abilities)
-	_place()
 	showing_car = true
+	_shelf = _abilities()
+	add_child(_shelf)
+
+
+## A picture of each ability with what it does, down the right of the screen. One still to be earned is only a shape with a question mark.
+func _abilities() -> Control:
+	var saved := ConfigFile.new()
+	saved.load(settings)
+	var earned: Array = saved.get_value("unlocked", "abilities", [])
+	var side := Style.fade(Vector2(1, 0), Vector2(0, 0), 0.9)
+	side.position.x = 1920 - 620
+	side.size = Vector2(620, 1080)
+	var column := VBoxContainer.new()
+	column.position = Vector2(620 - 440, 36)
+	column.size.x = 400
+	side.add_child(column)
+	column.add_child(_centred("Abilities", 52, 800))
+	for ability: String in ABILITIES:
+		var slot := VBoxContainer.new()
+		slot.custom_minimum_size.y = 304   # the same whether it's earned or not
+		slot.alignment = BoxContainer.ALIGNMENT_CENTER
+		slot.add_theme_constant_override("separation", 2)
+		slot.add_child(Style.picture(load("res://assets/abilities/%s.svg" % ability.to_snake_case()), 170, ability in earned))
+		if ability in earned:
+			slot.add_child(_centred(ability, 36, 700))
+			slot.add_child(_centred(ABILITIES[ability], 27, 500))
+		column.add_child(slot)
+	return side
+
+
+func _centred(text: String, high: int, weight: int) -> Label:
+	var line := Style.label(text, high, weight)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return line
 
 
 ## Every car the player has. Moving to one shows it.
@@ -157,7 +193,7 @@ func _settings(at := 0) -> void:
 		["Graphics: " + Graphics.chosen + (" after a restart" if Graphics.needs_restart() else ""), _switch_graphics]]
 	if Graphics.needs_restart():
 		choices.append(["Restart now", Graphics.restart])
-	_open("Settings", choices + [["Back", main]], main, at)
+	_open("Settings", choices, main, at)
 
 
 func _switch_graphics() -> void:
@@ -217,13 +253,16 @@ func _full_screen(full: bool) -> void:
 
 ## Each choice is its text, what to do when it's chosen, and what to do when it lights up, if anything.
 ## `at` is the one that starts lit up. If it's -1, the choices only answer to the mouse.
-func _open(heading: String, choices: Array, back := Callable(), at := 0, keys := "{space} Choose | {esc} Back") -> void:
+## A Back choice goes at the end, unless one of the others already does the same.
+func _open(heading: String, choices: Array, back: Callable, at := 0, keys := "{space} Choose | {esc} Back") -> void:
 	title = heading
 	_back = back
 	showing_car = false
 	looking = false
 	pausing = false
 	_logo.visible = heading == ""
+	if at >= 0 and not choices.any(func(choice: Array) -> bool: return choice[1] == back):
+		choices = choices + [["Back", back]]
 	for old in _list.get_children():
 		_list.remove_child(old)
 		old.queue_free()
@@ -244,9 +283,12 @@ func _open(heading: String, choices: Array, back := Callable(), at := 0, keys :=
 		for button in _list.get_children():
 			if button is Button:
 				button.focus_entered.connect(blip.bind("move"))   # not for the one that starts lit up
+	if _shelf:
+		_shelf.queue_free()
+		_shelf = null
 	if _keys:
 		_keys.queue_free()
-	_keys = Style.prompt(keys if back else "{space} Choose")
+	_keys = Style.prompt(keys)
 	add_child(_keys)
 	_keys.position = Vector2(Style.EDGE, 1080 - Style.EDGE - 70)
 	_place()
@@ -261,6 +303,5 @@ func _place() -> void:
 func _unhandled_key_input(e: InputEvent) -> void:
 	if visible and e.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		if _back:
-			blip("choose")
-			_back.call()
+		blip("choose")
+		_back.call()

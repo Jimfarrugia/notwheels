@@ -4,46 +4,52 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Questions for Jim
 
-- How do the menu, the logo and the new writing on the screen look to you?
-- What else should Settings have, besides full screen, volumes and graphics levels?
-- Are 3 laps (35 to 40 seconds) a good default?
+- **The font:** Jim is "not so sure about" it. What would he like instead? Show him a few in the real menu and race screen. Any new one must be free to ship.
 
-## Start here: play it on all three PCs
+## Start here: the new levels
 
-Everything Jim listed for the base game is built. The cat, his four cars, races for three and four, and the graphics levels are on all three PCs. Robots have raced all three against each other, the laptop on Wi-Fi: same times, places and cat on each, and cars shown within about 4 cm. Nobody has played it there yet. So first:
+Everything Jim listed for the base game is built. **Races for one and two players are the main focus** (Jim, 28 December 2026). Section 5 has the levels he has planned and section 6 the rest. On 28 December 2026 he said that's basically everything he has planned.
 
-- [ ] **A race of three:** Jim's PC, Dad's PC and the laptop. It's also the first race over Wi-Fi.
-- [ ] **Jim to judge:** the look of Medium and Low, the cat's habits, and the results table covering the left of the track with four players.
+- Claude suggests the order of the progression: the Garage with Rocket Boost, then the Back Yard with Chomper, and so on. Each step then gives the players something new to win.
+- **Don't lock any cars until the levels that unlock them exist**, or Jim and Dad lose cars they have now.
+- Claude suggests building a new level's track for one and two lanes first, and three and four later.
+- Jim says Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
-Jim and Dad played the earlier version together on 28 December 2026: "Plays well and the sound is good". A copy of the game is in `~/Games/notwheels` on Dad's PC, with an entry in his app menu (`~/.local/share/applications/notwheels.desktop`). The laptop has the built app. All PCs need the same version, so ask Jim, then update them together. The cat's model has to be copied over too, because it isn't in git.
+All PCs need the same version, so ask Jim, then update them together.
 
-After that, ask Jim what comes next. Sections 4 to 6 have the known problems and his ideas.
+### What can be done at the same time
+
+Jim plans to run several tasks in parallel from a new session. This split is Claude's suggestion.
+
+**Side by side from the start:**
+
+- **Room for more than one level.** `game.gd`, `cat.gd`, the bake and build tools and several tests are all written for the living room alone. This makes the level a choice, sends it to the other PCs, and tests it with the living room as the only level. **No level can be plugged in before this is done.**
+- **The new cars,** one task each. A car is its own Blender script and model, plus one line each in `ToyCar.PAINTS` and `Style.CARS`. Merge them one at a time, because their order in the list is what the network sends. Start with the Batmobile and Firebird, which have four wheels and need nothing new. 007, Snub Nose and Chomper also change `tools/test_cars.gd`, so give those three to one task.
+
+**After the first of those is merged:**
+
+- **Levels,** one task each: layout, room and art are separate files.
+- **Abilities,** all in one task. They change the racing rules, the reports between PCs and `game.gd`.
+- **Progression,** once the second level is in.
+
+**Rules for tasks running together:**
+
+- Only one may use the graphics card at a time. `tools/offscreen.sh` and `tools/bake.sh` queue by themselves. Ask Jim before every bake.
+- Only one may run `tools/test_two_pcs.py` at a time.
+- A new checkout lacks what git ignores: `.godot`, `environments/living_room.scn`, `assets/models/cat/` and Jim's photos in `docs/images/`. Copy them from the main checkout.
+- Commit the main checkout first, or new ones start from old code.
 
 ## 1. Base game
 
-- [x] **Sound:** built on 28 December 2026. See Done.
-- [x] **Laptop, then graphics settings:** built on 28 December 2026. What's left is in the next section. The laptop is also the first test over Wi-Fi: both desktops use cables.
-- [ ] **Apps for each PC:** `tools/build_app.sh` makes one Linux app for all three PCs, and it runs on Jim's. See "Putting the app on a PC" in [project.md](project.md#putting-the-app-on-a-pc). Left to do:
-  - [ ] Try it on Dad's PC and on the laptop. Both need the same version, so rebuild and copy it to every PC together.
-  - [ ] Replace the menu entries on Jim's PC and Dad's, which start the project version. Ask Jim first.
-- [ ] **Three and four players: try it for real.** Built on 28 December 2026, see Done. It has only raced on simulated networks, so it needs three real PCs, for example Jim's, Dad's and the laptop. Four cars at once haven't been measured on Dad's card or the laptop.
+- [ ] **Three and four players: try it for real.** Jim can't do this any time soon. Robots have raced three real PCs against each other, the laptop on Wi-Fi: same times, places and cat on each, and cars shown within about 4 cm. Still to judge then: the results table covering the left of the track with four players, which Jim doesn't expect to be a problem.
+- [ ] **Time four cars on Dad's PC and the laptop.** Timed so far on the RX 580 only.
+- [ ] **Low's first race on the laptop still hitches** two or three times, for up to 0.3 seconds, once per PC. It was 1.7. Probably not worth more work.
 
-## 2. Graphics settings: Low, Medium and High
+## 2. The cat
 
-Built on 28 December 2026: see Done, and "Graphics levels" in [project.md](project.md#graphics-levels). Left to do:
+Jim: "The cat is fine". If it ever needs tuning: how often it crosses (`think_ahead`), how long the warning is (`NOTICE`) and how fast it walks (`SPEED`).
 
-- [ ] **Jim to judge the look** of Medium and Low, and whether Low's 30 FPS cap feels right.
-- [ ] **Time four cars** on Medium and Low, once four can race.
-- [ ] **Play on the laptop over Wi-Fi** against a desktop.
-- [ ] **Low's first race stutters** for up to 1.7 seconds at a time while shaders are built, once per PC and perhaps after driver updates. A hidden warm-up at launch didn't fix it.
-
-## 3. The cat
-
-Built: see Done. Left to do:
-
-- [ ] **Tune with Jim:** how often it crosses (`think_ahead`), how long the warning is (`NOTICE`) and how fast it walks (`SPEED`).
-
-## 4. Known problems in the living room
+## 3. Known problems in the living room
 
 - [ ] **Find out why the RX 580 dropped out.** Unknown. It had been under full load for about three minutes. No graphics errors in later short tests. Overheating of the main chip looks less likely if the fan was already at the 95% Jim sets in CoreCtrl, but power supply, driver and card age are all possible. If it happens in other games, suspect the hardware.
 - [ ] **Uneven motion on the 100 Hz monitor.** 60 FPS doesn't divide evenly into 100 Hz, so it may look slightly jerky there. Consider a frame rate option, or run at 60 Hz.
@@ -51,22 +57,39 @@ Built: see Done. Left to do:
 - [ ] **One book under the dual track's climb** reaches 2 to 5 mm into the plastic at its edge, 52 along the lap. Moving that pile a little would fix it. No bake needed.
 - [ ] **Blue joint on the loop** is a plain rectangle. Give it a moulded shape.
 
-## 5. After the base game
+## 4. After the base game
 
 - [x] **Custom toy race cars** in Blender, with separate wheels that turn (28 December 2026). Jim's four designs, in section 6. The die-cast car is still one solid piece, so its wheels don't turn.
-- [ ] **Garage workshop:** track over workbenches, toolboxes and paint cans, with moody overhead lamps and a concrete floor.
-- [ ] **Backyard:** track over a patio, garden beds and a paddling pool in late sun. Grass and plants are the hardest on older cards.
-- [ ] **More maps in the menu:** the step is there (`MAPS` in `scripts/menu.gd`) but doesn't do anything yet, and the choice isn't sent to the other PC. Finish it with the second map.
-- [ ] **Jumps** in a track.
 - [ ] **Tidy up:** remove the look test once the game replaces it, and delete downloaded art nobody uses. Unused so far: `desk_lamp_arm_01`, `hanging_picture_frame_01`, `standing_picture_frame_01`, `plank_flooring_02`, `quatrefoil_jacquard_fabric`, `oak_veneer_01`, `lythwood_room`.
+
+## 5. New levels
+
+Jim's plans, 28 December 2026. They replace the garage workshop and backyard first noted here. Not started. "Medium" is between the living room's 188 units and the Back Yard.
+
+- [ ] **More maps in the menu:** the step is there (`MAPS` in `scripts/menu.gd`) but doesn't do anything yet, and the choice isn't sent to the other PC. Finish it with the first new level.
+- [ ] **Back Yard:** a long track with multiple long straights.
+  - One of the long straights is laid across the surface of a swimming pool.
+  - The track runs through a child's playset: swing, slide and monkey bars.
+  - A dog does what the cat does in the living room: it gets up and rolls a tennis ball across the track.
+- [ ] **Garage:** a medium-length track, between the living room and the Back Yard. It runs up to the messy workbench, with piles of tools and parts covering most of it, goes through the mess, comes down in a spiral and loops back around.
+- [ ] **Roof:** a medium-length track along the roof of a medium-sized family home.
+  - At some point it goes over the apex of the roof. A car going too fast flies straight off the track into the air.
+  - If that car manages to land cleanly on the track, it doesn't explode. Don't help it land: that should be quite rare and lucky. This needs a new rule, because a car that leaves the track now always explodes.
+  - At some point it runs through the gutter.
+- [ ] **Park:** a long track through a children's play area at a public park. Jim has left the layout open and wants it creative. Snaking through the monkey bars might be nice.
+- [ ] **Attic:** a medium-length track. In the first lap a spider crawls across the track and leaves some web across all lanes. It slows cars that cross it for a while.
+- [ ] **Laundry:** a short track round a washer and dryer. It goes into the front-loading washing machine and loops round the inside of the barrel twice before coming out.
+- [ ] **Baggage Claim:** a long track through the baggage claim area of an airport. At some point it runs along the conveyor belt, including the covered part.
+
+Grass and plants are the hardest on older cards.
 
 ## 6. Jim's ideas for after the base game
 
-Jim's requests, 28 December 2026. Not started. Do these once the base game is ready.
+Jim's requests, 28 December 2026. Not started, apart from the cars.
 
 ### Special abilities
 
-Each can be used once per race, with 1 to 3. Both sets of keys must work: Dad will use the number pad, and Jim's keyboard doesn't have one, so he'll use the number row. Make the number pad work with Num Lock off too.
+Each can be used once per race, with 1 to 3. They work in every kind of race, and each player can use the ones they have unlocked themselves, even if the others haven't. Both sets of keys must work: Dad will use the number pad, and Jim's keyboard doesn't have one, so he'll use the number row. Make the number pad work with Num Lock off too.
 
 - [ ] **Rocket Boost:** a short burst of super speed.
 - [ ] **Sticky Tyres:** for a few seconds the car can't come off the track.
@@ -74,29 +97,62 @@ Each can be used once per race, with 1 to 3. Both sets of keys must work: Dad wi
 
 ### Collection
 
-- [ ] The screen is built and shows every car in the game. It needs locked and unlocked cars, and the abilities.
+- [x] **Abilities, apart from the cars** (28 December 2026), as Jim asked: a picture of each, with one sentence about it underneath. Those still locked are only a shape with a question mark. All three are locked for now, because nothing unlocks them yet. Checked with a headless test and renders. Not yet seen by Jim.
+- [ ] **Locked and unlocked cars,** with the progression.
 
 ### Single-player progression
 
-- [ ] Beat the robot on a map to earn a new car, an ability, or both.
+Win a 3-lap race against a level's robot to earn what it unlocks, and to open the next level. Green and Blue are there from the start. In races against each other, players can pick any level from the start. Jim's plan:
+
+| | Level | Unlocks |
+|---|---|---|
+| 1 | Living Room | Not Rod, Kind Man Van |
+| 2 | Garage | Rocket Boost, Great Scoot and its song, "The Power Of Love" |
+| 3 | Back Yard | Match Box, Chomper |
+| 4 | Roof | 007, Oil Slick |
+| 5 | Laundry | Snub Nose, Sticky Tyres |
+| 6 | Attic | Batmobile |
+| 7 | Baggage Claim | Firebird |
+| 8 | Park | Nothing planned yet |
+
+- [ ] Build it. What has been earned is kept on each PC: the Collection already reads abilities from `unlocked/abilities` in `user://settings.cfg`.
 
 ### New cars
 
-They should look as described here.
+They should look as described here, or as in Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:** they belong to other people and this repository is public, so git ignores them.
 
-- [ ] **Their own sounds** (Jim): exhaust backfire and spitting flames for the Not Rod, sparks and lightning for the Great Scoot. Every car has the same engine for now.
+- [ ] **Batmobile** (`batmobile.webp`), from *Batman Returns*: long, gloss black, with a jet intake in the nose, bat-wing tail fins and yellow lights.
+- [ ] **007** (`007.jpg`): the white Lotus Esprit from the James Bond film, in underwater mode. Fins where the wheels were, slatted windows, a periscope on the roof and the plate PPW 306R.
+- [ ] **Snub Nose** (`snub-nose.png`): Dad likes this one. Jim doesn't know what it is. The badge on its wheel is Lotus's, and the body looks like an orange Elise or Exige, cut very short over a huge wheel. The photo is small and shows one side.
+- [ ] **Firebird** (`firebird-1.png`, `firebird-2.png`): the Firebird I, General Motors' jet car from the 1950s. Pearl white, with a pointed nose, bubble canopy, stub wings, a tail fin and one big jet pipe.
+- [ ] **Chomper** (`chomper.png`): a blue shark on monster truck wheels, with a mouth full of teeth. The photo is a real toy, so leave its brand names off.
+
+**These three don't fit how cars are built now.** All cars share one collision box, 0.38 wide, 0.236 high and 0.78 long, and the test expects four wheels.
+
+- **007** has no wheels in this mode. It hovers, but only just: Jim doesn't want it to look like it's flying along the track.
+- **Snub Nose** seems to have one big wheel on each side, and is much shorter than the box. It behaves like any other car.
+- **Chomper** is nearly as tall as it is long, so it stands taller than the box, or it would be tiny. Check that it clears every track's crossings.
+
+Jim is fine with all three.
+
+The older ones, and what's left for them:
+
+- [ ] **Their own sounds** (Jim): exhaust backfire for the Not Rod, to go with the flames it now spits, sparks and lightning for the Great Scoot. Every car has the same engine for now.
 - [x] **Not Rod** (28 December 2026): a black hot rod with flames painted on the sides and 16 exhaust pipes, which are most of what you see from behind. Jim: "The Not Rod looks good."
 - [x] **Great Scoot** (28 December 2026): the Delorean from *Back to the Future*. Near top speed it leaves two trails of blue flame behind the wheels, with blue and white lightning round it. Approved by Jim from renders.
   - [ ] Its song (Jim): "The Power Of Love" unlocks with the Great Scoot. It plays first in the next race after that, then joins the usual shuffle whenever that player is driving the Great Scoot. It never plays before then or with other cars. The file is already on both desktops, in `music/great_scoot/`, and `scripts/music.gd` ignores it for now.
 - [x] **Kind Man Van** (28 December 2026): a dirty white panel van with "Free Candy" crudely painted on both sides and a bloody handprint on the rear. Approved by Jim from renders.
 - [x] **Match Box** (28 December 2026): literally a box of matches, with toothpicks for axles and buttons for wheels. The match heads are at the rear and burn near top speed. Approved by Jim from renders.
 
-### To settle with Jim before building these
-
-- **Do abilities apply in two-player races,** and does each player need to have unlocked them?
-- **More maps come first:** progression needs the garage and backyard, or one car per robot difficulty in the living room.
-
 ## Done
+
+- [x] **Jim's answers and requests of 28 December 2026.** The menu, the logo, Medium and Low, the cat and 3 laps by default are all fine with him, and Settings needs nothing more for now. Built on the same day, not yet seen by Jim:
+  - Escape closes the game from the main menu, and every other menu has a Back choice to click or select. Checked by walking through every menu.
+  - The car in the Collection, and when choosing one for a race, stands in the open on the rug. Checked in renders from all round.
+  - The Not Rod spits flames from its exhaust when it slows down. Checked with a headless test and renders.
+  - The app is on all three PCs, and the menu entries on Jim's PC and Dad's start it. Checked that it starts on each. Dad hasn't played it yet.
+  - Four cars timed on Medium and Low, on the RX 580: a steady 60 and 30 FPS.
+  - Low hardly freezes in the first race any more. See "Low gets ready behind a dark screen" in [project.md](project.md#performance-where-it-stands-and-what-we-learned).
 
 - [x] **All of it on three PCs** (28 December 2026): Jim's PC, Dad's and the laptop have the same version. Two cars, two crashes and the cat hold 60 FPS on Dad's PC on Medium (slowest frame 32 ms), and the 30 FPS cap on the laptop on Low (slowest 65 ms).
 - [x] **Races for three and four players** (28 December 2026), one lane each: a list of who has joined on the start line, names over the cars, places from 1st to 4th, results for four, and carrying on without someone who is gone for good. Checked by racing up to four headless copies over simulated networks: bad Wi-Fi, one cut off, one or two quitting and coming back, the host quitting for good, arriving late, a fifth player, and two PCs that can't hear each other. Every PC ended with the same times and places. Checked in renders too. Not yet tried by Jim, or on real PCs.

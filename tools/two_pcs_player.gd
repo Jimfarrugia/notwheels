@@ -27,6 +27,7 @@ func _initialize() -> void:
 
 func _play() -> void:
 	await create_timer(1).timeout
+	await _until(func() -> bool: return game.is_physics_processing())   # Low gets ready behind a dark screen first
 	await _press(KEY_DOWN)
 	await _press(KEY_SPACE)                      # Multiplayer
 	if opts.role == "join":

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 256 256">
+<defs>
+<linearGradient id="drum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb21a"/><stop offset="0.45" stop-color="#ff5a14"/><stop offset="1" stop-color="#a81208"/></linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff4fa0"/><stop offset="0.35" stop-color="#ffc52e"/><stop offset="0.65" stop-color="#46d0a0"/><stop offset="1" stop-color="#6a6cff"/></linearGradient>
+<path id="barrel" d="M52 44 L158 44 C174 44 186 70 186 98 C186 126 174 152 158 152 L52 152 C36 152 24 126 24 98 C24 70 36 44 52 44 Z"/>
+<path id="oil" d="M172 128 C196 118 214 130 212 152 C211 170 208 178 214 188 C240 190 252 204 242 220 C226 242 176 236 148 240 C108 246 60 246 34 232 C6 216 26 196 58 198 C84 200 96 188 126 188 C150 188 164 192 176 184 C184 176 180 160 172 150 Z"/>
+</defs>
+<g transform="translate(9 9) scale(0.93)">
+<g fill="#ffffff" stroke="#ffffff" stroke-width="24" stroke-linejoin="round"><use xlink:href="#barrel" transform="rotate(16 105 98)"/><use xlink:href="#oil"/></g>
+<g transform="rotate(16 105 98)">
+<use xlink:href="#barrel" fill="url(#drum)" stroke="#3a0703" stroke-width="7" stroke-linejoin="round"/>
+<path d="M76 46 C62 66 62 130 76 150 M122 46 C108 66 108 130 122 150" fill="none" stroke="#3a0703" stroke-width="6"/>
+<ellipse cx="158" cy="98" rx="26" ry="52" fill="#d3180c" stroke="#3a0703" stroke-width="7"/>
+<ellipse cx="164" cy="118" rx="12" ry="20" fill="#14121a"/>
+<path d="M44 62 L62 62 M84 62 L108 62" stroke="#ffe7a8" stroke-width="7" stroke-linecap="round"/>
+</g>
+<use xlink:href="#oil" fill="#14121a" stroke="#14121a" stroke-width="5" stroke-linejoin="round"/>
+<path d="M52 216 C84 226 116 210 150 212 C176 214 196 212 220 206" fill="none" stroke="url(#sheen)" stroke-width="8" stroke-linecap="round"/>
+<path d="M84 231 C112 233 136 226 164 226" fill="none" stroke="url(#sheen)" stroke-width="5" stroke-linecap="round"/>
+<path d="M196 138 C201 146 198 158 198 168" fill="none" stroke="#8d8aa0" stroke-width="6" stroke-linecap="round"/>
+</g>
+</svg>

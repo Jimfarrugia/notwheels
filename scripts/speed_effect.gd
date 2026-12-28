@@ -1,6 +1,6 @@
 class_name SpeedEffect
 extends Node3D
-## What some of Jim's cars do near top speed. It's worked out from the car's speed and place alone, so it also works for
+## What some of Jim's cars do near top speed, or when they slow down. It's worked out from the car's speed and place alone, so it also works for
 ## another PC's car and in the replay. Nothing moves unless follow() is called, so a pause stops it.
 
 const FROM := 18.0          # the speed it starts at...
@@ -15,6 +15,7 @@ var _light := OmniLight3D.new()
 ## The effect a car has, or null.
 static func of(look: String) -> SpeedEffect:
 	match look:
+		"not_rod": return Backfire.new()
 		"great_scoot": return TimeTravel.new()
 		"match_box": return BurningMatches.new()
 	return null
@@ -31,7 +32,11 @@ func _init(glow: Color, light_at: Vector3) -> void:
 
 ## Call once per physics tick. `grip` falls to 0 as the car leaves the track.
 func follow(speed: float, grip: float) -> void:
-	strength = smoothstep(FROM, FULL, speed) * grip
+	_burn(smoothstep(FROM, FULL, speed) * grip)
+
+
+func _burn(how_strongly: float) -> void:
+	strength = how_strongly
 	clock = fposmod(clock + 1.0 / Engine.physics_ticks_per_second, 8.0)
 	_light.visible = strength > 0.01 and Graphics.effects_shine()
 	_light.light_energy = strength * randf_range(1.2, 2.6)
@@ -137,3 +142,50 @@ class BurningMatches extends SpeedEffect:
 			var at := HEADS.position + HEADS.size * Vector3(randf(), randf(), 0)
 			fire.set_instance_transform(i, Transform3D(back.scaled_local(Vector3(randf_range(0.07, 0.13), randf_range(0.12, 0.22), 1)), at))
 			fire.set_instance_custom_data(i, Color(0, randf_range(0.6, 1), randf()))
+
+
+## Flames spat out of the exhaust when the driver lets go: a burst at first, then the odd crackle while the car slows down.
+class Backfire extends SpeedEffect:
+	const LASTS := 0.16
+	const COUNT := 96       # more than can burn at once
+	const SLOWEST := 5.0    # no flames below this speed
+	const PIPES := [        # ends of the ones on the right, as in blender/not_rod.py, and how wide they are
+		[Vector3(0.035, 0.054, 0.375), 0.030], [Vector3(0.100, 0.054, 0.368), 0.030], [Vector3(0.053, 0.126, 0.376), 0.047], [Vector3(0.146, 0.104, 0.372), 0.030],
+		[Vector3(0.160, 0.044, 0.360), 0.024], [Vector3(0.138, 0.170, 0.350), 0.026], [Vector3(0.028, 0.202, 0.345), 0.026], [Vector3(0.084, 0.202, 0.340), 0.025]]
+
+	var _fire: MultiMesh
+	var _next := 0
+	var _was := 0.0         # last tick's speed
+	var _eased := 0.0       # 1 is coasting, 0 is pulling. Eased, because another PC's reports come unevenly
+	var _spit := 0.0        # how hard it's spitting
+
+	func _init() -> void:
+		super(Color(1.0, 0.5, 0.16), Vector3(0, 0.12, 0.5))
+		_fire = _swarm("speed_flame", COUNT, Vector2.ONE, {"lasts": LASTS, "drift": 0.16, "core": Vector3(5.0, 3.0, 0.9), "edge": Vector3(2.6, 0.55, 0.04)}).multimesh
+
+	func follow(speed: float, grip: float) -> void:
+		var coasting := grip > 0.5 and speed > SLOWEST and CarSound.is_coasting(speed, _was, global_basis)
+		_was = speed
+		var before := _eased
+		_eased = lerpf(_eased, float(coasting), 0.3)
+		if before < 0.5 and _eased >= 0.5:
+			_spit = 1
+		_spit = maxf(_spit * 0.93, 0.12) * grip if _eased >= 0.5 else 0.0
+		_burn(_spit)
+		for pipe: Array in PIPES:
+			for side: int in [-1, 1]:
+				if randf() < _spit * 0.35:
+					_light_flame(pipe[0] * Vector3(side, 1, 1), pipe[1])
+
+	func stop() -> void:
+		_was = 0
+		_eased = 0
+		for i in COUNT:
+			_fire.set_instance_custom_data(i, Color(0, 0, 0, 0))
+		super()
+
+	func _light_flame(at: Vector3, wide: float) -> void:
+		var back := Basis(Quaternion(Vector3.UP, Vector3(randf_range(-0.15, 0.15), randf_range(-0.05, 0.25), 1).normalized()))
+		_fire.set_instance_transform(_next, Transform3D(back.scaled_local(Vector3(wide * randf_range(2.6, 3.8), randf_range(0.14, 0.3), 1)), at))
+		_fire.set_instance_custom_data(_next, Color(clock, randf_range(0.7, 1), randf()))
+		_next = (_next + 1) % COUNT

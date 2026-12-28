@@ -70,11 +70,62 @@ func _ready() -> void:
 	menu.ready_to_race.connect(_line_up)
 	menu.leave.connect(_to_menu)
 	_to_menu()
+	if Graphics.builds_late():
+		await _warm_up()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shots="):
 			_shots(a.trim_prefix("--shots="))
 		elif a == "--perf":
 			_perf()
+
+
+## On Low, Godot builds each shader when something first needs it, which froze the first race for up to 1.7 seconds at a time.
+## So draw one of everything behind a dark screen before the menu. They're kept on disk, so it's only slow the first time.
+## shortcut: two or three hitches of up to 0.3 seconds are left in a laptop's very first race. Trace what builds then if they bother anyone.
+func _warm_up() -> void:
+	set_physics_process(false)
+	get_viewport().gui_disable_input = true
+	var cover := ColorRect.new()
+	cover.color = Style.FADE
+	add_child(cover)
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var words := Style.label("Getting ready... This takes longest the first time", 60, 700, 1)
+	words.position = Vector2(Style.EDGE, 1080 - Style.EDGE - 80)
+	cover.add_child(words)
+	await _drawn(2)   # the words, then the whole room
+	hud.show()
+	hud.show_race(race)
+	hud.say("Hold {space} to go", "3")
+	for model in ToyCar.PAINTS.size():
+		racer.wear(model)
+		racer.rules.put_at(Race.START + model * track.length / ToyCar.PAINTS.size())   # look round the whole room too
+		racer.appear()
+		_jump_to_car()
+		await _drawn(1)
+		racer.position = LivingRoomLayout.SHOW_CAR if model % 2 else Vector3(-18, 0, 2)   # blow up on the rug and on the bare floor, looking a different way each time
+		cam.look_at_from_position(racer.position + Vector3(4, 1.6, 0).rotated(Vector3.UP, model * TAU / ToyCar.PAINTS.size()), racer.position + Vector3.UP * 0.4)
+		cam.reset_physics_interpolation()
+		var blast := Explosion.new(racer, Vector3.ZERO)
+		add_child(blast)
+		await _drawn(3)
+		for flash: Light3D in blast.find_children("*", "OmniLight3D", true, false):   # everything looks different without it
+			flash.hide()
+		await _drawn(1)
+	hud.show_results(race)
+	await _drawn(1)
+	Explosion.clear_all(get_tree())
+	cover.queue_free()
+	hud.hide()
+	racer.wear(menu.car)
+	racer.rules.put_at(Race.START)
+	racer.appear()
+	get_viewport().gui_disable_input = false
+	set_physics_process(true)
+
+
+func _drawn(frames: int) -> void:
+	for i in frames:
+		await RenderingServer.frame_post_draw
 
 
 ## Chequered strip painted on the track, a little ahead of the waiting cars.
@@ -438,7 +489,7 @@ func _carry_on() -> void:
 ## A player has left for good, so their car goes out with a bang.
 func _drop(lane: int) -> void:
 	race.out.append(lane)
-	racers[lane].show_snapshot([racers[lane].transform, false, 1.0], racers[lane].snapshot())
+	racers[lane].show_snapshot([racers[lane].transform, false, 1.0, 0.0], racers[lane].snapshot())
 
 
 ## The others raced on without us, so wait for the next race.
@@ -590,19 +641,22 @@ func _behind_the_menu(delta: float) -> void:
 		if racer.rules.model != menu.car:
 			racer.wear(menu.car)
 			rival.wear((menu.car + 1) % ToyCar.PAINTS.size())
-		if racer.rules.dist != Race.START:
+		var spot := LivingRoomLayout.SHOW_CAR
+		if racer.position != spot:
 			racer.rules.put_at(Race.START)
 			racer.appear()
+			racer.transform = Transform3D(Basis.IDENTITY, spot)
+			racer.reset_physics_interpolation()
 		rival.hide()
-		var at := track.pose(Race.START, racer.rules.offset)
-		var look := at.origin + at.basis.y * 0.1
 		cam.fov = 40
-		cam.look_at_from_position(at * Vector3(1.7 * cos(t * 0.3), 0.6, 1.7 * sin(t * 0.3)), look)
+		cam.look_at_from_position(spot + Vector3(1.7 * cos(t * 0.3), 0.6, 1.7 * sin(t * 0.3)), spot + Vector3.UP * 0.1)
 		cam.reset_physics_interpolation()
-		cam.h_offset = -0.35   # beside the writing
+		cam.h_offset = -0.04   # between the cars' names and the abilities
 		_focus_on(1.6, 0.055)
 		return
-	rival.show()
+	if not rival.visible:   # back from looking at one car
+		racer.appear()
+		rival.show()
 	for car in racers:
 		car.drive(delta, robot.gas(car.rules))
 	cam.fov = 62

@@ -67,6 +67,11 @@ static func blurs() -> bool:
 	return chosen == "High"
 
 
+## Are shaders only built when something first needs them?
+static func builds_late() -> bool:
+	return _is_simple()
+
+
 ## How many layers of fur the cat has. Goes by the renderer that's running: Low, or leaving it, waits for a restart.
 static func fur() -> int:
 	return 0 if _is_simple() else 9 if chosen == "High" else 4

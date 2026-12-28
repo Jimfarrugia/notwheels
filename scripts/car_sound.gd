@@ -85,9 +85,8 @@ func follow(car: RaceCar, velocity: Vector3) -> void:
 
 	var speed := absf(car.speed)
 	gear = gear_for(speed, gear)
-	var push := (car.speed - _was) / delta - RaceCar.GRAVITY * global_basis.z.y   # what the hill doesn't explain
+	var pulling := not flying and not is_coasting(car.speed, _was, global_basis)
 	_was = car.speed
-	var pulling := not flying and push > 1 - 0.3 * speed   # halfway between holding space and coasting
 	throttle = lerpf(throttle, float(pulling), 1 - exp(-10 * delta))
 	revs = lerpf(revs, clampf(speed / GEARS[gear] * FULL, IDLE, FULL), 1 - exp(-16 * delta))
 	squeal = 0.0 if flying else smoothstep(0.6, 1.0, absf(car.strain))
@@ -116,6 +115,12 @@ func _listen_for_knocks(velocity: Vector3) -> void:
 		_knock.volume_linear = clampf(jolt.length() / 12, 0.2, 1)
 		_knock.max_db = _knock.volume_db
 		_knock.play()
+
+
+## Has the driver let go? Told from how the speed changed in the last tick, less what the hill explains.
+static func is_coasting(speed: float, was: float, facing: Basis) -> bool:
+	var push := (speed - was) * Engine.physics_ticks_per_second - RaceCar.GRAVITY * facing.z.y
+	return push <= 1 - 0.3 * absf(speed)   # halfway between holding space and coasting
 
 
 ## Change up near full revs, and down only well below them, so it never flutters between two gears.

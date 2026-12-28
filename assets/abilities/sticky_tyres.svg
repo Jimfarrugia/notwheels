@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 256 256">
+<defs>
+<linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#b9c2cc"/><stop offset="0.55" stop-color="#7d8793"/><stop offset="1" stop-color="#eef2f6"/></linearGradient>
+<linearGradient id="glue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8f45a"/><stop offset="1" stop-color="#5fb81c"/></linearGradient>
+<path id="tyre" d="M130.3 12.0 L145.8 13.7 L146.3 22.0 L154.0 24.1 L158.6 17.2 L172.8 23.7 L170.8 31.7 L177.4 36.0 L183.9 31.0 L195.5 41.4 L191.0 48.4 L196.0 54.6 L203.8 51.8 L211.5 65.4 L205.1 70.6 L207.9 78.0 L216.2 77.8 L219.3 93.0 L211.6 96.1 L212.0 104.0 L220.0 106.3 L218.3 121.8 L210.0 122.3 L207.9 130.0 L214.8 134.6 L208.3 148.8 L200.3 146.8 L196.0 153.4 L201.0 159.9 L190.6 171.5 L183.6 167.0 L177.4 172.0 L180.2 179.8 L166.6 187.5 L161.4 181.1 L154.0 183.9 L154.2 192.2 L139.0 195.3 L135.9 187.6 L128.0 188.0 L125.7 196.0 L110.2 194.3 L109.7 186.0 L102.0 183.9 L97.4 190.8 L83.2 184.3 L85.2 176.3 L78.6 172.0 L72.1 177.0 L60.5 166.6 L65.0 159.6 L60.0 153.4 L52.2 156.2 L44.5 142.6 L50.9 137.4 L48.1 130.0 L39.8 130.2 L36.7 115.0 L44.4 111.9 L44.0 104.0 L36.0 101.7 L37.7 86.2 L46.0 85.7 L48.1 78.0 L41.2 73.4 L47.7 59.2 L55.7 61.2 L60.0 54.6 L55.0 48.1 L65.4 36.5 L72.4 41.0 L78.6 36.0 L75.8 28.2 L89.4 20.5 L94.6 26.9 L102.0 24.1 L101.8 15.8 L117.0 12.7 L120.1 20.4 L128.0 20.0 Z"/>
+<path id="goo" d="M20 236 C6 216 26 204 46 208 C54 196 58 172 56 142 C62 158 72 170 82 172 C80 190 86 200 94 202 C102 200 106 188 106 180 C120 186 140 186 152 180 C152 192 156 202 166 202 C176 200 178 186 176 172 C188 166 196 156 200 142 C198 172 202 198 212 208 C234 204 250 218 236 236 C200 248 56 248 20 236 Z"/>
+</defs>
+<g transform="translate(9 9) scale(0.93)">
+<g fill="#ffffff" stroke="#ffffff" stroke-width="20" stroke-linejoin="round"><use xlink:href="#tyre"/><use xlink:href="#goo"/></g>
+<use xlink:href="#tyre" fill="#26292e"/>
+<circle cx="128" cy="104" r="70" fill="none" stroke="#454a52" stroke-width="4"/>
+<circle cx="128" cy="104" r="56" fill="url(#chrome)"/><circle cx="128" cy="104" r="47" fill="#1b1d21"/>
+<path transform="rotate(0 128 104)" d="M121 104 L117 60 L139 60 L135 104 Z" fill="url(#chrome)"/><path transform="rotate(72 128 104)" d="M121 104 L117 60 L139 60 L135 104 Z" fill="url(#chrome)"/><path transform="rotate(144 128 104)" d="M121 104 L117 60 L139 60 L135 104 Z" fill="url(#chrome)"/><path transform="rotate(216 128 104)" d="M121 104 L117 60 L139 60 L135 104 Z" fill="url(#chrome)"/><path transform="rotate(288 128 104)" d="M121 104 L117 60 L139 60 L135 104 Z" fill="url(#chrome)"/>
+<circle cx="128" cy="104" r="15" fill="url(#chrome)" stroke="#1b1d21" stroke-width="3"/>
+<use xlink:href="#goo" fill="url(#glue)" stroke="#23520a" stroke-width="7" stroke-linejoin="round"/>
+<path d="M44 222 C52 218 60 218 68 220 M186 220 C194 217 204 217 212 221" fill="none" stroke="#f1ffd0" stroke-width="6" stroke-linecap="round"/>
+</g>
+</svg>

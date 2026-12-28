@@ -22,7 +22,7 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The car should always be visible during a crash | Jim's request. In the loop, the track sometimes hid it |
 | Two PCs in the same house | That's how they'll play |
 | A downloaded app, not a web page | Jim's choice |
-| Several environments: living room first, then garage workshop and backyard | Jim wants variety and liked all three |
+| Several environments: living room first, ~~then garage workshop and backyard~~ **then Jim's own: Garage, Back Yard, Roof, Laundry, Attic, Baggage Claim and Park** | Jim wants variety. His plans for each are in section 5 of the backlog, and replace the first two ideas |
 | Realistic 3D, ambitious, but smooth on Jim's RX 580 4 GB and Dad's card | Those are the two cards they have. Dad's was first thought to be a Radeon 290. It's an R9 380 4 GB |
 | Godot, on condition that a look test was realistic enough. **It passed** | See "Godot or Unreal" below |
 | Blender may be used for custom assets, with custom toy race cars made **after** the base game works | Jim's request |
@@ -54,6 +54,19 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | "People Who Died" is always the first song in the menu | Jim's request |
 | "The Power Of Love" unlocks with the Great Scoot, plays first in the next race, and then only joins in with that car | Jim's request |
 | Cars are heard only during a race, not in the replay or behind the menu | Jim's choice |
+| Races for one and two players are the main focus | Jim can't try three or four PCs any time soon |
+| Low may look quite a lot worse than it does now | Jim: "Low could be quite worse and still be fine". Useful for the outdoor levels |
+| Abilities work in every kind of race, and each player uses the ones they have unlocked themselves | Jim: Dad can use abilities Jim hasn't unlocked yet, in a race with him |
+| On the Roof, a car that flies off and lands cleanly back on the track doesn't explode. It gets no help landing, so it should be rare and lucky | Jim's request. Everywhere else, leaving the track still means exploding |
+| Escape closes the game from the main menu, and menus have a Back choice to click or select | Jim's request |
+| In the Collection, the car stands out in the open, not on the track | Jim's request, so it's easy to see from all round |
+| The Not Rod spits flames out of its exhaust when it slows down | Jim's request |
+| The app menu on Jim's PC and Dad's starts the built app, not the project | Jim's request |
+| Single player is a series of eight levels. Winning a 3-lap race against a level's robot opens the next one, and unlocks cars, abilities or a song | Jim's plan. The table is in section 6 of the backlog. The Park is last, with nothing to unlock yet |
+| In races against each other, players can pick any level from the start | Jim's choice |
+| 007 hovers very low over the track, Snub Nose behaves like any other car on its two wheels, and Chomper stands taller than the rest | Jim's answers. 007 mustn't look like it's flying |
+| Five more cars: Batmobile, 007, Snub Nose, Firebird and Chomper | Jim's choice, from photos. Dad likes the Snub Nose |
+| In the Collection, abilities are apart from the cars and shown as pictures. Locked ones are a shape with a question mark, and unlocked ones have one sentence underneath | Jim's request |
 | The order of work: sound, then the laptop and graphics levels, then the single-lane and four-lane tracks together, then apps for each PC | Proposed by Claude, agreed by Jim |
 
 ### Godot or Unreal
@@ -254,6 +267,30 @@ Made by Claude on 28 December 2026. Jim hasn't seen them in the game yet.
 | The first run picks the level from the graphics card's name | Dad never has to open Settings. Only three PCs matter, so a benchmark would be more than is needed |
 | The button says "Low after a restart", with "Restart now" under it | The renderer can only be chosen as the game starts. It doesn't restart by itself, because Low comes between Medium and High on the button |
 | The renderer is saved in the same file as the other settings | Godot can read it from there as it starts, so nothing can get out of step |
+
+## Choices made while adding Back buttons, exhaust flames and the start-up on Low
+
+Made by Claude on 28 December 2026. Jim hasn't seen them yet.
+
+| Choice | Why |
+|---|---|
+| Back is added to every menu by itself, unless a choice there already does the same | Nobody can forget it in a new menu. "Carry on" and "Quit" already do what Escape does |
+| Choosing a car for a race shows it on the rug too, not only the Collection | It's the same view, and the track hid the car just as much there |
+| The Not Rod's flames come as a burst when the driver lets go, then odd crackles while it slows down | A steady flame would look like a jet |
+| Whether it's slowing down is judged as for the engine's sound: from its speed, less what the hill explains | Climbing with space held isn't letting go, and it works for the other PC's car |
+| A replay also remembers each car's speed | An outer lane is longer round a bend, so judging speed from the car's place alone could look like braking |
+| Low draws one of everything behind a dark screen as it starts | One wait before the menu is better than freezes in the first race. It's longest the very first time |
+
+## Choices made while adding abilities to the Collection
+
+Made by Claude on 28 December 2026. Jim hasn't seen them yet.
+
+| Choice | Why |
+|---|---|
+| The ability pictures are drawn like stickers, with a white edge | They stand out on any background, and match the logo's bold style |
+| A locked ability doesn't show its name either | The shape and question mark are the tease |
+| No cars are locked yet | The levels that unlock them don't exist |
+| Jim's photos of cars stay out of git and out of the app | They belong to other people, and the repository is public |
 
 ## Proposed, not agreed or built
 

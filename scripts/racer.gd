@@ -95,7 +95,7 @@ func mirror(report: Dictionary, age: float) -> void:
 		at.origin += report.velocity * age
 		car.shadow.transparency = 1
 	sound.follow(rules, report.velocity)
-	show_snapshot([at, rules.state != RaceCar.State.WRECKED, car.shadow.transparency], before)
+	show_snapshot([at, rules.state != RaceCar.State.WRECKED, car.shadow.transparency, rules.speed], before)
 
 
 ## Show the car standing on the track, after a wreck or for a new race.
@@ -111,7 +111,7 @@ func appear() -> void:
 
 ## How the car looks right now, for a replay.
 func snapshot() -> Array:
-	return [transform, visible, car.shadow.transparency]
+	return [transform, visible, car.shadow.transparency, rules.speed]
 
 
 ## Show a recorded moment. Needs the moment before it too, to see an explosion or a return to the track.
@@ -122,7 +122,7 @@ func show_snapshot(now: Array, before: Array) -> void:
 	car.shadow.transparency = now[2]
 	var moved: Vector3 = (now[0].origin - before[0].origin) * Engine.physics_ticks_per_second if before and before[1] else Vector3.ZERO
 	if not get_tree().paused:   # the other PC's car is still followed then, but its flames should hold still
-		car.roll(moved.dot(-now[0].basis.z))
+		car.roll(now[3])
 	if before and before[1] and not visible:
 		get_parent().add_child(Explosion.new(self, moved.limit_length(30)))
 	if not before or visible != before[1]:

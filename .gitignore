@@ -9,3 +9,5 @@ build/
 # The cat: royalty-free, but not to be shared as a model. See docs/project.md
 .cat/
 assets/models/cat/
+# Photos of the cars Jim wants, by other people. Not to be published
+docs/images/
