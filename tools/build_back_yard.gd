@@ -79,6 +79,10 @@ func _shell(_model := "") -> void:
 			part.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 		if part.name.begins_with("Leaves") or part.name == "Water":
 			part.layers = ToyCar.VISUAL_LAYER   # no scorch marks on these
+	for fence: String in ["FenceBack", "FenceLeft", "FenceFront"]:   # so much plain wood would take a quarter of the bake
+		var boards: MeshInstance3D = room.get_node("Shell/" + fence)
+		boards.mesh = boards.mesh.duplicate()
+		boards.mesh.lightmap_unwrap(Transform3D.IDENTITY, 0.45)
 	for flat: String in ["Lawn", "Beyond", "Water"]:
 		room.get_node("Shell/" + flat).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
