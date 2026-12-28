@@ -201,10 +201,11 @@ class BurningMatches extends SpeedEffect:
 			fire.set_instance_custom_data(i, Color(0, randf_range(0.6, 1), randf()))
 
 
-## Flames spat out of the exhaust when the driver lets go: a burst at first, then the odd crackle while the car slows down.
+## Small flames spat out of the exhaust when the driver lets go: one burst, which dies away in under a second.
 class Backfire extends SpeedEffect:
 	const LASTS := 0.16
 	const COUNT := 96       # more than can burn at once
+	const SIZE := 0.6       # how big its flames are
 	const SLOWEST := 5.0    # no flames below this speed
 	const PIPES := [        # ends of the Not Rod's on the right, as in blender/not_rod.py, and how wide they are
 		[Vector3(0.035, 0.054, 0.375), 0.030], [Vector3(0.100, 0.054, 0.368), 0.030], [Vector3(0.053, 0.126, 0.376), 0.047], [Vector3(0.146, 0.104, 0.372), 0.030],
@@ -217,22 +218,26 @@ class Backfire extends SpeedEffect:
 	var _was := 0.0         # last tick's speed
 	var _eased := 0.0       # 1 is coasting, 0 is pulling. Eased, because another PC's reports come unevenly
 	var _spit := 0.0        # how hard it's spitting
+	var _pulled := false    # since the last burst, so there can be another
 
 	func _init(pipes := PIPES, long := 1.0) -> void:
 		_pipes = pipes
 		_long = long
 		_lasts = LASTS
 		_shine(Color(1.0, 0.5, 0.16), Vector3(0, 0.12, 0.5))
-		_lit = _swarm("speed_flame", COUNT, Vector2.ONE, {"lasts": LASTS, "drift": 0.16 * long, "core": Vector3(5.0, 3.0, 0.9), "edge": Vector3(2.6, 0.55, 0.04)}).multimesh
+		_lit = _swarm("speed_flame", COUNT, Vector2.ONE, {"lasts": LASTS, "drift": 0.16 * long * SIZE, "core": Vector3(5.0, 3.0, 0.9), "edge": Vector3(2.6, 0.55, 0.04)}).multimesh
 
 	func follow(speed: float, grip: float) -> void:
-		var coasting := grip > 0.5 and speed > SLOWEST and CarSound.is_coasting(speed, _was, global_basis)
+		var coasting := CarSound.is_coasting(speed, _was, global_basis)
 		_was = speed
-		var before := _eased
 		_eased = lerpf(_eased, float(coasting), 0.3)
-		if before < 0.5 and _eased >= 0.5:
+		if _eased < 0.2:    # really pulling. A late report or two from another PC doesn't bring it this low
+			_pulled = true
+			_spit = 0
+		elif _pulled and _eased >= 0.5:
+			_pulled = false
 			_spit = 1
-		_spit = maxf(_spit * 0.93, 0.12) * grip if _eased >= 0.5 else 0.0
+		_spit = _spit * 0.93 * grip if _spit > 0.12 and grip > 0.5 and speed > SLOWEST else 0.0
 		_burn(_spit)
 		for pipe: Array in _pipes:
 			for side: int in [-1, 1]:
@@ -246,7 +251,7 @@ class Backfire extends SpeedEffect:
 
 	func _light_flame(at: Vector3, wide: float) -> void:
 		var back := Basis(Quaternion(Vector3.UP, Vector3(randf_range(-0.15, 0.15), randf_range(-0.05, 0.25), 1).normalized()))
-		_leave(Transform3D(back.scaled_local(Vector3(wide * randf_range(2.6, 3.8), randf_range(0.14, 0.3) * _long, 1)), at), clock, randf_range(0.7, 1))
+		_leave(Transform3D(back.scaled_local(Vector3(wide * randf_range(2.6, 3.8), randf_range(0.14, 0.3) * _long, 1) * SIZE), at), clock, randf_range(0.7, 1))
 
 
 ## A steady flame out of the Firebird's jet pipe: blue, with a short, nearly white one inside it.

@@ -40,6 +40,7 @@ func _initialize() -> void:
 	car.free()
 	_replay()
 	_effects()
+	_backfire()
 	_cables()
 	print("FAILED" if failed else "All car checks passed")
 	quit(1 if failed else 0)
@@ -164,6 +165,29 @@ func _effects() -> void:
 		car.settle()
 		_check(effect.strength == 0 and effect._idle == INF and car._model.transform == Transform3D.IDENTITY and
 			range(parts.size()).all(func(p: int) -> bool: return parts[p].transform.is_equal_approx(rest[p])), "settle() puts %s back as it was" % who)
+	car.free()
+
+
+## One short burst each time the driver lets go, also when another PC's reports come late now and then.
+func _backfire() -> void:
+	var car := ToyCar.create()
+	root.add_child(car)
+	car.wear(ToyCar.PAINTS.keys().find("Not Rod"))
+	var effect := car._effect
+	var speed := 14.0
+	for time in 2:
+		for tick in 20:
+			speed += 0.2
+			car.roll(speed)
+		var lit: Array[int] = []
+		for tick in 60:
+			if tick % 20 < 18:    # or nothing new has come, and the speed seems to hold
+				speed -= 0.15
+			car.roll(speed)
+			if effect.strength > 0:
+				lit.append(tick)
+		_check(not lit.is_empty() and lit[-1] - lit[0] == lit.size() - 1 and lit[-1] < 34,
+			"a backfire is one burst, over in %d ticks" % (lit[-1] if lit else 0))
 	car.free()
 
 

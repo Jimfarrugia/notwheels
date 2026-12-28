@@ -244,12 +244,12 @@ class RocketFlame extends SpeedEffect:
 	func _init() -> void:
 		_shine(Color(1.0, 0.6, 0.25), Vector3(0, 0.14, 0.62))
 		var again := 0.2
-		var fire := _swarm("speed_flame", 60, Vector2.ONE, {"lasts": again, "again": again, "drift": 0.55, "cover": 0.8,
+		var fire := _swarm("speed_flame", 60, Vector2.ONE, {"lasts": again, "again": again, "drift": 0.55, "cover": 1.3, "jet": true,
 			"core": Vector3(5.5, 3.4, 1.1), "edge": Vector3(3.4, 0.8, 0.05)}).multimesh
 		for i in fire.instance_count:
 			var back := Basis(Quaternion(Vector3.UP, Vector3(randf_range(-0.12, 0.12), randf_range(-0.02, 0.14), 1).normalized()))
 			var at := Vector3(randf_range(-0.05, 0.05), randf_range(0.07, 0.15), 0.38)
-			fire.set_instance_transform(i, Transform3D(back.scaled_local(Vector3(randf_range(0.14, 0.24), randf_range(0.3, 0.6), 1)), at))
+			fire.set_instance_transform(i, Transform3D(back.scaled_local(Vector3(randf_range(0.22, 0.34), randf_range(0.4, 0.75), 1)), at))
 			fire.set_instance_custom_data(i, Color(0, randf_range(0.7, 1), randf()))
 
 	## On or off, whatever the speed.
