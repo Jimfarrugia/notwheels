@@ -50,7 +50,7 @@ func _furniture() -> void:
 	# Between the two straights
 	_put("treasure_chest", Vector3(-15.5, 0, 17.6), 14)
 	_put("cardboard_box_01", Vector3(-6, 0, 18.4), -12, 1.0)
-	_rest("vintage_suitcase", Vector3(2.4, 0, 16.6), Vector3(-90, 188, 0), 1.0, ["_01_"])
+	_rest("vintage_suitcase", Vector3(2.4, 0, 15.6), Vector3(-90, 188, 0), 1.0, ["_01_"])
 	_books(Vector3(17.6, 0, 18.4), 5, 20)
 	_put("mousetrap", Vector3(8.6, 0, 19.6), 65, 1.0, false)
 
@@ -137,6 +137,8 @@ func _lights() -> void:
 	sun.basis = Basis.looking_at(SUN.normalized())
 	sun.light_energy = 5.5
 	sun.set_meta("low", 4.5)
+	sun.set_meta("low_reach", 65)
+	sun.set_meta("low_bias", 4.5)   # or the rails get ragged shadows of themselves
 	var lamp := OmniLight3D.new()   # on the landing, out of sight above the ceiling's edge
 	lamp.name = "LandingLight"
 	lamp.position = Vector3(24, -6, 14)
@@ -155,5 +157,6 @@ func _lights() -> void:
 		env.ambient_light_color = Color(0.98, 0.97, 0.95)
 		env.ambient_light_energy = 1.3
 	env.volumetric_fog_density = 0.004   # shafts of light
+	env.set_meta("low_haze_density", 0.0013)
 	var dust: GPUParticles3D = room.get_node("Dust")
 	dust.position = Vector3(0, 12, 10)

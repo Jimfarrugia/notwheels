@@ -65,7 +65,7 @@ func _walk(spider: Spider, lanes: int) -> void:
 	_check(absf(spider.position.z - Spider.TO_Z) < 0.01, "it ends up on the other side")
 	spider.crossings = []
 	spider.show_at(clock, Vector3.ZERO)
-	_check(not spider._web.visible and not range(lanes).any(func(lane: int) -> bool: return spider.web_lies(clock, lane)), "without a crossing there's no web")
+	_check(spider._veil.get_shader_parameter("laid") < -100 and not range(lanes).any(func(lane: int) -> bool: return spider.web_lies(clock, lane)), "without a crossing there's no web")
 	# A car in the middle of the track, as the spider stands on it
 	spider.crossings = [0.0]
 	var on := Spider.NOTICE + (Spider.TRACK_Z - Spider.FROM_Z) / Spider.SPEED + Animal.EASE / 2

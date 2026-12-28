@@ -65,7 +65,6 @@ func _init() -> void:
 	_web.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 	_web.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_web.top_level = true   # it stays where it was laid
-	_web.visible = false
 	add_child(_web)
 	_voice.bus = "Cars"
 	_voice.unit_size = 14
@@ -217,8 +216,8 @@ func show_at(clock: float, _watching: Vector3, _delta := INF) -> void:
 	if p.number and not _heard and p.since < 0.8 and _voice.stream:   # the other PC may hear of it a little late
 		_voice.play()
 	_heard = p.number > 0
-	_web.visible = p.number > 0
-	_veil.set_shader_parameter("laid", _laid(clock))
+	# Before it sets off the web is there but clear, so that Low builds its shader before the race and not in it
+	_veil.set_shader_parameter("laid", _laid(clock) if p.number else -1000.0)
 	var paws := _paws(p)
 	transform = _on_path(p.walked)
 	for paw: Array in paws:   # it rides as high as its feet, on average
