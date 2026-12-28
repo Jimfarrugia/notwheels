@@ -42,6 +42,25 @@ From playing the fourth round. **Still to do: the Hard bot.** Jim put it off unt
   - **Boosts and the web** (measured on 29 December 2026 in the Attic, with Hard's care): one catch costs an ordinary car about 1 second and a boosted one 2.3 to 2.5. Once the web is there, a boost lit from about 17 before it (235 on the lap) until it lets go is mostly wasted. It's worth most lit at 24 to 48: about 2 seconds. Holding space for a whole boost crashes if it's lit at 72 to 78, or at 114 to about 230. The full table is in `build/orchestrator/notes/round_5_web.md`, only on Jim's PC.
   - Easy and Normal stay as they are.
 
+### Jim's notes from playing the fifth round
+
+29 December 2026, on his PC, with every level on Medium and Low. **Medium: "Everything seemed fine."** None of these is started. For the sixth round, unless he wants the small ones sooner.
+
+- [ ] **The Rocket Boost's flame** doesn't shoot straight out of the back when seen from behind, as the Firebird's didn't. The Firebird's cure should do: `"jet": true` for `RocketFlame` in `scripts/ability_effect.gd`. Not tried. Judge it from the chase camera, on High and Low.
+- [ ] **The spider's sound** before it sets off should be more of a skittering. It's `rustle()` in `tools/build_sounds.py`, all synthetic. Jim picked earlier sounds by ear from three of each. A recording would be a download, so ask first.
+- [ ] **The backfire of the Not Rod and Batmobile** should be more subtle: "The flame is too large and lasts too long." `Backfire` in `scripts/speed_effect.gd`: the sizes are in `_light_flame()`, each flame lasts `LASTS`, and after the first burst it keeps crackling at 0.12 for as long as the car coasts. The Batmobile's are 1.5 times as long. The sound may need to match.
+- [ ] **See a car's effect in the Collection** by holding space with the car selected, because "it's hard to see some of the effects" in a race.
+  - Space does nothing there now. The view is `_show_car()` in `game.gd`, and the list is `_open_cars()` in `scripts/menu.gd`.
+  - Effects follow the speed given to `follow()`, and the car on show stands still. So the Great Scoot's trails, which are left behind on the track, need something of their own. The Not Rod and Batmobile spit flames on letting go, and the Snub Nose lifts as it pulls away.
+  - Green and Blue have no effect, and a car still to be won must stay secret. Cars are muted behind the menu: ask Jim whether he wants to hear it.
+- [ ] **On Low, thin gaps flicker across the track** as the car drives along it. In Jim's recording (Roof, on his PC) they're at the joints between the pieces. `pieces()` in `scripts/track.gd` leaves 0.8 mm between them on purpose. Probable cause, not tried: at Low's 67% resolution that's thinner than a pixel, so it comes and goes, while High's TAA smooths it. Changing the pieces' shape would mean baking again. Something behind the gap, or drawn over it on Low only, wouldn't.
+- [ ] **60 FPS, or close to it, on the laptop.** Jim: the 30 FPS cap is "the most noticeable thing about low settings", and Low looks "much better than I would expect", so there's room to cut. **Replaces** the choice of an even 30, if it can be reached.
+  - A frame must take under 16.7 ms. Last measured there: about 30 ms in the menu, its heaviest view, before the outdoor levels. Laps have only been timed with the cap on. So first time every level on the laptop without it.
+  - It's nearly all pixels. To try: a lower resolution than 67%, no MSAA, a smaller or no sun shadow, no glow, and fewer small props. The writing stays sharp whatever the resolution.
+  - On a 60 Hz screen a frame that's a little late looks like 30. If the menu or replay can't keep up, a cap of 60 for races only may be better.
+  - Mind the heat: the longest test there was two and a half minutes. Needs the laptop online, and Jim's yes.
+  - Best done before the two new levels, because it decides how much they may cost.
+
 ### Rules for tasks running together
 
 - Only one may use the graphics card at a time. `tools/offscreen.sh` and `tools/bake.sh` queue by themselves. Ask Jim before every bake.
