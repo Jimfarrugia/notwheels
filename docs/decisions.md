@@ -85,6 +85,13 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | On the Roof, a car that misses the track falls in a way that makes sense, and explodes after the usual time | Jim's choice |
 | 007 trails bubbles whenever it moves, Snub Nose's wheelie stays small, and Chomper's jaws can only be seen from the front | Suggested by Claude, agreed by Jim from stills |
 | The next round is four sessions side by side: the Garage, the abilities, car effects and car sounds. The Back Yard is planned meanwhile | Proposed by Claude, with the effects as a session of their own added by Jim |
+| The third round is three sessions side by side: unlocking, the Back Yard and the Roof. The Laundry's track is sketched meanwhile | Suggested by Claude, agreed by Jim |
+| The Not Rod, Kind Man Van and Great Scoot are locked as soon as unlocking is built, and so is the Garage in single player. Cars of levels that don't exist yet stay free | Suggested by Claude, agreed by Jim: there's something to win straight away, though he and Dad already have those cars |
+| The robot may drive a car that is still locked, and drives one that can be won on that level | Suggested by Claude, agreed by Jim: you see what you're racing for |
+| A win counts if the player used abilities | Suggested by Claude, agreed by Jim: they earned them, and the robot stays beatable for Dad |
+| Winning something shows it before the replay: a car turning on the spot with "You won the Not Rod!", an ability as its picture and sentence. Space carries on | Suggested by Claude, agreed by Jim |
+| The Roof is grey slate instead of the sketch's red clay | Suggested by Claude, agreed by Jim: the orange track stands out |
+| The art for the Back Yard (71 MB) and the Roof (27 MB) may be downloaded from Poly Haven | Jim approved both lists from pictures |
 
 ### Godot or Unreal
 

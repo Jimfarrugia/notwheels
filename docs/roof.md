@@ -96,9 +96,21 @@ func path(lanes: int) -> Track:
 	return t
 ```
 
+## Art
+
+**From Poly Haven,** CC0, about 27 MB. Jim approved it on 28 December 2026, and it's downloaded. Anything else needs asking again.
+
+- Models at 1K (9 MB): `modular_metal_gutter` (for downpipes and brackets), `baseball_01`, `fishermans_hat`, `dry_branches_medium_01`
+- Textures at 2K (18 MB): `roof_slates_03` for the roof, `red_brick` for the chimney
+
+**The roof is grey slate,** not the red clay of the sketch, so the orange track stands out (Jim's choice).
+
+**Already in the project:** `weathered_plank_siding` for the house's wall and `leafy_grass` for the lawn, both from the Back Yard's list, the football, the rubber duck and the `suburban_garden` sky.
+
+**Made in Blender:** the roof, the wide gutters, chimney, aerial, dish, skylights, solar panels, a frisbee, and trees. Poly Haven's trees have millions of triangles.
+
 ## Still to work out
 
-- **Art.** Nothing chosen or approved for download. The sketch has tiles, gutters, a chimney, an aerial, a dish, skylights, solar panels and toys that got stuck.
 - **The gutters** are wider than real ones, to hold the track. Four lanes need 2.4.
 - **What's seen from up there:** the garden, trees and neighbours' houses, cheaply. Low can cut most of it.
 - **The boost** on the long climb will throw a car a very long way.

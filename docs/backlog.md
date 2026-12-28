@@ -7,7 +7,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 Everything Jim listed for the base game is built. **Races for one and two players are the main focus** (Jim, 28 December 2026). Section 5 has the levels he has planned and section 6 the rest. On 28 December 2026 he said that's basically everything he has planned.
 
 - Claude suggests the order of the progression: the Garage with Rocket Boost, then the Back Yard with Chomper, and so on. Each step then gives the players something new to win.
-- **Don't lock any cars until the levels that unlock them exist**, or Jim and Dad lose cars they have now.
+- **Don't lock the cars of levels that don't exist yet**, or nobody can win them back.
 - Claude suggests building a new level's track for one and two lanes first, and three and four later.
 - Jim says Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
@@ -19,15 +19,15 @@ The first round is done: room for more than one level, and the five new cars (28
 
 The second round is done too (28 December 2026): the Garage, the three abilities, the car effects and the car sounds.
 
-**The next round** isn't agreed with Jim yet. Claude suggests three sessions side by side, while the orchestrator sketches the Laundry's track with him:
+**The third round is under way,** agreed with Jim on 28 December 2026: three sessions side by side, while the orchestrator sketches the Laundry's track with him:
 
-| Session | Its files | What it needs from Jim first |
-|---|---|---|
-| **Unlocking,** section 6 | `scripts/menu.gd`, `scripts/music.gd`, `game.gd` | Answers to the questions under "Single-player progression" |
-| **The Back Yard,** from [back_yard.md](back_yard.md) | New ones of its own, the box in `scripts/speed_effect.gd` that trails are drawn in | His OK for its art, about 71 MB |
-| **The Roof,** from [roof.md](roof.md) | New ones of its own, plus `scripts/race_car.gd`, `racer.gd` and `autopilot.gd` for flying off the ridge | An art list to approve. None is chosen yet |
+| Session | Its files |
+|---|---|
+| **Unlocking,** section 6 | `scripts/menu.gd`, `scripts/music.gd`, `game.gd`. Also High's freeze after GO, in section 1 |
+| **The Back Yard,** from [back_yard.md](back_yard.md) | New ones of its own, the box in `scripts/speed_effect.gd` that trails are drawn in |
+| **The Roof,** from [roof.md](roof.md) | New ones of its own, plus `scripts/race_car.gd`, `racer.gd` and `autopilot.gd` for flying off the ridge |
 
-Both levels also add a line to `scripts/level.gd` and their art to `tools/fetch_assets.py`.
+Both levels also add a line to `scripts/level.gd`. Their art is already downloaded and in `tools/fetch_assets.py`.
 
 **Rules for tasks running together:**
 
@@ -74,13 +74,13 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
   - One of the long straights is laid across the surface of a swimming pool.
   - The track runs through a child's playset: swing, slide and monkey bars.
   - A dog does what the cat does in the living room: it gets up and rolls a tennis ball across the track. A car that hits the ball flies off.
-  - **Jim has approved the layout:** see [back_yard.md](back_yard.md). The dog's model is downloaded. The rest of its art still needs his OK.
+  - **Jim has approved the layout:** see [back_yard.md](back_yard.md). The dog's model and the rest of its art are downloaded.
 - [x] **Garage** (28 December 2026): a medium-length track, between the living room and the Back Yard. It runs up to the messy workbench, with piles of tools and parts covering most of it, goes through the mess, comes down in a spiral and loops back around. Jim approved the look from stills. Checked with headless tests, races between simulated PCs, and speed on Jim's PC. What's left is in [garage.md](garage.md).
 - [ ] **Roof:** a medium-length track along the roof of a medium-sized family home.
   - At some point it goes over the apex of the roof. A car going too fast flies straight off the track into the air.
   - If that car manages to land cleanly on the track, it doesn't explode. Don't help it land: that should be quite rare and lucky. This needs a new rule, because a car that leaves the track now always explodes.
   - At some point it runs through the gutter.
-  - **Jim has approved the layout:** see [roof.md](roof.md). No art chosen yet.
+  - **Jim has approved the layout:** see [roof.md](roof.md). Its art is downloaded.
 - [ ] **Park:** a long track through a children's play area at a public park. Jim has left the layout open and wants it creative. Snaking through the monkey bars might be nice.
 - [ ] **Attic:** a medium-length track. In the first lap a spider crawls across the track and leaves some web across all lanes. It slows cars that cross it for a while.
 - [ ] **Laundry:** a short track round a washer and dryer. It goes into the front-loading washing machine and loops round the inside of the barrel twice before coming out.
@@ -121,11 +121,11 @@ Win a 3-lap race against a level's robot to earn what it unlocks, and to open th
 | 7 | Baggage Claim | Firebird |
 | 8 | Park | Nothing planned yet |
 
-- [ ] **Ask Jim before building it:**
-  - The living room and the Garage exist now. Should the cars they unlock (Not Rod, Kind Man Van and Great Scoot) be locked at once, although Jim and Dad already have them? The cars of levels that don't exist yet stay free.
-  - Does the robot drive a car that is still locked? Now it takes the next one in the list after the player's.
-  - Does a win count if the player used abilities?
-  - What does the player see on winning something?
+- **Agreed with Jim on 28 December 2026:**
+  - The Not Rod, Kind Man Van and Great Scoot are locked at once, and so is the Garage in single player. The cars of levels that don't exist yet stay free.
+  - The robot may drive a car that is still locked, and drives one that can be won on that level.
+  - A win counts if the player used abilities.
+  - What was won shows before the replay: the car turning on the spot with "You won the Not Rod!", or the ability's picture and sentence. Space carries on.
 - [ ] Build it. What has been earned is kept on each PC: the Collection already reads abilities from `unlocked/abilities` in `user://settings.cfg`.
 
 ### New cars
