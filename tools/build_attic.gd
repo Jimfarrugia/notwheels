@@ -3,6 +3,8 @@ extends "build_garage.gd"
 ## the helpers for setting things down.
 ## Run: godot --headless --path . -s tools/build_attic.gd      Takes "-- --bake=4" too, for tools/bake.sh
 
+const GLOW := 1.5            # how bright the even part of the baked light is: see _glow()
+const FAINT := 0.05          # how much of what passes through it the glow holds back
 const SUN := Vector3(-0.36, -0.62, 0.70)   # the way it shines: in at the far window onto the hatch, and at the skylights onto the start
 
 
@@ -44,6 +46,9 @@ func _stripes() -> ImageTexture:
 
 func _shell(_model := "") -> void:
 	super("res://assets/attic/attic.glb")
+	for part: MeshInstance3D in room.get_node("Shell").get_children():
+		if part.name.begins_with("Blocker"):   # nobody sees them, so they need hardly any light samples
+			part.gi_lightmap_texel_scale = 0.1
 
 
 func _furniture() -> void:
@@ -72,10 +77,10 @@ func _furniture() -> void:
 	# By the chimney and along the walls
 	_rest("fancy_picture_frame_02", Vector3(-6, 0, 0.75), Vector3(-10, 4, 0), 0.62)
 	_rest("ornate_mirror_01", Vector3(-31.6, 0, -13.2), Vector3(-12, 55, 0), 1.3)
-	_put("spinning_wheel_01", Vector3(-28, 0, -7.5), 130)
+	_put("spinning_wheel_01", Vector3(-28, 0, -7.5), 130, 1.0, false)
 
 	# In front, where the menu and the replay look from
-	_put("Rockingchair_01", Vector3(24.5, 0, 34), 215)
+	_put("Rockingchair_01", Vector3(24.5, 0, 34), 215, 1.0, false)
 	_rest("vintage_suitcase", Vector3(-28.5, 0, 34.5), Vector3(0, 70, 0), 1.0, ["_02_"])
 	_put("cardboard_box_01", Vector3(-32.5, 0, 38.5), 18, 1.5)
 	_put("cardboard_box_01", Vector3(-32, 4.62, 38.3), 40, 1.0)
@@ -129,6 +134,70 @@ func _supports(lanes: int) -> void:
 func _collisions() -> void:
 	super()
 	room.get_node("Shell/LandingFloor").get_child(-1).add_to_group("floor", true)
+	_glow("Glow", Rect2(-38.5, -19.5, 77, 65), 12, GLOW)
+	_glow("LandingGlow", Rect2(-15.5, -8.5, 47, 29), -14, 0.4)
+	if _baking():
+		_probes()
+
+
+func _baking() -> bool:
+	return Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--bake="))
+
+
+## Daylight only comes in on the right, and leaves the rest of the attic black. So while it's baked, a sheet hangs across it
+## that's almost clear but glows on both sides. Whatever can see it gets the same soft light, and there's shade under things.
+## In the game it's hidden, but it has to be there: baked light is given out by name.
+func _glow(called: String, over: Rect2, height: float, strength: float) -> void:
+	var sheet := PlaneMesh.new()   # it faces up: rays from below then pass straight through, and daylight keeps its shape
+	sheet.size = over.size
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sheet.get_mesh_arrays())
+	mesh.lightmap_unwrap(Transform3D.IDENTITY, 2.0)
+	var look := StandardMaterial3D.new()
+	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	look.albedo_color = Color(1, 1, 1, FAINT)
+	look.emission_enabled = true
+	look.emission = Color(0.99, 0.985, 0.975)
+	look.emission_energy_multiplier = strength / FAINT
+	var part := _mesh(mesh, Transform3D(Basis.IDENTITY, Vector3(over.get_center().x, height, over.get_center().y)), room, called, true, look)
+	part.visible = _baking()
+
+
+## Where a bake measures the light for cars and small things: along the track, all over the room, and on the landing.
+## Left to itself, Godot does it on a coarse grid that knows nothing of the hatch, and the cars in it were black.
+func _probes() -> void:
+	(room.get_node("LightmapGI") as LightmapGI).generate_probes_subdiv = LightmapGI.GENERATE_PROBES_DISABLED
+	var solid: Array[AABB] = [AABB(Vector3(-10.4, 0, -6.9), Vector3(9.3, 40, 7.1)), AABB(Vector3(-23, 0, 28), Vector3(16, 3.6, 6))]   # the chimney, the carpet, and whatever stands about
+	for thing in room.get_children():
+		if thing.get_child_count() and not thing.has_meta("lanes") and thing.name != "Shell" and thing.get_child(0) is MeshInstance3D:
+			solid.append(_bounds(thing).grow(0.3))
+	var track := level.track(showing)
+	var spots: Array[Vector3] = []
+	for i in roundi(track.length / 4):
+		spots.append(track.pose(4.0 * i) * Vector3(0, 0.6, 0))
+	var on_track := spots.duplicate()
+	var add := func(spot: Vector3) -> void:
+		if not solid.any(func(box: AABB) -> bool: return box.has_point(spot)) and on_track.all(func(p: Vector3) -> bool: return p.distance_to(spot) > 3):
+			spots.append(spot)
+	for x in range(-36, 37, 6):
+		for z in range(-18, 45, 7):
+			for up: float in [0.8, 7.0, 15.0, 24.0, 32.0]:
+				var ground := AtticLayout.ground(x, z) if absf(z - AtticLayout.BEAM) > 1 else 0.0
+				var in_hatch := AtticLayout.HATCH.grow(0.5).has_point(Vector2(x, z)) and up < 1
+				if up > ground + 0.7 and up < 39.4 - absf(x) * 0.728 - 2 and not in_hatch:
+					add.call(Vector3(x, up, z))
+	for x in range(-13, 31, 8):
+		for z: float in [-6, 2, 10, 18]:
+			for y: float in [-24.5, -15, -5]:
+				add.call(Vector3(x, y, z))
+	var holder := Node3D.new()
+	holder.name = "Probes"
+	room.add_child(holder)
+	for spot in spots:
+		var probe := LightmapProbe.new()
+		probe.position = spot
+		holder.add_child(probe, true)
+	print(spots.size(), " places to measure light")
 
 
 func _lights() -> void:
