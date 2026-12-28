@@ -176,7 +176,7 @@ func _take_off() -> void:
 	freeze = false
 	linear_velocity = rules.launch()
 	if rules.flew:
-		angular_velocity = global_basis * Vector3(randf_range(-SPIN, SPIN), randf_range(-SPIN, SPIN), randf_range(-SPIN, SPIN))
+		angular_velocity = global_basis * Vector3(randf_range(-SPIN, SPIN) - rules.track.ridge_at(rules.dist).dive, randf_range(-SPIN, SPIN), randf_range(-SPIN, SPIN))
 		return
 	var roll := randf_range(-2, 2) if rules.fell else signf(rules.strain) * randf_range(9, 14)
 	angular_velocity = global_basis * Vector3(randf_range(-5, 2), randf_range(-4, 4), roll)
