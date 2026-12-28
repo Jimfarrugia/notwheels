@@ -134,6 +134,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The Rocket Boost's flame shoots straight out of the back, seen from behind too. The Not Rod's and Batmobile's backfires do as well: one short burst of small puffs, at 60% of their old size, gone about 0.6 seconds after letting go. **Replaces** the crackling for as long as the car coasts | Jim, 29 December 2026: "The flame is too large and lasts too long." He chose the size and the direction from stills |
 | Medium looks and runs fine | Jim, 29 December 2026, after playing every level with it on his PC |
 | Holding space in the Collection shows the selected car's effect, with its sounds. Not built yet | Jim's request, 29 December 2026, because effects are hard to see in a race. The sounds were suggested by Claude |
+| **Low keeps its edge smoothing (MSAA).** To reach 60 FPS on the laptop, give up reflections and lighting first | Jim, 29 December 2026, after watching the laptop run without it: "I don't like the jagged edges" |
 | Low may look worse if that brings the laptop near 60 FPS. Not built yet | Jim, 29 December 2026: the 30 FPS cap is what he notices most, and Low looks "much better than I would expect" |
 | The look test, its stills and nine unused pieces of art are deleted | Jim, 29 December 2026: remove files we won't need any more |
 
