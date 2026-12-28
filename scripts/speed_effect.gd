@@ -225,7 +225,7 @@ class Backfire extends SpeedEffect:
 		_long = long
 		_lasts = LASTS
 		_shine(Color(1.0, 0.5, 0.16), Vector3(0, 0.12, 0.5))
-		_lit = _swarm("speed_flame", COUNT, Vector2.ONE, {"lasts": LASTS, "drift": 0.16 * long * SIZE, "core": Vector3(5.0, 3.0, 0.9), "edge": Vector3(2.6, 0.55, 0.04)}).multimesh
+		_lit = _swarm("speed_flame", COUNT, Vector2.ONE, {"lasts": LASTS, "drift": 0.16 * long * SIZE, "jet": true, "core": Vector3(5.0, 3.0, 0.9), "edge": Vector3(2.6, 0.55, 0.04)}).multimesh
 
 	func follow(speed: float, grip: float) -> void:
 		var coasting := CarSound.is_coasting(speed, _was, global_basis)
