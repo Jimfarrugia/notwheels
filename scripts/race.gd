@@ -21,7 +21,7 @@ var hold := 0.0            # seconds until a paused race carries on
 var winner := -1
 var crossings := []        # for each car, the time it crossed the line at the end of each lap
 var marks := []            # for each car: the clock when it used each ability, how far round the track it left its oil,
-						   # and the clock when it ran over each car's oil. INF for whatever hasn't happened
+						   # and the clock when it last ran over each car's oil. INF for whatever hasn't happened
 
 
 func _init(racing: Array[RaceCar], lap_count := 3) -> void:
@@ -76,27 +76,29 @@ static func left_of(since: float, ability: RaceCar.Ability, now: float) -> float
 	return 0.0 if now < since else maxf(0, 1 - (now - since) / RaceCar.LASTS[ability])
 
 
-## Is one car's oil lying in another's lane? The first time a car runs over it, its wheels take it away.
+## Is one car's oil lying in another's lane? It stays for the rest of the race.
 func oil_lies(from: int, lane: int, now: float) -> bool:
-	return from != lane and now >= marks[from][RaceCar.Ability.OIL] and now < marks[lane][SLIP + from]
+	return from != lane and now >= marks[from][RaceCar.Ability.OIL]
 
 
-## Each PC decides for the cars it drives whether they have run over any oil.
+## Each PC decides for the cars it drives whether they are running over any oil. Each time, it works for its full time again.
 func _look_for_oil() -> void:
 	for lane in cars.size():
-		if lane in reported or cars[lane].state != RaceCar.State.DRIVING:
+		if lane in reported or finished(lane) or cars[lane].state != RaceCar.State.DRIVING:
 			continue
 		for from in cars.size():
 			if oil_lies(from, lane, clock) and fposmod(cars[lane].dist - marks[from][SPOT] + PATCH / 2, cars[lane].track.length) < PATCH:
 				marks[lane][SLIP + from] = clock
 
 
-## Take in what another PC knows. Nothing that has happened is ever undone, so INF gives way to a time.
+## Take in what another PC knows. Nothing that has happened is ever undone, so INF gives way to a time. Of oil, the last time counts.
 func learn(theirs: PackedFloat64Array) -> void:
 	var row := SLIP + cars.size()
 	for i in cars.size():
 		for j in row:
-			marks[i][j] = minf(marks[i][j], theirs[i * row + j])
+			var told := theirs[i * row + j]
+			if marks[i][j] == INF or (told != INF and (told > marks[i][j] if j >= SLIP else told < marks[i][j])):
+				marks[i][j] = told
 
 
 ## Call on every tick of a pause. Another countdown runs before the race carries on.

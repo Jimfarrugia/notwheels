@@ -8,7 +8,8 @@ extends Node3D
 ## By where a key is, not what it types, so the number pad works with Num Lock off too.
 const ABILITY_KEYS := {KEY_1: RaceCar.Ability.BOOST, KEY_2: RaceCar.Ability.STICKY, KEY_3: RaceCar.Ability.OIL,
 	KEY_KP_1: RaceCar.Ability.BOOST, KEY_KP_2: RaceCar.Ability.STICKY, KEY_KP_3: RaceCar.Ability.OIL}
-const PATIENCE := 1.5     # seconds a prize shows before space can carry on
+const PATIENCE := 1.5     # seconds before space can carry on from a prize, or choose what to do after a race...
+const QUIET := 0.6        # ...and at least this long after anyone who was still tapping it
 const VOICES := [1.0, 0.93, 1.07, 0.87]   # so cars side by side don't sound like one
 
 var level: Level        # the one in use. menu.level is the one it should be
@@ -51,7 +52,7 @@ var shake := 0.0
 var gas := false
 var unseen := 0.0       # how long something has hidden a crashing car
 var prizes := []        # what this race has won, still to be shown before its replay
-var patience := 0.0     # seconds until space counts again, so someone still tapping it doesn't skip a prize
+var patience := 0.0     # seconds until space counts again, so someone still tapping it doesn't skip a prize or start another race
 var stalled := false    # rolled back down a loop with space still held
 var beeped := 0         # the last number of a countdown that beeped
 var warm := []          # the levels that Low has got ready
@@ -84,6 +85,8 @@ func _ready() -> void:
 	menu.offline.connect(_go_offline)
 	menu.ready_to_race.connect(_line_up)
 	menu.leave.connect(_to_menu)
+	menu.restart.connect(_restart)
+	hud.chosen.connect(_carry_out)
 	_to_menu()
 	if Graphics.builds_late():
 		await _warm_up()
@@ -172,6 +175,7 @@ func _warm_up() -> void:
 	race.apply_abilities(0)
 	racer.rules.put_at(Race.START)
 	racer.appear()
+	_jump_to_car()
 	get_viewport().gui_disable_input = false
 	set_physics_process(true)
 
@@ -241,7 +245,6 @@ func _line_up() -> void:
 	grid = []
 	_set_up(2 if link or menu.robot else 1, menu.laps)
 	racing = true
-	abilities = Menu.earned_abilities()
 	beeped = 0
 	music.set_racing(true)
 	menu.close()
@@ -288,7 +291,7 @@ func _set_up(count: int, laps: int) -> void:
 	if not link:
 		rival.wear(_robots_car())
 	prizes = []
-	patience = 0
+	robot.blunders = []
 	for car in lanes:
 		car.rules.put_at(Race.START)
 		car.appear()
@@ -300,7 +303,7 @@ func _set_up(count: int, laps: int) -> void:
 		cat.crossings = []
 	hud.me = me
 	hud.names = range(count).map(func(lane: int) -> String:
-		return "You" if lane == me else "Robot" if not link else _names([lane], "Opponent"))
+		return "You" if lane == me else "Bot" if not link else _names([lane], "Opponent"))
 	_jump_to_car()
 
 
@@ -328,8 +331,15 @@ func _lay_track(count: int) -> void:
 	hud.show_track(track)
 
 
-func _start_race() -> void:
+## `again` if this is the same race, started over.
+func _start_race(again := false) -> void:
 	race.start()
+	patience = PATIENCE
+	abilities = Menu.earned_abilities()   # one may have been won in the last race
+	if not link and racers.size() > 1:
+		robot = Autopilot.new(track, Autopilot.CARE[menu.difficulty])
+		if menu.difficulty == "Easy":
+			robot.plan_blunders(track, rival.rules.offset, race.laps)
 	replay = Replay.new()
 	_mop_up()
 	cat_plan = level.animal.think_ahead(track, race.laps) if level.animal else []
@@ -339,7 +349,36 @@ func _start_race() -> void:
 	for car in racers:
 		car.appear()
 	_jump_to_car()
-	music.start_race(ToyCar.PAINTS.keys()[menu.car] == Unlocks.SINGER, not driver and Unlocks.take_song())
+	if not again:
+		music.start_race(ToyCar.PAINTS.keys()[menu.car] == Unlocks.SINGER, not driver and Unlocks.take_song())
+
+
+## From the pause menu.
+func _restart() -> void:
+	menu.close()
+	get_tree().paused = false
+	_start_race(true)
+
+
+## What can be done after a race without other PCs.
+func _what_next() -> Array:
+	var next := Unlocks.after(level)
+	var won := racers.size() > 1 and race.winner == me and not menu.random and next >= 0 and Unlocks.is_open(Level.all[next])
+	return ["Race again", "Next Level", "Main menu"] if won else ["Race again", "Main menu"]
+
+
+func _carry_out(what: String) -> void:
+	menu.blip("choose")
+	match what:
+		"Race again":
+			if menu.random:
+				menu.roll(menu.level)
+			if level == Level.all[menu.level]:   # or _physics_process() brings out the other one, and starts there
+				_start_race()
+		"Next Level":
+			menu.level = Unlocks.after(level)
+		"Main menu":
+			_to_menu()
 
 
 ## Start race number `id` with these PCs.
@@ -371,6 +410,7 @@ func _rejoin(held: Dictionary, lane: int) -> void:
 	menu.car = clampi(held.cars[lane], 0, ToyCar.PAINTS.size() - 1)
 	menu.laps = held.laps
 	menu.level = held.level
+	menu.random = held.random
 	_line_up()
 	_begin(held.race, held.grid, held.laps)
 	for i in racers.size():
@@ -414,19 +454,17 @@ func _physics_process(delta: float) -> void:
 		_behind_the_menu(delta)
 		_show_cat(cat_clock + delta, delta)
 		return
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if menu.visible else Input.MOUSE_MODE_HIDDEN
 	var replaying := race.stage == Race.Stage.FINISHED and race.clock > 1.5   # after seeing the finish
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if menu.visible or (replaying and not link) else Input.MOUSE_MODE_HIDDEN
 	if replaying:
 		patience = maxf(0, patience - delta)
+		if patience > 0 and Input.is_action_just_pressed("ui_accept"):
+			patience = maxf(patience, QUIET)
 		if prizes:
 			_show_prize()
 			return
-	if race.stage == Race.Stage.READY or replaying:
-		if link:
-			_wait_for_everyone()
-		elif Input.is_action_just_pressed("ui_accept") and patience <= 0:
-			_start_race()
-			replaying = false
+	if link and (race.stage == Race.Stage.READY or replaying):
+		_wait_for_everyone()
 	var held := _held(delta)
 	get_tree().paused = held
 	hud.visible = not menu.visible
@@ -478,12 +516,13 @@ func _show_prize() -> void:
 ## Stand the player's car by itself, out in the open.
 func _put_on_show(turned: Basis) -> void:
 	var spot: Vector3 = level.layout.SHOW_CAR
-	if racer.position != spot:
+	var elsewhere := not racer.position.is_equal_approx(spot)   # after each tick the physics engine gives it back a hair off
+	if elsewhere:
 		racer.rules.put_at(Race.START)
 		racer.appear()
-		racer.position = spot
-		racer.reset_physics_interpolation()
 	racer.transform = Transform3D(turned, spot)
+	if elsewhere:   # last, or it's drawn on its way from how it stood on the track
+		racer.reset_physics_interpolation()
 
 
 ## Cars are only heard in a race, not in its replay or behind the menu. That goes for explosions too.
@@ -525,7 +564,7 @@ func _report(busy := false) -> Dictionary:
 		elif lane != me and not race.finished(lane) and not link.here(grid[lane]):
 			missing.append(grid[lane])
 	return {
-		"busy": busy, "lobby": lobby, "at_line": racing, "level": menu.level, "race": race_id, "ready": ready_for, "stage": race.stage, "clock": race.clock, "paused": menu.pausing,
+		"busy": busy, "lobby": lobby, "at_line": racing, "level": menu.level, "random": menu.random, "race": race_id, "ready": ready_for, "stage": race.stage, "clock": race.clock, "paused": menu.pausing,
 		"grid": grid, "laps": laps, "cars": cars, "dists": dists, "homes": homes, "times": times, "marks": marks, "missing": missing, "out": out,
 		"car": menu.car, "state": car.state, "dist": car.dist, "speed": car.speed, "strain": car.strain, "tip": car.tip,
 		"at": racer.transform, "velocity": racer.linear_velocity,
@@ -554,7 +593,10 @@ func _wait_for_everyone() -> void:
 		ready_for = next
 	if link.hosting():
 		if lobby.size() > 1 and ready_for >= next and _unready().is_empty():
-			_begin(next, lobby, race.laps)
+			if menu.random and race.stage == Race.Stage.FINISHED and Level.all.size() > 1:
+				menu.roll(menu.level)   # then everyone brings that one out
+			elif _all_there():
+				_begin(next, lobby, race.laps)
 	elif link.paired():
 		var host := link.said(link.leader)
 		if host.race > race_id and host.stage != Race.Stage.READY and link.id in host.grid:
@@ -605,6 +647,11 @@ func _next_race() -> int:
 func _unready() -> Array:
 	var next := _next_race()
 	return Array(lobby).filter(func(who: int) -> bool: return who != link.id and link.said(who).get("ready", 0) < next)
+
+
+## Has everyone in the next race brought out the host's level?
+func _all_there() -> bool:
+	return Array(lobby).all(func(who: int) -> bool: return who == link.id or (link.said(who).level == menu.level and not link.said(who).busy))
 
 
 ## Are the others racing without us?
@@ -723,8 +770,7 @@ func _race(delta: float) -> void:
 	var won := race.winner
 	race.step(delta)
 	if won < 0 and race.winner == me and _counts():
-		prizes = Unlocks.win(level).duplicate()   # saved at once, in case the player leaves before seeing them
-		patience = PATIENCE
+		prizes.append_array(Unlocks.win(level))   # saved at once, in case the player leaves before seeing them
 	_run_cat(delta)
 	_show_abilities()
 	if race.stage >= Race.Stage.RACING:
@@ -892,7 +938,7 @@ func _show_messages() -> void:
 			if race.finished(me) and not solo:
 				var still := range(racers.size()).filter(func(lane: int) -> bool: return not race.finished(lane) and lane not in race.out)
 				var how := "You win!" if race.winner == me else "Finished!" if racers.size() == 2 else "You're %s!" % Hud.ordinal(race.place(me))
-				text = how + " Waiting for " + (_names(still, "your opponent") if link else "the robot")
+				text = how + " Waiting for " + (_names(still, "your opponent") if link else "the bot")
 			elif stalled:
 				text = "Let go of {space} to roll back"
 			elif stopped and race.clock > 0.8:
@@ -900,7 +946,7 @@ func _show_messages() -> void:
 			elif driving and racer.rules.oily:
 				text = "Oil on your tyres! Let go early"
 			elif not solo and race.winner not in [-1, me] and race.clock < race.total_time(race.winner) + 3:
-				text = (_names([race.winner], "Your opponent") if link else "The robot") + " wins! Finish your race"
+				text = (_names([race.winner], "Your opponent") if link else "The bot") + " wins! Finish your race"
 			if race.hold > 0:
 				hud.say("Get ready", str(ceili(race.hold)))
 			else:
@@ -908,7 +954,11 @@ func _show_messages() -> void:
 		Race.Stage.FINISHED:
 			if race.clock > 1.5:
 				hud.show_results(race)
-				hud.say(_invitation("{space} Race again") + " | {esc} Main menu")
+				if link:
+					hud.say(_invitation("{space} Race again") + " | {esc} Main menu")
+				else:
+					hud.say("")
+					hud.offer(_what_next(), patience <= 0)
 			else:
 				hud.say("Finished!" if solo else hud.verdict(race) + "!")
 

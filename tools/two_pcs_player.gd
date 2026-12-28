@@ -5,6 +5,7 @@ const StandIn := preload("stand_in_level.gd")
 var game: Node
 var opts := {"role": "host", "laps": 1, "care": 0.9, "races": 1, "crash": 0, "pause": 0, "quit": 0, "skip": 0, "players": 2, "carry": 0, "full": 0, "limit": 38, "shots": "", "drawn": 0, "cat": 20,
 	"levels": 0, "level": "",   # 1 adds the stand-in to the levels. And which to host, by its name in the menu. Without one, the first
+	"random": 0,               # 1 hosts on random levels
 	"fly": 0,                  # 1 holds space up to the first ridge, and flies off it so straight that the car lands back on the track
 	"boost": 0, "sticky": 0, "oil": 0,   # how far along to press each ability's key, or 0 for not having earned it
 	"outstay": 0}   # 1 waits for the host to leave after the first race before pressing space again
@@ -12,6 +13,7 @@ var seen := {}          # for each half second of the race: where each car was, 
 var blasts := 0
 var worst_hop := 0.0    # furthest another car strayed in one tick from where its speed should take it
 var landings := {}      # for each car, where it landed back on the track after flying
+var slips := {}         # for each car, when it ran over oil. Once for each time it came past some
 var worst_leap := 0.0   # the same as worst_hop for its place in the room, from one that takes off until it has settled again
 var frames := PackedFloat32Array()   # how long each took while racing, in ms
 var overlay := ""
@@ -45,6 +47,8 @@ func _play() -> void:
 	if opts.role == "host":
 		for i in maxi(0, Level.all.map(func(level: Level) -> String: return level.title).find(opts.level)):
 			await _press(KEY_DOWN)
+		if opts.random:
+			await _press(KEY_UP)                 # above the first level
 		await _press(KEY_SPACE)                  # the map
 		await _press(KEY_UP)
 		if opts.laps == 3:
@@ -91,6 +95,7 @@ func _play() -> void:
 		game.cat_plan = [[opts.cat, game.me]] if opts.cat else []   # early, so there's a crossing to forget for whoever quits later
 		if not game.racer.rules.dist > 50:       # not straight back into a race that was waiting
 			seen.clear()
+			slips.clear()
 		if opts.skip and (i >= opts.full or left_out):        # most of the lap
 			game.racer.rules.dist += opts.skip
 		if opts.pause and i == 0:
@@ -111,7 +116,7 @@ func _play() -> void:
 		var race: Race = game.race
 		_tell("RESULT " + JSON.stringify({"me": game.me, "level": game.level.title, "long": roundi(game.track.length), "won": race.winner == game.me, "models": race.cars.map(func(c: RaceCar) -> int: return c.model),
 			"places": range(race.cars.size()).map(race.place), "out": race.out.filter(func(car: int) -> bool: return not race.finished(car)),
-			"times": race.crossings, "blasts": blasts, "hop": worst_hop, "landings": landings, "leap": worst_leap, "seen": seen, "marks": race.marks.map(func(row: Array) -> Array: return row.map(func(x: float) -> float: return -1.0 if x == INF else x)), "cat": game.cat.crossings if game.cat else []}))
+			"times": race.crossings, "blasts": blasts, "slips": slips, "hop": worst_hop, "landings": landings, "leap": worst_leap, "seen": seen, "marks": race.marks.map(func(row: Array) -> Array: return row.map(func(x: float) -> float: return -1.0 if x == INF else x)), "cat": game.cat.crossings if game.cat else []}))
 		_tell_frames("a race")
 		await _until(func() -> bool: return race.stage == Race.Stage.FINISHED and race.clock > 1.6)
 		await _snap("results_%d" % (i - 1))
@@ -167,6 +172,13 @@ func _watch() -> void:
 	if not game.racing:
 		return
 	_use_abilities()
+	for lane in race.cars.size():
+		var last: float = race.marks[lane].slice(Race.SLIP).reduce(func(most: float, at: float) -> float: return most if at == INF else maxf(most, at), -INF)
+		var before: Array = slips.get_or_add(lane, [])
+		if last > -INF and (not before or last > before[-1] + 3):
+			before.append(last)
+		elif before:
+			before[-1] = last
 	if seen.is_empty() and race.stage == Race.Stage.RACING and race.clock > 1:   # from the menu or from the start line
 		seen[0] = [[], [], 0]
 		_tell("REJOINED at %.0f as Player %d" % [game.racer.rules.dist, game.me + 1])

@@ -78,7 +78,7 @@ class PC:
         raise AssertionError(f"never got past {dist}")
 
     def results(self):
-        self.game.wait(55)
+        self.game.wait(110)
         time.sleep(0.1)
         return [json.loads(line.split("RESULT ", 1)[1]) for line in self.lines if "RESULT" in line]
 
@@ -399,8 +399,8 @@ def abilities():
     host, joiner = ra[0]["marks"]
     assert host[OIL] > 0 and host[STICKY] > 0 and host[BOOST] == -1 and 19 < host[SPOT] < 26, f"the host's: {host}"
     assert 0 < joiner[BOOST] < 6 and joiner[OIL] == joiner[STICKY] == -1, f"the joiner's: {joiner}"   # used before it quit, not again after
-    assert joiner[SLIP] >= host[OIL] and host[SLIP + 1] == -1, f"oil: {host}, {joiner}"
-    return f"{WIFI}: both know what was used and who ran over the oil, and coming back gave no second boost"
+    assert joiner[SLIP] >= host[OIL] + 10 and host[SLIP + 1] == -1, f"oil: {host}, {joiner}"   # again after it came back
+    return f"{WIFI}: both know what was used and who last ran over the oil, and coming back gave no second boost"
 
 
 def oil_for_all():
@@ -409,7 +409,9 @@ def oil_for_all():
     *results, _ = agree(*pcs)
     marks = results[0][0]["marks"]
     assert marks[0][OIL] > 0 and marks[0][SLIP] == -1 and marks[1][SLIP] > 0 and marks[2][SLIP] > 0, marks
-    return "one player's oil caught both rivals, and all three agree on when"
+    times = [[len(r[0]["slips"].get(str(lane), [])) for lane in range(3)] for r in results]
+    assert all(t == times[0] for t in times) and times[0][0] == 0 and min(times[0][1:]) >= 2, f"ran over it this often, by PC: {times}"
+    return f"one player's oil stayed and caught both rivals on every lap, {times[0][1]} and {times[0][2]} times, and all three agree on when"
 
 
 def land_on_the_roof():
@@ -425,6 +427,19 @@ def land_on_the_roof():
     assert ra[0]["blasts"] == rb[0]["blasts"] == 0, "something exploded"
     assert off < 0.8 and ra[0]["hop"] < 1 and ra[0]["leap"] < 1, f"saw the other car {off:.2f} from its true place, hop {ra[0]['hop']:.2f}, or leap {ra[0]['leap']:.2f}"
     return f"{WIFI}: one flew off the ridge and landed at {true[0]:.0f}, the other saw it at {shown[0]:.0f}, and it leapt {ra[0]['leap'] * 10:.1f} cm at most"
+
+
+def random_level():
+    """The host picks Random. Every race is on another level than the last, and everyone is there when it starts."""
+    pcs = network(3)
+    join(pcs, races=3, skip=100, random=[1, 0, 0], care=0.6, limit=100)
+    results = [pc.results() for pc in pcs]
+    assert all(len(r) == 3 for r in results), f"finished {[len(r) for r in results]} races"
+    for seen in zip(*results):
+        same_race(seen)
+    levels = [r["level"] for r in results[0]]
+    assert levels[0] != levels[1] != levels[2], f"the same level twice running: {levels}"
+    return f"three raced on {', '.join(levels)}, with the same times on all"
 
 
 def two_cannot_hear_each_other():
@@ -487,7 +502,7 @@ def main():
     by_name = {speed: 4, shots: 4}
     everything = {   # and how many PCs each needs
         fifth_player: 5, four_on_bad_wifi: 4, one_of_four_cut: 4, one_of_four_quits: 4, two_of_four_quit: 4, host_of_four_quits: 4, host_gone_for_good: 4,
-        back_too_late: 3, late_arrival: 3, late_on_other_level: 3, three: 3, oil_for_all: 3, two_cannot_hear_each_other: 3,
+        back_too_late: 3, late_arrival: 3, late_on_other_level: 3, three: 3, oil_for_all: 3, random_level: 3, two_cannot_hear_each_other: 3,
         rematch: 2, land_on_the_roof: 2, other_level: 2, new_host_on_other_level: 2, different_versions: 2, quit_and_return: 2, wrong_button: 2, host_quits: 2, same_button: 4, pause: 2, abilities: 2, bad_wifi: 2, cut: 2}
     scenarios = [s for name in wanted for s in [*everything, *by_name] if s.__name__ == name] or list(everything)
     everything |= by_name

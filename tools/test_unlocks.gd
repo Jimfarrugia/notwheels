@@ -78,7 +78,7 @@ func _odd_files() -> void:
 func _nothing_won() -> void:
 	menu._single()
 	await _tap()   # Race the robot
-	_check(menu.title == "Choose a map" and _line("Garage").icon != null and _line("Living room").icon == null, "only the first level is open")
+	_check(menu.title == "Choose a map" and _line("Garage").icon != null and _line("Living room").icon == null and _choices()[0] == "Random", "only the first level is open")
 	_line("Garage").pressed.emit()
 	_check(menu.title == "Choose a map" and menu.level == 0, "choosing a locked one does nothing")
 	menu.level = 1   # as after hosting a race there
