@@ -36,7 +36,7 @@ var abilities := []:    # the names of those this player can use
 		if names != abilities:
 			abilities = names
 			hud.show_abilities(names)
-var puddles := {}       # the oil on the track, by whose it is and whose lane it's in
+var puddles := {}       # the oil on the track, by its place in race.uses and whose lane it's in
 var racing := false     # at the track, not in the menus
 var cam := Camera3D.new()
 var lens := CameraAttributesPractical.new()
@@ -165,6 +165,25 @@ func _warm_up() -> void:
 		for flash: Light3D in blast.find_children("*", "OmniLight3D", true, false):   # everything looks different without it
 			flash.hide()
 		await _drawn(1)
+	# Those views never show everything. So look down on the whole level at once, in every mix of what changes a shader:
+	# with and without the light of a flash, the room's reflection, and a scorch mark
+	var flash := OmniLight3D.new()
+	flash.omni_range = 600
+	add_child(flash)
+	var mark := _start_line()   # any will do
+	mark.size = Vector3.ONE * 600
+	add_child(mark)
+	var marks := find_children("*", "Decal", true, false)
+	cam.look_at_from_position(level.layout.WHOLE_ROOM_AT + Vector3.UP * 250, level.layout.WHOLE_ROOM_AT, Vector3.FORWARD)
+	cam.reset_physics_interpolation()
+	for i in 8:   # the last one leaves everything on again
+		flash.visible = bool(i & 1)
+		room.get_node("RoomReflection").visible = bool(i & 2)
+		for each: Decal in marks:
+			each.visible = bool(i & 4)
+		await _drawn(1)
+	flash.queue_free()
+	mark.queue_free()
 	hud.show_results(race)
 	await _drawn(1)
 	Explosion.clear_all(get_tree())
@@ -364,20 +383,20 @@ func _restart() -> void:
 func _what_next() -> Array:
 	var next := Unlocks.after(level)
 	var won := racers.size() > 1 and race.winner == me and not menu.random and next >= 0 and Unlocks.is_open(Level.all[next])
-	return ["Race again", "Next Level", "Main menu"] if won else ["Race again", "Main menu"]
+	return ["Next Level", "Race Again", "Main Menu"] if won else ["Race Again", "Main Menu"]
 
 
 func _carry_out(what: String) -> void:
 	menu.blip("choose")
 	match what:
-		"Race again":
+		"Race Again":
 			if menu.random:
 				menu.roll(menu.level)
 			if level == Level.all[menu.level]:   # or _physics_process() brings out the other one, and starts there
 				_start_race()
 		"Next Level":
 			menu.level = Unlocks.after(level)
-		"Main menu":
+		"Main Menu":
 			_to_menu()
 
 
@@ -510,7 +529,7 @@ func _show_prize() -> void:
 	cam.reset_physics_interpolation()
 	hud.tag([] as Array[Racer], false)
 	hud.show_prize(prizes[0])
-	hud.say("{space} Carry on")
+	hud.say("{space} Continue")
 
 
 ## Stand the player's car by itself, out in the open.
@@ -548,7 +567,6 @@ func _report(busy := false) -> Dictionary:
 	var dists := PackedFloat64Array()
 	var homes := PackedStringArray()
 	var times := PackedFloat64Array()
-	var marks := PackedFloat64Array()
 	var missing := PackedInt64Array()
 	var out := PackedInt64Array()
 	var laps := race.laps if racing else menu.laps
@@ -556,7 +574,6 @@ func _report(busy := false) -> Dictionary:
 		cars.append(racers[lane].rules.model)
 		dists.append(racers[lane].rules.dist)
 		homes.append(link.home(grid[lane]))
-		marks.append_array(race.marks[lane].slice(0, Race.SLIP + grid.size()))   # a host waiting alone has a second lane laid out
 		for lap in laps:
 			times.append(race.crossings[lane][lap] if lap < race.crossings[lane].size() else 0.0)
 		if lane in race.out:
@@ -565,7 +582,9 @@ func _report(busy := false) -> Dictionary:
 			missing.append(grid[lane])
 	return {
 		"busy": busy, "lobby": lobby, "at_line": racing, "level": menu.level, "random": menu.random, "race": race_id, "ready": ready_for, "stage": race.stage, "clock": race.clock, "paused": menu.pausing,
-		"grid": grid, "laps": laps, "cars": cars, "dists": dists, "homes": homes, "times": times, "marks": marks, "missing": missing, "out": out,
+		"grid": grid, "laps": laps, "cars": cars, "dists": dists, "homes": homes, "times": times,
+		"uses": race.uses, "slips": race.slips.slice(0, grid.size()),   # a host waiting alone has a second lane laid out
+		"missing": missing, "out": out,
 		"car": menu.car, "state": car.state, "dist": car.dist, "speed": car.speed, "strain": car.strain, "tip": car.tip,
 		"at": racer.transform, "velocity": racer.linear_velocity,
 		"cat": PackedFloat64Array(cat.crossings if cat else []),
@@ -745,7 +764,7 @@ func _follow_others() -> void:
 			var times := _times_in(them, each)
 			if each != me and times.size() > race.crossings[each].size():
 				race.crossings[each] = times
-		race.learn(them.marks)
+		race.learn(them.uses, them.slips)
 		if lane in race.out:
 			continue
 		for each in racers.size():
@@ -795,15 +814,15 @@ func _counts() -> bool:
 ## Show what every ability is doing at this moment of the race or its replay.
 func _show_abilities() -> void:
 	race.apply_abilities(cat_clock)
-	for from in racers.size():
+	var patches := race.oil(cat_clock)
+	for i: int in patches:
 		for lane in racers.size():
-			var place := Vector2i(from, lane)
-			var lies := race.oil_lies(from, lane, cat_clock)
-			if lies and not puddles.has(place):
-				puddles[place] = AbilityEffect.puddle(track, race.marks[from][Race.SPOT], racers[lane].rules.offset)
+			var place := Vector2i(i, lane)
+			if race.uses[i].x != lane and not puddles.has(place):
+				puddles[place] = AbilityEffect.puddle(track, race.uses[i].w, racers[lane].rules.offset)
 				add_child(puddles[place])
-			if puddles.has(place):
-				puddles[place].visible = lies
+	for place: Vector2i in puddles:
+		puddles[place].visible = place.x in patches
 
 
 func _mop_up() -> void:
@@ -927,7 +946,7 @@ func _show_messages() -> void:
 	match race.stage:
 		Race.Stage.READY:
 			hud.show_players(_players())
-			hud.say(_invitation("Press {space} to race") + " | {esc} Main menu")
+			hud.say(_invitation("Press {space} to race") + " | {esc} Main Menu")
 		Race.Stage.COUNTDOWN:
 			hud.show_race(race)
 			hud.say("Hold {space} to go", str(ceili(race.clock)))
@@ -955,7 +974,7 @@ func _show_messages() -> void:
 			if race.clock > 1.5:
 				hud.show_results(race)
 				if link:
-					hud.say(_invitation("{space} Race again") + " | {esc} Main menu")
+					hud.say(_invitation("{space} Race Again") + " | {esc} Main Menu")
 				else:
 					hud.say("")
 					hud.offer(_what_next(), patience <= 0)
@@ -1185,8 +1204,7 @@ func _use_all() -> void:
 		await _until(func() -> bool: return racer.rules.dist > spots[ability])
 		_use(ability)
 	if abilities:
-		race.marks[1][RaceCar.Ability.OIL] = race.clock   # as if the robot had left it
-		race.marks[1][Race.SPOT] = 172.0
+		race.uses.append(Vector4(1, RaceCar.Ability.OIL, race.clock, 172))   # as if the robot had left it
 
 
 func _time_frames(what: String, done: Callable) -> void:

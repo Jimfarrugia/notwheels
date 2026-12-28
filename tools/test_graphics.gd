@@ -35,9 +35,9 @@ func _initialize() -> void:
 			layers += 1
 			under = under.next_pass
 		_check(layers == 4, "and thins out the cat's fur (%d layers)" % layers)
-	_check(_press(menu, "Graphics: Medium") == ["Graphics: Low after a restart", "Restart now"], "Low says it needs a restart")
+	_check(_press(menu, "Graphics: Medium") == ["Graphics: Low After a Restart", "Restart Now"], "Low says it needs a restart")
 	_check(_saved("graphics", "level") == "Low" and _saved("rendering", "renderer/rendering_method") == "gl_compatibility", "Low and its renderer are saved for next time")
-	_check(_press(menu, "Graphics: Low after a restart") == ["Graphics: High"] and Graphics.blurs(), "High comes back at once")
+	_check(_press(menu, "Graphics: Low After a Restart") == ["Graphics: High"] and Graphics.blurs(), "High comes back at once")
 	_check(_saved("graphics", "level") == "High" and _saved("rendering", "renderer/rendering_method") == null, "and is saved, with the usual renderer")
 	_check(_saved("volume", "Music") == 50, "the other settings are kept")
 	DirAccess.remove_absolute(Menu.settings)

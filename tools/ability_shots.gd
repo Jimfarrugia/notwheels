@@ -23,6 +23,8 @@ func _initialize() -> void:
 	await _ticks(90)
 	await _still("1_none_used")
 	game.race.clock = 0
+	await _ticks(2)
+	await _states()
 	await _past(8)
 	game._use(RaceCar.Ability.BOOST)
 	await _ticks(20)
@@ -36,8 +38,7 @@ func _initialize() -> void:
 	await _still("4_sticky")
 	await _close_up("4_sticky_wheels")
 	# The robot never uses oil, so leave some in its name ahead of the player
-	game.race.marks[1][RaceCar.Ability.OIL] = game.race.clock
-	game.race.marks[1][Race.SPOT] = 158.0
+	game.race.uses.append(Vector4(1, RaceCar.Ability.OIL, game.race.clock, 158))
 	await _past(154.5)
 	game.rival.rules.dist = 140   # so the player's own oil still lies there in the next still
 	game._use(RaceCar.Ability.OIL)
@@ -48,18 +49,32 @@ func _initialize() -> void:
 	await _close_up("6_oily_wheels")
 	await _until(func() -> bool: return game.rival.rules.oily)
 	await _ticks(10)
-	print("the robot ran over the oil at ", game.race.marks[1][Race.SLIP])
+	print("the robot ran over the oil at ", game.race.slips[1])
 	Engine.time_scale = 6
 	await _until(func() -> bool: return game.race.stage == Race.Stage.FINISHED)
 	Engine.time_scale = 1
 	await _until(func() -> bool: return game.race.clock > 1.7)
 	for i in 3:
-		var since: float = game.race.marks[0][i]
+		var since: float = game.race.last_use(0, i)
 		game.replay.at = game.replay.clocks.bsearch(since + 0.4)
 		await _ticks(4)
 		await _still("7_replay_%s" % ["boost", "sticky", "oil"][i])
 	print("SHOTS done")
 	quit()
+
+
+## The row of pictures with each in another state, as if they had been used at other times.
+func _states() -> void:
+	game.set_physics_process(false)
+	var was: float = game.race.clock
+	game.race.clock = 100
+	for state: Array in [["ready_filling_used", [0, 85, 99.9]], ["at_work_filling_nearly", [99, 80, 72]]]:
+		game.race.uses = PackedVector4Array(range(3).map(func(i: int) -> Vector4: return Vector4(0, i, state[1][i], 0)))
+		game.hud.show_race(game.race)
+		await _still("0_" + state[0])
+	game.race.uses.clear()
+	game.race.clock = was
+	game.set_physics_process(true)
 
 
 ## The race stops while the camera looks at the car from behind and beside.

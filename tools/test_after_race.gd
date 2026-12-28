@@ -29,12 +29,12 @@ func _random_with_one_level() -> void:
 	menu._choose_rival(true)
 	await _press(KEY_UP)
 	await _tap()
-	_check(menu.random and menu.level == 0 and menu.title == "How many laps?", "with only one level open, Random is that one")
+	_check(menu.random and menu.level == 0 and menu.title == "How Many Laps?", "with only one level open, Random is that one")
 	menu._choose_map()
 	_check(root.gui_get_focus_owner().text == "Random", "Random stays lit up in the list")
 	game._line_up()
 	await _finish()
-	_check(_offered() == ["Race again", "Main menu"], "after a random race there's no next level")
+	_check(_offered() == ["Race Again", "Main Menu"], "after a random race there's no next level")
 	await _tap()
 	_check(game.level == Level.all[0] and game.race.stage == Race.Stage.COUNTDOWN, "again is the same one, for want of another")
 	game._to_menu()
@@ -44,18 +44,18 @@ func _random_with_one_level() -> void:
 func _next_level() -> void:
 	menu.laps = 5
 	game._line_up()
-	_check(await _finish(true) == ["Race again", "Next Level", "Main menu"], "after a win there's a choice of three")
+	_check(await _finish(true) == ["Next Level", "Race Again", "Main Menu"], "after a win there's a choice of three")
 	game._line_up()
 	await _race_and_win(true)
 	for i in 60:
 		await _tap()
 	_check(game.race.stage == Race.Stage.FINISHED and _offered().size() == 3 and game.patience > 0, "someone who keeps tapping space chooses nothing")
-	_check(await _finish(true) == ["Race again", "Next Level", "Main menu"], "winning a level again also leads on")
+	_check(await _finish(true) == ["Next Level", "Race Again", "Main Menu"], "winning a level again also leads on")
 	var lit := []
-	for key: Key in [KEY_RIGHT, KEY_DOWN, KEY_RIGHT, KEY_LEFT, KEY_UP]:
+	for key: Key in [KEY_RIGHT, KEY_DOWN, KEY_RIGHT, KEY_LEFT, KEY_UP, KEY_LEFT]:
 		await _press(key)
 		lit.append(root.gui_get_focus_owner().text)
-	_check(lit == ["Next Level", "Main menu", "Race again", "Main menu", "Next Level"], "any arrow key moves between them")
+	_check(lit == ["Race Again", "Main Menu", "Next Level", "Main Menu", "Race Again", "Next Level"], "Next Level starts lit up, and any arrow key moves between them")
 	await _tap()
 	await _ticks(3)
 	_check(game.level == Level.all[1] and game.race.stage == Race.Stage.COUNTDOWN and game.racers.size() == 2, "Next Level starts a race on the next one")
@@ -66,10 +66,10 @@ func _next_level() -> void:
 	game.rival.rules.put_at(game.track.length * 3 - 5)
 	await _until(func() -> bool: return game.race.winner == 1)
 	await _finish()
-	_check(_offered() == ["Race again", "Main menu"], "after losing there's no Next Level")
+	_check(_offered() == ["Race Again", "Main Menu"], "after losing there's no Next Level")
 	menu.robot = false
 	game._line_up()
-	_check(await _finish() == ["Race again", "Main menu"], "nor after a solo race")
+	_check(await _finish() == ["Race Again", "Main Menu"], "nor after a solo race")
 	menu.robot = true
 	menu.level = Level.all.size() - 1
 	game._line_up()
@@ -84,7 +84,7 @@ func _tap_main_menu() -> void:
 	await _finish()
 	await _press(KEY_LEFT)
 	await _tap()
-	_check(not game.racing and menu.visible and menu.title == "", "Main menu goes there")
+	_check(not game.racing and menu.visible and menu.title == "", "Main Menu goes there")
 
 
 func _restart() -> void:
@@ -98,7 +98,7 @@ func _restart() -> void:
 		game._use(RaceCar.Ability.BOOST)
 		var song: String = game.music._now
 		await _press(KEY_ESCAPE)
-		_check(_choices() == ["Carry on", "Restart race", "Quit race"], "the pause menu %s has Restart" % ("of a solo race" if solo else "against the bot"))
+		_check(_choices() == ["Continue", "Restart Race", "Quit Race"], "the pause menu %s has Restart" % ("of a solo race" if solo else "against the bot"))
 		await _press(KEY_DOWN)
 		await _tap()
 		await _ticks(3)
@@ -107,7 +107,7 @@ func _restart() -> void:
 		_check(game.replay.frames.is_empty() and game.music._now == song, "with a new replay and the same song")
 	menu.multiplayer_race = true
 	menu.pause()
-	_check(_choices() == ["Carry on", "Quit race"], "between PCs there's no Restart")
+	_check(_choices() == ["Continue", "Quit Race"], "between PCs there's no Restart")
 	menu.multiplayer_race = false
 	menu.robot = true
 	game._to_menu()
@@ -119,11 +119,12 @@ func _an_ability_at_once() -> void:
 	_check(game.abilities.is_empty(), "nothing to use yet")
 	await _finish(true)
 	_check("Rocket Boost" not in game.abilities, "nor just after winning it")
+	await _press(KEY_RIGHT)   # Race Again
 	await _tap()
 	game.race.clock = 0
 	await _ticks(5)
 	await _press(KEY_1)
-	_check(game.abilities == ["Rocket Boost"] and game.race.marks[0][RaceCar.Ability.BOOST] != INF and game.hud._abilities._slots.size() == 1, "an ability just won works when racing again")
+	_check(game.abilities == ["Rocket Boost"] and game.race.uses.size() == 1 and game.hud._abilities._slots.size() == 1, "an ability just won works when racing again")
 	game._to_menu()
 
 

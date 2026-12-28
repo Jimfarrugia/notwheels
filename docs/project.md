@@ -76,7 +76,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/menu.gd` | The main menu, every choice before a race, and the screens over a paused one. Holds what was chosen |
 | `scripts/link.gd` | The other PCs: finds them on the home network and swaps reports with each of them. See "How two to four PCs race" below |
 | `scripts/race_car.gd` | **The racing rules for one car, with nothing drawn**, so tests can run it. Speed, grip, tipping, loops, wrecks, returns, and on the Roof flying off the ridge and landing. All the driving numbers to tune are at the top |
-| `scripts/race.gd` | The race rules, also with nothing drawn: countdown, laps, pauses and their count-in, winner, rematch, and in `marks` when each ability was used, where oil lies and who last ran over it |
+| `scripts/race.gd` | The race rules, also with nothing drawn: countdown, laps, pauses and their count-in, winner, rematch, and in `uses` every use of an ability, and in `slips` when each car last ran over oil |
 | `scripts/replay.gd` | Records every car's position and speed 60 times a second during a race, and plays it back |
 | `scripts/graphics.gd` | The graphics levels: picks one on the first run, and changes the room to suit it |
 | `scripts/style.gd` | The look of everything written on the screen: font, colours, text, prompts with the drawn space bar, and the dark fades. **Build menus from it** |
@@ -105,7 +105,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `tools/app/` | Goes into the app's folder as it is: the menu entry script and the icon |
 | `tools/run_app.sh` | Runs the built app in place of Godot, for the hidden display |
 | `assets/abilities/` | A picture of each ability, drawn by hand as SVG. Edit these directly, then import |
-| `tools/test_menu.gd` | Headless test of the way back from every menu, of the list of cars fitting the screen, and of the abilities in the Collection |
+| `tools/test_menu.gd` | Headless test of the way back from every menu, of the list of cars fitting the screen, of the abilities in the Collection, and of capitals in every title and name |
 | `tools/test_unlocks.gd`, `tools/unlock_shots.gd` | Headless test of Single Player from an empty settings file, and stills of what is locked and of each prize |
 | `tools/test_after_race.gd` | Headless test of Race again, Next Level, Restart, Random, and an ability that was just won |
 | `tools/test_bot.gd` | Headless test of the bot on every level: its crashes on Easy, and Hard against a careful player |
@@ -141,7 +141,10 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 - 60 times a second, each PC sends every other PC a report with everything it knows about the race (UDP port 47810). A lost report doesn't matter: the next one replaces it.
 - **No PC is in the middle.** The host only decides who is in the next race, which lane each gets, and when it starts. If the host drops out during a race, the others can finish it without them.
 - Each PC times its own laps from its own GO, so a slow network can't cost anyone time. The best total wins. Reports carry everyone's lap times, so all PCs end up with the same results even if one missed something.
-- **An ability is sent in `marks` as the moment it was used,** not as a key press, so a lost report doesn't matter and nobody gets a second use by quitting and coming back. Each PC decides whether its own car ran over oil.
+- **Every use of an ability is an entry in `Race.uses`:** which car, which ability, the clock, and how far round the track. Reports carry the whole list, and each PC adds any entry it lacks. So a lost report doesn't matter, and nobody gets an early second use by quitting and coming back. Each PC decides whether its own car ran over oil.
+- **Old oil stays in that list, because the replay needs its place.** `Race.oil(now)` picks each player's newest patch at that moment.
+- **Never send those entries as 64-bit numbers.** A `Vector4` rounds them to 32 bits before anyone hears of them. With more digits, the same use would be added twice.
+- A report is about 1 KB. In 10 laps with everyone using everything, it reaches 3 KB between four. Above about 1.4 KB it travels as several packets, which doesn't matter at 60 a second.
 - The other cars are drawn where they must be by now, worked out from the last report's position, speed and clock.
 - **Random:** the host picks the next level once everyone has pressed space, and waits until all of them have brought it out.
 - To find each other, each PC calls out to the whole network twice a second. Nobody types an address. This assumes the network's addresses only differ in the last number, as on nearly every home network.
@@ -185,7 +188,7 @@ Cars differ in looks only. The rules and the collision box are the same for all.
 
 Everything about a level hangs on its id, such as `garage`.
 
-1. **Layout:** a `..._layout.gd` like `scripts/garage_layout.gd`, with what that one has: `track(lanes)` for 1 to 4 lanes, `menu_view()`, `SHOW_CAR`, `WHOLE_ROOM_FROM`, `WHOLE_ROOM_AT`, `BLASTS` (where Low tries out explosions as it gets ready: any number, one by each kind of thing cars really land near) and `STILLS` (views for `tools/track_shots.gd`).
+1. **Layout:** a `..._layout.gd` like `scripts/garage_layout.gd`, with what that one has: `track(lanes)` for 1 to 4 lanes, `menu_view()`, `SHOW_CAR`, `WHOLE_ROOM_FROM`, `WHOLE_ROOM_AT`, `BLASTS` (where Low tries out explosions as it gets ready: one or more, anywhere cars might land) and `STILLS` (views for `tools/track_shots.gd`).
 2. **Room:** a script like `tools/build_garage.gd`, which extends `build_living_room.gd` and replaces only what differs. It saves `environments/<id>.scn`, which git ignores. It needs the parts in `Level.PARTS`, by those names. Whatever belongs to one track goes in a holder with `lanes` metadata. The plastic's shapes go on the `Racer.TRACK` layer and the rest on `Racer.ROOM`. What a flying car explodes on is in the group `floor`. It takes `--bake=N`: copy `_initialize()`.
 3. **Entry:** a line in `Level.all`. Its prizes are already in `scripts/unlocks.gd`, by id. An animal is optional. The order is the menu's, and the network sends a level's place in it.
 4. Import, build the room and run the tests. They cover every level by themselves.
@@ -198,7 +201,9 @@ Everything about a level hangs on its id, such as `garage`.
 - **A MultiMesh loses its contents** when a room is built headless. `scripts/grass.gd` fills it in as the room loads.
 - **Fewer than four lanes** isn't possible yet. It would take a limit on `Level`, used in `_gather()` and `_invitation()` in `game.gd`, the start line's "Room for" in `hud.gd`, `Level.PARTS`, and the track and driving tests.
 - **On Low, a level can have its own light:** the sun's metadata `low` (strength), `low_reach` and `low_bias` (shadows), and the environment's `low_haze` (colour) and `low_haze_density`.
-- **The sky's strength in a bake** depends on how much of it the level lets in (`environment_custom_energy`): 7 for the living room's windows, 4.5 for the Garage's open door, 1.1 in the Back Yard.
+- **The sky's strength in a bake** depends on how much of it the level lets in (`environment_custom_energy`): 7 for the living room's windows, 4.5 for the Garage's open door, 1.1 in the Back Yard, and 0.9 for the Roof, which isn't baked yet.
+- **A level with something big and hollow in it,** like the Roof's house, must say where a bake measures light for moving things: `_probes()` in `tools/build_roof.gd`. Left to itself, Godot measures inside the hollow, and cars turn dark.
+- **The editor reopens what it had open last time.** On 29 December 2026 that made `tools/bake.sh 2 roof` bake the Garage. Now it waits until the right level is in front, and refuses otherwise. Afterwards, check that the level's `.lmbake` is over 100 KB: an empty one is 385 bytes.
 - **Opening the editor for a bake** changes the `.import` files of textures it hasn't seen in 3D before. Commit those.
 - Changing level freezes the picture for 1 to 2 seconds on Jim's PC while the room loads.
 
@@ -294,6 +299,7 @@ tools/test_two_pcs.py
 
 # Speed of a race between four, each crashing once, and stills of one. One copy is drawn on a hidden display (about a minute each)
 tools/test_two_pcs.py speed
+ROOM="Back Yard" tools/test_two_pcs.py speed   # on another level, by its name in the menu
 SHOTS=/absolute/existing/folder tools/test_two_pcs.py shots
 
 # The same on another graphics level
@@ -395,14 +401,21 @@ With everything from 28 December 2026 in, abilities used and two crashes, on the
 | Low, first run, Garage | 30 FPS (its cap) | 34.3 ms | 34.5 ms |
 | Low, first run, living room | 30 FPS (its cap) | 35.8 ms | 51.5 ms |
 
-The two outdoor levels, two cars with abilities and two crashes, on the RX 580. **Neither has been timed on Medium, on Dad's PC or on the laptop.** Jim and Dad raced them on their own PCs: "The game plays well".
+The two outdoor levels, two cars with abilities and two crashes, on the RX 580. **Neither has been timed on Dad's PC or on the laptop.** On Medium both are lighter than the living room, so they should suit Dad's card.
 
-| | Average | Slowest frame in a lap | Slowest in crashes and replay | Measured on |
+| | Average | Slowest frame in a lap | Slowest in crashes and replay | Card busy over a lap |
 |---|---|---|---|---|
-| High, Back Yard | 60 FPS | 17.6 ms | 17.8 ms | Final, baked |
-| Low, first run, Back Yard | 30 FPS (its cap) | 36.0 ms | 145.5 ms | One commit before the last, `d8c5b9d` |
-| High, Roof | 60 FPS | 18.9 ms | 17.7 ms | Before the last details, not baked |
-| Low, first run, Roof | 30 FPS (its cap) | 34.0 ms | 96 ms (353 before a cure) | Nearly final, not baked |
+| High, Back Yard | 60 FPS | 24.4 ms | 19.9 ms | 54% |
+| High, Roof | 60 FPS | 18.4 ms | 17.7 ms | 53% |
+| Medium, Back Yard | 60 FPS | 17.5 ms | 17.9 ms | 37% |
+| Medium, Roof | 60 FPS | 26.1 ms | 20.1 ms | 34% |
+| Medium, living room, to compare | 60 FPS | 17.3 ms | 23.6 ms | 40% |
+| Low, first run, Back Yard | 30 FPS (its cap) | 44.2 ms | 34.6 ms | 7% |
+| Low, first run, Roof | 30 FPS (its cap) | 36.5 ms | 38.0 ms | 8% |
+| High, four cars over the network, Back Yard | 60 FPS | 18.7 ms | 19.2 ms (replay) | |
+| High, four cars over the network, Roof | 60 FPS | 19.3 ms | 19.9 ms (replay) | |
+
+The PC was busy with other work, so single slow frames are rough. The Roof's light wasn't baked yet.
 
 The built app is as fast as the project version: 60 FPS throughout, slowest frame 24 ms in a lap, the same GPU load, and the same picture.
 
@@ -423,7 +436,8 @@ On Dad's PC, Medium peaked at 68°C and 112 W, and High at 72°C and 125 W. A ra
 
 - **High and Medium set off two explosions behind a dark screen as they start** (`_try_blasts()` in `game.gd`), for ten frames. On a new PC the first explosion froze the race for 0.32 seconds, and the first with one of Jim's cars for 0.36 more. The first of Jim's cars to be drawn cost up to 1.3 seconds just after GO, so the robot now drives one behind the menu. Since then: 0.1 seconds at worst, over all nine cars.
 - **Low gets ready behind a dark screen.** Compatibility builds each shader when it's first needed, then keeps it on disk. That froze the first race on the laptop for up to 1.7 seconds at a time, and could happen again after a graphics driver update. `_warm_up()` in `game.gd` now draws one of everything before the menu: every car, a blast with each of them with and without its flash, the race screen, and views from round the lap. **Anything new that first appears mid-race must be drawn there too.**
-  - Worst freeze in a first race: from 0.79 to 0.07 seconds on the RX 580, and from 1.7 to about 0.3 on the laptop. The laptop still hitches two or three times in that race: at the top of the loop, at a blast in the replay, and sometimes in the first crash. Drawing those views in the warm-up made no difference, so the cause is something else.
+  - **It ends by looking down on the whole level, in every mix of flash, scorch mark and reflection.** Low builds a shader for each mix of those with each material. Without that view, the first explosion somewhere new froze the Back Yard for about 0.14 seconds and the Roof for up to 0.09. It works for every level by itself, and makes a first start up to 2 seconds longer on the RX 580.
+  - Worst freeze in a first race: from 0.79 to 0.07 seconds on the RX 580, and from 1.7 to about 0.3 on the laptop. The laptop still hitches two or three times in that race: at the top of the loop, at a blast in the replay, and sometimes in the first crash. Drawing those views in the warm-up made no difference. The look from above came later and hasn't been tried there.
   - The very first start takes about 24 seconds on the laptop. Later ones take about 10 there, and 3 on the RX 580.
   - Godot's own shader files aren't the whole story. The driver also builds something for each new mix of light and material it draws, which is why a blast has to be drawn without its flash too.
 - **What Low is up against:** the laptop runs High at 5 to 7 FPS and Godot's Mobile renderer at 7 to 18, but Compatibility at 26 to 31 before any cuts. After that it's nearly all pixels: 75% resolution took a frame from 30 to 21 ms. Curing the white flashes cost several of those in views of the whole room, so it went down to 67%. The heaviest view, the menu, now takes about 30 ms: there's nothing to spare for more in the room.

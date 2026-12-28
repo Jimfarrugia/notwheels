@@ -79,13 +79,13 @@ It's in `scripts/roof_layout.gd`. The ramp's slope, way down, height and roundin
 - **The sky, hills, fields, trees and neighbours are drawn** by `tools/build_roof.gd` and `blender/roof.py`, with a pale haze. The garden panorama loomed over the house from up there. The camera sees 600 units far instead of 250, for the hills.
 - `roof_slates_03` has a strip of metal along its top. `blender/roof.py` uses only the 26 rows below it.
 - **The replay camera** hides nothing of the track, and about 97% of it is clear of the results of two cars. With four it wasn't checked.
+- **Ready to bake** (28 December 2026). The hills, trees and neighbours stay out of the baked light and carry the light of the shade themselves (`_shaded()`), or they'd go dark. The lawn is baked, coarsely.
+- **Leaves are cards with a back of their own,** lit like the front (`leafy()` in `blender/roof.py`). Seen from behind, they were dark spikes.
 - **On Low,** shadows reach only 60 units, so there are few or none in the replay. Otherwise the rails had ragged shadows of themselves.
 
 ## Still to do
 
-- **Bake the light.** Ask Jim first. The sky strength is set to 1.2, a guess, so bake two lanes and look at the shade before the others. Until then an even pale light fills the shade, which goes by itself once `roof.lmbake` exists.
-- **Low still freezes once** in a first run, for about 0.1 seconds, at an explosion in the garden. It was 0.35.
+- **Bake the light.** Ask Jim first. The sky strength is 0.9: 1.2 left little difference between sun and shade in stills. Bake two lanes and look at the shade before the others. Until then an even pale light fills the shade, which goes by itself once `roof.lmbake` exists.
 - **Ask Jim about the new ramp** once he has raced it: how high cars fly, and how often they land.
-- **Time the final version** on High, on Low, on Medium, on Dad's PC, on the laptop and with four cars.
+- **Time it** on Dad's PC and the laptop. Its speeds on Jim's PC are in [project.md](project.md#performance-where-it-stands-and-what-we-learned).
 - **Listen to a landing.** It makes a knock.
-- **Small flaws:** the slates are a little soft close up, and some leaves show as dark spikes edge-on.

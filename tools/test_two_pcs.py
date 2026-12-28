@@ -132,7 +132,7 @@ def agree(*pcs, races=1):
 
 def same_race(seen):
     """These results, one from each PC, all tell the same story."""
-    for what in ("level", "long", "times", "places", "out", "models", "cat", "marks"):
+    for what in ("level", "long", "times", "places", "out", "models", "cat", "uses", "slipped"):
         told = [x[what] for x in seen]
         assert all(t == told[0] for t in told), f"different {what}: {told}"
     assert len({x["me"] for x in seen}) == len(seen), "two think they're the same car"
@@ -345,7 +345,7 @@ OTHER = {"levels": 1, "level": "Stand-in"}   # everyone has a second level, a st
 
 
 def on_the_right_level(results, where):
-    wanted = where.get("level", "Living room")
+    wanted = where.get("level", "Living Room")
     assert all(r["level"] == wanted for r in results), f"raced on {[r['level'] for r in results]}, not {wanted}"
 
 
@@ -382,7 +382,12 @@ def different_versions():
     return "one PC has a level the other lacks, and both are told their versions differ"
 
 
-BOOST, STICKY, OIL, SPOT, SLIP = range(5)   # places in Race.marks, where -1 is "hasn't happened"
+BOOST, STICKY, OIL = range(3)
+
+
+def used(result, car, ability):
+    """When this car used the ability, and how far round the track."""
+    return [(when, spot) for who, which, when, spot in result["uses"] if (who, which) == (car, ability)]
 
 
 def abilities():
@@ -396,19 +401,46 @@ def abilities():
     b.play(role="join", boost=30, limit=60)
     b.wait_for("REJOINED")
     ra, _, _ = agree(a, b)
-    host, joiner = ra[0]["marks"]
-    assert host[OIL] > 0 and host[STICKY] > 0 and host[BOOST] == -1 and 19 < host[SPOT] < 26, f"the host's: {host}"
-    assert 0 < joiner[BOOST] < 6 and joiner[OIL] == joiner[STICKY] == -1, f"the joiner's: {joiner}"   # used before it quit, not again after
-    assert joiner[SLIP] >= host[OIL] + 10 and host[SLIP + 1] == -1, f"oil: {host}, {joiner}"   # again after it came back
+    oil, sticky, boost = used(ra[0], 0, OIL), used(ra[0], 0, STICKY), used(ra[0], 1, BOOST)
+    assert len(oil) == len(sticky) == len(boost) == 1 and len(ra[0]["uses"]) == 3, ra[0]["uses"]
+    assert 19 < oil[0][1] < 26 and boost[0][0] < 6, ra[0]["uses"]   # the boost was before it quit, not again after
+    slipped = ra[0]["slipped"]
+    assert slipped[1] >= oil[0][0] + 10 and slipped[0] == -1, f"oil at {oil}, slipped {slipped}"   # again after it came back
     return f"{WIFI}: both know what was used and who last ran over the oil, and coming back gave no second boost"
+
+
+def abilities_again():
+    """Both keep pressing their keys. The joiner quits and comes back in between, and each ability still works every 30 seconds, no sooner."""
+    a, b = network(2, WIFI)
+    a.play(role="host", oil=20, again=1, laps=5, care=0.7, limit=110)
+    b.play(role="join", boost=30, oil=50, again=1, quit=80, laps=5)
+    b.wait_for("QUIT")
+    a.wait_for("SCREEN Opponent is reconnecting")
+    b.game.wait(10)
+    b.play(role="join", boost=30, oil=50, again=1, limit=100)
+    b.wait_for("REJOINED")
+    ra, rb, _ = agree(a, b)
+    waits = []
+    for car, ability in (0, OIL), (1, BOOST), (1, OIL):
+        times = [when for when, _ in used(ra[0], car, ability)]
+        assert len(times) >= 2 and times[0] < 10, f"car {car} used {ability} at {times}"
+        waits += [later - sooner for sooner, later in zip(times, times[1:])]
+    assert min(waits) >= 30 and min(waits) < 30.5, f"waited {waits}"
+    replays = ra[0]["oil"], rb[0]["oil"]
+    assert all(len(set(car for car, _ in spots)) == len(spots) for spots in replays[0]), f"two patches from one player: {replays[0]}"
+    assert len(replays[0]) == len(used(ra[0], 0, OIL)) + len(used(ra[0], 1, OIL)) + 1, f"not one change for each use: {replays[0]}"
+    # The joiner's replay starts where it came back, with both first patches
+    assert replays[1] == replays[0][-len(replays[1]):] and replays[1][0] == [[0, used(ra[0], 0, OIL)[0][1]], [1, used(ra[0], 1, OIL)[0][1]]], f"replays: {replays}"
+    assert ra[0]["puddles"] == rb[0]["puddles"] == 2, f"{ra[0]['puddles']} and {rb[0]['puddles']} puddles, not one from each"
+    return f"{WIFI}: one quit and came back, both used theirs again after {min(waits):.2f} s at the soonest, and new oil replaced the old in the race and in both replays"
 
 
 def oil_for_all():
     pcs = network(3)
     join(pcs, laps=3, oil=[60, 0, 0], boost=[0, 30, 0], limit=70)
     *results, _ = agree(*pcs)
-    marks = results[0][0]["marks"]
-    assert marks[0][OIL] > 0 and marks[0][SLIP] == -1 and marks[1][SLIP] > 0 and marks[2][SLIP] > 0, marks
+    slipped = results[0][0]["slipped"]
+    assert len(used(results[0][0], 0, OIL)) == 1 and slipped[0] == -1 and min(slipped[1:]) > 0, slipped
     times = [[len(r[0]["slips"].get(str(lane), [])) for lane in range(3)] for r in results]
     assert all(t == times[0] for t in times) and times[0][0] == 0 and min(times[0][1:]) >= 2, f"ran over it this often, by PC: {times}"
     return f"one player's oil stayed and caught both rivals on every lap, {times[0][1]} and {times[0][2]} times, and all three agree on when"
@@ -503,7 +535,7 @@ def main():
     everything = {   # and how many PCs each needs
         fifth_player: 5, four_on_bad_wifi: 4, one_of_four_cut: 4, one_of_four_quits: 4, two_of_four_quit: 4, host_of_four_quits: 4, host_gone_for_good: 4,
         back_too_late: 3, late_arrival: 3, late_on_other_level: 3, three: 3, oil_for_all: 3, random_level: 3, two_cannot_hear_each_other: 3,
-        rematch: 2, land_on_the_roof: 2, other_level: 2, new_host_on_other_level: 2, different_versions: 2, quit_and_return: 2, wrong_button: 2, host_quits: 2, same_button: 4, pause: 2, abilities: 2, bad_wifi: 2, cut: 2}
+        rematch: 2, land_on_the_roof: 2, other_level: 2, new_host_on_other_level: 2, different_versions: 2, quit_and_return: 2, wrong_button: 2, host_quits: 2, same_button: 4, pause: 2, abilities: 2, abilities_again: 2, bad_wifi: 2, cut: 2}
     scenarios = [s for name in wanted for s in [*everything, *by_name] if s.__name__ == name] or list(everything)
     everything |= by_name
     failed = []

@@ -21,14 +21,14 @@ All PCs need the same version. **Jim's PC has the version with the changes to hi
 Agreed with Jim on 28 December 2026, four sessions side by side:
 
 - [ ] **The Laundry,** from [laundry.md](laundry.md). Its art is approved.
-- [ ] **Finishing the Roof and Back Yard:** speed on Medium, Low's freezes at the first explosion, then the Roof's baked light **once Jim is happy with the ramp.** See [roof.md](roof.md#still-to-do) and [back_yard.md](back_yard.md#still-to-do).
-- [ ] **Jim's notes on menus and abilities:**
+- [ ] **Finishing the Roof and Back Yard.** Done: both hold 60 FPS on High and Medium on Jim's PC, and Low no longer freezes at explosions. Left: the Roof's baked light. Jim said yes to two lanes on 29 December 2026, but the tool baked the Garage by mistake (no harm, and cured), so **ask him again.** Then stills, before the other three. See [roof.md](roof.md#still-to-do) and [back_yard.md](back_yard.md#still-to-do).
+- [x] **Jim's notes on menus and abilities** (28 December 2026). Checked with headless tests, 28 races between simulated PCs and stills. Jim hasn't played them yet:
   - The choice of laps always starts on 3.
   - Menu titles, menu choices, and the names of levels and cars are Capitalized.
   - After a race: "Next Level" (selected, if it's there), "Race Again", "Main Menu".
   - "Continue" instead of "Carry on" in the pause menu.
-  - Abilities can be used again after 30 seconds, with the picture filling up from the bottom meanwhile.
-- [ ] **The Attic:** a sketch of its track for Jim first, then the level.
+  - Abilities can be used again after 30 seconds, with the picture filling up from the bottom meanwhile. New oil replaces the player's old patch.
+- [ ] **The Attic.** Jim approved the sketch ("I like it"), its art and the first stills ("Looks great"). The web doesn't slow cars yet, and the light isn't baked.
 
 ### Three rounds so far
 
@@ -52,6 +52,7 @@ All on 28 December 2026. First: room for more than one level, and five new cars.
 - [x] **High froze just after GO in its very first race,** for up to 1.3 seconds, and again at the first explosion (28 December 2026). Now 0.1 at worst. See "High and Medium set off two explosions" in [project.md](project.md#performance-where-it-stands-and-what-we-learned).
 - [ ] **On Low, the Garage's first replay hitches once** for about 0.13 seconds, in the very first run. It was 0.09 before unlocking came in.
 
+- [ ] **With four players, "You win! Waiting for Player 3 and Player 4" is written over the lap count** in the corner. From before the fourth round.
 - [ ] **On oily tyres above a speed of about 19,** the Not Rod and Batmobile don't spit flames or backfire as the driver lets go. `SpeedEffect` doesn't know about oil. The engine's sound does.
 - [ ] **The app has grown** from 572 MB to 1.27 GB with four levels (810 MB packed). How much of that is needed hasn't been looked at. The light files of each level and unused art are the first suspects.
 
@@ -95,7 +96,7 @@ Jim's requests, 28 December 2026. The cars and abilities are done.
 
 ### Special abilities
 
-Each can be used once per race, with 1 to 3. They work in every kind of race, and each player can use the ones they have unlocked themselves, even if the others haven't. Both sets of keys must work: Dad will use the number pad, and Jim's keyboard doesn't have one, so he'll use the number row. Make the number pad work with Num Lock off too.
+Used with 1 to 3, and again 30 seconds later. They work in every kind of race, and each player can use the ones they have unlocked themselves, even if the others haven't. Both sets of keys must work: Dad will use the number pad, and Jim's keyboard doesn't have one, so he'll use the number row. Make the number pad work with Num Lock off too.
 
 - [x] **Rocket Boost:** a short burst of super speed.
 - [x] **Sticky Tyres:** for a few seconds the car can't come off the track.
