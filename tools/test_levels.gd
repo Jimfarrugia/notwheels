@@ -19,7 +19,7 @@ func _initialize() -> void:
 	for solo: bool in [false, true]:
 		var kind := "solo" if solo else "against the robot"
 		game.menu._choose_rival(not solo)
-		_check(_choices() == Level.all.map(func(level: Level) -> String: return level.title) + ["Back"], "the menu lists every level")
+		_check(_choices() == ["Random"] + Level.all.map(func(level: Level) -> String: return level.title) + ["Back"], "the menu lists every level")
 		var old: Node = game.room
 		_press(StandIn.TITLE)
 		await _ticks(2)

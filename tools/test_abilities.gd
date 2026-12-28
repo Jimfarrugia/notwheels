@@ -125,11 +125,27 @@ func _oil_in_a_race() -> void:
 	race.cars[1].dist = 60.3
 	race.step(DT)
 	race.apply_abilities(race.clock)
-	_check(race.cars[1].oily and not race.oil_lies(0, 1, race.clock) and race.oil_lies(0, 2, race.clock), "a car that runs over it is oily, and only its own lane is clean again")
+	_check(race.cars[1].oily and race.oil_lies(0, 1, race.clock) and race.oil_lies(0, 2, race.clock), "a car that runs over it is oily, and the oil stays")
+	race.cars[1].dist = 70
 	for i in roundi(RaceCar.LASTS[OIL] / DT) + 2:
 		race.step(DT)
 	race.apply_abilities(race.clock)
-	_check(not race.cars[1].oily, "not for ever, even if it stays where the oil was")
+	_check(not race.cars[1].oily, "not for ever")
+	race.cars[1].dist = 60 + race.cars[1].track.length
+	race.step(DT)
+	race.apply_abilities(race.clock)
+	_check(race.cars[1].oily and race.marks[1][Race.SLIP] == race.clock, "a lap later it does the same again")
+	var knows := _race(3)   # another PC, which has only heard of the first time
+	knows.marks[0][OIL] = race.marks[0][OIL]
+	knows.marks[1][Race.SLIP] = 0.1
+	var sent := PackedFloat64Array()
+	for each in race.marks:
+		sent.append_array(each)
+	knows.learn(sent)
+	var latest: float = knows.marks[1][Race.SLIP]
+	sent[Race.SLIP + 3 + Race.SLIP] = 0.1
+	knows.learn(sent)
+	_check(latest == race.clock and knows.marks[1][Race.SLIP] == latest, "other PCs go by the last time, even if older news comes later")
 	race.cars[2].dist = 60 + race.cars[2].track.length
 	race.step(DT)
 	race.apply_abilities(race.clock)
@@ -188,6 +204,7 @@ func _in_the_game() -> void:
 	await _until(func() -> bool: return game.rival.rules.oily)
 	_check(game.race.marks[1][Race.SLIP] < INF, "the robot runs over the oil")
 	var began: Array = [game.race.marks[0][BOOST], game.race.marks[1][Race.SLIP]]
+	game.rival.rules.dist = game.race.marks[0][Race.SPOT] + 5   # once is enough here
 	Engine.time_scale = 4
 	await _until(func() -> bool: return game.race.stage == Race.Stage.FINISHED)
 	Engine.time_scale = 1

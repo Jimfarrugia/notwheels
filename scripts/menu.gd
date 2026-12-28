@@ -7,6 +7,7 @@ signal online(hosting: bool)   # look for the other PCs
 signal offline
 signal ready_to_race           # everything is chosen
 signal leave                   # quit the race
+signal restart
 
 const LAPS := [1, 3, 5, 10]
 static var settings := "user://settings.cfg"   # tests use their own
@@ -19,8 +20,11 @@ const ABILITIES := {"Rocket Boost": "A short burst of super speed.", "Sticky Tyr
 var multiplayer_race := false
 var robot := true
 var level := 0              # its place in Level.all. The host's, if we joined
+var random := false         # each race is on another level, picked by chance
 var laps := 3
 var car := 0                # never one that is still locked, unless a dev tool sets it
+
+var difficulty := "Normal"  # the bot's: one of Autopilot.CARE
 
 var title := ""
 var showing_car := false    # look at one car, not the whole room...
@@ -60,6 +64,9 @@ func _ready() -> void:
 	_full_screen(saved.get_value("screen", "full", true))
 	for bus: String in ["Sound", "Music"]:
 		_set_volume(bus, saved.get_value("volume", bus, 100))
+	var hard: Variant = saved.get_value("bot", "difficulty", "Normal")
+	if hard is String and Autopilot.CARE.has(hard):
+		difficulty = hard
 	_blips.bus = "Sound"
 	add_child(_blips)
 
@@ -86,7 +93,8 @@ func main() -> void:
 
 ## Over a paused race. The race carries on when this closes.
 func pause() -> void:
-	_open("Paused", [["Carry on", close], ["Quit race", leave.emit]], close)
+	_open("Paused", [["Carry on", close], ["Quit race", leave.emit]] if multiplayer_race
+		else [["Carry on", close], ["Restart race", restart.emit], ["Quit race", leave.emit]], close)
 	pausing = true
 
 
@@ -107,7 +115,7 @@ func close() -> void:
 
 func _single() -> void:
 	multiplayer_race = false
-	_open("Single Player", [["Race the robot", _choose_rival.bind(true)], ["Race solo", _choose_rival.bind(false)]], main, 0 if robot else 1)
+	_open("Single Player", [["Race the bot", _choose_rival.bind(true)], ["Race solo", _choose_rival.bind(false)]], main, 0 if robot else 1)
 
 
 func _choose_rival(with_robot: bool) -> void:
@@ -133,18 +141,36 @@ func _join() -> void:
 
 
 func _choose_map() -> void:
-	var open := range(Level.all.size()).map(func(i: int) -> bool: return multiplayer_race or Unlocks.is_open(Level.all[i]))
+	var open := _open_levels()
 	var choices := range(Level.all.size()).map(func(i: int) -> Array:
 		return [Level.all[i].title, func() -> void:
-			if open[i]:
+			if i in open:
 				level = i
+				random = false
 				_choose_laps()])
-	_open("Choose a map", choices, _multi if multiplayer_race else _single, level if open[level] else 0)
-	for i in open.size():
-		if not open[i]:
-			_lock(i)
-	if false in open:
-		_note("Beat the robot on a map to open the next one")
+	choices.push_front(["Random", func() -> void:
+		random = true
+		roll()
+		_choose_laps()])
+	_open("Choose a map", choices, _multi if multiplayer_race else _single, 0 if random else 1 + (level if level in open else 0))
+	for i in Level.all.size():
+		if i not in open:
+			_lock(1 + i)
+	if open.size() < Level.all.size():
+		_note("Beat the bot on a map to open the next one")
+
+
+## Those that can be raced on, by their place in Level.all.
+func _open_levels() -> Array:
+	return range(Level.all.size()).filter(func(i: int) -> bool: return multiplayer_race or Unlocks.is_open(Level.all[i]))
+
+
+## Pick a level by chance, and another one than the last if there is one.
+func roll(but_not := -1) -> void:
+	var open := _open_levels()
+	if open.size() > 1:
+		open.erase(but_not)
+	level = open.pick_random()
 
 
 func _choose_laps() -> void:
@@ -225,7 +251,7 @@ func _open_cars(heading: String, chosen: Callable, back: Callable, keys: String)
 			if had[i]:
 				car = i
 			else:
-				_secret.get_child(1).text = "Beat the robot on the map \"%s\" to win this car" % Unlocks.giver(paints[i]).title]), back, car, keys)
+				_secret.get_child(1).text = "Beat the bot on the map \"%s\" to win this car" % Unlocks.giver(paints[i]).title]), back, car, keys)
 	showing_car = true
 	for i in had.size():
 		if not had[i]:
@@ -254,6 +280,7 @@ func _note(text: String) -> void:
 func _settings(at := 0) -> void:
 	var choices := [["Full screen: %s" % ("On" if _is_full() else "Off"), _switch_full_screen],
 		["Sound: " + _volume_name("Sound"), _turn_down.bind("Sound", 1)], ["Music: " + _volume_name("Music"), _turn_down.bind("Music", 2)],
+		["Bot Difficulty: " + difficulty, _switch_difficulty],
 		["Graphics: " + Graphics.chosen + (" after a restart" if Graphics.needs_restart() else ""), _switch_graphics]]
 	if Graphics.needs_restart():
 		choices.append(["Restart now", Graphics.restart])
@@ -262,6 +289,13 @@ func _settings(at := 0) -> void:
 
 func _switch_graphics() -> void:
 	Graphics.choose(Graphics.LEVELS[(Graphics.LEVELS.find(Graphics.chosen) + 1) % Graphics.LEVELS.size()])
+	_settings(4)
+
+
+func _switch_difficulty() -> void:
+	var all := Autopilot.CARE.keys()
+	difficulty = all[(all.find(difficulty) + 1) % all.size()]
+	_save("bot", "difficulty", difficulty)
 	_settings(3)
 
 

@@ -1,7 +1,7 @@
 class_name Unlocks
 extends RefCounted
 ## What this player has earned in Single Player, kept with the other settings on this PC.
-## Beating a level's robot opens the next level and earns what the level has to give.
+## Beating a level's bot opens the next level and earns what the level has to give.
 
 ## What each level gives: cars by their name in ToyCar.PAINTS, and abilities by theirs in Menu.ABILITIES.
 ## Levels open in this order. Those not in Level.all yet are left out, and their cars are free until then.
@@ -45,10 +45,24 @@ static func giver(paint: String) -> Level:
 
 ## Can this level be raced on in Single Player? It takes a win on the one before it, of those that exist.
 static func is_open(level: Level) -> bool:
-	var ids := Level.all.map(func(each: Level) -> String: return each.id)
-	var order := PRIZES.keys().filter(func(id: String) -> bool: return id in ids)
+	var order := _order()
 	var at := order.find(level.id)
 	return at < 1 or level.id in won() or order[at - 1] in won()
+
+
+## The place in Level.all of the level after this one, or -1 if there is none.
+static func after(level: Level) -> int:
+	var order := _order()
+	var at := order.find(level.id)
+	if at < 0 or at == order.size() - 1:
+		return -1
+	return Level.all.map(func(each: Level) -> String: return each.id).find(order[at + 1])
+
+
+## The ids of the levels that exist, in the order they open.
+static func _order() -> Array:
+	var ids := Level.all.map(func(each: Level) -> String: return each.id)
+	return PRIZES.keys().filter(func(id: String) -> bool: return id in ids)
 
 
 ## The cars that can be won on a level, by their place in ToyCar.PAINTS.

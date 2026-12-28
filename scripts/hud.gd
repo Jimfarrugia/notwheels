@@ -2,6 +2,8 @@ class_name Hud
 extends Control
 ## Everything written on the screen: prompts, the countdown, who has joined, the race corner, the abilities, what was won and the results.
 
+signal chosen(what: String)   # one of the choices beside the results
+
 var me := 0
 var names := []   # of each car's driver
 var said := ""
@@ -14,13 +16,16 @@ var _results := Results.new()
 var _abilities := Abilities.new()
 var _players := Players.new()
 var _prize := Prize.new()
+var _offer := HBoxContainer.new()
+var _offered := []
+var _may_choose := false
 var _tags := Tags.new()
 
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	for part: Control in [_tags, _low, _side, _corner, _abilities, _results, _players, _prize, _count]:
+	for part: Control in [_tags, _low, _side, _corner, _abilities, _results, _players, _prize, _offer, _count]:
 		add_child(part)
 	_low.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
 	_low.offset_top = -430
@@ -36,6 +41,8 @@ func _ready() -> void:
 	_results.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
 	_players.set_anchors_and_offsets_preset(PRESET_CENTER_LEFT)
 	_prize.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_offer.position = Vector2(Style.EDGE, 1080 - Style.EDGE - 78)
+	_offer.add_theme_constant_override("separation", 6)
 	_show(null)
 
 
@@ -93,6 +100,32 @@ func show_results(race: Race) -> void:
 	_results.show_race(race, verdict(race), names)
 
 
+## What to do next, in a row under the results. Until it's `ready` it's faint, and choosing does nothing.
+func offer(choices: Array, ready: bool) -> void:
+	_may_choose = ready
+	_offer.modulate.a = 1.0 if ready else 0.45
+	if _offer.visible and choices == _offered:
+		return
+	_offered = choices
+	for old in _offer.get_children():
+		_offer.remove_child(old)
+		old.queue_free()
+	_offer.add_child(Style.prompt("{space}"))
+	for text: String in choices:
+		var button := Style.choice(text)
+		button.add_theme_font_size_override("font_size", 46)
+		button.pressed.connect(func() -> void:
+			if _may_choose:
+				chosen.emit(text))
+		_offer.add_child(button)
+	_offer.show()
+	var row := _offer.get_children().slice(1)
+	for i in row.size():   # every arrow key moves along the row, and round from the end to the start
+		for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			row[i].set_focus_neighbor(side, row[(i + (1 if side in [SIDE_RIGHT, SIDE_BOTTOM] else -1)) % row.size()].get_path())
+	row[0].grab_focus()
+
+
 func verdict(race: Race) -> String:
 	if race.cars.size() == 1:
 		return "Finished"
@@ -117,6 +150,8 @@ func tag(racers: Array[Racer], mine_too: bool) -> void:
 func _show(part: Control) -> void:
 	for each: Control in [_corner, _abilities, _results, _players, _prize]:
 		each.visible = each == part
+	if part != _results:
+		_offer.hide()
 	_low.visible = part != _results
 	_side.visible = part in [_results, _players]
 	_side.offset_right = 900 if names.size() < 3 or part == _players else 1500
