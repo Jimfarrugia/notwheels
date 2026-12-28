@@ -114,6 +114,9 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The fourth round is four sessions side by side: the Laundry, finishing the Roof and Back Yard, these menu and ability changes, and the Attic from its sketch on | Suggested by Claude. The Attic as a session of its own was Jim's idea |
 | The Laundry's art (25 MB) may be downloaded from Poly Haven | Jim approved the list from pictures |
 | The Roof's light may be baked once Jim is happy with its ramp | Jim: "yes" |
+| The Attic's layout, from a sketch: over a leaning table-tennis table, down through the hatch, up a mattress and along the big beam | Jim: "I like it". The plan is in [attic.md](attic.md) |
+| The Attic's art (40 MB) may be downloaded from Poly Haven | Jim approved the list from pictures |
+| The look of the Laundry and of the Attic with its spider | Jim, from stills: "Looks right, go on" and "Looks great" |
 
 ### Godot or Unreal
 
@@ -448,6 +451,11 @@ Made by Claude on 28 December 2026. Jim has seen stills of the menus and abiliti
 | "Looking for a race..." stays as it is | It says what's going on, like "Opponent has paused" |
 | A car already slipping on oil that is replaced finishes its 4 seconds | It did drive over it |
 | Low's jagged lawn shadows in the Back Yard stay | Nothing cheap helped |
+| In the Laundry, one path serves one to four lanes | Once two faults in it were cured, the lanes came out equal enough |
+| A stalled car with a hill or a loop behind it is drawn back over it | At the bottom of the washer's barrel it was stuck for ever |
+| The washer is a NOT DIRTY and the dryer a NOT WET | A joke on the game's name |
+| The web drags a car towards a speed of 8 for 2 seconds, a boost tears through and Sticky Tyres don't help. **Put to Jim, not answered yet** | It costs about 0.75 seconds each time, the same for everyone |
+| The Attic has three skylights the sketch didn't | One small window left it too dark |
 
 ## Proposed, not agreed or built
 

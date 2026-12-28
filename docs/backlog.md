@@ -12,7 +12,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 - [x] The Roof's straight climb is a gentler launch ramp. See [roof.md](roof.md#flying-off-the-ridge).
 - [ ] **Later, once all the tracks are finished:** perhaps lessen how much slopes speed cars up and slow them down. Jim finds it fine for now, but maybe slightly too strong. He'll decide then.
 
-Built so far: the base game, the living room, the Garage, the Back Yard and the Roof, with unlocking. Four levels are left in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
+Built so far: the base game, the living room, the Garage, the Back Yard, the Roof, the Laundry and the Attic, with unlocking. Two levels are left in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
 All PCs need the same version. **Jim's PC has the version with the changes to his playtest notes** (28 December 2026). **Dad's PC has the one before that,** so the two can't race each other yet, and **the laptop has one from before the second round.** Each desktop keeps its previous version in a folder ending in `.old`. Ask Jim before touching Dad's PC or the laptop.
 
@@ -20,7 +20,7 @@ All PCs need the same version. **Jim's PC has the version with the changes to hi
 
 Agreed with Jim on 28 December 2026, four sessions side by side:
 
-- [ ] **The Laundry,** from [laundry.md](laundry.md). Its art is approved.
+- [x] **The Laundry** (29 December 2026). Left: its baked light. See [laundry.md](laundry.md#still-to-do).
 - [ ] **Finishing the Roof and Back Yard.** Done: both hold 60 FPS on High and Medium on Jim's PC, and Low no longer freezes at explosions. Left: the Roof's baked light. Jim said yes to two lanes on 29 December 2026, but the tool baked the Garage by mistake (no harm, and cured), so **ask him again.** Then stills, before the other three. See [roof.md](roof.md#still-to-do) and [back_yard.md](back_yard.md#still-to-do).
 - [x] **Jim's notes on menus and abilities** (28 December 2026). Checked with headless tests, 28 races between simulated PCs and stills. Jim hasn't played them yet:
   - The choice of laps always starts on 3.
@@ -28,7 +28,7 @@ Agreed with Jim on 28 December 2026, four sessions side by side:
   - After a race: "Next Level" (selected, if it's there), "Race Again", "Main Menu".
   - "Continue" instead of "Carry on" in the pause menu.
   - Abilities can be used again after 30 seconds, with the picture filling up from the bottom meanwhile. New oil replaces the player's old patch.
-- [ ] **The Attic.** Jim approved the sketch ("I like it"), its art and the first stills ("Looks great"). The web doesn't slow cars yet, and the light isn't baked.
+- [x] **The Attic** (29 December 2026). Left: Jim's word on the web's rules, and its baked light. See [attic.md](attic.md#still-to-do).
 
 ### Three rounds so far
 
@@ -38,6 +38,7 @@ All on 28 December 2026. First: room for more than one level, and five new cars.
 
 - Only one may use the graphics card at a time. `tools/offscreen.sh` and `tools/bake.sh` queue by themselves. Ask Jim before every bake.
 - Only one may run `tools/test_two_pcs.py` at a time.
+- **A full run of `tools/test_two_pcs.py` crowds even an idle PC,** and then a scenario or two may fail that shouldn't. `land_on_the_roof` misses its landing in 1 to 3 of 12 crowded runs, before the fourth round too, and passes every time by itself. Repeat what failed by name, a few times.
 - **Branches that merge without a conflict can still break each other.** In the second round one session changed how a flame is set up, and another used the old way. Merge in a scratch checkout and run the tests there first.
 - **`tools/offscreen.sh` and `tools/bake.sh` used to leave three or four KDE helpers running after every use.** By 28 December 2026 there were over 1,300 of them, holding about 8 GB, which probably helped the PC run out of memory. Both scripts stop them now (`tools/bake.sh` hasn't run a bake since).
 - A new checkout lacks what git ignores: `.godot`, every `environments/*.scn`, `assets/models/cat/`, `assets/models/dog/` and Jim's photos in `docs/images/`. Copy them from the main checkout.
@@ -83,9 +84,8 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
 - [x] **Garage** (28 December 2026): a medium-length track, between the living room and the Back Yard. It runs up to the messy workbench, with piles of tools and parts covering most of it, goes through the mess, comes down in a spiral and loops back around. Jim approved the look from stills. Checked with headless tests, races between simulated PCs, and speed on Jim's PC. What's left is in [garage.md](garage.md).
 - [x] **Roof** (28 December 2026): along the gutter and twice over the top. A car going too fast flies off the ridge, and now and then one lands and drives on. Checked as the Back Yard was, and raced by Jim and Dad. The light isn't baked yet. What's left is in [roof.md](roof.md#still-to-do).
 - [ ] **Park:** a long track through a children's play area at a public park. Jim has left the layout open and wants it creative. Snaking through the monkey bars might be nice.
-- [ ] **Attic:** a medium-length track. In the first lap a spider crawls across the track and leaves some web across all lanes. It slows cars that cross it for a while.
-- [ ] **Laundry:** a short track round a washer and dryer. It goes into the front-loading washing machine and loops round the inside of the barrel twice before coming out.
-  - **Jim has approved the layout:** see [laundry.md](laundry.md). No art chosen yet.
+- [x] **Attic** (29 December 2026): a medium-length track. In the first lap a spider crawls across the track and leaves some web across all lanes. It slows cars that cross it for a while. Checked with headless tests, races between simulated PCs, stills and speed on Jim's PC. Not driven yet. What's left is in [attic.md](attic.md#still-to-do).
+- [x] **Laundry** (29 December 2026): a short track round a washer and dryer. It goes into the front-loading washing machine and loops round the inside of the barrel twice before coming out. Checked as the Attic was. Not driven yet. What's left is in [laundry.md](laundry.md#still-to-do).
 - [ ] **Baggage Claim:** a long track through the baggage claim area of an airport. At some point it runs along the conveyor belt, including the covered part.
 
 Grass and plants are the hardest on older cards.
@@ -101,7 +101,7 @@ Used with 1 to 3, and again 30 seconds later. They work in every kind of race, a
 - [x] **Rocket Boost:** a short burst of super speed.
 - [x] **Sticky Tyres:** for a few seconds the car can't come off the track.
 - [x] **Oil Slick:** puts oil on the other player's track at this spot. For a few seconds they slow down much less when they let go.
-- Built on 28 December 2026, all three. Jim played with them: "they seem good to me". Checked with headless tests, races between simulated PCs and renders. Not tried on Dad's PC, the laptop or a real number pad. The Garage gives Rocket Boost, the Roof Oil Slick, and the Laundry will give Sticky Tyres. To try them all, start the game with `-- --abilities`.
+- Built on 28 December 2026, all three. Jim played with them: "they seem good to me". Checked with headless tests, races between simulated PCs and renders. Not tried on Dad's PC, the laptop or a real number pad. The Garage gives Rocket Boost, the Roof Oil Slick, and the Laundry Sticky Tyres. To try them all, start the game with `-- --abilities`.
 
 ### Collection
 

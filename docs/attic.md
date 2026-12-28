@@ -1,0 +1,78 @@
+# The Attic
+
+**Built on 28 and 29 December 2026,** without baked light. Jim approved the layout from [this sketch](attic_sketch.jpg), "I like it", and then the room and its spider from stills: "Looks great". He hasn't driven it yet, or agreed the web's rules.
+
+## The lap
+
+Under the roof of a big old house: 78 units wide, with walls 11 high and the ridge at 39.
+
+1. The start line is on a long straight along the front, facing left.
+2. Up onto a table-tennis table that leans against the wall, right round on it, and down again.
+3. **Down through the open hatch and up again,** with the lit landing of the floor below underneath.
+4. Up an old mattress, turning left on it.
+5. Off its top onto the big beam that spans the attic, about 7 up.
+6. Left round the chimney, going down evenly, and over its own track.
+7. Past the boxes, and a right turn back to the front.
+
+It crosses itself once, so left and right turns cancel out. Changing one bend means changing another.
+
+**The turn isn't on the sloping roof itself** because the inside of a roof leans over the room, so a car on it would hang upside down.
+
+## The spider and its web
+
+| | |
+|---|---|
+| Where | On the front straight, about 6 before the finish line |
+| When | Once a race, always in the first lap. It rustles, and sets off when the first car is about 4 seconds away |
+| Size | About 20 cm across its legs. A real house spider is about 7 |
+| A car that touches it | Flies off, as with the cat's paws. A crawling or sticky car stops. The bot lets go for it |
+| The web | Appears behind it across all lanes, and stays for the rest of the race |
+| What it does | Drags a car towards a speed of 8 for 2 seconds, each time it crosses. With space held it settles at about 12, half the usual top speed. It can't get stuck |
+| What it costs | 0.7 to 0.8 seconds a crossing |
+| Rocket Boost | Tears through without slowing |
+| Sticky Tyres | No help |
+
+**The web's rules are Claude's suggestion.** The numbers are `WEB_SPEED`, `WEB_PULL` and `WEB_LASTS` in `scripts/race_car.gd`. Down to 10 for 1.5 seconds would cost about 0.5 a crossing, and down to 6 for 3 about 1.3.
+
+**How every PC agrees:** the spider is the level's animal, so it uses `crossings`, as the cat does. Where the web lies follows from the race clock and `crossings[0]`, so nothing new is sent. Each PC works out who runs into it, but only a car's own PC slows it. The replay keeps it for each tick.
+
+**Why there:** before the table, a slow car still gets up. Before the hatch it would spoil the dive.
+
+## Measured
+
+With the game's own `Track`, `RaceCar` and `Autopilot`, for one to four lanes, without the web:
+
+| | |
+|---|---|
+| Lap | 253 units (the living room's is 188, the Garage's 276) |
+| Bot, 3 laps | about 46 seconds on Normal, 44 on Hard |
+| Careful driver, 3 laps | about 40 seconds |
+| Lanes differ by | 0.09 with two, 0.19 with three, 0.30 with four |
+| Holding space all the way | Gets round the table, through the hatch and over the beam, then flies off at the chimney |
+
+A car can get going again from anywhere.
+
+## The path
+
+It's in `scripts/attic_layout.gd`. The table and mattress slope by 34 degrees: any steeper and the bot creeps over the top of the table. `Track.line()` takes its lean in radians and `Track.arc()` in degrees.
+
+## Art
+
+**From Poly Haven,** CC0, about 40 MB. Jim approved it from pictures on 28 December 2026. The list is in `tools/fetch_assets.py`. Anything else needs asking again.
+
+**Made in Blender:** the room, table-tennis table, mattress, carpet and dummy by `blender/attic.py`, and the spider by `blender/spider.py`. Its rustle is made by `tools/build_sounds.py`.
+
+## As built
+
+- **Three skylights** light the start, because the sketch's one small window left the room too dark.
+- The beam is 9 cm lower than in the sketch, and the track stands on small pillars along it. The leaning bends dipped into it.
+- **On Low the shadows must reach 80 units.** At 65 the back of the attic is falsely sunlit in the replay.
+- The web is always drawn, fully clear until the spider lays it. Otherwise Low builds its shader mid-race and freezes.
+- **The replay camera** has 90% of the track in plain sight, and 81% clear of the results of two cars.
+
+## Still to do
+
+- **Ask Jim about the web's rules** and the rustle.
+- **Bake the light.** Ask Jim first. The sky strength is 6, a guess, so bake two lanes and look before the others. Check that cars on the landing below aren't too dark. Until then an even light fills the shade, and the track looks more red than orange there.
+- **Low hitches once** in a first run, for 73 ms at the top of the table. Unexplained.
+- **Time it** on Dad's PC, the laptop and with four cars. Its speeds on Jim's PC are in [project.md](project.md#performance-where-it-stands-and-what-we-learned).

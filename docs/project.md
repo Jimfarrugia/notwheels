@@ -4,10 +4,9 @@ A 3D toy car racing game for Jim and his dad to play together, each on their own
 
 - What has been agreed, and why: [decisions.md](decisions.md)
 - What is left to do: [backlog.md](backlog.md)
-- The levels built since the living room: [garage.md](garage.md), [back_yard.md](back_yard.md) and [roof.md](roof.md)
-- The plan for the next one: [laundry.md](laundry.md)
+- The levels built since the living room: [garage.md](garage.md), [back_yard.md](back_yard.md), [roof.md](roof.md), [laundry.md](laundry.md) and [attic.md](attic.md)
 
-**Status, 28 December 2026:** the game opens on a main menu. One player can race a robot or the clock, and two to four PCs can race each other over the home network, one lane each, with the space bar. There are four levels, the living room, the Garage, the Back Yard and the Roof, and eleven cars, nine of them chosen or designed by Jim. Beating the robot on a level opens the next one and wins cars, abilities or a song. In the living room a ginger cat now and then walks across the track, and in the Back Yard a dog rolls its ball across it. On the Roof, a car going too fast flies off the ridge. Cars lean, tip, fly off, explode and come back. After a race, it replays on a loop from up in the corner of the room, with lap times. There is sound, and each PC can play its own songs. Three graphics levels suit Jim's PC, Dad's PC and the laptop, and each PC picks its own the first time. Jim and Dad have played it together twice. The second time was with everything here, on both their PCs: "The game plays well". Jim has feedback from that which isn't written down yet. The look on High is the one Jim approved in the look test ("very impressive", "quite satisfied with the look"). He hasn't judged Medium and Low yet.
+**Status, 29 December 2026:** the game opens on a main menu. One player can race a robot or the clock, and two to four PCs can race each other over the home network, one lane each, with the space bar. There are six levels, the living room, the Garage, the Back Yard, the Roof, the Laundry and the Attic, and eleven cars, nine of them chosen or designed by Jim. Beating the robot on a level opens the next one and wins cars, abilities or a song. In the living room a ginger cat now and then walks across the track, and in the Back Yard a dog rolls its ball across it. On the Roof, a car going too fast flies off the ridge. In the Attic, a spider leaves a web that slows cars. The Laundry and the Attic are new: nobody has driven them yet. Cars lean, tip, fly off, explode and come back. After a race, it replays on a loop from up in the corner of the room, with lap times. There is sound, and each PC can play its own songs. Three graphics levels suit Jim's PC, Dad's PC and the laptop, and each PC picks its own the first time. Jim and Dad have played it together twice. The second time was with everything here, on both their PCs: "The game plays well". Jim has feedback from that which isn't written down yet. The look on High is the one Jim approved in the look test ("very impressive", "quite satisfied with the look"). He hasn't judged Medium and Low yet.
 
 ## Why we're building it
 
@@ -58,7 +57,7 @@ At 02:18:31 on 28 December 2026, about three minutes into a high-quality light b
 | Font | [Rubik](https://github.com/googlefonts/rubik), SIL Open Font License. The licence sits beside it in `assets/fonts/` and must ship with the game. The logo is drawn from Adwaita Sans, in `tools/logo_font/` |
 | Furniture, textures, sky | [Poly Haven](https://polyhaven.com), CC0 |
 | Explosions and crashes | [USC Optical Sound Effects Library](https://archive.org/details/Red_Library_Explosions), CC0: old film studio recordings |
-| Engine, tyre squeal, backfire, lightning, meow and bark | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, [tyres](https://freesound.org/s/71739/) by audible-edge, a [car with antilag](https://freesound.org/s/797835/) by modusmogulus, [sparks](https://freesound.org/s/396470/) by kev_durr, a [meow](https://freesound.org/s/156643/) by Yoyodaman234, and a [bark](https://freesound.org/s/530604/) by _natiKatz. Wheels and beeps are made by `tools/build_sounds.py` |
+| Engine, tyre squeal, backfire, lightning, meow and bark | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, [tyres](https://freesound.org/s/71739/) by audible-edge, a [car with antilag](https://freesound.org/s/797835/) by modusmogulus, [sparks](https://freesound.org/s/396470/) by kev_durr, a [meow](https://freesound.org/s/156643/) by Yoyodaman234, and a [bark](https://freesound.org/s/530604/) by _natiKatz. Wheels, the spider's rustle and beeps are made by `tools/build_sounds.py` |
 | Cat and dog | "Ginger Cat (rigged with IK)" and "German Shepherd" by Paweł Wałasiewicz, from [Blendkit](https://www.blendkit.com), royalty-free. **Not in the repository:** the licence doesn't allow sharing the models |
 | Toy car | [Khronos ToyCar](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ToyCar), CC0, by Guido Odendahl and Eric Chadwick. The blue car is a recoloured copy |
 
@@ -130,6 +129,9 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/back_yard_layout.gd`, `tools/build_back_yard.gd`, `blender/back_yard.py` | The same for the Back Yard. The last also draws `assets/back_yard/leaves.png` |
 | `scripts/grass.gd`, `effects/lawn.gdshader`, `grass`, `water` and `tennis_ball` | The yard's blades beside the track, lawn, pool and ball |
 | `scripts/roof_layout.gd`, `tools/build_roof.gd`, `blender/roof.py` | The same for the Roof. The layout fills `Track.ridges`, which says where cars can take off |
+| `scripts/laundry_layout.gd`, `tools/build_laundry.gd`, `blender/laundry.py` | The same for the Laundry. Its build script extends the Garage's |
+| `scripts/attic_layout.gd`, `tools/build_attic.gd`, `blender/attic.py` | The same for the Attic, also from the Garage's |
+| `scripts/spider.gd`, `blender/spider.py`, `effects/web.gdshader`, `tools/test_spider.gd` | The Attic's spider and its web, and their headless test |
 | `environments/living_room*.lmbake`, `.exr` | Baked bounce light: `living_room` for the dual track, and `living_room_1`, `_3` and `_4` for the others |
 | `addons/bake_cli/` | Presses the editor's bake button, because Godot has no command-line bake |
 | `look_test.gd`, `look_test.tscn` | The self-driving demo Jim approved, kept to compare against |
@@ -199,6 +201,7 @@ Everything about a level hangs on its id, such as `garage`.
 - **Things that move** go in the group "moves", with their place in the metadata "still". The animal moves them from `show_at()`, by the race clock, so the replay and other PCs agree. So the Back Yard always has a `Dog`, without a body on a PC that lacks the model.
 - **A hump that throws cars** has to be listed in `Track.ridges`. Everywhere else, humps never do. On a track with ridges, any car that comes off may land back on it.
 - **A MultiMesh loses its contents** when a room is built headless. `scripts/grass.gd` fills it in as the room loads.
+- **Where no pillar may stand,** `ground()` in the layout returns a great height, as inside the Laundry's washer.
 - **Fewer than four lanes** isn't possible yet. It would take a limit on `Level`, used in `_gather()` and `_invitation()` in `game.gd`, the start line's "Room for" in `hud.gd`, `Level.PARTS`, and the track and driving tests.
 - **On Low, a level can have its own light:** the sun's metadata `low` (strength), `low_reach` and `low_bias` (shadows), and the environment's `low_haze` (colour) and `low_haze_density`.
 - **The sky's strength in a bake** depends on how much of it the level lets in (`environment_custom_energy`): 7 for the living room's windows, 4.5 for the Garage's open door, 1.1 in the Back Yard, and 0.9 for the Roof, which isn't baked yet.
@@ -273,6 +276,9 @@ For a second checkout on the same PC, copying `.godot` and `environments/living_
 
 # Stills of the cat on the track with 1 to 4 lanes, on a hidden display (about 25 seconds). Of the dog with --level=back_yard at the end
 tools/offscreen.sh -s tools/cat_shots.gd -- 2 /absolute/existing/folder
+
+# Test the spider and its web. No GPU, about 30 seconds
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_spider.gd
 
 # Check every track's shape and clearances in the room as last built. No GPU, about 2 seconds
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_tracks.gd
@@ -416,6 +422,17 @@ The two outdoor levels, two cars with abilities and two crashes, on the RX 580. 
 | High, four cars over the network, Roof | 60 FPS | 19.3 ms | 19.9 ms (replay) | |
 
 The PC was busy with other work, so single slow frames are rough. The Roof's light wasn't baked yet.
+
+The Laundry and the Attic, the same way, on 29 December 2026. Not baked, and not timed on Dad's PC, on the laptop or with four cars:
+
+| | Average | Slowest frame in a lap | Slowest in crashes and replay |
+|---|---|---|---|
+| High, Laundry | 60 FPS | 18.2 ms | 17.6 ms |
+| Medium, Laundry | 60 FPS | 18.6 ms | 19.3 ms |
+| Low, first run, Laundry | 30 FPS (its cap) | 35.4 ms | 38.5 ms |
+| High, Attic | 60 FPS | 17.7 ms | 17.8 ms |
+| Medium, Attic | 60 FPS | 20.2 ms | 17.8 ms |
+| Low, first run, Attic | 30 FPS (its cap) | 73.1 ms, once | 34.4 ms |
 
 The built app is as fast as the project version: 60 FPS throughout, slowest frame 24 ms in a lap, the same GPU load, and the same picture.
 
