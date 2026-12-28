@@ -20,8 +20,8 @@ const CHIMNEY := Vector2(-6, -2)   # the middle of the turn round it, x/z
 const HAIRPIN := 16.0      # x where the last turn begins
 const HIGH := 8.007        # along the beam: where the turn on the mattress ends
 const SHOW_CAR := Vector3(2.7, 0.005, 29.5)   # in the sun, where the menu shows one car from all round
-const WHOLE_ROOM_FROM := Vector3(0, 33, 41)
-const WHOLE_ROOM_AT := Vector3(0, 1, 5)
+const WHOLE_ROOM_FROM := Vector3(-8, 31, 44)   # from here 90% of the track is in plain sight, and 81% clear of the results of two cars: about the most there is
+const WHOLE_ROOM_AT := Vector3(-12, 0, 4)
 const BLASTS := [Vector3(-16, 0, -3), Vector3(24, 0, 20), Vector3(8, -26, 6)]   # by the chimney, off the last turn, and on the landing: where Low tries out explosions as it gets ready
 const STILLS := {   # for tools/track_shots.gd, as in LivingRoomLayout
 	"whole_room": [12.0, WHOLE_ROOM_FROM, WHOLE_ROOM_AT, 62.0],
