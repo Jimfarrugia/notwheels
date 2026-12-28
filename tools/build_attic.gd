@@ -12,9 +12,9 @@ func _init() -> void:
 
 func _materials() -> void:
 	super()
-	mats.floor = _pbr("wood_planks", 0.62, 1.0, Color(1.0, 0.92, 0.84), 1.2)
-	mats.boards = _pbr("old_planks_02", 0.5, 1.0, Color(1.35, 1.12, 0.90), 1.2)
-	mats.beam = _pbr("rough_wood", 0.8, 1.0, Color(1.45, 1.05, 0.72), 1.0)
+	mats.floor = _pbr("wood_planks", 0.62, 1.0, Color(1.3, 1.3, 1.28), 1.2)
+	mats.boards = _pbr("old_planks_02", 0.5, 1.0, Color(1.45, 1.33, 1.18), 1.2)
+	mats.beam = _pbr("rough_wood", 0.8, 1.0, Color(1.35, 1.15, 0.92), 1.0)
 	mats.wall = _pbr("painted_plaster_wall", 0.5, 1.0, Color(1.25, 1.12, 0.94), 0.8)
 	mats.paper = _pbr("painted_plaster_wall", 0.5, 1.0, Color(1.45, 1.25, 0.90), 0.3)
 	mats.brick = _pbr("red_brick", 0.75, 1.0, Color(1.05, 0.98, 0.92), 1.3)
@@ -26,7 +26,7 @@ func _materials() -> void:
 	mats.ticking.uv1_scale = Vector3(1, 9, 1)
 	mats.ticking.normal_enabled = false
 	mats.piping = _flat(Color(0.12, 0.17, 0.30), 0.9)
-	mats.table = _flat(Color(0.012, 0.10, 0.065), 0.55)
+	mats.table = _flat(Color(0.04, 0.26, 0.17), 0.6)
 	mats.white = _flat(Color(0.80, 0.80, 0.76), 0.7)
 	mats.timber = _pbr("wood_planks", 1.2, 1.0, Color(1.1, 0.9, 0.7))
 
@@ -50,20 +50,20 @@ func _furniture() -> void:
 	# Between the two straights
 	_put("treasure_chest", Vector3(-15.5, 0, 17.6), 14)
 	_put("cardboard_box_01", Vector3(-6, 0, 18.4), -12, 1.0)
-	_rest("vintage_suitcase", Vector3(1.6, 0, 17.6), Vector3(0, 12, 0), 1.0, ["_01_"])
+	_rest("vintage_suitcase", Vector3(2.4, 0, 16.6), Vector3(-90, 188, 0), 1.0, ["_01_"])
 	_books(Vector3(17.6, 0, 18.4), 5, 20)
 	_put("mousetrap", Vector3(8.6, 0, 19.6), 65, 1.0, false)
 
 	# Holding up the table and the mattress
-	_put("wooden_crate_02", Vector3(-35.3, 0, 21), 90)
+	_put("wooden_crate_02", Vector3(-35.6, 0, 21), 0)
 	_put("cardboard_box_01", Vector3(-35.8, 0, 9), 84, 1.2)
-	_put("cardboard_box_01", Vector3(35.6, 0, 4), 92, 1.35)
-	_put("cardboard_box_01", Vector3(35.8, 0, -3), 86, 1.3)
+	_put("cardboard_box_01", Vector3(35, 0, 4), 92, 1.35)
+	_put("cardboard_box_01", Vector3(35, 0, -3), 86, 1.3)
 
 	# Along the far end, under and beside the window
 	_put("GothicCabinet_01", Vector3(-18, 0, -15.8), 0, 0.7)
 	_put("vintage_grandfather_clock_01", Vector3(1.6, 0, -17.2), -4, 0.95)
-	_put("wooden_crate_02", Vector3(11, 0, -16.4), 3)
+	_put("wooden_crate_02", Vector3(11, 0, -16.2), 93)
 	_put("Television_01", Vector3(9.4, 4.62, -16.6), 12, 0.85)
 	_put("filmstrip_projector_8mm", Vector3(14.6, 4.62, -16.2), 100, 0.9, false)
 	_rest("Ukulele_01", Vector3(17.7, 0, -15.6), Vector3(-14, 20, 0))
@@ -135,7 +135,7 @@ func _lights() -> void:
 	super()
 	var sun: DirectionalLight3D = room.get_node("Sun")
 	sun.basis = Basis.looking_at(SUN.normalized())
-	sun.light_energy = 6.5
+	sun.light_energy = 5.5
 	sun.set_meta("low", 4.5)
 	var lamp := OmniLight3D.new()   # on the landing, out of sight above the ceiling's edge
 	lamp.name = "LandingLight"
@@ -152,8 +152,8 @@ func _lights() -> void:
 	probe.origin_offset = Vector3(0, 6, 6)
 	var env: Environment = room.get_node("Environment").environment
 	if not ResourceLoader.exists(level.light_data(2)):
-		env.ambient_light_color = Color(1.0, 0.86, 0.68)
-		env.ambient_light_energy = 0.32
-	env.volumetric_fog_density = 0.006   # shafts of light
+		env.ambient_light_color = Color(0.98, 0.97, 0.95)
+		env.ambient_light_energy = 1.3
+	env.volumetric_fog_density = 0.004   # shafts of light
 	var dust: GPUParticles3D = room.get_node("Dust")
 	dust.position = Vector3(0, 12, 10)

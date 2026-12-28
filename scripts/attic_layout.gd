@@ -24,7 +24,7 @@ const WHOLE_ROOM_FROM := Vector3(0, 33, 41)
 const WHOLE_ROOM_AT := Vector3(0, 1, 5)
 const BLASTS := [Vector3(-16, 0, -3), Vector3(24, 0, 20), Vector3(8, -26, 6)]   # by the chimney, off the last turn, and on the landing: where Low tries out explosions as it gets ready
 const STILLS := {   # for tools/track_shots.gd, as in LivingRoomLayout
-	"whole_room": [12.0, WHOLE_ROOM_FROM, WHOLE_ROOM_AT, 66.0],
+	"whole_room": [12.0, WHOLE_ROOM_FROM, WHOLE_ROOM_AT, 62.0],
 	"menu": [12.0, Vector3(3, 27, 40), Vector3(-1, 1, 3), 62.0],
 	"start": [8.0, Vector3(8, 2.2, 30), Vector3(0, 0.6, 22), 60.0],
 	"table": [52.0, Vector3(-9, 9.5, 28), Vector3(-27, 2.4, 14), 62.0],

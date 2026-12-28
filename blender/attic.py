@@ -132,7 +132,7 @@ boxes("HatchLining", "trim", *[(standing((a + b) / 2, UNDER - 0.15, z), (b - a +
       *[(standing(x, UNDER - 0.15, (c + d) / 2), (0.3, -UNDER + 0.15 - 0.01, d - c)) for x in (a - 0.15, b + 0.15)], bevel=0.03)
 boxes("HatchFrame", "trim", *[(standing((a + b) / 2, 0, z), (b - a + 1.6, 0.14, 0.8)) for z in (c - 0.4, d + 0.4)], bevel=0.05)
 # its door, which has come off and lies by the wall
-boxes("HatchDoor", "trim", (beside((38.1, 0.1, 24), (0.2, 1, 0), (-1, 0.2, 0)), (7, 0.35, 20.6)))
+boxes("HatchDoor", "timber", (beside((38.1, 0.1, 24), (0.2, 1, 0), (-1, 0.2, 0)), (7, 0.35, 20.6)))
 
 # --- the landing below ---
 LX0, LX1, LZ0, LZ1 = -16, 32, -9, 21
@@ -264,7 +264,17 @@ for name, part in blockers.items():
 for name, y, hole in (("Floor", -1.3, (a - 0.35, b + 0.35, c - 0.35, d + 0.35)),):
     boxes("Blocker" + name, "trim", *[(standing((q[0] + q[1]) / 2, y - 1, (q[2] + q[3]) / 2), (q[1] - q[0], 2, q[3] - q[2])) for q in round_a_hole(-WIDE - 2, WIDE + 2, FAR - 2, NEAR + 2, hole)], bevel=0)
 x0, x1, y0, y1 = WINDOW
-boxes("BlockerFar", "trim", *[(standing((q[0] + q[1]) / 2, q[2], FAR - 1.9), (q[1] - q[0], q[3] - q[2], 1.6)) for q in round_a_hole(-WIDE - 2, WIDE + 2, -1, RIDGE + 2, (x0 - 0.3, x1 + 0.3, y0 - 0.3, y1 + 0.3))], bevel=0)
+columns = [(x, x + 2) for x in range(-40, 40, 2)]   # just over the roof but no higher, or it would keep the sun off the skylights
+parts = []
+for left, right in columns:
+    top, middle = max(roof_at(left), roof_at(right)) + 0.5, (left + right) / 2
+    if right > x0 and left < x1:
+        a, b = max(left, x0 - 0.3), min(right, x1 + 0.3)
+        parts += [(standing(middle, -1, FAR - 1.9), (2, y0 + 0.7, 1.6)), (standing(middle, y1 + 0.3, FAR - 1.9), (2, top - y1 - 0.3, 1.6))]
+        parts += [(standing((c + d) / 2, y0 - 0.3, FAR - 1.9), (d - c, y1 - y0 + 0.6, 1.6)) for c, d in ((left, a), (b, right)) if d - c > 0.01]
+    else:
+        parts.append((standing(middle, -1, FAR - 1.9), (2, top + 1, 1.6)))
+boxes("BlockerFar", "trim", *parts, bevel=0)
 slope, out = Vector((-math.cos(PITCH), math.sin(PITCH), 0)), Vector((math.sin(PITCH), math.cos(PITCH), 0))
 hole = (LIGHT[0] - 0.4, LIGHT[1] + 0.4, SKYLIGHTS[0][0] - 0.4, SKYLIGHTS[-1][1] + 0.4)
 over = [(beside(Vector((WIDE, KNEE, 0)) + slope * (q[0] + q[1]) / 2 + Z * (q[2] + q[3]) / 2 + out * 0.25, slope, out), (q[1] - q[0], 1.5, q[3] - q[2])) for q in round_a_hole(-1.5, long + 1.5, FAR - 2, NEAR + 2, hole)]

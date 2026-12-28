@@ -6,7 +6,7 @@ extends Node3D
 const EASE := 0.5              # seconds to get into its walk, and out of it again
 
 ## half: how far it goes each time. speed. stride: how far it gets in one cycle of all four paws. down: share of the cycle a
-## paw spends on the ground. first: where in the cycle it sets off
+## paw spends on the ground. first: where in the cycle it sets off. order: when each paw's turn comes, as a share of the cycle
 var walk := {}
 var _skeleton: Skeleton3D
 var _skin: BaseMaterial3D      # what the fur grows on
@@ -69,11 +69,12 @@ func _paws(p: Dictionary) -> Array:
 	var half: float = walk.half
 	var swing: float = (1 - walk.down) * walk.stride
 	var brief := 0.8 * swing                 # the first and last steps may be cut short, but not to a twitch
-	for i in 4:
+	var order: Array = walk.get("order", [0.0, 0.25, 0.5, 0.75])
+	for i in order.size():
 		var stands := 0.0                    # how far along the paw is on the ground...
 		var next := 0.0                      # ...and where it's going, if it's in the air
 		var t := 0.0
-		var landing: float = (-walk.first - i * 0.25) * walk.stride
+		var landing: float = (-walk.first - order[i]) * walk.stride
 		while landing - swing < half:
 			var up := maxf(landing - swing, 0)
 			var down := maxf(landing, brief) if landing > 0 else 0.0
