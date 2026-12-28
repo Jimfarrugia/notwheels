@@ -55,6 +55,10 @@ From playing the fourth round. The fifth round started on 29 December 2026 with 
   - Probable cause, from reading the code: `effects/speed_flame.gdshader` turns a flame upwards when it's seen end-on ("let it lick upwards instead"), which is just how the chase camera sees a jet. Backfires, burning matches and the Great Scoot's trails share that shader, so change it only for the jet, or give the jet its own.
   - Its colours are in `JetFlame` in `scripts/speed_effect.gd`, and so is the light it casts, which is orange too.
   - Judge it from the chase camera and in the replay, on High and Low.
+- [ ] **The Great Scoot's flames and glowing cables.** Jim's reference pictures are in `docs/images/`, only on his PC: `great-scoot-flames.webp` and `great-scoot-glow.png`. In the fifth round, on top of the Firebird's flame, because both change the same two files.
+  - The flame trails: blue at the base, ordinary yellow flame at the tips, as close to the picture as possible.
+  - The pipes and cables that wrap round the car glow like in the other picture. The glow grows with speed as the flames and lightning do, and flickers like a fluorescent light near full strength.
+  - The code is `TimeTravel` in `scripts/speed_effect.gd`. The cables are the car's `WiresL`, `WiresR` and `Coils` parts, which don't glow yet.
 
 ### Rules for tasks running together
 
