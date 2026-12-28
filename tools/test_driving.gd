@@ -16,8 +16,8 @@ func _initialize() -> void:
 				_lane(Track.lane_offset(lanes, lane))
 				_loop(Track.lane_offset(lanes, lane))
 				_ridges(Track.lane_offset(lanes, lane))
-			if track.ridges:
-				await _landing(Track.lane_offset(lanes, lanes - 1))
+			for ridge in track.ridges:
+				await _landing(ridge, Track.lane_offset(lanes, lanes - 1))
 	track = Level.all[0].track()
 	_race()
 	_dead_heat()
@@ -109,24 +109,32 @@ func _ridges(offset: float) -> void:
 	for ridge in track.ridges:
 		var top := INF
 		for i in 200:
-			top = minf(top, track.take_off_speed(lerpf(ridge.x, ridge.y, i / 200.0)))
+			top = minf(top, track.take_off_speed(lerpf(ridge.from, ridge.to, i / 200.0)))
 		var flew := []   # just below that speed, just above it, sticky at top speed, and boosted
 		for how in 4:
 			var car := RaceCar.new(track, offset)
-			car.dist = ridge.x
+			car.dist = ridge.from
 			car.sticky = how == 2
 			car.boosted = how == 3
-			while car.state == RaceCar.State.DRIVING and car.dist < ridge.y:
+			while car.state == RaceCar.State.DRIVING and car.dist < ridge.to:
 				car.speed = [top - 0.3, top + 0.3, RaceCar.TOP_SPEED, RaceCar.BOOST_SPEED][how]
 				car.step(DT, false)
 			flew.append(car.flew)
-		_check(flew == [false, true, false, true], "above %.1f it flies off the ridge at %.0f, boosted too, but not with sticky tyres" % [top, (ridge.x + ridge.y) / 2])
+		_check(flew == [false, true, false, true], "above %.1f it flies off the ridge at %.0f, boosted too, but not with sticky tyres" % [top, (ridge.from + ridge.to) / 2])
 	if track.ridges.is_empty():
 		var car := RaceCar.new(track, offset)
 		car.state = RaceCar.State.FLYING
 		_check(not car.touch_down(track.pose(0, offset), Vector3.DOWN, Vector3.ZERO, DT), "a car that comes off here never lands back on the track")
 		return
-	var from := track.ridges[0].x
+	for hold: bool in [true, false]:   # the ramp is made for this
+		var car := RaceCar.new(track, offset)
+		var pilot := Autopilot.new(track)
+		car.dist = track.ridges[1].from - 60
+		while car.state == RaceCar.State.DRIVING and car.dist < track.ridges[1].to:
+			car.step(DT, pilot.gas(car) or (hold and car.dist > track.ridges[1].from - 33))
+		_check(car.flew == hold, "%s up the ramp %s (at %.1f)" % ["holding space all the way" if hold else "a careful driver", "flies off its top" if hold else "stays on", car.speed])
+
+	var from := track.ridges[0].from
 	var spot := track.pose(from + 5, offset)
 	var ahead := -spot.basis.z * 18
 	var down := ahead - spot.basis.y * 3
@@ -148,11 +156,11 @@ func _ridges(offset: float) -> void:
 
 
 ## The same with the physics engine: a real flight without any tumbling comes down on the track.
-func _landing(offset: float) -> void:
+func _landing(ridge: Track.Ridge, offset: float) -> void:
 	var racer := Racer.new(track, offset)
 	root.add_child(racer)
 	await physics_frame   # until it's in the scene
-	racer.rules.dist = track.ridges[0].x
+	racer.rules.dist = ridge.from
 	racer.rules.speed = 18
 	var pilot := Autopilot.new(track, 0.9)
 	var air := 0
@@ -164,7 +172,7 @@ func _landing(offset: float) -> void:
 		racer.drive(DT, pilot.gas(racer.rules) or not air)
 		if before == RaceCar.State.DRIVING and racer.rules.state == RaceCar.State.FLYING:
 			racer.linear_velocity = -racer.basis.z * racer.rules.speed + Vector3.UP * 0.5
-			racer.angular_velocity = Vector3.ZERO
+			racer.angular_velocity = -racer.basis.x * ridge.dive
 		air += int(racer.rules.state == RaceCar.State.FLYING)
 		hop = maxf(hop, racer.position.distance_to(was) - racer.rules.speed * DT if i else 0.0)
 		square = racer.transform.is_equal_approx(racer._on_track()) and racer._askew == Transform3D.IDENTITY

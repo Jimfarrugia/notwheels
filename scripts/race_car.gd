@@ -19,8 +19,7 @@ const LASTS := [2.0, 5.0, 4.0]   # seconds each ability works for. Oil: from whe
 const BOOST_SPEED := 34.0  # top speed with the rocket on...
 const ROCKET := 70.0       # ...and its push from a standstill, instead of the engine's
 const BOOST_GRIP := 2.0    # times the usual grip meanwhile, so bends feel as they do at top speed. Without it, almost any use ended in a crash
-const THROW := Vector2(0.13, 0.27)   # least and most that a ridge kicks a car upwards, for each unit of speed...
-const SWERVE := 3.0        # ...and at most how many degrees to either side. Harder on both and hardly any car lands back on the track
+const SWERVE := 3.0        # at most how many degrees to either side a ridge throws a car. More, and hardly any land back on the track
 const UPRIGHT := 25.0      # degrees a car may be tilted and still land on its wheels...
 const STRAIGHT := 20.0     # ...or be turned away from the way its lane goes...
 const ASIDE := 0.12        # ...or how far from the middle of its lane: a wheel may be up on the rail
@@ -115,7 +114,8 @@ func launch() -> Vector3:
 	if fell:
 		return -at.basis.z * speed + at.basis.y
 	if flew:
-		return -at.basis.z.rotated(Vector3.UP, deg_to_rad(randf_range(-SWERVE, SWERVE))) * speed + Vector3.UP * randf_range(THROW.x, THROW.y) * speed
+		var kick := track.ridge_at(dist).kick
+		return -at.basis.z.rotated(Vector3.UP, deg_to_rad(randf_range(-SWERVE, SWERVE))) * speed + Vector3.UP * randf_range(kick.x, kick.y) * speed
 	return -at.basis.z * speed - at.basis.x * signf(strain) * 2.5 + Vector3.UP * (4 + speed * 0.25)
 
 
