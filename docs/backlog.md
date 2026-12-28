@@ -15,18 +15,13 @@ Everything Jim listed for the base game is built. **Races for one and two player
 - Claude suggests building a new level's track for one and two lanes first, and three and four later.
 - Jim says Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
-All PCs need the same version, so ask Jim, then update them together. **The apps on all three are behind the project:** they lack the abilities in the Collection, and the car centred there (28 December 2026).
+All PCs need the same version, so ask Jim, then update them together. **The apps on all three are behind the project:** they lack the abilities in the Collection, the car centred there, the choice of level and the five new cars (28 December 2026). Until all three are updated, they can still race each other, but not a PC with the new version.
 
 ### What can be done at the same time
 
 Jim plans to run several tasks in parallel from a new session. This split is Claude's suggestion.
 
-**Side by side from the start:**
-
-- **Room for more than one level.** `game.gd`, `cat.gd`, the bake and build tools and several tests are all written for the living room alone. This makes the level a choice, sends it to the other PCs, and tests it with the living room as the only level. **No level can be plugged in before this is done.**
-- **The new cars,** one task each. A car is its own Blender script and model, plus one line each in `ToyCar.PAINTS` and `Style.CARS`. Merge them one at a time, because their order in the list is what the network sends. Start with the Batmobile and Firebird, which have four wheels and need nothing new. 007, Snub Nose and Chomper also change `tools/test_cars.gd`, so give those three to one task.
-
-**After the first of those is merged:**
+The first round is done: room for more than one level, and the five new cars (28 December 2026). Next, side by side:
 
 - **Levels,** one task each: layout, room and art are separate files.
 - **Abilities,** all in one task. They change the racing rules, the reports between PCs and `game.gd`.
@@ -66,12 +61,12 @@ Jim: "The cat is fine". If it ever needs tuning: how often it crosses (`think_ah
 
 Jim's plans, 28 December 2026. They replace the garage workshop and backyard first noted here. Not started. "Medium" is between the living room's 188 units and the Back Yard.
 
-- [ ] **More maps in the menu:** the step is there (`MAPS` in `scripts/menu.gd`) but doesn't do anything yet, and the choice isn't sent to the other PC. Finish it with the first new level.
+- [x] **Room for more than one level** (28 December 2026): the map chosen in the menu counts, and everyone in a race gets the host's. Checked with headless tests, including 23 races between PCs, and the living room looks, plays and runs as before. See "Adding a level" in [project.md](project.md#adding-a-level).
 - [ ] **Back Yard:** a long track with multiple long straights.
   - One of the long straights is laid across the surface of a swimming pool.
   - The track runs through a child's playset: swing, slide and monkey bars.
   - A dog does what the cat does in the living room: it gets up and rolls a tennis ball across the track.
-- [ ] **Garage:** a medium-length track, between the living room and the Back Yard. It runs up to the messy workbench, with piles of tools and parts covering most of it, goes through the mess, comes down in a spiral and loops back around. **Jim has approved the layout, and downloading its art:** see [garage.md](garage.md). It waits for the room for more than one level.
+- [ ] **Garage:** a medium-length track, between the living room and the Back Yard. It runs up to the messy workbench, with piles of tools and parts covering most of it, goes through the mess, comes down in a spiral and loops back around. **Jim has approved the layout, and downloading its art:** see [garage.md](garage.md).
 - [ ] **Roof:** a medium-length track along the roof of a medium-sized family home.
   - At some point it goes over the apex of the roof. A car going too fast flies straight off the track into the air.
   - If that car manages to land cleanly on the track, it doesn't explode. Don't help it land: that should be quite rare and lucky. This needs a new rule, because a car that leaves the track now always explodes.
@@ -119,21 +114,16 @@ Win a 3-lap race against a level's robot to earn what it unlocks, and to open th
 
 ### New cars
 
-They should look as described here, or as in Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:** they belong to other people and this repository is public, so git ignores them.
+Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:** they belong to other people and this repository is public, so git ignores them. Jim approved all five from renders.
 
-- [ ] **Batmobile** (`batmobile.webp`), from *Batman Returns*: long, gloss black, with a jet intake in the nose, bat-wing tail fins and yellow lights.
-- [ ] **007** (`007.jpg`): the white Lotus Esprit from the James Bond film, in underwater mode. Fins where the wheels were, slatted windows, a periscope on the roof and the plate PPW 306R.
-- [ ] **Snub Nose** (`snub-nose.png`): Dad likes this one. Jim doesn't know what it is. The badge on its wheel is Lotus's, and the body looks like an orange Elise or Exige, cut very short over a huge wheel. The photo is small and shows one side.
-- [ ] **Firebird** (`firebird-1.png`, `firebird-2.png`): the Firebird I, General Motors' jet car from the 1950s. Pearl white, with a pointed nose, bubble canopy, stub wings, a tail fin and one big jet pipe.
-- [ ] **Chomper** (`chomper.png`): a blue shark on monster truck wheels, with a mouth full of teeth. The photo is a real toy, so leave its brand names off.
+- [x] **Batmobile** (28 December 2026), from *Batman Returns*.
+- [x] **007** (28 December 2026): the white Lotus Esprit from the James Bond film, in underwater mode. It hovers 1.8 mm above the track.
+- [x] **Snub Nose** (28 December 2026): Dad likes this one. An orange Lotus Elise, cut very short over one huge wheel on each side.
+- [x] **Firebird** (28 December 2026): the Firebird I, General Motors' jet car from the 1950s.
+- [x] **Chomper** (28 December 2026): a blue shark on monster truck wheels, twice as tall as the others.
 
-**These three don't fit how cars are built now.** All cars share one collision box, 0.38 wide, 0.236 high and 0.78 long, and the test expects four wheels.
-
-- **007** has no wheels in this mode. It hovers, but only just: Jim doesn't want it to look like it's flying along the track.
-- **Snub Nose** seems to have one big wheel on each side, and is much shorter than the box. It behaves like any other car.
-- **Chomper** is nearly as tall as it is long, so it stands taller than the box, or it would be tiny. Check that it clears every track's crossings.
-
-Jim is fine with all three.
+- [ ] **Ideas for effects,** suggested by Claude, not discussed with Jim yet: an afterburner for the Batmobile, bubbles and spinning propellers for 007, a wheelie for Snub Nose, a flame from the Firebird's jet pipe, and snapping jaws for Chomper, whose jaw is already a separate part.
+- [ ] **Where the shared collision box shows:** Chomper's top can sink up to 2.5 cm into furniture as it tumbles, and a raised cat paw can pass through its roof. Snub Nose can bounce about 2 cm before it touches, and its nose is about 2 cm short of the line when it wins.
 
 The older ones, and what's left for them:
 

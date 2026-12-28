@@ -293,6 +293,34 @@ Made by Claude on 28 December 2026. Jim hasn't seen them yet.
 | No cars are locked yet | The levels that unlock them don't exist |
 | Jim's photos of cars stay out of git and out of the app | They belong to other people, and the repository is public |
 
+## Choices made while making room for more levels
+
+Made by Claude on 28 December 2026. Jim approved merging it.
+
+| Choice | Why |
+|---|---|
+| Everyone races on the host's level, also someone who arrives late or comes back | The host already picks the map |
+| The menu shows a level's room as soon as it's chosen, and keeps it until the game closes | You see what you picked |
+| PCs with different lists of cars or levels can't race each other, and are told why | A car or level is sent as its place in the list. Before, a PC without the new car showed the wrong one |
+| A dead heat now names the same winner on every PC. Before, a PC that heard its rival's equal time last kept the wrong one, and both could say "You win!" | Found by the network test, whose robots can tie exactly |
+| The race corner's map shrinks for bigger tracks | It would have run into your place beside it |
+
+## Choices made while building the Batmobile, 007, Snub Nose, Firebird and Chomper
+
+Made by Claude on 28 December 2026. Jim approved all five from renders.
+
+| Choice | Why |
+|---|---|
+| They come after the older cars in the order Jim gave: Batmobile, 007, Snub Nose, Firebird, Chomper | The network sends a car's place in the list |
+| The Batmobile's black is painted as a dark metal | It reflects about three times as much as black paint, and reflections are what show its shape |
+| The backs of the Batmobile, 007, Snub Nose and Chomper are partly invented | The photos don't show them |
+| 007 hovers 1.8 mm up | Jim: it mustn't look like it's flying |
+| Snub Nose is a deeper orange than in the photo | The game's sun turned the original shade yellow |
+| The Firebird keeps the real car's proportions, but with a thicker fin and slightly darker pearl | The fin shows from behind, and the shape doesn't wash out in the sun |
+| Chomper is twice as tall as the other cars | Otherwise it would be tiny. It has at least 16 cm to spare on every track, even as it tips |
+| Dots on the map: violet, lime, bronze, pink and teal | Black and white cars would disappear or look like others |
+| The list of cars in the menu shrinks to fit the screen | Eleven didn't fit |
+
 ## Proposed, not agreed or built
 
 Starting points for the build. None of this has been discussed with Jim.

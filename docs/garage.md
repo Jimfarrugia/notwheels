@@ -1,6 +1,6 @@
 # The Garage: plan
 
-Approved by Jim on 28 December 2026, from [this sketch](garage_sketch.jpg): "I like it." Not built yet. It waits for "Room for more than one level" to be merged. The coloured blocks in the sketch stand in for real models.
+Approved by Jim on 28 December 2026, from [this sketch](garage_sketch.jpg): "I like it." Not built yet, but nothing is in its way any more. How to plug it in: "Adding a level" in [project.md](project.md#adding-a-level). The coloured blocks in the sketch stand in for real models.
 
 ## The lap
 
