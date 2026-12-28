@@ -66,3 +66,5 @@ t.finish(lanes, 10 if lanes < 3 else 20)
 - **The replay camera.** From one spot inside the room, 86% of the track was in plain sight. The living room's sees 98%.
 - **Baked light,** one bake for each number of lanes. Ask Jim before each.
 - **Speed on Low.** The living room has nothing to spare on the laptop, so count what is on the bench.
+- **Low's sun and haze,** in `Graphics._apply()`, are the living room's: sun strength 3.4.
+- **Loading over the network.** Other PCs wait 30 seconds for one that is loading a level (`Link.PATIENCE`). The very first start on Low took about 24 seconds on the laptop in the living room, so time the Garage's there before relying on it.

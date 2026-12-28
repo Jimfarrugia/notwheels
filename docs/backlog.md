@@ -19,13 +19,18 @@ All PCs need the same version, so ask Jim, then update them together. **The apps
 
 ### What can be done at the same time
 
-Jim plans to run several tasks in parallel from a new session. This split is Claude's suggestion.
+The first round is done: room for more than one level, and the five new cars (28 December 2026).
 
-The first round is done: room for more than one level, and the five new cars (28 December 2026). Next, side by side:
+**The next round,** agreed with Jim on 28 December 2026: four sessions side by side, run by a new orchestrator, who plans the Back Yard with Jim meanwhile.
 
-- **Levels,** one task each: layout, room and art are separate files.
-- **Abilities,** all in one task. They change the racing rules, the reports between PCs and `game.gd`.
-- **Progression,** once the second level is in.
+| Session | Its files |
+|---|---|
+| **The Garage,** from [garage.md](garage.md) | New ones of its own, plus a line in `scripts/level.gd`, `tools/fetch_assets.py`, and Low's light in `scripts/graphics.gd` |
+| **The three abilities,** section 6 | `scripts/race_car.gd`, `game.gd`, `scripts/hud.gd`, the reports between PCs, the replay. The only one to run `tools/test_two_pcs.py` |
+| **Car effects,** section 6 | `scripts/speed_effect.gd`, `scripts/toy_car.gd`, `effects/`, and the 007 and maybe Chomper models |
+| **Car sounds,** section 6 | `scripts/car_sound.gd`, `tools/build_sounds.py`, `assets/sounds/` |
+
+**After it:** the progression, once the Garage is in, then the next levels.
 
 **Rules for tasks running together:**
 
@@ -89,6 +94,7 @@ Each can be used once per race, with 1 to 3. They work in every kind of race, an
 - [ ] **Rocket Boost:** a short burst of super speed.
 - [ ] **Sticky Tyres:** for a few seconds the car can't come off the track.
 - [ ] **Oil Slick:** puts oil on the other player's track at this spot. For a few seconds they slow down much less when they let go.
+- Build all three before any level unlocks them. They stay locked in normal play until then, with a test switch so Jim can try them.
 
 ### Collection
 
@@ -122,7 +128,12 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
 - [x] **Firebird** (28 December 2026): the Firebird I, General Motors' jet car from the 1950s.
 - [x] **Chomper** (28 December 2026): a blue shark on monster truck wheels, twice as tall as the others.
 
-- [ ] **Ideas for effects,** suggested by Claude, not discussed with Jim yet: an afterburner for the Batmobile, bubbles and spinning propellers for 007, a wheelie for Snub Nose, a flame from the Firebird's jet pipe, and snapping jaws for Chomper, whose jaw is already a separate part.
+- [ ] **Effects** (Jim, 28 December 2026):
+  - **Batmobile:** spits flames when it slows down, like the Not Rod, but suited to its own exhaust.
+  - **007:** a trail of bubbles, with its propellers spinning. Each side's two propellers are one part with their housings, so the model has to be split first.
+  - **Snub Nose:** a wheelie when it pulls away.
+  - **Firebird:** a jet flame out of the back near top speed.
+  - **Chomper:** jaws that snap near top speed. `Jaw` and `TeethBottom` are separate parts and must move together, round `HINGE` in `blender/chomper.py`.
 - [ ] **Where the shared collision box shows:** Chomper's top can sink up to 2.5 cm into furniture as it tumbles, and a raised cat paw can pass through its roof. Snub Nose can bounce about 2 cm before it touches, and its nose is about 2 cm short of the line when it wins.
 
 The older ones, and what's left for them:

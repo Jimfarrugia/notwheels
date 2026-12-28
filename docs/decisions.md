@@ -69,6 +69,9 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | In the Collection, abilities are apart from the cars and shown as pictures. Locked ones are a shape with a question mark, and unlocked ones have one sentence underneath | Jim's request |
 | The order of work: sound, then the laptop and graphics levels, then the single-lane and four-lane tracks together, then apps for each PC | Proposed by Claude, agreed by Jim |
 | The Garage's layout, from a sketch: up round a stack of tyres, through the mess on the workbench, and down round an oil drum. No vertical loop and no animal | Jim: "I like it." The plan is in [garage.md](garage.md) |
+| Effects for the five new cars: the Batmobile spits flames like the Not Rod, 007 trails bubbles with its propellers spinning, Snub Nose does a wheelie as it pulls away, the Firebird has a jet flame near top speed, and Chomper's jaws snap near top speed | Jim's choice, from the ideas the car sessions had. He changed the Batmobile's: it was an afterburner near top speed |
+| The abilities stay locked in normal play until levels unlock them, with a test switch to try them | Proposed by Claude, agreed by Jim |
+| The next round is four sessions side by side: the Garage, the abilities, car effects and car sounds. The Back Yard is planned meanwhile | Proposed by Claude, with the effects as a session of their own added by Jim |
 
 ### Godot or Unreal
 
