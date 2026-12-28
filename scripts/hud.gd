@@ -110,10 +110,12 @@ func offer(choices: Array, ready: bool) -> void:
 	for old in _offer.get_children():
 		_offer.remove_child(old)
 		old.queue_free()
-	_offer.add_child(Style.prompt("{space}"))
+	_offer.add_child(Style.prompt("{space} |"))
 	for text: String in choices:
 		var button := Style.choice(text)
 		button.add_theme_font_size_override("font_size", 46)
+		button.add_theme_color_override("font_outline_color", Color(Style.FADE, 0.6))   # the last ones can be over the bright track
+		button.add_theme_constant_override("outline_size", 12)
 		button.pressed.connect(func() -> void:
 			if _may_choose:
 				chosen.emit(text))
