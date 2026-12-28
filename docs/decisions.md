@@ -74,6 +74,11 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The dog is a realistic German Shepherd, a free model from Blendkit | Jim approved it from its picture. The other free ones with a skeleton were a cartoon husky and an unpainted, low-detail dog |
 | Effects for the five new cars: the Batmobile spits flames like the Not Rod, 007 trails bubbles with its propellers spinning, Snub Nose does a wheelie as it pulls away, the Firebird has a jet flame near top speed, and Chomper's jaws snap near top speed | Jim's choice, from the ideas the car sessions had. He changed the Batmobile's: it was an afterburner near top speed |
 | The abilities stay locked in normal play until levels unlock them, with a test switch to try them | Proposed by Claude, agreed by Jim |
+| Oil hits every rival, each the first time they reach that spot. The robot doesn't use abilities, but oil works on it. A boosted car grips twice as well and can still fly off | Suggested by Claude, agreed by Jim |
+| Rocket Boost lasts 2 seconds, Sticky Tyres 5, and oil 4 after driving over it | Suggested by Claude, agreed by Jim |
+| Ability pictures sit in a row in the bottom right corner, each with its key underneath. One that is used up turns very transparent but stays in the row | Jim's request |
+| The Not Rod's backfire is a modern car's antilag, and the Great Scoot's lightning is sparks from a high-voltage supply | Jim picked them by ear from three of each |
+| The Batmobile backfires too, with a deeper sound | Suggested by Claude, agreed by Jim |
 | The next round is four sessions side by side: the Garage, the abilities, car effects and car sounds. The Back Yard is planned meanwhile | Proposed by Claude, with the effects as a session of their own added by Jim |
 
 ### Godot or Unreal
