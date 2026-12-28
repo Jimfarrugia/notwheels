@@ -2,7 +2,12 @@ extends "build_living_room.gd"
 ## Assembles environments/roof.scn from the roof and garden of blender/roof.py, toys and track, the way the living room is built.
 ## Run: godot --headless --path . -s tools/build_roof.gd      Takes "-- --bake=4" too, for tools/bake.sh
 
-const FAR := ["Lawn", "Road", "Neighbour", "Tree", "Trunks", "Hedge", "Hills", "Woods"]   # too big or leafy for baked light
+const FAR := ["Road", "Neighbour", "Tree", "Trunks", "Hedge", "Hills", "Woods"]   # too big or leafy for baked light
+const SHADE := Color(0.88, 0.94, 1.0)   # what fills the shade wherever there's no baked light, and how strongly
+const SHADE_ENERGY := 0.75
+const COARSE := {"Lawn": 1.0, "Walls": 0.5, "HousePanes": 0.5, "Trim": 0.4}   # light samples this far apart, instead of 0.2: nobody looks at these closely
+
+var by_day := {}   # the materials of what is FAR, by the ones they're made from
 
 
 func _init() -> void:
@@ -11,7 +16,13 @@ func _init() -> void:
 
 func _materials() -> void:
 	super()
-	mats.slate = _pbr("roof_slates_03", 1.0, 1.0, Color(0.60, 0.62, 0.66), 1.2)
+	mats.slate = _pbr("roof_slates_03", 1.0, 1.0, Color(0.69, 0.71, 0.76), 1.2)   # the grain darkens it again
+	mats.slate.detail_enabled = true   # one picture covers a whole slope, so close up it needs a grain
+	mats.slate.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+	mats.slate.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
+	mats.slate.uv2_triplanar = true
+	mats.slate.uv2_scale = Vector3.ONE * 0.45
+	mats.slate.detail_albedo = _grain()
 	mats.ridge = _flat(Color(0.24, 0.25, 0.27), 0.8)
 	mats.lead = _flat(Color(0.24, 0.25, 0.27), 0.7)
 	mats.gutter = _flat(Color(0.74, 0.74, 0.72), 0.45)
@@ -39,9 +50,20 @@ func _materials() -> void:
 	mats.leaves.albedo_texture = _sprig()
 	mats.leaves.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	mats.leaves.alpha_scissor_threshold = 0.4
-	mats.leaves.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mats.leaves.backlight_enabled = true
 	mats.leaves.backlight = Color(0.16, 0.24, 0.04)
+
+
+## Faint specks, as in split stone.
+func _grain() -> NoiseTexture2D:
+	var specks := NoiseTexture2D.new()
+	specks.seamless = true
+	specks.noise = FastNoiseLite.new()
+	specks.noise.frequency = 0.05
+	specks.noise.fractal_gain = 0.7
+	specks.color_ramp = Gradient.new()
+	specks.color_ramp.colors = [Color(0.72, 0.72, 0.72), Color.WHITE]
+	return specks
 
 
 ## One cell of a solar panel.
@@ -132,7 +154,29 @@ func _shell(_model := "") -> void:
 	super("res://assets/roof/roof.glb")
 	for part: MeshInstance3D in room.get_node("Shell").get_children():
 		if FAR.any(func(word: String) -> bool: return String(part.name).begins_with(word)):
-			part.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+			part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED   # or it would be as dark as the attic, where the middle of the hills is
+			if _is_baked():
+				part.material_override = _shaded(part.material_override)
+		elif String(part.name) in COARSE:
+			part.mesh = part.mesh.duplicate()
+			part.mesh.lightmap_unwrap(Transform3D.IDENTITY, COARSE[String(part.name)])
+
+
+func _is_baked() -> bool:
+	return ResourceLoader.exists(level.light_data(2))
+
+
+## The same material with the light of the shade in it, for what a bake leaves out.
+func _shaded(mat: StandardMaterial3D) -> StandardMaterial3D:
+	if mat not in by_day:
+		var lit: StandardMaterial3D = mat.duplicate()
+		lit.emission_enabled = true
+		lit.emission = (mat.albedo_color.srgb_to_linear() * SHADE.srgb_to_linear()).linear_to_srgb()
+		lit.emission_energy_multiplier = SHADE_ENERGY
+		lit.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+		lit.emission_texture = mat.albedo_texture
+		by_day[mat] = lit
+	return by_day[mat]
 
 
 func _furniture() -> void:
@@ -217,7 +261,7 @@ func _lights() -> void:
 	sun.directional_shadow_max_distance = 150
 	var gi: LightmapGI = room.get_node("LightmapGI")
 	gi.interior = false
-	gi.environment_custom_energy = 1.2   # the whole sky, not a window's worth
+	gi.environment_custom_energy = 0.9   # the whole sky, not a window's worth. Chosen from stills with an even light: 1.2 washed the shade out
 	var probe: ReflectionProbe = room.get_node("RoomReflection")
 	probe.position = Vector3(0, 10, 0)
 	probe.size = Vector3(110, 60, 90)
@@ -234,12 +278,44 @@ func _lights() -> void:
 	env.fog_sky_affect = 0
 	env.set_meta("low_haze", env.fog_light_color)
 	env.set_meta("low_haze_density", env.fog_density)
-	if not ResourceLoader.exists(level.light_data(2)):   # nothing bounces until it's baked, so light the shade evenly
+	gi.generate_probes_subdiv = LightmapGI.GENERATE_PROBES_DISABLED
+	if Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--bake=")):
+		_probes()
+	if not _is_baked():   # nothing bounces yet, so light the shade evenly
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		env.ambient_light_color = Color(0.88, 0.94, 1.0)
-		env.ambient_light_energy = 0.75
+		env.ambient_light_color = SHADE
+		env.ambient_light_energy = SHADE_ENERGY
 		probe.ambient_mode = ReflectionProbe.AMBIENT_ENVIRONMENT
 	var dust: GPUParticles3D = room.get_node("Dust")   # none out here, but every level has to have it
 	dust.emitting = false
 	dust.amount = 1
 	dust.hide()
+
+
+## Where a bake measures the light for cars and small things: along the track, all over the roof, and round the house.
+## Left to itself, Godot would also measure it in the dark attic, right under the wheels.
+func _probes() -> void:
+	var holder := Node3D.new()
+	holder.name = "Probes"
+	room.add_child(holder)
+	var spots: Array[Vector3] = []
+	var track := level.track(showing)
+	for i in roundi(track.length / 4):
+		spots.append(track.pose(4.0 * i) * Vector3.UP)
+	var on_track := spots.duplicate()
+	for x in range(-48, 49, 8):
+		for z in range(-35, 36, 7):
+			for up: float in [1.2, 8.0]:
+				var spot := Vector3(x, RoofLayout.ground(x, z) + up, z)
+				var chimney := absf(x + 35) < 6 and absf(z + 7) < 5
+				if not chimney and on_track.all(func(p: Vector3) -> bool: return p.distance_to(spot) > 3.5):
+					spots.append(spot)
+	for x: float in [-130, -70, 0, 70, 130]:
+		for z: float in [-130, -70, 0, 70, 130]:
+			for y: float in [RoofLayout.EARTH + 2, -20, 30]:
+				if x != 0 or z != 0:
+					spots.append(Vector3(x, y, z))
+	for spot in spots:
+		var probe := LightmapProbe.new()
+		probe.position = spot
+		holder.add_child(probe, true)
