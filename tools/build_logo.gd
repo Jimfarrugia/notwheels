@@ -1,12 +1,18 @@
 extends SceneTree
-## Draws the "Not Wheels" logo from the game's own typeface into assets/logo.svg. No GPU.
+## Draws the "Not Wheels" logo from Adwaita Sans, the game's typeface at first, into assets/logo.svg. No GPU.
 ## Run: godot --headless --path . -s tools/build_logo.gd, then import
 
 const SIZE := 200
 
 var text := TextServerManager.get_primary_interface()
-var heavy := Style.font(900)   # kept, or the line below would point at nothing
+var heavy := _heavy()   # kept, or the line below would point at nothing
 var font: RID = heavy.get_rids()[0]
+
+
+func _heavy() -> FontVariation:
+	var f := Style.font(900)
+	f.base_font = load("res://tools/logo_font/AdwaitaSans-Regular.ttf")
+	return f
 
 
 func _initialize() -> void:

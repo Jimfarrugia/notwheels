@@ -18,7 +18,7 @@ done
 "$godot" --headless --path "$project" --export-release Linux "$app/NotWheels"
 [ -x "$app/NotWheels" ] || { echo "Godot didn't make the app. Its reasons are above." >&2; exit 1; }
 
-cp "$project"/tools/app/{install.sh,icon.svg} "$project/assets/fonts/AdwaitaSans-LICENSE.txt" "$app/"
+cp "$project"/tools/app/{install.sh,icon.svg} "$project/assets/fonts/Rubik-LICENSE.txt" "$app/"
 "$godot" --headless --path "$project" -s tools/godot_license.gd -- "$app/Godot-LICENSE.txt"
 tar -C "$out" --zstd -cf "$app.tar.zst" NotWheels
 du -h "$app/NotWheels" "$app.tar.zst"

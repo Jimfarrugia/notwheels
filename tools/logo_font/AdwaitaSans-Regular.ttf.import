@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://civ7cpuynccn3"
-path="res://.godot/imported/AdwaitaSans-Regular.ttf-5703e283c88b593b1cfde60e5ffdfec9.fontdata"
+path="res://.godot/imported/AdwaitaSans-Regular.ttf-dab86c571cb4f85b152c957e7ebf6289.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/AdwaitaSans-Regular.ttf"
-dest_files=["res://.godot/imported/AdwaitaSans-Regular.ttf-5703e283c88b593b1cfde60e5ffdfec9.fontdata"]
+source_file="res://tools/logo_font/AdwaitaSans-Regular.ttf"
+dest_files=["res://.godot/imported/AdwaitaSans-Regular.ttf-dab86c571cb4f85b152c957e7ebf6289.fontdata"]
 
 [params]
 
