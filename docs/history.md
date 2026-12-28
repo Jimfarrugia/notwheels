@@ -12,6 +12,7 @@ Moved here from the [backlog](backlog.md) to keep that short. Newest round first
 - [x] **The Great Scoot's fire and cables** (29 December 2026), after Jim's two pictures: fire with a blue foot and yellow tips, and cables that glow and flicker. On High a lap still averages 60 FPS, with the slowest frame at 17.6 ms. A first run on Low wasn't timed. Seen very close on Low, the blue has a stepped edge.
 - [x] **The web catches a car on a rocket too** (29 December 2026), as strongly as any other. Jim, from stills: "Looks right".
 - [x] **A smaller app** (29 December 2026): 143 MB less. Half was art deleted earlier. The rest is models and three pictures that only the build scripts use. The built app loads all six levels without a missing file.
+- [x] **The Rocket Boost's flame and the backfires** (29 December 2026), after Jim's play-test: all of them shoot straight back, and the backfires are smaller and shorter.
 
 ## The fourth round
 

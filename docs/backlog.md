@@ -45,11 +45,9 @@ From playing the fourth round. **Still to do: the Hard bot.** Jim put it off unt
 
 ### Jim's notes from playing the fifth round
 
-29 December 2026, on his PC, with every level on Medium and Low. **Medium: "Everything seemed fine."** The Rocket Boost's flame and the backfire are being done now, so that they're in the version Dad gets. The rest is for the sixth round.
+29 December 2026, on his PC, with every level on Medium and Low. **Medium: "Everything seemed fine."** The Rocket Boost's flame and the backfires are done: see [history.md](history.md#the-fifth-round). The rest is for the sixth round.
 
-- [ ] **The Rocket Boost's flame** doesn't shoot straight out of the back when seen from behind, as the Firebird's didn't. The Firebird's cure should do: `"jet": true` for `RocketFlame` in `scripts/ability_effect.gd`. Not tried. Judge it from the chase camera, on High and Low.
 - [ ] **The spider's sound** before it sets off should be more of a skittering. It's `rustle()` in `tools/build_sounds.py`, all synthetic. Jim picked earlier sounds by ear from three of each. A recording would be a download, so ask first.
-- [ ] **The backfire of the Not Rod and Batmobile** should be more subtle: "The flame is too large and lasts too long." `Backfire` in `scripts/speed_effect.gd`: the sizes are in `_light_flame()`, each flame lasts `LASTS`, and after the first burst it keeps crackling at 0.12 for as long as the car coasts. The Batmobile's are 1.5 times as long. The sound may need to match.
 - [ ] **See a car's effect in the Collection** by holding space with the car selected, because "it's hard to see some of the effects" in a race.
   - Space does nothing there now. The view is `_show_car()` in `game.gd`, and the list is `_open_cars()` in `scripts/menu.gd`.
   - Effects follow the speed given to `follow()`, and the car on show stands still. So the Great Scoot's trails, which are left behind on the track, need something of their own. The Not Rod and Batmobile spit flames on letting go, and the Snub Nose lifts as it pulls away.
