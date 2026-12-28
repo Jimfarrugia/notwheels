@@ -20,7 +20,9 @@ data=$project/environments/$level$([[ $lanes == 2 ]] || echo "_$lanes").lmbake
 [[ -e $data ]] && first=no || first=yes
 work=$(mktemp -d)
 baked=no
+scope=notwheels-bake-$$.scope   # as in tools/offscreen.sh
 finish() {
+	systemctl --user stop "$scope" 2> /dev/null || true
 	[[ $baked == yes || $first == no ]] || rm -f "$data"   # or the track would be left with no light at all
 	build > /dev/null 2>&1   # back to showing the dual track
 	rm -rf "$work"
@@ -29,7 +31,7 @@ trap finish EXIT
 build -- "--bake=$lanes"   # a room with only this track showing
 printf '#!/usr/bin/env bash\nexec %q --display-driver wayland --path %q -e > %q 2>&1\n' "$godot" "$project" "$work/log" > "$work/run"
 chmod +x "$work/run"
-timeout "${LIMIT:-120}" dbus-run-session -- kwin_wayland --virtual --no-lockscreen --width 1600 --height 900 \
+timeout "${LIMIT:-120}" systemd-run --user --scope --quiet --collect --unit="$scope" dbus-run-session -- kwin_wayland --virtual --no-lockscreen --width 1600 --height 900 \
 	--socket "nw-bake-$$" --exit-with-session "$work/run" > /dev/null 2>&1 || true
 grep -E 'BAKE|ERROR|SCRIPT' "$work/log" || true
 grep -q 'BAKE done.*save OK' "$work/log"
