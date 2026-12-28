@@ -1,10 +1,9 @@
 extends SceneTree
-## Assembles environments/living_room.scn from the room shell, furniture and track.
+## Assembles environments/living_room.scn from the room shell, furniture and track. tools/build_garage.gd builds on it.
 ## Run: godot --headless --path . -s tools/build_living_room.gd
 ## tools/bake.sh runs it with "-- --bake=4" (or 1 to 3) to show only the track whose light it's about to bake.
 
 var level: Level = Level.all.filter(func(l: Level) -> bool: return l.layout == LivingRoomLayout)[0]
-const OUT := "res://environments/living_room.scn"
 var room := Node3D.new()
 var showing := 2             # which track is visible. Hidden ones are left out of a bake
 var mats := {}
@@ -16,7 +15,7 @@ func _initialize() -> void:
 			showing = int(a.trim_prefix("--bake="))
 			if not ResourceLoader.exists(level.light_data(showing)):
 				ResourceSaver.save(LightmapGIData.new(), level.light_data(showing))
-	room.name = "LivingRoom"
+	room.name = level.id.to_pascal_case()
 	_materials()
 	_shell()
 	_furniture()
@@ -24,13 +23,14 @@ func _initialize() -> void:
 		_track(lanes)
 		_book_stacks(lanes)
 		_supports(lanes)
+		_loop_foot(lanes)
 	_lights()
 	_collisions()
 	level.use_track(room, showing)
 	_own(room)
 	var packed := PackedScene.new()
 	packed.pack(room)
-	print("saved ", error_string(ResourceSaver.save(packed, OUT, ResourceSaver.FLAG_COMPRESS)))
+	print("saved ", error_string(ResourceSaver.save(packed, "res://environments/%s.scn" % level.id, ResourceSaver.FLAG_COMPRESS)))
 	room.free()
 	quit()
 
@@ -125,11 +125,11 @@ func _flatten(path: String) -> Array:
 	return out
 
 
-func _shell() -> void:
+func _shell(model := "res://assets/room/room.glb") -> void:
 	var shell := Node3D.new()
 	shell.name = "Shell"
 	room.add_child(shell)
-	for part in _flatten("res://assets/room/room.glb"):
+	for part in _flatten(model):
 		var mat_name: String = part[1].surface_get_material(0).resource_name
 		var mi := _mesh(part[1], part[2], shell, part[0], true, mats[mat_name])
 		if String(part[0]).begins_with("Blocker"):
@@ -141,7 +141,7 @@ func _shell() -> void:
 
 ## Position in world units, yaw in degrees. Small or leafy things take light from probes instead of a lightmap.
 ## With only, places just the parts whose names contain one of those words, each centred on the position.
-func _put(model: String, at: Vector3, yaw: float, size := 1.0, lit := true, only := []) -> void:
+func _put(model: String, at: Vector3, yaw: float, size := 1.0, lit := true, only := []) -> Node3D:
 	var holder := Node3D.new()
 	holder.name = model
 	holder.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)).scaled(Vector3.ONE * size), at)
@@ -156,6 +156,7 @@ func _put(model: String, at: Vector3, yaw: float, size := 1.0, lit := true, only
 		var shift := Vector3(-box.get_center().x, -box.position.y, -box.get_center().z)
 		for part in chosen:
 			_mesh(part[1], Transform3D(Basis.IDENTITY, shift) * part[2], holder, part[0], lit)
+	return holder
 
 
 func _furniture() -> void:
@@ -242,7 +243,7 @@ func _blocked(track: Track, p: Vector3, lanes: int) -> bool:
 
 
 func _track(lanes: int) -> void:
-	var track := LivingRoomLayout.track(lanes)
+	var track := level.track(lanes)
 	var holder := _holder("Track%d" % lanes, lanes)
 	var lit := lanes == showing or ResourceLoader.exists(level.light_data(lanes))
 	for m in track.pieces(lanes):
@@ -253,22 +254,25 @@ func _track(lanes: int) -> void:
 
 
 func _supports(lanes: int) -> void:
-	var track := LivingRoomLayout.track(lanes)
+	var track := level.track(lanes)
 	var holder := _holder("Supports%d" % lanes, lanes)
 	var n := roundi(track.length / Track.PIECE)
 	for i in n:
 		for side: float in [[0.0], [0.0], [-0.43, 0.43], [-0.57, 0.57]][lanes - 1]:   # a wide track stands on pairs
 			var p := track.pose(track.length * i / n, side)
-			var g := LivingRoomLayout.ground(p.origin.x, p.origin.z)
+			var g: float = level.layout.ground(p.origin.x, p.origin.z)
 			var top := 0.26 if lanes == 1 else 0.36
 			var h := p.origin.y - g - 0.10 - top * (absf(p.basis.x.y) + absf(p.basis.z.y))   # keep its rim under a sloping track
 			if h < 0.5 or p.basis.y.y < 0.85 or _blocked(track, p.origin, lanes):
 				continue
 			_mesh(_pillar(h, top), Transform3D(Basis.IDENTITY, Vector3(p.origin.x, g, p.origin.z)), holder, "Pillar", false, mats.clip)
-	# Foot under the loop, tying entry and exit together
+
+
+## Ties the loop's entry and exit together.
+func _loop_foot(lanes: int) -> void:
 	var foot := BoxMesh.new()
 	foot.size = Vector3(2.4, 0.07, 2.2 + lanes * 0.85 if lanes > 2 else 3.3)
-	_mesh(foot, Transform3D(Basis.IDENTITY, Vector3(0, 0.035, -12.6 if lanes > 2 else -12.5)), holder, "LoopFoot", false, mats.clip)
+	_mesh(foot, Transform3D(Basis.IDENTITY, Vector3(0, 0.035, -12.6 if lanes > 2 else -12.5)), room.get_node("Supports%d" % lanes), "LoopFoot", false, mats.clip)
 
 
 ## A turned plastic column: wide foot, tapering stem, flared top.
@@ -304,7 +308,7 @@ func _collisions() -> void:
 		mi.create_trimesh_collision()
 		var body: StaticBody3D = mi.get_child(-1)
 		body.collision_layer = Racer.TRACK if mi.get_parent().name.begins_with("Track") else Racer.ROOM
-		if mi.name in ["Floor", "Rug"]:
+		if mi.name in ["Floor", "Rug", "Driveway", "Lawn"]:
 			body.add_to_group("floor", true)
 
 

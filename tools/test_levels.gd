@@ -30,7 +30,7 @@ func _initialize() -> void:
 		_check(game.racer.position.is_equal_approx(game.level.layout.SHOW_CAR), "the car to choose stands where that level says")
 		game._line_up()
 		await _ticks(2)
-		_check(game.menu.level == 1 and game.racers.size() == (1 if solo else 2) and game.racers.all(func(car: Racer) -> bool: return car.rules.track == game.track)
+		_check(game.menu.level == Level.all.size() - 1 and game.racers.size() == (1 if solo else 2) and game.racers.all(func(car: Racer) -> bool: return car.rules.track == game.track)
 			and is_equal_approx(game.track.length, StandIn.track(1 if solo else 2).length), "%s, the race is on its track (%.0f long)" % [kind, game.track.length])
 		_check(game.line.position.distance_to(game.track.pose(Race.LINE).origin) < 1, "with the start line across it")
 		if not solo:
