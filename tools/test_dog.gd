@@ -203,7 +203,18 @@ func _race() -> void:
 				break
 		_check(game.cat.crossings.size() == 1, "sets off when a car comes near")
 	_check(passed == 3 and crashed == 0, "the robot lets the ball go by (%d of 3)" % passed)
-	Engine.time_scale = 1
+	Engine.time_scale = 1   # sounds don't hurry along with the race
+	for late: float in [0.0, 0.6]:   # the PC that joined hears of a crossing after it began
+		game._start_race()
+		game.race.clock = 0
+		await _ticks(30)
+		game.cat._voice.stop()
+		game.cat_plan = []
+		game.cat.crossings = [game.race.clock - late]
+		await _ticks(2)
+		_check(game.cat._voice.playing, "barks even if the news of it comes %.1f s late" % late)
+		await _ticks(80)
+		_check(not game.cat._voice.playing, "and only once")
 	game.free()
 	var laps := 0
 	var track := level.track()

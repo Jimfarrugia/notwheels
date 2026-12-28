@@ -1,6 +1,6 @@
 // Blades of grass beside the track, each a single triangle or two. Lit like the lawn they stand on, not by the way they face.
 shader_type spatial;
-render_mode cull_disabled, specular_disabled, shadows_disabled;
+render_mode cull_disabled, specular_disabled;
 
 uniform vec3 root : source_color = vec3(0.13, 0.21, 0.06);
 uniform vec3 tip : source_color = vec3(0.42, 0.53, 0.22);
