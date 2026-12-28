@@ -52,7 +52,7 @@ func _lane(offset: float) -> void:
 	_check(car.state == RaceCar.State.DRIVING and car.speed == 0, "letting go on the flat rolls to a stop (at %.1f)" % car.dist)
 
 
-## The first loop of the track, if it has one.
+## The first loop of the track, if it has one, and any that follow it at once.
 func _loop(offset: float) -> void:
 	var foot := 0.0
 	while track.pose(foot).basis.y.y > 0 and foot < track.length:
@@ -61,20 +61,23 @@ func _loop(offset: float) -> void:
 		print("      no loop")
 		return
 	var beyond := foot
-	while track.pose(foot).basis.y.y < 0.999:
+	for i in 300:
+		if track.pose(foot + i * 0.1).basis.y.y < 0:
+			beyond = foot + i * 0.1
+	while track.pose(foot).basis.y.y < 0.95:   # it may lean into a bend just before
 		foot -= 0.1
-	while track.pose(beyond).basis.y.y < 0.999:
+	while track.pose(beyond).basis.y.y < 0.95:
 		beyond += 0.1
 	foot -= 1
 
 	var stalls := 0
 	var recovered := 0
 	var car: RaceCar
-	for entry in 12:
+	for entry in 24:   # with space held all the way in, then having let go
 		car = RaceCar.new(track, offset)
 		car.dist = foot
-		car.speed = entry
-		_run(car, true, 6)
+		car.speed = entry % 12
+		_run(car, entry < 12, 6)
 		var stalled := car.state == RaceCar.State.DRIVING and car.dist < beyond
 		stalls += int(stalled)
 		_run(car, false, 8)

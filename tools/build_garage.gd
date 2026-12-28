@@ -177,9 +177,13 @@ func _loop_foot(_lanes: int) -> void:
 	pass
 
 
-## Pillars, and struts to the tyres or the drum wherever there's more track underneath.
 func _supports(lanes: int) -> void:
 	super(lanes)
+	_struts(lanes)
+
+
+## To the tyres or the drum, wherever there's more track underneath.
+func _struts(lanes: int) -> void:
 	var track := level.track(lanes)
 	var holder: Node3D = room.get_node("Supports%d" % lanes)
 	var n := roundi(track.length / Track.PIECE)
@@ -191,14 +195,17 @@ func _supports(lanes: int) -> void:
 		var column := GarageLayout.TYRES if over.x < 0 else GarageLayout.DRUM
 		var foot := column + (over - column).normalized() * 3.1
 		var from := p * Vector3(0, -0.08, 0)
-		var to := Vector3(foot.x, from.y - 1.0, foot.y)
-		var rod := CylinderMesh.new()
-		rod.top_radius = 0.09
-		rod.bottom_radius = 0.09
-		rod.height = from.distance_to(to)
-		rod.radial_segments = 12
-		rod.rings = 1
-		_mesh(rod, Transform3D(Basis(Quaternion(Vector3.UP, (from - to).normalized())), (from + to) / 2), holder, "Strut", false, mats.clip)
+		_strut(from, Vector3(foot.x, from.y - 1.0, foot.y), holder)
+
+
+func _strut(from: Vector3, to: Vector3, holder: Node3D) -> void:
+	var rod := CylinderMesh.new()
+	rod.top_radius = 0.09
+	rod.bottom_radius = 0.09
+	rod.height = from.distance_to(to)
+	rod.radial_segments = 12
+	rod.rings = 1
+	_mesh(rod, Transform3D(Basis(Quaternion(Vector3.UP, (from - to).normalized())), (from + to) / 2), holder, "Strut", false, mats.clip)
 
 
 func _lights() -> void:

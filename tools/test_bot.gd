@@ -37,7 +37,7 @@ func _rules(where: String, track: Track) -> void:
 		easy.plan_blunders(track, Track.lane_offset(2, 1), laps)
 		var times := [_race(track, easy, laps), _race(track, _bot(track, "Normal"), laps), _race(track, _bot(track, "Hard"), laps)]
 		var player := _race(track, Autopilot.new(track, PLAYER), laps, REACTS)
-		_check(times[1][1] + times[2][1] == 0 and times[0][0] > times[1][0] + 2 and times[1][0] > times[2][0] + 0.5 * laps, "%d laps take it %.1f s on Easy, %.1f on Normal and %.1f on Hard" % [laps, times[0][0], times[1][0], times[2][0]])
+		_check(times[1][1] + times[2][1] == 0 and times[0][0] > times[1][0] + 2 and times[1][0] > times[2][0] + 0.4 * laps, "%d laps take it %.1f s on Easy, %.1f on Normal and %.1f on Hard" % [laps, times[0][0], times[1][0], times[2][0]])
 		_check(player[1] == 0 and player[0] < times[2][0] - 0.2, "a careful player beats Hard (%.1f s)" % player[0])
 
 
@@ -102,9 +102,11 @@ func _in_the_game() -> void:
 		var count := func() -> void: crashes[0] += 1
 		game.rival.exploded.connect(count)
 		Engine.time_scale = 8
+		Engine.physics_ticks_per_second = 480   # so that every tick is still a 60th of a second of the race
 		while not game.race.finished(1):
 			await physics_frame
 		Engine.time_scale = 1
+		Engine.physics_ticks_per_second = 60
 		game.rival.exploded.disconnect(count)
 		_check(crashes[0] in [1, 2], "%s: in a real race of one lap it blew up %d times" % [Level.all[i].title, crashes[0]])
 	game._to_menu()

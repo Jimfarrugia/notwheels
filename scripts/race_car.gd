@@ -11,6 +11,7 @@ const TOP_SPEED := 24.0
 const ENGINE := 34.0       # push from a standstill, fading to nothing at top speed
 const FRICTION := 2.0      # slowing when coasting...
 const DRAG := 0.6          # ...plus this much for each unit of speed
+const BACK := 12.0         # a stalled car with a hill or a loop behind it is drawn back over it this fast, until there's room for a run-up
 const HOLD := 12.0         # a stopped car stays put on slopes that pull less than this. Only the loop is steeper
 const GRIP := 40.0         # sideways push the wheels and rails can take
 const TIP_RATE := 6.0      # how fast an overloaded car tips over
@@ -78,6 +79,8 @@ func _drive(delta: float, gas: bool) -> void:
 		# Wheels only push as hard as the car presses on the track, so a slow car can't climb a wall: it stalls and rolls back.
 		# After a boost it's above top speed, and the engine slows it down gently.
 		speed += clampf(_load().dot(at.basis.y), 0, ENGINE * (1 - speed / TOP_SPEED)) * delta
+	elif speed < 0 and pull > 1 and not _can_start_at(dist):
+		speed = minf(speed, -BACK)
 	elif speed >= 0 or speed < -5 or _can_start_at(dist):   # after a stall, keep rolling back until there's room for a run-up
 		speed = move_toward(speed, 0, (FRICTION + DRAG * absf(speed)) * (OILY if oily else 1.0) * delta)
 		if absf(speed) < 0.3 and absf(pull) < HOLD:
