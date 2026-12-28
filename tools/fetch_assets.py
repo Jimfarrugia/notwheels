@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download the CC0 art into assets/, and the cat into .cat/. Safe to re-run: files with the right checksum are skipped."""
+"""Download the CC0 art into assets/, the cat into .cat/ and the dog into .dog/. Safe to re-run: files with the right checksum are skipped."""
 import hashlib, json, sys, urllib.request, uuid
 from pathlib import Path
 
@@ -70,16 +70,20 @@ car = ROOT / "models" / "toy_car" / "ToyCar.glb"
 if not car.exists():
     car.parent.mkdir(parents=True, exist_ok=True)
     car.write_bytes(fetch(TOY_CAR))
-# "Ginger Cat (rigged with IK)" by Paweł Wałasiewicz, https://www.blendkit.com. Royalty-free: fine in a game, but the model
-# mustn't be shared, so neither it nor what blender/cat.py makes of it is in git
-CAT_ID, CAT_SHA256 = "6d772d59-15f2-4a57-a593-e664765448f1", "9acc833a4b1b46683e24dbe0755e3f26a708b038fc7484637bb2d43d1e895ec1"
-cat = ROOT.parent / ".cat" / "ginger_cat_4k.blend"
-if not cat.exists() or hashlib.sha256(cat.read_bytes()).hexdigest() != CAT_SHA256:
-    found = json.loads(fetch(f"https://www.blenderkit.com/api/v1/search/?query=asset_base_id:{CAT_ID}"))["results"][0]
-    link = next(f["downloadUrl"] for f in found["files"] if f["fileType"] == "resolution_4K")
-    data = fetch(json.loads(fetch(f"{link}?scene_uuid={uuid.uuid4()}"))["filePath"])
-    if hashlib.sha256(data).hexdigest() != CAT_SHA256:
-        sys.exit("checksum mismatch: the cat")
-    cat.parent.mkdir(exist_ok=True)
-    cat.write_bytes(data)
+# Both animals are by Paweł Wałasiewicz, https://www.blendkit.com. Royalty-free: fine in a game, but the models mustn't be
+# shared, so neither they nor what blender/cat.py and blender/dog.py make of them are in git
+ANIMALS = {   # what: where it goes, its id there, and its checksum
+    "Ginger Cat (rigged with IK)": (".cat/ginger_cat_4k.blend", "6d772d59-15f2-4a57-a593-e664765448f1", "9acc833a4b1b46683e24dbe0755e3f26a708b038fc7484637bb2d43d1e895ec1"),
+    "German Shepherd": (".dog/german_shepherd_4k.blend", "d45d4039-660e-460d-b6e6-b3c2a4742a6c", "3dcb9ae81ec0f6e6363c8ba55a5403955f8e09df7c4aef3915aa8347fc754268"),
+}
+for name, (where, asset, sha256) in ANIMALS.items():
+    dest = ROOT.parent / where
+    if not dest.exists() or hashlib.sha256(dest.read_bytes()).hexdigest() != sha256:
+        found = json.loads(fetch(f"https://www.blenderkit.com/api/v1/search/?query=asset_base_id:{asset}"))["results"][0]
+        link = next(f["downloadUrl"] for f in found["files"] if f["fileType"] == "resolution_4K")
+        data = fetch(json.loads(fetch(f"{link}?scene_uuid={uuid.uuid4()}"))["filePath"])
+        if hashlib.sha256(data).hexdigest() != sha256:
+            sys.exit(f"checksum mismatch: {name}")
+        dest.parent.mkdir(exist_ok=True)
+        dest.write_bytes(data)
 print("done")

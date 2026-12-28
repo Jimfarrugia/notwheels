@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts and meow from CC0 recordings, wheels and beeps from
+"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels and beeps from
 scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
 The recordings (8 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game."""
 import array, hashlib, itertools, math, multiprocessing, operator, random, struct, subprocess, urllib.parse, urllib.request
@@ -21,6 +21,7 @@ RECORDINGS = {
     "maserati": (FREESOUND + "585/585215_1252192-hq.ogg", "0b6a6601fb0960ecaffe08e0a54f703099c6616f"),    # Maserati V8 idling, myeclecticself
     "tyres": (FREESOUND + "71/71739_995351-hq.ogg", "9bc99d09c52a295c4ef5265403a747b79f89cfab"),          # car circling the microphone, audible-edge
     "cat": (FREESOUND + "156/156643_2792951-hq.mp3", "424958b0e0cf87f586e521d0f57d3e91ab5b861b"),           # a cat longing for sun, Yoyodaman234
+    "dog": (FREESOUND + "530/530604_1621161-hq.mp3", "e0344122e38828df0c9ae549f1e16b51ff41ebd5"),           # Annie the German Shepherd, _natiKatz
     "antilag": (FREESOUND + "797/797835_15956618-hq.ogg", "067397243d4d0b19c374b4729bb46dc460564c0d"),     # car with antilag, modusmogulus
     "sparks": (FREESOUND + "396/396470_5415774-hq.ogg", "4676ecadee6d344f9ee7e7e3368668aa73cbbe46"),       # sparks from 35,000 volts, kev_durr
 }
@@ -219,6 +220,7 @@ ONCE = {
     "blast_3": lambda: boom(cut("crisp", 3.16, 4.0, 2.5, "bass=g=5:f=90"), 16.64),
     "backfire_1": lambda: backfire(1.572), "backfire_2": lambda: backfire(2.172), "backfire_3": lambda: backfire(5.272),
     "meow": lambda: cut("cat", 0, 0.86, 0.05),
+    "bark": lambda: cut("dog", 5.17, 0.98, 0.15),   # twice
     "move": lambda: [s * 0.1 for s in loud(click([(2300, 1), (3900, 0.4)], 0.03), 1)],
     "choose": lambda: [s * 0.25 for s in loud(click([(950, 1), (2100, 0.6)], 0.08, 0.6), 1)],
     "count": lambda: [s * 0.22 for s in beep(587, 0.22)], "go": lambda: [s * 0.22 for s in beep(1175, 0.7)],

@@ -28,6 +28,7 @@ func _initialize() -> void:
 	root.add_child(cam)
 	cam.make_current()
 	var where: float = level.animal.place_on(track)
+	var size := 1.0 if level.animal == Cat else 3.0   # a dog needs more room
 	var walk: float = level.animal.crossing_time() - level.animal.NOTICE - level.animal.REST
 	await process_frame
 	var shots := []   # when, and where the camera is from the cat
@@ -42,9 +43,9 @@ func _initialize() -> void:
 	for i in shots.size():
 		car.transform = track.pose(where - 7 + i * 0.7, Track.lane_offset(lanes, 0))
 		cat.show_at(shots[i][0], car.position)
-		var middle := cat.position + Vector3(0, 1.2, 0)
+		var middle := cat.position + Vector3(0, 1.2, 0) * size
 		cam.fov = 40
-		cam.look_at_from_position(middle + shots[i][1], middle)
+		cam.look_at_from_position(middle + shots[i][1] * size, middle)
 		for f in 20:
 			await process_frame
 		await RenderingServer.frame_post_draw

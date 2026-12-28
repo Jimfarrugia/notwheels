@@ -97,7 +97,7 @@ func _nothing_won() -> void:
 	await _tap()   # 3 laps
 	var lines := _choices()
 	var secrets := ToyCar.PAINTS.keys().filter(func(paint: String) -> bool: return not Unlocks.has_car(paint))
-	_check(secrets == ["Not Rod", "Great Scoot", "Kind Man Van"] and lines.count("?") == 3 and secrets.all(func(paint: String) -> bool: return paint not in lines), "cars still to be won have no name in the list")
+	_check(secrets == ToyCar.PAINTS.keys().filter(func(paint: String) -> bool: return Unlocks.giver(paint) != null) and lines.count("?") == secrets.size() and secrets.all(func(paint: String) -> bool: return paint not in lines), "cars still to be won have no name in the list")
 	for i in 2:
 		await _press(KEY_DOWN)
 	await _ticks(3)
@@ -141,7 +141,7 @@ func _living_room() -> void:
 	menu._choose_rival(true)
 	_check(_line("Garage").icon == null and "Not Rod" not in _choices(), "the Garage is open")
 	menu._collection()
-	_check("Not Rod" in _choices() and "Kind Man Van" in _choices() and _choices().count("?") == 1, "and both cars are in the Collection")
+	_check("Not Rod" in _choices() and "Kind Man Van" in _choices() and _choices().count("?") == ToyCar.PAINTS.keys().filter(func(paint: String) -> bool: return not Unlocks.has_car(paint)).size(), "and both cars are in the Collection")
 	var file := ConfigFile.new()
 	file.load(Menu.settings)
 	_check(file.get_value("volume", "Music") == 25, "the other settings are still there")

@@ -1,5 +1,5 @@
 class_name Cat
-extends Node3D
+extends Animal
 ## The cat in the living room. It sits beside the track watching the cars, and now and then walks across to the other side.
 ## Where every paw is depends only on the race clock and when each crossing began, so all PCs and the replay show the same
 ## cat. Only where it looks is up to each PC. The model isn't in git (see docs/project.md): without it, there is no cat.
@@ -7,6 +7,7 @@ extends Node3D
 const MODEL := "res://assets/models/cat/cat.glb"
 const MEOW := "res://assets/sounds/meow.ogg"
 const NOTICE := 2.4        # from the meow until the first step
+const SEEN_FROM := 20.0     # how far off a careful driver lets go
 const SPEED := 2.7
 const REST := 1.6          # sitting down again
 const STRIDE := 1.75       # how far it goes in one cycle of all four paws
@@ -31,10 +32,6 @@ var crossings: Array = []      # race clock at the start of each. Set these befo
 var lanes := 2                 # which track it steps over
 var _track_z := -5.2
 var _track_y := 0.1
-var _skeleton: Skeleton3D
-var _skin: BaseMaterial3D
-var _layers := 0
-var _rest := {}                # each bone's resting place in the model
 var _voice := AudioStreamPlayer3D.new()
 var _meowed := 0               # for how many of the crossings
 var _look := Vector2.ZERO      # yaw and pitch of the head, following its target smoothly
@@ -45,6 +42,7 @@ static func create() -> Cat:
 
 
 func _init() -> void:
+	walk = {"half": _half_way_round(), "speed": SPEED, "stride": STRIDE, "down": DOWN, "first": FIRST}
 	var model: Node3D = (load(MODEL) as PackedScene).instantiate()
 	add_child(model)
 	# Something for a flying car to bounce off. Cars on the track pass underneath
@@ -73,9 +71,7 @@ func _init() -> void:
 	if ResourceLoader.exists(MEOW):
 		_voice.stream = load(MEOW)
 	add_child(_voice)
-	_skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
-	for i in _skeleton.get_bone_count():
-		_rest[_skeleton.get_bone_name(i)] = _skeleton.get_bone_global_rest(i)
+	_learn_bones(model)
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mesh.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 		mesh.layers = ToyCar.VISUAL_LAYER   # no scorch marks on the cat
@@ -87,20 +83,6 @@ func _init() -> void:
 			elif skin.resource_name == "hair":
 				skin.albedo_color = Color(0.85, 0.85, 0.85)   # or the sun washes it out
 				_skin = skin
-
-
-## Layers of hair, each a little further out.
-func _grow_fur(layers: int) -> void:
-	_layers = layers
-	_skin.next_pass = null
-	var under: Material = _skin
-	for layer in layers:
-		var hair := ShaderMaterial.new()
-		hair.shader = load("res://effects/fur.gdshader")
-		hair.set_shader_parameter("coat", _skin.albedo_texture)
-		hair.set_shader_parameter("out_", (layer + 1.0) / layers)
-		under.next_pass = hair
-		under = hair
 
 
 ## The track it walks across.
@@ -168,19 +150,9 @@ func _progress(clock: float) -> Dictionary:
 		return {"walked": 0.0, "from": 0.0, "sit": 1.0, "since": INF, "number": 0}
 	var since: float = clock - crossings[done - 1]
 	var half := _half_way_round()
-	var going := clampf(since - NOTICE, 0, half / SPEED + 0.5)
-	# Eases into its walk over half a second, and out of it again
-	var ease := 0.5
-	var full := half / SPEED + ease
-	var far := 0.0
-	if going < ease:
-		far = SPEED * going * going / (2 * ease)
-	elif going < full - ease:
-		far = SPEED * (going - ease / 2)
-	else:
-		far = half - SPEED * (full - going) ** 2 / (2 * ease)
+	var far := _walked(since - NOTICE)
 	var up := smoothstep(0.7, NOTICE - 0.1, since)
-	var down := smoothstep(0, 1, (since - NOTICE - full) / REST)
+	var down := smoothstep(0, 1, (since - NOTICE - half / SPEED - EASE) / REST)
 	return {"walked": far, "from": half * (done - 1), "sit": 1 - up + down, "since": since, "number": done}
 
 
@@ -231,45 +203,6 @@ func _ground(at: Vector3) -> float:
 	if absf(at.z - _track_z) < Track.half_width(lanes):
 		return _track_y
 	return LivingRoomLayout.ground(at.x, at.z)
-
-
-## How far the cat has walked when it is right above a paw that landed after `landed`. The first and last places are where
-## it sits.
-static func _planted(landed: float) -> float:
-	if landed <= 0:
-		return 0
-	var half := _half_way_round()
-	return half if landed + DOWN * STRIDE >= half else landed + DOWN * STRIDE / 2
-
-
-## Each paw's place in the room, and how high it is lifted.
-func _paws(p: Dictionary) -> Array:
-	var out := []
-	var half := _half_way_round()
-	var swing := (1 - DOWN) * STRIDE
-	var brief := 0.8 * swing                 # the first and last steps may be cut short, but not to a twitch
-	for i in 4:
-		var stands := 0.0                    # how far along the paw is on the ground...
-		var next := 0.0                      # ...and where it's going, if it's in the air
-		var t := 0.0
-		var landing := (-FIRST - i * 0.25) * STRIDE
-		while landing - swing < half:
-			var up := maxf(landing - swing, 0)
-			var down := maxf(landing, brief) if landing > 0 else 0.0
-			if down > half:
-				down = half
-				up = minf(up, half - brief)
-			if p.walked < down:
-				next = _planted(landing)
-				t = clampf((p.walked - up) / (down - up), 0, 1)
-				break
-			stands = _planted(landing)
-			landing += STRIDE
-		var here := _foothold(i, p.from + stands)
-		if t > 0:
-			here = here.interpolate_with(_foothold(i, p.from + next), smoothstep(0, 1, t))
-		out.append([here, sin(PI * t) if t < 1 else 0.0])
-	return out
 
 
 ## Is a car here about to run into a paw? Only paws on or just above the track count: cars fit under its belly.
@@ -362,46 +295,3 @@ func show_at(clock: float, watching: Vector3, delta := INF) -> void:
 		_put(TAIL[k], Transform3D(Basis(Quaternion(rest.basis.y, way)) * rest.basis, joint))
 		var long: float = 0.42 if k == 4 else rest.origin.distance_to((_rest[TAIL[k + 1]] as Transform3D).origin)
 		joint += way * long
-
-
-## A bone at a place in the model, turned upwards from how it rests.
-func _bone(bone: String, at: Vector3, lift: float) -> Transform3D:
-	var t := Transform3D(Basis(Vector3.BACK, lift) * (_rest[bone] as Transform3D).basis, at)
-	_put(bone, t)
-	return t
-
-
-## A bone hanging on another: carried along by it, then set at an angle of its own.
-func _on(bone: String, parent: String, moved: Transform3D, lift: float, yaw: float) -> Transform3D:
-	var rest: Transform3D = _rest[bone]
-	var at := moved * (_rest[parent] as Transform3D).affine_inverse() * rest.origin
-	var t := Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, lift) * rest.basis, at)
-	_put(bone, t)
-	return t
-
-
-static func _turned(t: Transform3D, yaw: float, lift: float) -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, lift) * t.basis, t.origin)
-
-
-## Bend two bones so they reach from a joint to a target. `knee` is 1 if they bend forwards, -1 backwards.
-func _reach(upper: String, lower: String, from: Vector3, to: Vector3, end: Vector3, knee: int) -> void:
-	var a: Transform3D = _rest[upper]
-	var b: Transform3D = _rest[lower]
-	var la := a.origin.distance_to(b.origin)
-	var lb := b.origin.distance_to(end)
-	var way := to - from
-	var d := clampf(way.length(), absf(la - lb) + 0.02, la + lb - 0.004)
-	way = way.normalized()
-	var side := Vector3(knee, 0, 0)
-	side = (side - way * side.dot(way)).normalized()
-	var along := (la * la - lb * lb + d * d) / (2 * d)
-	var joint := from + way * along + side * sqrt(maxf(0, la * la - along * along))
-	var ra := (b.origin - a.origin).normalized()
-	var rb := (end - b.origin).normalized()
-	_put(upper, Transform3D(Basis(Quaternion(ra, (joint - from).normalized())) * a.basis, from))
-	_put(lower, Transform3D(Basis(Quaternion(rb, (to - joint).normalized())) * b.basis, joint))
-
-
-func _put(bone: String, t: Transform3D) -> void:
-	_skeleton.set_bone_global_pose(_skeleton.find_bone(bone), t)
