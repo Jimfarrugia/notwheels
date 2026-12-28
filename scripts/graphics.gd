@@ -100,8 +100,8 @@ static func _apply() -> void:
 	# Low, whatever is chosen for after a restart. Glow stays: without it the track turns yellow
 	env.ssao_enabled = false
 	env.fog_enabled = true   # a plain haze instead of the sunlit one
-	env.fog_light_color = Color(0.80, 0.66, 0.50)
-	env.fog_density = 0.003
+	env.fog_light_color = env.get_meta("low_haze", Color(0.80, 0.66, 0.50))   # sunlit indoors. A level outdoors has its own
+	env.fog_density = env.get_meta("low_haze_density", 0.003)
 	env.fog_sky_affect = 0
 	_room.get_node("Dust").hide()
 	var sun: DirectionalLight3D = _room.get_node("Sun")

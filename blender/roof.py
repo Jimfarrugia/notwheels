@@ -283,7 +283,7 @@ for r0, r1 in zip(rings, rings[1:]):
     for i in range(48):
         a, b = math.tau * i / 48, math.tau * (i + 1) / 48
         spots = [(r * math.cos(t), r * math.sin(t)) for r, t in ((r0, a), (r0, b), (r1, b), (r1, a))]
-        hills.face([(x, land(x, z), z) for x, z in reversed(spots)], [(x / 545, z / 545) for x, z in reversed(spots)])
+        hills.face([(x, land(x, z), z) for x, z in spots], [(x / 545, z / 545) for x, z in spots])
 hills.done()
 road = Shape("Road", "stone")
 road.box((0, EARTH - 0.1, 118), (440, 0.4, 34))

@@ -11,7 +11,7 @@ func _init() -> void:
 
 func _materials() -> void:
 	super()
-	mats.slate = _pbr("roof_slates_03", 1.0, 1.0, Color(0.50, 0.53, 0.58), 1.2)
+	mats.slate = _pbr("roof_slates_03", 1.0, 1.0, Color(0.60, 0.62, 0.66), 1.2)
 	mats.ridge = _flat(Color(0.24, 0.25, 0.27), 0.8)
 	mats.lead = _flat(Color(0.24, 0.25, 0.27), 0.7)
 	mats.gutter = _flat(Color(0.74, 0.74, 0.72), 0.45)
@@ -94,6 +94,7 @@ func _sky() -> ProceduralSkyMaterial:
 	var sky := ProceduralSkyMaterial.new()
 	sky.sky_top_color = Color(0.13, 0.30, 0.62)
 	sky.sky_horizon_color = Color(0.58, 0.70, 0.82)
+	sky.energy_multiplier = 1.4
 	sky.sky_curve = 0.12
 	sky.ground_horizon_color = Color(0.58, 0.70, 0.82)
 	sky.ground_bottom_color = Color(0.12, 0.17, 0.07)
@@ -209,7 +210,7 @@ func _lights() -> void:
 	var sun: DirectionalLight3D = room.get_node("Sun")
 	sun.basis = Basis.looking_at(Vector3(0.62, -0.72, -0.58))   # from the front left, over the driver's shoulder
 	sun.light_color = Color(1.0, 0.92, 0.80)
-	sun.light_energy = 3.3
+	sun.light_energy = 3.9
 	sun.set_meta("low", 2.2)
 	sun.directional_shadow_max_distance = 150
 	var gi: LightmapGI = room.get_node("LightmapGI")
@@ -226,12 +227,14 @@ func _lights() -> void:
 	env.sky.sky_material = _sky()
 	env.volumetric_fog_enabled = false   # clear air, but for a haze over the hills
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.58, 0.70, 0.82)
+	env.fog_light_color = Color(0.74, 0.86, 0.98)
 	env.fog_density = 0.0011
 	env.fog_sky_affect = 0
+	env.set_meta("low_haze", env.fog_light_color)
+	env.set_meta("low_haze_density", env.fog_density)
 	if not ResourceLoader.exists(level.light_data(2)):   # nothing bounces until it's baked, so light the shade evenly
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		env.ambient_light_color = Color(0.80, 0.89, 1.0)
+		env.ambient_light_color = Color(0.88, 0.94, 1.0)
 		env.ambient_light_energy = 0.75
 		probe.ambient_mode = ReflectionProbe.AMBIENT_ENVIRONMENT
 	var dust: GPUParticles3D = room.get_node("Dust")   # none out here, but every level has to have it
