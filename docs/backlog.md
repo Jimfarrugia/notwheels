@@ -14,7 +14,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 Built so far: the base game, the living room, the Garage, the Back Yard and the Roof, with unlocking. Four levels are left in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
-All PCs need the same version. **Jim's PC and Dad's have the app built from the third round** (28 December 2026), one commit short of the final one: only where Low practises explosions in the Back Yard differs. The version before it is kept in a folder ending in `.old` beside each. **The laptop still has the version from before the second round** and can't race the others. Ask Jim before touching Dad's PC or the laptop.
+All PCs need the same version. **Jim's PC and Dad's have the third round's app, from before the changes to Jim's playtest notes** (28 December 2026). So neither has those changes. The version before it is kept in a folder ending in `.old` beside each. **The laptop still has the version from before the second round** and can't race the others. Ask Jim before touching Dad's PC or the laptop.
 
 ### What can be done next
 
