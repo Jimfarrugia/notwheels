@@ -4,7 +4,7 @@ extends RefCounted
 
 ## How hard it pushes on each Bot Difficulty: the share of the grip it uses in bends. On Easy it also crashes once or twice.
 ## Hard loses by a second or two to a careful player who doesn't crash, and beats one who does: see tools/test_bot.gd.
-const CARE := {"Easy": 0.5, "Normal": 0.5, "Hard": 0.65}
+const CARE := {"Easy": 0.5, "Normal": 0.5, "Hard": 0.6}
 const SOON := 40.0   # on Easy, it only goes too fast where that throws it off within this distance
 
 var limit := PackedFloat32Array()   # fastest safe speed at each track sample

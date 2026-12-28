@@ -3,7 +3,7 @@ extends SceneTree
 ## No GPU, about 30 seconds. Run: godot --headless --path . -s tools/test_bot.gd
 
 const DT := 1.0 / 60
-const PLAYER := 0.7      # the careful player: the share of the grip they use in bends...
+const PLAYER := 0.65     # the careful player: the share of the grip they use in bends. Any more, and they fly off the Roof's ramp...
 const REACTS := 6        # ...and how many ticks late they do everything
 var failed := false
 
