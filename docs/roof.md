@@ -1,6 +1,6 @@
 # The Roof
 
-**Built on 28 December 2026,** without baked light. Jim approved the layout from [this sketch](roof_sketch.jpg): "Layout is good." He and Dad have raced it. The track is exactly as planned below. What was built differently is under "As built".
+**Built on 28 December 2026,** without baked light. Jim approved the layout from [this sketch](roof_sketch.jpg): "Layout is good." He and Dad have raced it. The track is as planned, except for the ramp up the back, which was made gentler after they played it.
 
 ## The lap
 
@@ -10,7 +10,7 @@ The tiled roof of a family home, 96 units along the ridge and 70 from gutter to 
 2. The track leaves the gutter and slants up the roof, 50 units.
 3. It goes over the ridge, with a left bend straight after. **A car going too fast takes off here.**
 4. Down the back, along the back gutter, and up again.
-5. Over the ridge a second time, on a bridge that also crosses the track's own climb.
+5. **Up the ramp:** straight up the back, over the ridge a second time and over a bridge that crosses the track's own climb. **This is the launch ramp.** Too fast here and a car flies high.
 6. Along the front, and round into the gutter.
 
 It crosses itself once, so left and right turns cancel out and the lanes are the same length. Changing one bend means changing another.
@@ -23,26 +23,26 @@ Decided by Jim:
 - If it lands cleanly on the track, it doesn't explode. It gets no help, so that should be rare and lucky.
 - Otherwise it falls in a way that makes sense, and explodes after the usual time: when it hits the ground, or 2.5 seconds after leaving the track (`Racer.LONGEST_FLIGHT`). So the tiles aren't in the group `floor`.
 
-How it works (the numbers are at the top of `scripts/race_car.gd` and `scripts/racer.gd`):
+How it works:
 
-- **Only the humps in `Track.ridges` throw cars,** and only this level has any. It can't be every hump: the lean at the start of bends would throw cars too.
-- **The first ridge throws a car above a speed of 17.3, the second, on the bridge, above 20.** Holding space reaches the first at about 19.5. The robot stays below both.
+- **Only the humps in `Track.ridges` throw cars,** and only this level has any. `scripts/roof_layout.gd` says for each where it is, how hard it kicks and how fast the nose drops. It can't be every hump: the lean at the start of bends would throw cars too.
 - A boost doesn't hold a car down. Sticky Tyres do.
-- The throw is a little random: upwards by 13 to 27% of the speed, up to 3° to either side, and tumbling. The smallest upward throw matters most: at 8%, 12 to 32% of cars landed.
+- The throw is a little random: upwards, up to 3° to either side, and tumbling. The smallest upward kick decides most how many land.
 - **A clean landing** is tilted by at most 25°, turned by at most 20°, and within 1.2 cm of the middle of its own lane. The car settles onto its wheels in about a quarter of a second.
-- `touch_down()` looks one tick ahead, because once the physics engine has bounced the car it's too late.
+- `touch_down()` in `scripts/race_car.gd` looks one tick ahead, because once the physics engine has bounced the car it's too late.
 
-How many land, from 50 to 100 flights each. **Jim: "Yes, keep it".**
-
-| Speed at the first ridge | One or two lanes | Three or four lanes |
+| | First ridge, slanting over | The ramp |
 |---|---|---|
-| 18 | 23–33% | 40–48% |
-| 19 | 3–20% | 14–36% |
-| 19.5, space held | 6–8% | 6–18% |
-| 21 | 0–1% | 0–8% |
-| 24 and more | None | None |
+| Takes off above a speed of | 17.3 | 14.5 |
+| Holding space reaches | 19.6, flies | 16.2, flies every time (990 of 990) |
+| Careful driver | Stays on | 13.9, stays on |
+| The bot | Stays on | About 10, stays on |
+| Height above the track | 5.5 cm | 10 cm |
+| Lands with space held | About 1 in 13 | 1 in 14 with one or two lanes, 1 in 13 over all |
 
-The outside right lane lands more often, because the track bends left after the ridge. The second ridge wasn't measured.
+**Jim wants landings to be rare and lucky, and mainly on the ramp.** He approved about 1 in 14 for the first ridge: "Yes, keep it". Nobody has asked him about the ramp's yet. If it's too rare there, Claude would try 1 in 8, with a kick of 0.2 to 0.3 instead of 0.28 to 0.38, at the price of some height. Slower cars land more often, about 1 in 4 just above the take-off speed.
+
+**Why the ramp was changed:** Jim found it almost impossible to get any air there and thought it was steeper than the roof. It was: 0.58 against 0.4, because the bridge rose while the track was still climbing. Cars arrived at 14.6 and needed 20. Now it's one even slope of 0.3 from the back gutter to just above the ridge, on posts round the bend.
 
 ## Measured
 
@@ -50,7 +50,7 @@ With the game's own `Track`, `RaceCar` and `Autopilot`, for one to four lanes:
 
 | | |
 |---|---|
-| Lap | 333 units (the Garage's is 276, the Back Yard's 383) |
+| Lap | 332 units (the Garage's is 276, the Back Yard's 383) |
 | Robot, 3 laps | about 58 seconds |
 | Lanes differ by | 0.08 with two, 0.13 with three, 0.15 with four |
 | Holding space all the way | Flies off at the ridge |
@@ -59,56 +59,7 @@ The track keeps clear of itself, and a car can get going again from anywhere. Fr
 
 ## The path
 
-```gdscript
-const TOP := 13.6      # the ridge, above the eaves at z 34 and -34
-const PITCH := 0.4
-const GUTTER := -0.3
-var t: Track
-var lift := 0.3        # so the uphill edge of the track clears the tiles
-## Height of the track: along the roof, rounded over the ridge within w of it, and in the gutters.
-func high(z: float, w: float) -> float:
-	var d := absf(z)
-	var fall := PITCH * (d if d > w else d * d / (2 * w) + w / 2)
-	return maxf(TOP - fall + lift, GUTTER + 0.1)
-func seg(a: Vector2, b: Vector2, w := 0.41, over := -1.0, start := 0.0) -> void:
-	var n := roundi(a.distance_to(b) / Track.STEP)
-	for i in n:
-		var p := a.lerp(b, float(i) / n)
-		put(p, w, 0.0, over, start + a.distance_to(p))
-func put(p: Vector2, w: float, bank: float, over := -1.0, s := 0.0) -> void:
-	# A bridge from just before the ridge until past the other track
-	var up := 0.0 if over < 0 else 1.35 * smoothstep(12, 23, s) * (1 - smoothstep(over + 3.5, over + 12.5, s))
-	t._add(Vector3(p.x, high(p.y, w) + up, p.y), Vector3.UP, deg_to_rad(bank))
-func turn(c: Vector2, r: float, a0: float, a1: float, bank: float, over := -1.0, start := 0.0) -> void:
-	var n := roundi(deg_to_rad(absf(a1 - a0)) * r / Track.STEP)
-	for i in n:
-		var a := deg_to_rad(lerpf(a0, a1, float(i) / n))
-		put(c + Vector2(cos(a), sin(a)) * r, 0.41, bank, over, start + float(i) / n * n * Track.STEP)
-func path(lanes: int) -> Track:
-	t = Track.new()
-	lift = 0.1 + PITCH * Track.half_width(lanes)
-	var tilt := rad_to_deg(asin(0.4))                             # how far from level with the ridge the long climb runs
-	var dir := Vector2(cos(deg_to_rad(tilt)), -0.4)
-	seg(Vector2(30, 35), Vector2(-34, 35))                       # the front gutter, start line
-	turn(Vector2(-34, 27), 8, 90, 270 - tilt, 13)                # right, out of it
-	var a := Vector2(-34, 27) + 8 * Vector2.from_angle(deg_to_rad(270 - tilt))
-	var ridge := a + dir * (a.y / 0.4)
-	var b := ridge + dir * 2.6
-	seg(a, b)                                                    # slanting up the roof and over the ridge: too fast here and it flies
-	var c := b - 8 * Vector2.from_angle(deg_to_rad(90 - tilt))
-	turn(c, 8, 90 - tilt, 0, -13)                                # left, straight after it
-	seg(c + Vector2(8, 0), Vector2(c.x + 8, -23))               # down the back
-	turn(Vector2(c.x - 4, -23), 12, 0, -90, -18)                      # left, into the back gutter
-	seg(Vector2(c.x - 4, -35), Vector2(-12, -35))
-	turn(Vector2(-12, -27), 8, -90, -180, -13)                   # left
-	var cross := a.y - (-20 - a.x) / dir.x * 0.4                 # where the long climb passes under
-	seg(Vector2(-20, -27), Vector2(-20, 11), 4.0, cross + 27, 0) # up the back, over the ridge and a bridge over the climb
-	turn(Vector2(-10, 11), 10, 180, 90, -15, cross + 27, 38)     # left
-	seg(Vector2(-10, 21), Vector2(30, 21))                       # along the front
-	turn(Vector2(30, 28), 7, -90, 90, 14)                        # right, back into the gutter
-	t.finish(lanes, 10 if lanes < 3 else 20)
-	return t
-```
+It's in `scripts/roof_layout.gd`. The ramp's slope, way down, height and rounding are the constants `RAMP`, `DROP`, `PEAK` and `CREST` at the top. **Any steeper than 0.3 and a car arrives too slow to fly.**
 
 ## Art
 
@@ -134,6 +85,7 @@ func path(lanes: int) -> Track:
 
 - **Bake the light.** Ask Jim first. The sky strength is set to 1.2, a guess, so bake two lanes and look at the shade before the others. Until then an even pale light fills the shade, which goes by itself once `roof.lmbake` exists.
 - **Low still freezes once** in a first run, for about 0.1 seconds, at an explosion in the garden. It was 0.35.
-- **Time the final version** on High, on Medium, on Dad's PC, on the laptop and with four cars.
+- **Ask Jim about the new ramp** once he has raced it: how high cars fly, and how often they land.
+- **Time the final version** on High, on Low, on Medium, on Dad's PC, on the laptop and with four cars.
 - **Listen to a landing.** It makes a knock.
 - **Small flaws:** the slates are a little soft close up, and some leaves show as dark spikes edge-on.

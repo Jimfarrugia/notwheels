@@ -98,6 +98,13 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The dog barks as it gets up | Jim chose [Annie, a German Shepherd](https://freesound.org/people/_natiKatz/sounds/530604/), as Claude suggested |
 | On the Roof, a car lands back on the track and drives on about 1 time in 14 with space held all the way | Suggested by Claude, agreed by Jim: "Yes, keep it" |
 | Finishing the third round after playing it with Dad | Jim: "The game plays well" |
+| Oil stays on the track for the rest of the race. **Replaces** "taken away by the first car to cross it" | Jim, after playing with Dad |
+| After a win in single player: "Next Level", with the same car and laps. "Restart race" in the pause menu. An ability just won works in the next race | Jim's requests after playing |
+| "Random" is the first choice of level. "Race again" then picks another one | Jim's request |
+| The robot is called the bot | Jim's request |
+| Bot Difficulty in Settings. Normal is as before, Easy crashes once or twice a race, and Hard must be beatable without abilities | Jim's request |
+| The Roof's straight climb is a launch ramp, less steep than the roof, and clean landings are mainly for it | Jim's request after playing |
+| How strongly slopes speed cars up and slow them down stays as it is until every track is finished | Jim: fine for now, but maybe slightly too strong |
 
 ### Godot or Unreal
 
@@ -372,7 +379,7 @@ Made by Claude on 28 December 2026. Jim has played with them.
 | A boosted car grips twice as well | Without it, holding space through a boost crashed from 45 of 46 places on the lap |
 | A boost reaches a speed of 34, against 24 | A good driver gains about a second |
 | On oil, letting go slows a car 35% as much as usual | A robot that doesn't notice the oil flies off about two times in three |
-| Oil is taken away by the first car to cross it in its lane | A rival who is ahead meets it on their next lap |
+| ~~Oil is taken away by the first car to cross it in its lane~~ **Replaced:** it stays, see Jim's decisions | A rival who is ahead meets it on their next lap |
 | No PC is in charge of oil. Each one decides whether its own car ran over it | Simpler than one PC deciding, as first proposed, and nobody waits for the network |
 
 ## Choices made while building unlocking
@@ -400,9 +407,24 @@ Made by Claude on 28 December 2026. Jim approved the Back Yard from stills ("Loo
 | A car that lands in the pool explodes on the water, and its pieces float | It can't sink out of sight |
 | Beyond the yard's fences are modelled hedges, trees and lawn | The sky's picture showed a giant garden |
 | A clean landing on the Roof is tilted by at most 25°, turned by at most 20°, and within 1.2 cm of the middle of the car's own lane | Tried with hundreds of flights. Jim was told and didn't object |
-| Both of the Roof's ridges throw cars, the second above a speed of 20 | So they behave alike. Jim was told and didn't object |
+| ~~Both of the Roof's ridges throw cars, the second above a speed of 20~~ **Replaced:** the second is now a launch ramp that throws cars above 14.5 | Jim couldn't get any air there |
 | Sticky Tyres hold a car down over the ridge, a boost doesn't | Sticky means it can't come off. A boost there is a real risk |
 | The Roof's sky, hills and neighbours are drawn, not the garden panorama | From up there, a thatched hut loomed over the house |
+
+## Choices made after Jim's playtest
+
+Made by Claude on 28 December 2026. Jim hasn't tried them yet.
+
+| Choice | Why |
+|---|---|
+| Driving over oil again restarts its 4 seconds | It's still lying there |
+| Hard uses 60% of the grip in bends, against 50% on Normal | A careful simulated player wins by 0.9 to 2.1 seconds over 3 laps on every level. One crash costs 3 to 4 and loses it. At 65% the Roof was barely winnable, because its ramp throws off anyone a moment late |
+| On Easy the bot is as fast as on Normal between its crashes, and never crashes at a ridge | There it might land and drive on |
+| A win unlocks things on any difficulty | Dad should be able to win everything |
+| "Next Level" shows only after a win against the bot, and not after a random level | Random already picks the next one |
+| The choices after a race are faint for 1.5 seconds and need 0.6 without a tap | Someone still tapping space shouldn't choose by accident |
+| "Restart race" keeps the song, and the level if it was a random one | It's the same race |
+| The Roof's first ridge stays as it was | It's a harder, lower jump and feels different |
 
 ## Proposed, not agreed or built
 

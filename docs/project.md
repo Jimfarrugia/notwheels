@@ -76,11 +76,11 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/menu.gd` | The main menu, every choice before a race, and the screens over a paused one. Holds what was chosen |
 | `scripts/link.gd` | The other PCs: finds them on the home network and swaps reports with each of them. See "How two to four PCs race" below |
 | `scripts/race_car.gd` | **The racing rules for one car, with nothing drawn**, so tests can run it. Speed, grip, tipping, loops, wrecks, returns, and on the Roof flying off the ridge and landing. All the driving numbers to tune are at the top |
-| `scripts/race.gd` | The race rules, also with nothing drawn: countdown, laps, pauses and their count-in, winner, rematch, and in `marks` when each ability was used, where oil lies and who ran over it |
+| `scripts/race.gd` | The race rules, also with nothing drawn: countdown, laps, pauses and their count-in, winner, rematch, and in `marks` when each ability was used, where oil lies and who last ran over it |
 | `scripts/replay.gd` | Records every car's position and speed 60 times a second during a race, and plays it back |
 | `scripts/graphics.gd` | The graphics levels: picks one on the first run, and changes the room to suit it |
 | `scripts/style.gd` | The look of everything written on the screen: font, colours, text, prompts with the drawn space bar, and the dark fades. **Build menus from it** |
-| `scripts/hud.gd` | What is written on the screen: prompts, countdown, who has joined, names over the cars, the race corner with the track map, the row of abilities, what was won, and the results |
+| `scripts/hud.gd` | What is written on the screen: prompts, countdown, who has joined, names over the cars, the race corner with the track map, the row of abilities, what was won, the results, and what to do next after a race |
 | `scripts/unlocks.gd` | **What each level gives**, what this player has earned, and saving it. See "Unlocking" below |
 | `scripts/racer.gd` | One car in the room. Shows what the rules decide, and hands the car to the physics engine (Jolt) when it leaves the track |
 | `scripts/cat.gd` | The cat: when it crosses, where every paw is, whether one is in a car's way, and how its body follows. All its numbers are at the top |
@@ -93,7 +93,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/car_sound.gd` | What one car sounds like: engine with gears, wheels, tyre squeal, and knocks in a crash, plus backfire or lightning if its `SpeedEffect` shows any. Worked out from its `RaceCar`, so it needs nothing extra from the other PC |
 | `scripts/music.gd` | Plays the players' own songs from a folder on each PC. See "Sound and music" below |
 | `default_bus_layout.tres` | The mixer: "Cars" goes into "Sound", beside "Music". `game.gd` mutes "Cars" whenever there's no race going on |
-| `scripts/autopilot.gd` | A robot driver: the rival in Single Player, the cars behind the main menu, and the driver in tests and speed measurements |
+| `scripts/autopilot.gd` | The bot: the rival in Single Player, the cars behind the main menu, and the driver in tests and speed measurements. `CARE` is how hard it pushes on each Bot Difficulty, and `plan_blunders()` picks its crashes on Easy |
 | `tools/test_driving.gd` | Headless test of the speed, corner, loop and race rules, in every lane of every track of every level |
 | `tools/test_tracks.gd` | Headless test of every level's built room: lanes of equal length, and nothing in a car's way |
 | `tools/test_levels.gd` | Headless test of choosing a level and changing to another. `tools/stand_in_level.gd` is a second level that only the tests see |
@@ -107,6 +107,8 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `assets/abilities/` | A picture of each ability, drawn by hand as SVG. Edit these directly, then import |
 | `tools/test_menu.gd` | Headless test of the way back from every menu, of the list of cars fitting the screen, and of the abilities in the Collection |
 | `tools/test_unlocks.gd`, `tools/unlock_shots.gd` | Headless test of Single Player from an empty settings file, and stills of what is locked and of each prize |
+| `tools/test_after_race.gd` | Headless test of Race again, Next Level, Restart, Random, and an ability that was just won |
+| `tools/test_bot.gd` | Headless test of the bot on every level: its crashes on Easy, and Hard against a careful player |
 | `tools/test_graphics.gd` | Headless test of which level a PC gets, and what the button in Settings does and saves |
 | `tools/test_sound.gd` | Headless test of what is heard and when. Can also record a sample race to a file |
 | `tools/build_sounds.py` | Makes everything in `assets/sounds/`. **Edit this, not the sounds** |
@@ -141,6 +143,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 - Each PC times its own laps from its own GO, so a slow network can't cost anyone time. The best total wins. Reports carry everyone's lap times, so all PCs end up with the same results even if one missed something.
 - **An ability is sent in `marks` as the moment it was used,** not as a key press, so a lost report doesn't matter and nobody gets a second use by quitting and coming back. Each PC decides whether its own car ran over oil.
 - The other cars are drawn where they must be by now, worked out from the last report's position, speed and clock.
+- **Random:** the host picks the next level once everyone has pressed space, and waits until all of them have brought it out.
 - To find each other, each PC calls out to the whole network twice a second. Nobody types an address. This assumes the network's addresses only differ in the last number, as on nearly every home network.
 - Everyone races on the host's level. A PC goes quiet while it loads one, so it says it's busy first, and the others wait up to 30 seconds for it.
 - After 1 second of silence from one PC, the race pauses on all of them.
@@ -217,6 +220,7 @@ Everything about a level hangs on its id, such as `garage`.
 - All three keep the baked light, and the writing is always full resolution.
 - The level is remembered in `user://settings.cfg`. Godot reads the renderer from the same file as it starts (`project_settings_override` in `project.godot`), so going to or from Low needs a restart. The game offers one.
 - On the first run, built-in graphics get Low, older Radeons ("Radeon R9" and so on) get Medium, and anything else gets High. A PC that needs Low restarts itself once.
+- For a run with its own settings, `XDG_DATA_HOME` must be an absolute path. Godot ignores a relative one and uses the real settings.
 - To try a level without saving it, add `--graphics=Medium` after the `--`. For Low, put `--rendering-method gl_compatibility` before the `--`. Both work with the speed test and stills.
 - **Keep Intel in `depth_prepass/disable_for_vendors`** in `project.godot`. Without it, white patches flash over the furniture in Low on the laptop. It only shows on Intel graphics, so look at Low on the laptop itself, in motion or in consecutive frames.
 - **Check anything new in Low too**, especially shaders. Explosions had no fire or smoke there until `effects/puff.gdshader` learned how that renderer stores depth.
@@ -304,7 +308,11 @@ LEVEL=Low tools/test_two_pcs.py speed
 # Test unlocking, from an empty settings file. No GPU, about 40 seconds
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_unlocks.gd
 
-# Stills of what is locked and of each prize, on a hidden display
+# Test what can be done after a race, and the bot. No GPU, about 40 seconds each
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_after_race.gd
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_bot.gd
+
+# Stills of what is locked, of each prize, Settings, the pause menu and the choices after a race, on a hidden display
 LIMIT=150 tools/offscreen.sh -s tools/unlock_shots.gd -- /absolute/existing/folder
 
 # Test the graphics levels. No GPU, about 2 seconds
@@ -427,6 +435,7 @@ On Dad's PC, Medium peaked at 68°C and 112 W, and High at 72°C and 125 W. A ra
 - **Shadow blur was the big cost.** `light_angular_distance` on the sun cost up to 18 ms a frame and let light through walls. A fixed `shadow_blur` replaced it. Don't bring it back.
 - **Two shadow splits instead of four** changed the lighting on the track. Compare pictures after any shadow change.
 - **Filmic tone mapping** keeps the track properly orange. AgX turned it pink.
+- **Call `reset_physics_interpolation()` after placing something, not before.** Otherwise it's drawn on its way from where it was. And a physics body's place comes back a hair off after each tick, so compare it with `is_equal_approx()`. Both together made the car twitch in the car menu.
 - **Anything that moves needs `GI_MODE_DYNAMIC`.** Without it, a mesh gets no bounced light and turns black in shade.
 - **Keep explosion materials loaded.** `Explosion.prepare()` builds them once at the start, so a blast never waits for its shaders.
 - **Fine detail needs fine light samples.** Thin rails use 0.05 lightmap texels. Coarse ones look blotchy.

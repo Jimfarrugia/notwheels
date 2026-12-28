@@ -2,19 +2,14 @@
 
 In suggested order. Tick items off here, and record any choices in [decisions.md](decisions.md).
 
-## Start here: Jim's feedback
+## Start here
 
-From playing with Dad on 28 December 2026: "The game plays well". In his words, slightly shortened:
+**Jim and Dad played the third round** on 28 December 2026: "The game plays well". Jim's notes from it are all built, checked with headless tests, races between simulated PCs and stills. **He hasn't tried any of them yet:**
 
-- [ ] **Car menu on High:** when joining a multiplayer game that someone else is hosting, the car in the car menu rotates strangely. In his screencast the floor and shadow stay still while the car twitches left and right by up to about 30°. On Medium it doesn't.
-- [ ] **Oil stays** on the track for the rest of the race once it's dropped. Replaces "Oil is taken away by the first car to cross it".
-- [ ] **"Next Level":** after winning in single player, an option to race the next level with the same car, laps and so on.
-- [ ] **A new ability works at once:** after unlocking one, it should be there in the next race when you choose to race again.
-- [ ] **Restart the race** from the pause menu in single player, solo races too.
-- [ ] **"Random"** as the first choice of level. "Race again" then picks a random one again, not the same one.
-- [ ] **"Bot" instead of "robot"** everywhere in the game.
-- [ ] **"Bot Difficulty"** in Settings: Easy, Normal and Hard. Normal is as now. On Easy the bot crashes once or twice in each race. Hard is up to Claude, but beatable without abilities.
-- [ ] **The Roof's launch ramp:** the part of the track that goes up to the top of the roof at a right angle (on the bridge) should be less steep. Jim expected that to be the launch ramp, but it's almost impossible to get any air there without Rocket Boost. It seems steeper than the roof, which he thinks is the cause. Landing cleanly should mainly be for this part.
+- [x] The car no longer twitches in the car menu. It wasn't only on High or when joining: it showed when the frame rate drifted.
+- [x] Oil stays for the rest of the race, "Next Level", "Restart race", "Random", "Bot" instead of "robot", and an ability just won works in the next race.
+- [x] "Bot Difficulty": Easy, Normal and Hard.
+- [x] The Roof's straight climb is a gentler launch ramp. See [roof.md](roof.md#flying-off-the-ridge).
 - [ ] **Later, once all the tracks are finished:** perhaps lessen how much slopes speed cars up and slow them down. Jim finds it fine for now, but maybe slightly too strong. He'll decide then.
 
 Built so far: the base game, the living room, the Garage, the Back Yard and the Roof, with unlocking. Four levels are left in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
