@@ -93,6 +93,7 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The Roof is grey slate instead of the sketch's red clay | Suggested by Claude, agreed by Jim: the orange track stands out |
 | The art for the Back Yard (71 MB) and the Roof (27 MB) may be downloaded from Poly Haven | Jim approved both lists from pictures |
 | The Laundry's layout, from a sketch: round a basket of washing, in at the washer's door, twice round the barrel, out through its back and along behind the machines | Jim: "I like the Laundry sketch." The plan is in [laundry.md](laundry.md) |
+| In the Laundry's replay, the washer may hide some of the track | Jim: "I don't mind". Claude had suggested hiding its casing |
 
 ### Godot or Unreal
 

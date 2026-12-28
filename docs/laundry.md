@@ -24,6 +24,10 @@ It crosses itself once, so left and right turns cancel out. Changing one bend me
 - **Keep that lean quick to change** (the 5 in its last `_smooth`). Eased over a longer stretch, the way in gets too slow for the loops and careful drivers fall off the top.
 - The bends after the barrel are wide for the same reason. When they were tighter, the robot braked inside the second loop and fell.
 
+## The replay
+
+The machines hide a lot: from the best spot found, at (22, 13, 6), 53% of the track is in plain sight. **Jim doesn't mind that,** so the washer stays whole. Hiding its casing would have made it 80%.
+
 ## Measured
 
 With the game's own `Track`, `RaceCar` and `Autopilot`, for one to four lanes:
@@ -113,7 +117,6 @@ func lean() -> void:
 ## Still to work out
 
 - **Three and four lanes aren't quite fair.** The outer lanes are up to 1.4 longer, about a tenth of a second a lap, because the leaning track twists quickly. The other levels stay within 0.21, and `tools/test_tracks.gd` allows 0.64 here, so both fail it as they are. They may need a path of their own, as in the living room.
-- **The replay camera.** The machines hide a lot: from the best spot found, 53% of the track is in plain sight. With the washer's casing hidden during the replay it's 80%. Claude suggests doing that.
 - **The chase camera** inside the barrel, and light in there and behind the machines.
 - **A 3-lap race is short.** Unlocking asks for 3 laps.
 - **The washer's size:** 77 cm wide and 86 deep, bigger than most, with a barrel 64 across. The door opening is 62 across, so its door is folded back against the dryer.
