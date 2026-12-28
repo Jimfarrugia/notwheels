@@ -106,6 +106,7 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The Roof's straight climb is a launch ramp, less steep than the roof, and clean landings are mainly for it | Jim's request after playing |
 | How strongly slopes speed cars up and slow them down stays as it is until every track is finished | Jim: fine for now, but maybe slightly too strong |
 | An ability can be used again 30 seconds after it was used. **Replaces** once per race. While it waits, its picture fills from the bottom up at 50 to 70% opacity over a used-up one at about 25%. Those two and a ready one at full must be easy to tell apart | Jim's request |
+| Using Oil Slick again moves that player's oil: the new patch replaces their old one | Jim's choice, over adding a second patch |
 | Menu titles, menu choices, and the names of levels and cars are Capitalized: "Choose a Map", "Restart Race", "Full Screen", "Join a Race" | Jim's request |
 | The choice of laps always starts on 3 | Jim's request |
 | After a race: "Next Level", "Race Again", "Main Menu", from left to right, with "Next Level" selected if it's there | Jim's request |
