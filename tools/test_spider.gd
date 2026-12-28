@@ -106,7 +106,7 @@ func _slows() -> void:
 	var track := level.track(2)
 	var after := func(speed: float, seconds: float, what := "") -> RaceCar:
 		var car := RaceCar.new(track, 0)
-		car.put_at(5)
+		car.put_at(Spider.place_on(track))
 		car.speed = speed
 		car.webbed = true
 		if what:
@@ -118,14 +118,26 @@ func _slows() -> void:
 	_check(caught > RaceCar.WEB_SPEED and caught < 13, "it drags a car down (from 20 to %.1f in a second)" % caught)
 	_check(after.call(0, 1).speed > RaceCar.WEB_SPEED, "but never holds one fast: from a standstill it gets going (%.1f)" % after.call(0, 1).speed)
 	_check(absf(after.call(20, 1, "sticky").speed - caught) < 0.01, "Sticky Tyres don't help")
-	_check(after.call(20, 1, "boosted").speed > 24, "a rocket tears it free (%.1f)" % after.call(20, 1, "boosted").speed)
+	for seconds in [1, 2]:
+		var usual: RaceCar = after.call(24, seconds)
+		var rocket: RaceCar = after.call(RaceCar.BOOST_SPEED, seconds, "boosted")
+		_check(absf(rocket.speed - usual.speed) < 0.2 and rocket.state == RaceCar.State.DRIVING, "a rocket at full speed is held as strongly (%.1f after %d s, %.1f without)" % [rocket.speed, seconds, usual.speed])
+	var held: RaceCar = after.call(20, 1)
+	held.boosted = true   # used while caught
+	for i in 60:
+		held.step(1.0 / 60, true)
+	_check(absf(held.speed - after.call(20, 2).speed) < 0.01, "and one lit in the web doesn't free it (%.1f)" % held.speed)
+	held.webbed = false
+	for i in 30:
+		held.step(1.0 / 60, true)
+	_check(held.speed > RaceCar.TOP_SPEED, "but what's left of it works again afterwards (%.1f)" % held.speed)
 	var race := Race.new([RaceCar.new(track, 0), RaceCar.new(track, 0)] as Array[RaceCar], 1)
 	race.stage = Race.Stage.RACING
 	race.clock = 10
 	race.cars[1].boosted = true
 	race.catch(0)
 	race.catch(1)
-	_check(race.webs[0] == 10 and race.webs[1] == -INF, "and one that comes to it on a rocket isn't caught")
+	_check(race.webs[0] == 10 and race.webs[1] == 10, "it catches a car on a rocket too")
 	var on := [9.9, 10.0, 11.9, 12.1].map(func(now: float) -> bool:
 		race.apply_abilities(now)
 		return race.cars[0].webbed)

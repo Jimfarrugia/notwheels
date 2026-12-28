@@ -85,7 +85,7 @@ func fit(car: ToyCar) -> void:
 ## Call once per physics tick, after the car's own wheels have turned. `grip` falls to 0 as the car leaves the track.
 func follow(rules: RaceCar, grip: float) -> void:
 	_flame.follow(float(rules.boosted), grip)
-	_web.visible = rules.webbed and not rules.boosted and grip > 0
+	_web.visible = rules.webbed and grip > 0
 	_web.rotation = Vector3(0.03 * sin(rules.dist * 5), 0.05 * sin(rules.dist * 3.1), 0)   # it flutters behind
 	_turned = fposmod(_turned - clampf(rules.speed / 0.058 / Engine.physics_ticks_per_second, -ToyCar.TURN, ToyCar.TURN), TAU)
 	for coat in _coats:

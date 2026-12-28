@@ -78,7 +78,7 @@ func _drive(delta: float, gas: bool) -> void:
 	var at := track.pose(dist)
 	var pull := GRAVITY * at.basis.z.y
 	speed += pull * delta
-	if gas and boosted:   # a rocket doesn't need the wheels to grip
+	if gas and boosted and not webbed:   # a rocket doesn't need the wheels to grip. In the web it pushes no harder than the engine
 		speed += ROCKET * (1 - speed / BOOST_SPEED) * delta
 	elif gas:
 		# Wheels only push as hard as the car presses on the track, so a slow car can't climb a wall: it stalls and rolls back.
@@ -90,7 +90,7 @@ func _drive(delta: float, gas: bool) -> void:
 		speed = move_toward(speed, 0, (FRICTION + DRAG * absf(speed)) * (OILY if oily else 1.0) * delta)
 		if absf(speed) < 0.3 and absf(pull) < HOLD:
 			speed = 0
-	if webbed and not boosted and speed > WEB_SPEED:   # so it can never get stuck, and a rocket tears it free
+	if webbed and speed > WEB_SPEED:   # so it can never get stuck
 		speed -= (speed - WEB_SPEED) * WEB_PULL * delta
 	dist += speed * delta
 

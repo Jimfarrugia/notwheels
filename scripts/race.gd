@@ -119,9 +119,9 @@ func _look_for_oil() -> void:
 				slips[lane] = clock
 
 
-## This car is running into the web. A rocket tears straight through.
+## This car is running into the web. A rocket doesn't help.
 func catch(car: int) -> void:
-	if not finished(car) and cars[car].state == RaceCar.State.DRIVING and not cars[car].boosted:
+	if not finished(car) and cars[car].state == RaceCar.State.DRIVING:
 		webs[car] = clock
 
 

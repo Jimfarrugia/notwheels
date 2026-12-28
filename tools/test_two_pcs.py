@@ -448,18 +448,18 @@ def oil_for_all():
 
 
 def spider_web():
-    """On bad Wi-Fi, the web catches everyone on every lap, but for the player who comes to it on a rocket."""
+    """On bad Wi-Fi, the web catches everyone on every lap, the player who comes to it on a rocket too."""
     pcs = network(3, WIFI)
     join(pcs, level=["Attic", "", ""], laps=3, boost=[0, 0, 245], limit=80)
     *results, off = agree(*pcs)
     on_the_right_level([r[0] for r in results], {"level": "Attic"})
     assert len(results[0][0]["cat"]) == 1, f"the spider set off at {results[0][0]['cat']}"
     webs = [[r[0]["webs"].get(str(lane), []) for lane in range(3)] for r in results]
-    assert all([len(times) for times in w] == [3, 3, 2] for w in webs), f"caught at, by PC: {webs}"
+    assert all([len(times) for times in w] == [3, 3, 3] for w in webs), f"caught at, by PC: {webs}"
     apart = max(abs(a - b) for w in webs[1:] for theirs, first in zip(w, webs[0]) for a, b in zip(theirs, first))
     assert apart < 0.3, f"a car was caught {apart:.2f} s apart on two PCs"
     assert off < 1.2, f"saw another car {off:.2f} from its true place"
-    return f"{WIFI}: one spider, its web caught all three but not the one on a rocket, seen at most {apart:.2f} s apart, cars shown within {off * 10:.1f} cm"
+    return f"{WIFI}: one spider, its web caught all three on every lap, one of them on a rocket, seen at most {apart:.2f} s apart, cars shown within {off * 10:.1f} cm"
 
 
 def land_on_the_roof():

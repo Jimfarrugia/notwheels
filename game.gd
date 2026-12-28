@@ -112,10 +112,10 @@ func _try_blasts() -> void:
 	var rules := RaceCar.new(track, 0)   # only to show things with, so that no car really gets any of it
 	rules.oily = true
 	rules.webbed = true
+	rules.boosted = true
 	for i in 8:
 		for lane in racers.size():   # and glue, oil, the rocket and the web on a car. The first of each froze the race too
 			rules.sticky = (i + lane) % 2 == 0   # glue covers oil
-			rules.boosted = i < 4   # it tears the web
 			racers[lane].abilities.follow(rules, 1)
 		await get_tree().process_frame
 	puddle.queue_free()
@@ -1038,7 +1038,7 @@ func _show_messages() -> void:
 				text = "Hold {space} to go"
 			elif driving and racer.rules.oily:
 				text = "Oil on your tyres! Let go early"
-			elif driving and racer.rules.webbed and not racer.rules.boosted:
+			elif driving and racer.rules.webbed:
 				text = "Caught in the spider's web!"
 			elif not solo and race.winner not in [-1, me] and race.clock < race.total_time(race.winner) + 3:
 				text = (_names([race.winner], "Your opponent") if link else "The bot") + " wins! Finish your race"
