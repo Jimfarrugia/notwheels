@@ -71,7 +71,7 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
   - One of the long straights is laid across the surface of a swimming pool.
   - The track runs through a child's playset: swing, slide and monkey bars.
   - A dog does what the cat does in the living room: it gets up and rolls a tennis ball across the track.
-- [ ] **Garage:** a medium-length track, between the living room and the Back Yard. It runs up to the messy workbench, with piles of tools and parts covering most of it, goes through the mess, comes down in a spiral and loops back around.
+- [ ] **Garage:** a medium-length track, between the living room and the Back Yard. It runs up to the messy workbench, with piles of tools and parts covering most of it, goes through the mess, comes down in a spiral and loops back around. **Jim has approved the layout, and downloading its art:** see [garage.md](garage.md). It waits for the room for more than one level.
 - [ ] **Roof:** a medium-length track along the roof of a medium-sized family home.
   - At some point it goes over the apex of the roof. A car going too fast flies straight off the track into the air.
   - If that car manages to land cleanly on the track, it doesn't explode. Don't help it land: that should be quite rare and lucky. This needs a new rule, because a car that leaves the track now always explodes.

@@ -68,6 +68,7 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | Five more cars: Batmobile, 007, Snub Nose, Firebird and Chomper | Jim's choice, from photos. Dad likes the Snub Nose |
 | In the Collection, abilities are apart from the cars and shown as pictures. Locked ones are a shape with a question mark, and unlocked ones have one sentence underneath | Jim's request |
 | The order of work: sound, then the laptop and graphics levels, then the single-lane and four-lane tracks together, then apps for each PC | Proposed by Claude, agreed by Jim |
+| The Garage's layout, from a sketch: up round a stack of tyres, through the mess on the workbench, and down round an oil drum. No vertical loop and no animal | Jim: "I like it." The plan is in [garage.md](garage.md) |
 
 ### Godot or Unreal
 
