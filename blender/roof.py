@@ -274,7 +274,7 @@ def land(x, z):
 
 
 lawn = Shape("Lawn", "lawn")
-rim = [Vector((140 * math.cos(math.tau * i / 24), 0, 140 * math.sin(math.tau * i / 24))) for i in range(24)]
+rim = [Vector((140 * math.cos(math.tau * i / 48), 0, 140 * math.sin(math.tau * i / 48))) for i in range(48)]
 lawn.face([(p.x, EARTH, p.z) for p in reversed(rim)], [(p.x / 10, p.z / 10) for p in reversed(rim)])
 lawn.done()
 hills = Shape("Hills", "fields", smooth=True)
@@ -343,7 +343,7 @@ woods = Shape("Woods_leaves", "leaves")                                         
 for i in range(110):
     a, r = random.uniform(0, math.tau), random.uniform(235, 520)
     x, z, size = r * math.cos(a), r * math.sin(a), random.uniform(16, 27)
-    leafy(woods, (x, land(x, z) + size * 0.8, z), (size, size, size), 26, size * 0.5)
+    leafy(woods, (x, land(x, z) + size * 0.8, z), (size * 0.8, size * 0.8, size * 0.8), 34, size * 0.62)
 woods.done()
 for x0, z0, x1, z1 in ((-100, 96, 8, 96), (36, 96, 100, 96), (-100, 96, -100, -140), (100, 96, 100, -140), (-100, -140, 100, -140)):
     n = round(math.hypot(x1 - x0, z1 - z0) / 9)
