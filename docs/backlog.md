@@ -19,7 +19,7 @@ The first round is done: room for more than one level, and the five new cars (28
 
 The second round is done too (28 December 2026): the Garage, the three abilities, the car effects and the car sounds.
 
-**The third round is under way,** agreed with Jim on 28 December 2026: three sessions side by side, while the orchestrator sketches the Laundry's track with him:
+**The third round is under way,** agreed with Jim on 28 December 2026: three sessions side by side. Meanwhile the orchestrator sketched the Laundry's track, and Jim approved it:
 
 | Session | Its files |
 |---|---|
@@ -84,6 +84,7 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
 - [ ] **Park:** a long track through a children's play area at a public park. Jim has left the layout open and wants it creative. Snaking through the monkey bars might be nice.
 - [ ] **Attic:** a medium-length track. In the first lap a spider crawls across the track and leaves some web across all lanes. It slows cars that cross it for a while.
 - [ ] **Laundry:** a short track round a washer and dryer. It goes into the front-loading washing machine and loops round the inside of the barrel twice before coming out.
+  - **Jim has approved the layout:** see [laundry.md](laundry.md). No art chosen yet.
 - [ ] **Baggage Claim:** a long track through the baggage claim area of an airport. At some point it runs along the conveyor belt, including the covered part.
 
 Grass and plants are the hardest on older cards.

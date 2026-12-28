@@ -5,7 +5,7 @@ A 3D toy car racing game for Jim and his dad to play together, each on their own
 - What has been agreed, and why: [decisions.md](decisions.md)
 - What is left to do: [backlog.md](backlog.md)
 - The Garage, built: [garage.md](garage.md)
-- The plans for the next levels: [back_yard.md](back_yard.md) and [roof.md](roof.md)
+- The plans for the next levels: [back_yard.md](back_yard.md), [roof.md](roof.md) and [laundry.md](laundry.md)
 
 **Status, 28 December 2026:** the game opens on a main menu. One player can race a robot or the clock, and two to four PCs can race each other over the home network, one lane each, with the space bar. There are two levels, the living room and the Garage, and eleven cars, nine of them chosen or designed by Jim. Three special abilities work, but stay locked until levels unlock them. A ginger cat watches the race and now and then walks across the track. Cars lean, tip, fly off, explode and come back. After a race, it replays on a loop from up in the corner of the room, with lap times. There is sound, and each PC can play its own songs. Three graphics levels suit Jim's PC, Dad's PC and the laptop, and each PC picks its own the first time. Jim and Dad have played it together: "Plays well and the sound is good". That was before the cat, all the cars but the first two, races for three or four, and the graphics levels. The look on High is the one Jim approved in the look test ("very impressive", "quite satisfied with the look"). He hasn't judged Medium and Low yet.
 
