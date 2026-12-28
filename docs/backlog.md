@@ -14,21 +14,21 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 Built so far: the base game, the living room, the Garage, the Back Yard, the Roof, the Laundry and the Attic, with unlocking. Two levels are left in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
-All PCs need the same version. **Jim's PC has the version with the changes to his playtest notes** (28 December 2026). **Dad's PC has the one before that,** so the two can't race each other yet, and **the laptop has one from before the second round.** Each desktop keeps its previous version in a folder ending in `.old`. Ask Jim before touching Dad's PC or the laptop.
+All PCs need the same version. **Jim's PC has the fourth round's version, with six levels** (29 December 2026). **Dad's PC has the third round's,** so the two can't race each other yet, and **the laptop has one from before the second round.** Each desktop keeps its previous version in a folder ending in `.old`. Ask Jim before touching Dad's PC or the laptop.
 
 ### The fourth round
 
 Agreed with Jim on 28 December 2026, four sessions side by side:
 
-- [x] **The Laundry** (29 December 2026). Left: its baked light. See [laundry.md](laundry.md#still-to-do).
-- [ ] **Finishing the Roof and Back Yard.** Done: both hold 60 FPS on High and Medium on Jim's PC, and Low no longer freezes at explosions. Left: the Roof's baked light. Jim said yes to two lanes on 29 December 2026, but the tool baked the Garage by mistake (no harm, and cured), so **ask him again.** Then stills, before the other three. See [roof.md](roof.md#still-to-do) and [back_yard.md](back_yard.md#still-to-do).
+- [x] **The Laundry** (29 December 2026). Left: its baked light, which came out too dark in places at the first try. See [laundry.md](laundry.md#still-to-do).
+- [ ] **Finishing the Roof and Back Yard.** Done: both hold 60 FPS on High and Medium on Jim's PC, and Low no longer freezes at explosions. The Roof's light is baked for two lanes. Left: the other three, once Jim says yes. See [roof.md](roof.md#still-to-do) and [back_yard.md](back_yard.md#still-to-do).
 - [x] **Jim's notes on menus and abilities** (28 December 2026). Checked with headless tests, 28 races between simulated PCs and stills. Jim hasn't played them yet:
   - The choice of laps always starts on 3.
   - Menu titles, menu choices, and the names of levels and cars are Capitalized.
   - After a race: "Next Level" (selected, if it's there), "Race Again", "Main Menu".
   - "Continue" instead of "Carry on" in the pause menu.
   - Abilities can be used again after 30 seconds, with the picture filling up from the bottom meanwhile. New oil replaces the player's old patch.
-- [x] **The Attic** (29 December 2026). Left: Jim's word on the web's rules, and its baked light. See [attic.md](attic.md#still-to-do).
+- [x] **The Attic** (29 December 2026). Left: Jim's word on the web's rules, and its baked light, which came out far too dark at the first try. See [attic.md](attic.md#still-to-do).
 
 ### Three rounds so far
 

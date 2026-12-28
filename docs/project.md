@@ -204,7 +204,7 @@ Everything about a level hangs on its id, such as `garage`.
 - **Where no pillar may stand,** `ground()` in the layout returns a great height, as inside the Laundry's washer.
 - **Fewer than four lanes** isn't possible yet. It would take a limit on `Level`, used in `_gather()` and `_invitation()` in `game.gd`, the start line's "Room for" in `hud.gd`, `Level.PARTS`, and the track and driving tests.
 - **On Low, a level can have its own light:** the sun's metadata `low` (strength), `low_reach` and `low_bias` (shadows), and the environment's `low_haze` (colour) and `low_haze_density`.
-- **The sky's strength in a bake** depends on how much of it the level lets in (`environment_custom_energy`): 7 for the living room's windows, 4.5 for the Garage's open door, 1.1 in the Back Yard, and 0.9 for the Roof, which isn't baked yet.
+- **The sky's strength in a bake** depends on how much of it the level lets in (`environment_custom_energy`): 7 for the living room's windows, 4.5 for the Garage's open door, 1.1 in the Back Yard, and 0.9 for the Roof.
 - **A level with something big and hollow in it,** like the Roof's house, must say where a bake measures light for moving things: `_probes()` in `tools/build_roof.gd`. Left to itself, Godot measures inside the hollow, and cars turn dark.
 - **The editor reopens what it had open last time.** On 29 December 2026 that made `tools/bake.sh 2 roof` bake the Garage. Now it waits until the right level is in front, and refuses otherwise. Afterwards, check that the level's `.lmbake` is over 100 KB: an empty one is 385 bytes.
 - **Opening the editor for a bake** changes the `.import` files of textures it hasn't seen in 3D before. Commit those.
@@ -421,7 +421,7 @@ The two outdoor levels, two cars with abilities and two crashes, on the RX 580. 
 | High, four cars over the network, Back Yard | 60 FPS | 18.7 ms | 19.2 ms (replay) | |
 | High, four cars over the network, Roof | 60 FPS | 19.3 ms | 19.9 ms (replay) | |
 
-The PC was busy with other work, so single slow frames are rough. The Roof's light wasn't baked yet.
+The PC was busy with other work, so single slow frames are rough. With the Roof's baked light, on 29 December 2026: High 60 FPS (slowest 18 ms), and a first run on Low at its 30 (slowest 35 ms).
 
 The Laundry and the Attic, the same way, on 29 December 2026. Not baked, and not timed on Dad's PC, on the laptop or with four cars:
 
