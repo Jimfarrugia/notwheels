@@ -795,15 +795,15 @@ func _counts() -> bool:
 ## Show what every ability is doing at this moment of the race or its replay.
 func _show_abilities() -> void:
 	race.apply_abilities(cat_clock)
-	for i in race.uses.size():
+	var patches := race.oil(cat_clock)
+	for i: int in patches:
 		for lane in racers.size():
 			var place := Vector2i(i, lane)
-			var lies := Race.oil_lies(race.uses[i], lane, cat_clock)
-			if lies and not puddles.has(place):
+			if race.uses[i].x != lane and not puddles.has(place):
 				puddles[place] = AbilityEffect.puddle(track, race.uses[i].w, racers[lane].rules.offset)
 				add_child(puddles[place])
-			if puddles.has(place):
-				puddles[place].visible = lies
+	for place: Vector2i in puddles:
+		puddles[place].visible = place.x in patches
 
 
 func _mop_up() -> void:

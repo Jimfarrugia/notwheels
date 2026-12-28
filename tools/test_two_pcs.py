@@ -426,9 +426,13 @@ def abilities_again():
         assert len(times) >= 2 and times[0] < 10, f"car {car} used {ability} at {times}"
         waits += [later - sooner for sooner, later in zip(times, times[1:])]
     assert min(waits) >= 30 and min(waits) < 30.5, f"waited {waits}"
-    patches = len(used(ra[0], 0, OIL)) + len(used(ra[0], 1, OIL))
-    assert ra[0]["puddles"] == rb[0]["puddles"] == patches, f"{ra[0]['puddles']} and {rb[0]['puddles']} puddles, not {patches}"
-    return f"{WIFI}: one quit and came back, both used theirs again after {min(waits):.2f} s at the soonest, and {patches} patches of oil lay on both"
+    replays = ra[0]["oil"], rb[0]["oil"]
+    assert all(len(set(car for car, _ in spots)) == len(spots) for spots in replays[0]), f"two patches from one player: {replays[0]}"
+    assert len(replays[0]) == len(used(ra[0], 0, OIL)) + len(used(ra[0], 1, OIL)) + 1, f"not one change for each use: {replays[0]}"
+    # The joiner's replay starts where it came back, with both first patches
+    assert replays[1] == replays[0][-len(replays[1]):] and replays[1][0] == [[0, used(ra[0], 0, OIL)[0][1]], [1, used(ra[0], 1, OIL)[0][1]]], f"replays: {replays}"
+    assert ra[0]["puddles"] == rb[0]["puddles"] == 2, f"{ra[0]['puddles']} and {rb[0]['puddles']} puddles, not one from each"
+    return f"{WIFI}: one quit and came back, both used theirs again after {min(waits):.2f} s at the soonest, and new oil replaced the old in the race and in both replays"
 
 
 def oil_for_all():

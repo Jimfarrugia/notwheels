@@ -130,11 +130,13 @@ func _oil_in_a_race() -> void:
 	race.step(DT)
 	race.apply_abilities(race.clock)
 	_check(not race.cars.any(func(c: RaceCar) -> bool: return c.oily), "oil does nothing to cars that aren't at it")
-	_check(range(3).map(func(lane: int) -> bool: return Race.oil_lies(race.uses[0], lane, race.clock)) == [false, true, true], "it lies in every lane but your own")
+	race.cars[0].dist = 60.3
+	race.step(DT)
+	_check(race.oil(race.clock) == [0] and race.slips[0] == -INF, "it lies there, but not in your own lane")
 	race.cars[1].dist = 60.3
 	race.step(DT)
 	race.apply_abilities(race.clock)
-	_check(race.cars[1].oily and Race.oil_lies(race.uses[0], 1, race.clock) and Race.oil_lies(race.uses[0], 2, race.clock), "a car that runs over it is oily, and the oil stays")
+	_check(race.cars[1].oily and race.oil(race.clock) == [0], "a car that runs over it is oily, and the oil stays")
 	race.cars[1].dist = 70
 	for i in roundi(RaceCar.LASTS[OIL] / DT) + 2:
 		race.step(DT)
@@ -155,16 +157,24 @@ func _oil_in_a_race() -> void:
 	race.step(DT)
 	race.apply_abilities(race.clock)
 	_check(race.cars[2].oily, "a car that was ahead finds it a lap later")
-	race.cars[0].dist = 120
 	race.clock = Race.AGAIN + 1
+	race.cars[1].dist = 90
+	race.use(1, OIL)
+	race.cars[0].dist = 120
+	race.slips[2] = race.clock - 1
 	race.use(0, OIL)
+	race.apply_abilities(race.clock + RaceCar.LASTS[OIL] - 1.1)
+	_check(race.cars[2].oily, "a car still slipping from oil that has just been replaced goes on slipping")
+	race.apply_abilities(race.clock + RaceCar.LASTS[OIL] - 0.9)
+	_check(not race.cars[2].oily, "for its full time, and no longer")
 	var caught := []
 	for at: float in [60.0, 90.0, 120.0]:
 		race.slips[2] = -INF
 		race.cars[2].dist = at + race.cars[2].track.length
 		race.step(DT)
 		caught.append(race.slips[2] == race.clock)
-	_check(caught == [true, false, true], "a second use leaves a second patch, and the first one stays")
+	_check(caught == [false, true, true], "a second use replaces that player's patch, and leaves another player's alone")
+	_check(race.oil(Race.AGAIN) == [0] and race.oil(race.clock) == [2, 1], "a replay shows the first patch until then")
 	race.reported = [1]
 	race.slips[1] = -INF
 	race.cars[1].dist = 60
@@ -221,21 +231,28 @@ func _in_the_game() -> void:
 	_check(game.race.slips[1] > 0, "the robot runs over the oil")
 	var began: Array = [game.race.last_use(0, BOOST), game.race.slips[1]]
 	game.rival.rules.dist = game.race.uses[-1].w + 5   # once is enough here
+	var laid: float = game.race.last_use(0, OIL)
+	game.race.uses.append(Vector4(0, OIL, 0, 30))   # as if it were the second patch, and news of the first came late
 	Engine.time_scale = 4
 	await _until(func() -> bool: return game.race.stage == Race.Stage.FINISHED)
 	Engine.time_scale = 1
 	await _until(func() -> bool: return game.race.clock > 1.6)
 	var right := [0, 0]
 	var wrong := 0
+	var patches := {1: 0, 2: 0}   # the ticks that each was seen, by its place in race.uses
 	for i in game.replay.frames.size():
 		var clock: float = game.replay.clocks[game.replay.at]
 		await physics_frame
+		var seen: Array = game.puddles.keys().filter(func(place: Vector2i) -> bool: return game.puddles[place].visible)
+		if seen == [Vector2i(1 if game.cat_clock >= laid else 2, 1)]:
+			patches[seen[0].x] += 1
 		var now := [game.racer.rules.boosted, game.rival.rules.oily]
 		for j in 2:
 			var due: bool = clock >= began[j] and clock < began[j] + RaceCar.LASTS[[BOOST, OIL][j]]
 			right[j] += int(now[j] and due)
 			wrong += int(now[j] != due)
 	_check(right[0] > 60 and right[1] > 60 and wrong <= 8, "the replay shows both at the right moments (%d and %d ticks, %d out of step)" % [right[0], right[1], wrong])
+	_check(patches[1] > 60 and patches[2] > 60 and patches[1] + patches[2] >= game.replay.frames.size() - 8, "and one patch of oil at a time, each until the next (%d and %d ticks)" % [patches[2], patches[1]])
 	var ours: Dictionary = game._report()
 	ours.version = 1
 	ours.grid = PackedInt64Array([1, 2])   # as if it had been between two PCs

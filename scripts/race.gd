@@ -92,18 +92,25 @@ static func left_of(since: float, ability: RaceCar.Ability, now: float) -> float
 	return 0.0 if now < since else maxf(0, 1 - (now - since) / RaceCar.LASTS[ability])
 
 
-## Did this use leave oil in a lane? It stays for the rest of the race.
-static func oil_lies(each: Vector4, lane: int, now: float) -> bool:
-	return each.y == RaceCar.Ability.OIL and each.x != lane and now >= each.z
+## The oil on the track at this moment of the race or its replay, as places in `uses`. It's in every lane but its owner's, and stays
+## until that player leaves some elsewhere.
+func oil(now: float) -> Array:
+	var newest := {}   # by car
+	for i in uses.size():
+		var each := uses[i]
+		if each.y == RaceCar.Ability.OIL and now >= each.z and (not newest.has(each.x) or each.z > uses[newest[each.x]].z):
+			newest[each.x] = i
+	return newest.values()
 
 
 ## Each PC decides for the cars it drives whether they are running over any oil. Each time, it works for its full time again.
 func _look_for_oil() -> void:
+	var patches := oil(clock).map(func(i: int) -> Vector4: return uses[i])
 	for lane in cars.size():
 		if lane in reported or finished(lane) or cars[lane].state != RaceCar.State.DRIVING:
 			continue
-		for each in uses:
-			if oil_lies(each, lane, clock) and fposmod(cars[lane].dist - each.w + PATCH / 2, cars[lane].track.length) < PATCH:
+		for each: Vector4 in patches:
+			if each.x != lane and fposmod(cars[lane].dist - each.w + PATCH / 2, cars[lane].track.length) < PATCH:
 				slips[lane] = clock
 
 

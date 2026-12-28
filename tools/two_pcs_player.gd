@@ -117,9 +117,15 @@ func _play() -> void:
 		var race: Race = game.race
 		var uses := Array(race.uses).map(func(use: Vector4) -> Array: return [use.x, use.y, use.z, use.w])
 		uses.sort()   # each PC heard of them in its own order
+		var oil := []                            # where some lies in this PC's replay, every time that changes
+		for clock in game.replay.clocks:
+			var spots := race.oil(clock).map(func(each: int) -> Array: return [race.uses[each].x, race.uses[each].w])
+			spots.sort()
+			if not oil or oil[-1] != spots:
+				oil.append(spots)
 		_tell("RESULT " + JSON.stringify({"me": game.me, "level": game.level.title, "long": roundi(game.track.length), "won": race.winner == game.me, "models": race.cars.map(func(c: RaceCar) -> int: return c.model),
 			"places": range(race.cars.size()).map(race.place), "out": race.out.filter(func(car: int) -> bool: return not race.finished(car)),
-			"times": race.crossings, "blasts": blasts, "slips": slips, "hop": worst_hop, "landings": landings, "leap": worst_leap, "seen": seen, "uses": uses, "slipped": Array(race.slips).map(func(at: float) -> float: return maxf(at, -1)), "puddles": game.puddles.size(), "cat": game.cat.crossings if game.cat else []}))
+			"times": race.crossings, "blasts": blasts, "slips": slips, "hop": worst_hop, "landings": landings, "leap": worst_leap, "seen": seen, "uses": uses, "slipped": Array(race.slips).map(func(at: float) -> float: return maxf(at, -1)), "oil": oil, "puddles": game.puddles.values().filter(func(puddle: Node3D) -> bool: return puddle.visible).size(), "cat": game.cat.crossings if game.cat else []}))
 		_tell_frames("a race")
 		await _until(func() -> bool: return race.stage == Race.Stage.FINISHED and race.clock > 1.6)
 		await _snap("results_%d" % (i - 1))
