@@ -175,7 +175,7 @@ func _shaded(mat: StandardMaterial3D) -> StandardMaterial3D:
 		lit.emission_enabled = true
 		lit.emission = (mat.albedo_color.srgb_to_linear() * SHADE.srgb_to_linear()).linear_to_srgb()
 		lit.emission_energy_multiplier = SHADE_ENERGY
-		lit.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+		lit.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY if mat.albedo_texture else BaseMaterial3D.EMISSION_OP_ADD   # no picture counts as a black one
 		lit.emission_texture = mat.albedo_texture
 		by_day[mat] = lit
 	return by_day[mat]
