@@ -1,6 +1,6 @@
 # The Laundry
 
-**Built on 28 and 29 December 2026,** without baked light. Jim approved the layout from [this sketch](laundry_sketch.jpg), "I like the Laundry sketch", and then how it looks, from stills: "Looks right, go on". He hasn't driven it yet.
+**Built on 28 and 29 December 2026.** Jim approved the layout from [this sketch](laundry_sketch.jpg), "I like the Laundry sketch", and then how it looks, from stills: "Looks right, go on". He hasn't driven it yet.
 
 ## The lap
 
@@ -40,6 +40,11 @@ It's in `scripts/laundry_layout.gd`, and serves one to four lanes. Two faults in
 - `blender/laundry.py` also makes the blue and white floor, `assets/laundry/tiles.jpg`.
 - A small lamp without shadows lights the barrel (`DrumLight`).
 - A car that falls out of a loop lands in the barrel and explodes there after 2.5 seconds at most.
+- **The light** is baked for all four tracks (29 December 2026), with a sky strength of 8. The first try came out nearly black in the barrel and behind the machines. What cured it:
+  - The machines hide that corner from the windows on the left, so there's a third window, over the sink.
+  - Godot dims a metal's reflections where its baked light is low, and the drum shows little else. `disable_specular_occlusion` turns that off.
+  - The drum's front faced outwards, so its light was measured in the gap behind it.
+  - The sun shone through the left wall, because a sheet only throws a shadow from its front. Both side walls now throw one from both sides. So there is less sun than in the first stills, and the basket stands in shade.
 - **The replay** shows the whole track in the frame, 62% of it in plain sight. Jim doesn't mind the washer hiding the rest.
 - The machines are called NOT DIRTY and NOT WET, Claude's joke. Jim hasn't been asked.
 
@@ -57,6 +62,5 @@ It's in `scripts/laundry_layout.gd`, and serves one to four lanes. Two faults in
 
 ## Still to do
 
-- **Bake the light.** Ask Jim first. A first try for two lanes, with a sky strength of 7, took 22 seconds at up to 58°C on 29 December 2026. The open room looked better, but the back of the barrel and the space behind the machines came out nearly black, so it isn't used. The cause is being looked into. Until then an even light fills the shade, which goes by itself once `laundry.lmbake` exists.
 - **Time it** on Dad's PC, the laptop and with four cars. Its speeds on Jim's PC are in [project.md](project.md#performance-where-it-stands-and-what-we-learned).
 - **Small flaw:** on Low, shadows are a little ragged close up.

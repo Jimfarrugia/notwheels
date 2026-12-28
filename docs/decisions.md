@@ -114,6 +114,7 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The fourth round is four sessions side by side: the Laundry, finishing the Roof and Back Yard, these menu and ability changes, and the Attic from its sketch on | Suggested by Claude. The Attic as a session of its own was Jim's idea |
 | The Laundry's art (25 MB) may be downloaded from Poly Haven | Jim approved the list from pictures |
 | The Roof's light may be baked once Jim is happy with its ramp | Jim: "yes" |
+| The light of the Roof, the Laundry and the Attic may be baked for all four tracks, and merged without showing stills first | Jim, 29 December 2026: "No need - just merge them" and "You can do all the baking" |
 | The Attic's layout, from a sketch: over a leaning table-tennis table, down through the hatch, up a mattress and along the big beam | Jim: "I like it". The plan is in [attic.md](attic.md) |
 | The Attic's art (40 MB) may be downloaded from Poly Haven | Jim approved the list from pictures |
 | The look of the Laundry and of the Attic with its spider | Jim, from stills: "Looks right, go on" and "Looks great" |

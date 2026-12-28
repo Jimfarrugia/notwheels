@@ -1,6 +1,6 @@
 # The Attic
 
-**Built on 28 and 29 December 2026,** without baked light. Jim approved the layout from [this sketch](attic_sketch.jpg), "I like it", and then the room and its spider from stills: "Looks great". He hasn't driven it yet, or agreed the web's rules.
+**Built on 28 and 29 December 2026.** Jim approved the layout from [this sketch](attic_sketch.jpg), "I like it", and then the room and its spider from stills: "Looks great". He hasn't driven it yet, or agreed the web's rules.
 
 ## The lap
 
@@ -66,6 +66,11 @@ It's in `scripts/attic_layout.gd`. The table and mattress slope by 34 degrees: a
 
 - **Three skylights** light the start, because the sketch's one small window left the room too dark.
 - The beam is 9 cm lower than in the sketch, and the track stands on small pillars along it. The leaning bends dipped into it.
+- **The light** is baked for all four tracks (29 December 2026), with a sky strength of 6. The first try left the start and the whole left side nearly black. What cured it:
+  - `_glow()` in `tools/build_attic.gd`: an almost clear sheet across the room that glows faintly, only while baking. `GLOW` sets how much. It stays in the room, hidden, because baked light is given out by name.
+  - Twenty pieces of furniture had `light_baking=1` in their `.import` files, so they got no baked light. It must be 2 for whatever is baked.
+  - `_probes()` measures light along the track, as on the Roof.
+- It's brighter than in the stills Jim approved, and the track is orange instead of red.
 - **On Low the shadows must reach 80 units.** At 65 the back of the attic is falsely sunlit in the replay.
 - The web is always drawn, fully clear until the spider lays it. Otherwise Low builds its shader mid-race and freezes.
 - **The replay camera** has 90% of the track in plain sight, and 81% clear of the results of two cars.
@@ -73,6 +78,4 @@ It's in `scripts/attic_layout.gd`. The table and mattress slope by 34 degrees: a
 ## Still to do
 
 - **Ask Jim about the web's rules** and the rustle.
-- **Bake the light.** Ask Jim first. A first try for two lanes, with a sky strength of 6, took 49 seconds at up to 60°C on 29 December 2026. The start and the whole left side came out nearly black, and so did the cars, so it isn't used. It should end up about as bright as with the even light, which Jim approved. Until then an even light fills the shade, and the track looks more red than orange there.
-- **Low hitches once** in a first run, for 73 ms at the top of the table. Unexplained.
 - **Time it** on Dad's PC, the laptop and with four cars. Its speeds on Jim's PC are in [project.md](project.md#performance-where-it-stands-and-what-we-learned).

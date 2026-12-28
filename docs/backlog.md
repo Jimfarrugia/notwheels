@@ -20,15 +20,15 @@ All PCs need the same version. **Jim's PC has the fourth round's version, with s
 
 Agreed with Jim on 28 December 2026, four sessions side by side:
 
-- [x] **The Laundry** (29 December 2026). Left: its baked light, which came out too dark in places at the first try. See [laundry.md](laundry.md#still-to-do).
-- [ ] **Finishing the Roof and Back Yard.** Done: both hold 60 FPS on High and Medium on Jim's PC, and Low no longer freezes at explosions. The Roof's light is baked for two lanes. Left: the other three, once Jim says yes. See [roof.md](roof.md#still-to-do) and [back_yard.md](back_yard.md#still-to-do).
+- [x] **The Laundry** (29 December 2026). Its light is baked for all four tracks. See [laundry.md](laundry.md#still-to-do).
+- [x] **Finishing the Roof and Back Yard** (29 December 2026): both hold 60 FPS on High and Medium on Jim's PC, Low no longer freezes at explosions, and the Roof's light is baked for all four tracks.
 - [x] **Jim's notes on menus and abilities** (28 December 2026). Checked with headless tests, 28 races between simulated PCs and stills. Jim hasn't played them yet:
   - The choice of laps always starts on 3.
   - Menu titles, menu choices, and the names of levels and cars are Capitalized.
   - After a race: "Next Level" (selected, if it's there), "Race Again", "Main Menu".
   - "Continue" instead of "Carry on" in the pause menu.
   - Abilities can be used again after 30 seconds, with the picture filling up from the bottom meanwhile. New oil replaces the player's old patch.
-- [x] **The Attic** (29 December 2026). Left: Jim's word on the web's rules, and its baked light, which came out far too dark at the first try. See [attic.md](attic.md#still-to-do).
+- [x] **The Attic** (29 December 2026). Its light is baked for all four tracks. Left: Jim's word on the web's rules. See [attic.md](attic.md#still-to-do).
 
 ### Three rounds so far
 
@@ -42,7 +42,7 @@ All on 28 December 2026. First: room for more than one level, and five new cars.
 - **Branches that merge without a conflict can still break each other.** In the second round one session changed how a flame is set up, and another used the old way. Merge in a scratch checkout and run the tests there first.
 - **`tools/offscreen.sh` and `tools/bake.sh` used to leave three or four KDE helpers running after every use.** By 28 December 2026 there were over 1,300 of them, holding about 8 GB, which probably helped the PC run out of memory. Both scripts stop them now (`tools/bake.sh` hasn't run a bake since).
 - A new checkout lacks what git ignores: `.godot`, every `environments/*.scn`, `assets/models/cat/`, `assets/models/dog/` and Jim's photos in `docs/images/`. Copy them from the main checkout.
-- **Mind the memory.** At 19:01 on 28 December 2026 the PC ran out and the Claude app was closed, with three sessions, four Blender renders and copies of the project in `/tmp` at once. `/tmp` is in memory here: put copies in `build/`, and run no more than two renders side by side.
+- **Mind the memory.** It ran out again at 03:54 on 29 December, when a script started sixty headless Godots at once: run many copies only with `xargs -P3` under a memory cap (`systemd-run --user --scope -p MemoryMax=6G`). At 19:01 on 28 December 2026 the PC ran out and the Claude app was closed, with three sessions, four Blender renders and copies of the project in `/tmp` at once. `/tmp` is in memory here: put copies in `build/`, and run no more than two renders side by side.
 - Commit the main checkout first, or new ones start from old code.
 
 ## 1. Base game
@@ -55,7 +55,7 @@ All on 28 December 2026. First: room for more than one level, and five new cars.
 
 - [ ] **With four players, "You win! Waiting for Player 3 and Player 4" is written over the lap count** in the corner. From before the fourth round.
 - [ ] **On oily tyres above a speed of about 19,** the Not Rod and Batmobile don't spit flames or backfire as the driver lets go. `SpeedEffect` doesn't know about oil. The engine's sound does.
-- [ ] **The app has grown** from 572 MB to 1.27 GB with four levels (810 MB packed). How much of that is needed hasn't been looked at. The light files of each level and unused art are the first suspects.
+- [ ] **The app has grown** from 572 MB to 1.64 GB with six levels. How much of that is needed hasn't been looked at. The light files of each level and unused art are the first suspects.
 
 ## 2. The cat
 

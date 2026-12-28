@@ -42,7 +42,7 @@ Jim wants something he and his dad can enjoy together. His dad is a PC gamer but
 At 02:18:31 on 28 December 2026, about three minutes into a high-quality light bake, the RX 580 dropped off the PCIe bus and the PC had to be rebooted. The cause is unknown (see the backlog).
 
 - **Ask Jim before any long or full-load GPU job.** That includes every light bake.
-- Never raise `gi.quality` above `BAKE_QUALITY_MEDIUM` on this PC. Medium bakes have finished every time. The latest took 42, 47, 54 and 61 seconds for one to four lanes, at up to 66°C and about 105 W, with peaks near 159 W. The Garage's took 33, 44, 55 and 72 seconds, at up to 63°C and about 113 W, with peaks near 158 W, cooling down to 45°C between them. The Back Yard's took 32, 42, 49 and 59 seconds, at up to 61°C, with peaks near 159 W.
+- Never raise `gi.quality` above `BAKE_QUALITY_MEDIUM` on this PC. Medium bakes have finished every time. The latest took 42, 47, 54 and 61 seconds for one to four lanes, at up to 66°C and about 105 W, with peaks near 159 W. The Garage's took 33, 44, 55 and 72 seconds, at up to 63°C and about 113 W, with peaks near 158 W, cooling down to 45°C between them. The Back Yard's took 32, 42, 49 and 59 seconds, at up to 61°C, with peaks near 159 W. The Roof's, Laundry's and Attic's took 16 to 45, 17 to 32 and 35 to 60 seconds, at up to 61°C, with peaks near 158 W.
 - Never run two copies of the game at once. That alone reached 154 W and 71°C.
 - `tools/offscreen.sh` and `tools/bake.sh` take turns, even between checkouts, and refuse if a copy is open (`tools/gpu_turn.sh`). A copy started any other way isn't in that queue.
 - Anything run with `--headless` (rebuilding the room, importing art, logic tests) doesn't touch the GPU. Checked.
@@ -204,8 +204,13 @@ Everything about a level hangs on its id, such as `garage`.
 - **Where no pillar may stand,** `ground()` in the layout returns a great height, as inside the Laundry's washer.
 - **Fewer than four lanes** isn't possible yet. It would take a limit on `Level`, used in `_gather()` and `_invitation()` in `game.gd`, the start line's "Room for" in `hud.gd`, `Level.PARTS`, and the track and driving tests.
 - **On Low, a level can have its own light:** the sun's metadata `low` (strength), `low_reach` and `low_bias` (shadows), and the environment's `low_haze` (colour) and `low_haze_density`.
-- **The sky's strength in a bake** depends on how much of it the level lets in (`environment_custom_energy`): 7 for the living room's windows, 4.5 for the Garage's open door, 1.1 in the Back Yard, and 0.9 for the Roof.
+- **The sky's strength in a bake** depends on how much of it the level lets in (`environment_custom_energy`): 7 for the living room's windows, 4.5 for the Garage's open door, 1.1 in the Back Yard, 0.9 for the Roof, 8 for the Laundry's three windows, and 6 in the Attic, which also has a glow of its own.
 - **A level with something big and hollow in it,** like the Roof's house, must say where a bake measures light for moving things: `_probes()` in `tools/build_roof.gd`. Left to itself, Godot measures inside the hollow, and cars turn dark.
+- **When a bake comes out too dark or too bright somewhere,** check these before baking again:
+  - A model that is baked needs `light_baking=2` in its `.import`. Nothing warns: it just stays black.
+  - Light is only baked on the front of a sheet, and a sheet only throws a shadow from its front.
+  - A rounded edge thinner than a light sample can be measured under the floor, in open sky, and then it glows. Give skirting a square foot.
+  - Metal needs `disable_specular_occlusion` in dim places.
 - **The editor reopens what it had open last time.** On 29 December 2026 that made `tools/bake.sh 2 roof` bake the Garage. Now it waits until the right level is in front, and refuses otherwise. Afterwards, check that the level's `.lmbake` is over 100 KB: an empty one is 385 bytes.
 - **Opening the editor for a bake** changes the `.import` files of textures it hasn't seen in 3D before. Commit those.
 - Changing level freezes the picture for 1 to 2 seconds on Jim's PC while the room loads.
@@ -423,16 +428,16 @@ The two outdoor levels, two cars with abilities and two crashes, on the RX 580. 
 
 The PC was busy with other work, so single slow frames are rough. With the Roof's baked light, on 29 December 2026: High 60 FPS (slowest 18 ms), and a first run on Low at its 30 (slowest 35 ms).
 
-The Laundry and the Attic, the same way, on 29 December 2026. Not baked, and not timed on Dad's PC, on the laptop or with four cars:
+The Laundry and the Attic, the same way, on 29 December 2026, with their baked light. Not timed on Dad's PC, on the laptop or with four cars:
 
 | | Average | Slowest frame in a lap | Slowest in crashes and replay |
 |---|---|---|---|
-| High, Laundry | 60 FPS | 18.2 ms | 17.6 ms |
-| Medium, Laundry | 60 FPS | 18.6 ms | 19.3 ms |
-| Low, first run, Laundry | 30 FPS (its cap) | 35.4 ms | 38.5 ms |
-| High, Attic | 60 FPS | 17.7 ms | 17.8 ms |
-| Medium, Attic | 60 FPS | 20.2 ms | 17.8 ms |
-| Low, first run, Attic | 30 FPS (its cap) | 73.1 ms, once | 34.4 ms |
+| High, Laundry | 60 FPS | 17.2 ms | 18.1 ms |
+| Medium, Laundry (before the bake) | 60 FPS | 18.6 ms | 19.3 ms |
+| Low, first run, Laundry | 30 FPS (its cap) | 37.6 ms | 34.4 ms |
+| High, first run, Attic | 60 FPS | 17.6 ms | 17.7 ms |
+| Medium, Attic (before the bake) | 60 FPS | 20.2 ms | 17.8 ms |
+| Low, first run, Attic | 30 FPS (its cap) | 34.6 ms | 34.5 ms |
 
 The built app is as fast as the project version: 60 FPS throughout, slowest frame 24 ms in a lap, the same GPU load, and the same picture.
 
@@ -451,7 +456,7 @@ The three levels, over a lap, two crashes and their replay (28 December 2026):
 
 On Dad's PC, Medium peaked at 68°C and 112 W, and High at 72°C and 125 W. A race of four over the network, with every car crashing once, holds 60 FPS on Medium (slowest frame 19.5 ms, replay 20.4 ms) and Low's 30 FPS cap (slowest 66.5 ms, replay 38.2 ms), both on the RX 580. Four cars haven't been timed on Dad's PC or the laptop. The laptop's longest test was about two and a half minutes.
 
-- **High and Medium set off two explosions behind a dark screen as they start** (`_try_blasts()` in `game.gd`), for ten frames. On a new PC the first explosion froze the race for 0.32 seconds, and the first with one of Jim's cars for 0.36 more. The first of Jim's cars to be drawn cost up to 1.3 seconds just after GO, so the robot now drives one behind the menu. Since then: 0.1 seconds at worst, over all nine cars.
+- **High and Medium set off two explosions behind a dark screen as they start** (`_try_blasts()` in `game.gd`), for ten frames. On a new PC the first explosion froze the race for 0.32 seconds, and the first with one of Jim's cars for 0.36 more. The first of Jim's cars to be drawn cost up to 1.3 seconds just after GO, so the robot now drives one behind the menu. Since then: 0.1 seconds at worst, over all nine cars. **It also shows glue, oil, the rocket and the web on a car** (29 December 2026): on a new PC, the first use of each ability froze a race for up to 0.35 seconds, on every level.
 - **Low gets ready behind a dark screen.** Compatibility builds each shader when it's first needed, then keeps it on disk. That froze the first race on the laptop for up to 1.7 seconds at a time, and could happen again after a graphics driver update. `_warm_up()` in `game.gd` now draws one of everything before the menu: every car, a blast with each of them with and without its flash, the race screen, and views from round the lap. **Anything new that first appears mid-race must be drawn there too.**
   - **It ends by looking down on the whole level, in every mix of flash, scorch mark and reflection.** Low builds a shader for each mix of those with each material. Without that view, the first explosion somewhere new froze the Back Yard for about 0.14 seconds and the Roof for up to 0.09. It works for every level by itself, and makes a first start up to 2 seconds longer on the RX 580.
   - Worst freeze in a first race: from 0.79 to 0.07 seconds on the RX 580, and from 1.7 to about 0.3 on the laptop. The laptop still hitches two or three times in that race: at the top of the loop, at a blast in the replay, and sometimes in the first crash. Drawing those views in the warm-up made no difference. The look from above came later and hasn't been tried there.

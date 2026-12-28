@@ -1,6 +1,6 @@
 # The Roof
 
-**Built on 28 December 2026,** and lit on the 29th, so far for two lanes. Jim approved the layout from [this sketch](roof_sketch.jpg): "Layout is good." He and Dad have raced it. The track is as planned, except for the ramp up the back, which was made gentler after they played it.
+**Built on 28 December 2026,** and lit on the 29th. Jim approved the layout from [this sketch](roof_sketch.jpg): "Layout is good." He and Dad have raced it. The track is as planned, except for the ramp up the back, which was made gentler after they played it.
 
 ## The lap
 
@@ -79,13 +79,12 @@ It's in `scripts/roof_layout.gd`. The ramp's slope, way down, height and roundin
 - **The sky, hills, fields, trees and neighbours are drawn** by `tools/build_roof.gd` and `blender/roof.py`, with a pale haze. The garden panorama loomed over the house from up there. The camera sees 600 units far instead of 250, for the hills.
 - `roof_slates_03` has a strip of metal along its top. `blender/roof.py` uses only the 26 rows below it.
 - **The replay camera** hides nothing of the track, and about 97% of it is clear of the results of two cars. With four it wasn't checked.
-- **Ready to bake** (28 December 2026). The hills, trees and neighbours stay out of the baked light and carry the light of the shade themselves (`_shaded()`), or they'd go dark. The lawn is baked, coarsely.
+- **The light** is baked for all four tracks (29 December 2026), with a sky strength of 0.9. The hills, trees and neighbours stay out of the baked light and carry the light of the shade themselves (`_shaded()`), or they'd go dark. The lawn is baked, coarsely.
 - **Leaves are cards with a back of their own,** lit like the front (`leafy()` in `blender/roof.py`). Seen from behind, they were dark spikes.
 - **On Low,** shadows reach only 60 units, so there are few or none in the replay. Otherwise the rails had ragged shadows of themselves.
 
 ## Still to do
 
-- **Bake the light for one, three and four lanes.** Ask Jim first. Two lanes are done (29 December 2026): 25 seconds, up to 59°C, with a sky strength of 0.9, and it looks right on High and Low. The others borrow its light until then.
 - **Ask Jim about the new ramp** once he has raced it: how high cars fly, and how often they land.
 - **Time it** on Dad's PC and the laptop. Its speeds on Jim's PC are in [project.md](project.md#performance-where-it-stands-and-what-we-learned).
 - **Listen to a landing.** It makes a knock.
