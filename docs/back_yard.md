@@ -21,7 +21,10 @@ Decided by Jim: it gets up and rolls a tennis ball across the track, as the cat 
 
 Claude suggests: it pushes the ball across with its nose, steps over the track after it, and settles there until the next time. That way it never has to bring the ball back. Like the cat, everything must follow from the race clock and `crossings`.
 
-No model yet. Of the free ones on [Blendkit](https://www.blendkit.com), a rigged German Shepherd by Paweł Wałasiewicz, who also made the cat, looks the most suitable. Its licence is the same as the cat's, so the model mustn't go in the repository. The file with 4K textures is 6.8 MB. **Ask Jim before downloading it.**
+**The model:** a rigged [German Shepherd](https://www.blendkit.com) by Paweł Wałasiewicz, who also made the cat. Jim approved it from its picture. Its licence is the same as the cat's, so **it isn't in the repository.** It's only on Jim's PC, in `.dog/german_shepherd_4k.blend` (6.8 MB).
+
+- Blendkit id `d45d4039-660e-460d-b6e6-b3c2a4742a6c`, SHA-256 `3dcb9ae81ec0f6e6363c8ba55a5403955f8e09df7c4aef3915aa8347fc754268`. Add it to `tools/fetch_assets.py` as the cat is, when the level is built.
+- Checked in Blender: 42 bones, with controls for each leg and the tail. No bone is named for the jaw. No ready-made movements. About 50,000 faces, and 4K textures for colour and bumps. Its fur is Blender hair, which the game can't use, so it needs layers like the cat's.
 
 ## Measured
 

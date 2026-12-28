@@ -71,6 +71,7 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The Garage's layout, from a sketch: up round a stack of tyres, through the mess on the workbench, and down round an oil drum. No vertical loop and no animal | Jim: "I like it." The plan is in [garage.md](garage.md) |
 | The Back Yard's layout, from a sketch: a figure-eight under a swing, along the monkey bars, down the slide and straight across the pool | Jim: "it looks good to me". The plan is in [back_yard.md](back_yard.md) |
 | In the Back Yard, a car that hits the dog's tennis ball flies off, as with the cat's paws | Suggested by Claude, agreed by Jim |
+| The dog is a realistic German Shepherd, a free model from Blendkit | Jim approved it from its picture. The other free ones with a skeleton were a cartoon husky and an unpainted, low-detail dog |
 | Effects for the five new cars: the Batmobile spits flames like the Not Rod, 007 trails bubbles with its propellers spinning, Snub Nose does a wheelie as it pulls away, the Firebird has a jet flame near top speed, and Chomper's jaws snap near top speed | Jim's choice, from the ideas the car sessions had. He changed the Batmobile's: it was an afterburner near top speed |
 | The abilities stay locked in normal play until levels unlock them, with a test switch to try them | Proposed by Claude, agreed by Jim |
 | The next round is four sessions side by side: the Garage, the abilities, car effects and car sounds. The Back Yard is planned meanwhile | Proposed by Claude, with the effects as a session of their own added by Jim |

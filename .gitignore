@@ -11,3 +11,6 @@ build/
 assets/models/cat/
 # Photos of the cars Jim wants, by other people. Not to be published
 docs/images/
+# The Back Yard's dog, under the same kind of licence. See docs/back_yard.md
+.dog/
+assets/models/dog/
