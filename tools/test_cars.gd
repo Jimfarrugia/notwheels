@@ -4,7 +4,7 @@ extends SceneTree
 
 const SLACK := 0.012   # 1.2 mm
 ## What Jim's odd cars may do differently: how many wheels, how far off the track, how high and how long.
-const ODD := {}
+const ODD := {"007": {wheels = 0, hovers = 0.018}}
 var failed := false
 
 
