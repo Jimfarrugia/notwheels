@@ -137,8 +137,6 @@ func _lights() -> void:
 	sun.basis = Basis.looking_at(SUN.normalized())
 	sun.light_energy = 5.5
 	sun.set_meta("low", 4.5)
-	sun.set_meta("low_reach", 65)
-	sun.set_meta("low_bias", 4.5)   # or the rails get ragged shadows of themselves
 	var lamp := OmniLight3D.new()   # on the landing, out of sight above the ceiling's edge
 	lamp.name = "LandingLight"
 	lamp.position = Vector3(24, -6, 14)
