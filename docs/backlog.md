@@ -16,6 +16,7 @@ All PCs need the same version. **Jim's PC has the fifth round's version** (29 De
 - [x] **Shrink the app** (29 December 2026): from 1.64 GB to 1.50, and the packed copy from 1.12 GB to 0.99. What else could go, and what Jim turned down, is in [decisions.md](decisions.md).
 - [ ] **The sixth round,** agreed with Jim on 29 December 2026. It starts after his usage resets, on 31 December at 20:00 UTC:
   - The Hard bot: see Jim's notes below. Opus.
+  - Jim's notes from playing the fifth round, also below. **The laptop's speed comes before the new levels** (agreed with Jim), because it decides how much detail they can afford.
   - **The last two levels,** Baggage Claim and the Park, each from a sketch first: see section 5. Opus.
   - A batch of small fixes, on Sonnet:
     - "You win! Waiting for Player 3 and Player 4" is written over the lap count: section 1.
@@ -44,7 +45,7 @@ From playing the fourth round. **Still to do: the Hard bot.** Jim put it off unt
 
 ### Jim's notes from playing the fifth round
 
-29 December 2026, on his PC, with every level on Medium and Low. **Medium: "Everything seemed fine."** None of these is started. For the sixth round, unless he wants the small ones sooner.
+29 December 2026, on his PC, with every level on Medium and Low. **Medium: "Everything seemed fine."** The Rocket Boost's flame and the backfire are being done now, so that they're in the version Dad gets. The rest is for the sixth round.
 
 - [ ] **The Rocket Boost's flame** doesn't shoot straight out of the back when seen from behind, as the Firebird's didn't. The Firebird's cure should do: `"jet": true` for `RocketFlame` in `scripts/ability_effect.gd`. Not tried. Judge it from the chase camera, on High and Low.
 - [ ] **The spider's sound** before it sets off should be more of a skittering. It's `rustle()` in `tools/build_sounds.py`, all synthetic. Jim picked earlier sounds by ear from three of each. A recording would be a download, so ask first.
@@ -52,7 +53,7 @@ From playing the fourth round. **Still to do: the Hard bot.** Jim put it off unt
 - [ ] **See a car's effect in the Collection** by holding space with the car selected, because "it's hard to see some of the effects" in a race.
   - Space does nothing there now. The view is `_show_car()` in `game.gd`, and the list is `_open_cars()` in `scripts/menu.gd`.
   - Effects follow the speed given to `follow()`, and the car on show stands still. So the Great Scoot's trails, which are left behind on the track, need something of their own. The Not Rod and Batmobile spit flames on letting go, and the Snub Nose lifts as it pulls away.
-  - Green and Blue have no effect, and a car still to be won must stay secret. Cars are muted behind the menu: ask Jim whether he wants to hear it.
+  - Green and Blue have no effect, and a car still to be won must stay secret. Cars are muted behind the menu, but **here the car's sounds should play too** (Jim).
 - [ ] **On Low, thin gaps flicker across the track** as the car drives along it. In Jim's recording (Roof, on his PC) they're at the joints between the pieces. `pieces()` in `scripts/track.gd` leaves 0.8 mm between them on purpose. Probable cause, not tried: at Low's 67% resolution that's thinner than a pixel, so it comes and goes, while High's TAA smooths it. Changing the pieces' shape would mean baking again. Something behind the gap, or drawn over it on Low only, wouldn't.
 - [ ] **60 FPS, or close to it, on the laptop.** Jim: the 30 FPS cap is "the most noticeable thing about low settings", and Low looks "much better than I would expect", so there's room to cut. **Replaces** the choice of an even 30, if it can be reached.
   - A frame must take under 16.7 ms. Last measured there: about 30 ms in the menu, its heaviest view, before the outdoor levels. Laps have only been timed with the cap on. So first time every level on the laptop without it.
