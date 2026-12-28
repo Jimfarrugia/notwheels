@@ -6,8 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent / "assets"
 MODELS_2K = "sofa_03 mid_century_lounge_chair modern_coffee_table_01 modern_wooden_cabinet wooden_bookshelf_worn Ottoman_01".split()
 MODELS_1K = ("side_table_01 book_encyclopedia_set_01 potted_plant_01 potted_plant_02 throw_pillows_01 "
-             "standing_picture_frame_01 hanging_picture_frame_01 fancy_picture_frame_01 ceramic_vase_02 brass_vase_01 "
-             "rubber_duck_toy chess_set desk_lamp_arm_01 wicker_basket_01 boombox football carved_wooden_elephant "
+             "fancy_picture_frame_01 ceramic_vase_02 brass_vase_01 "
+             "rubber_duck_toy chess_set wicker_basket_01 boombox football carved_wooden_elephant "
              "tea_set_01 modern_ceiling_lamp_01 mantel_clock_01 gamepad "
              # The garage
              "bench_vice_01 old_drill_press metal_toolbox cardboard_box_01 cross_pein_hammer adjustable_wrench combination_wrench "
@@ -16,7 +16,7 @@ MODELS_1K = ("side_table_01 book_encyclopedia_set_01 potted_plant_01 potted_plan
              "metal_jerrycan_green ladder_sectioned_01 plastic_broom hand_truck cement_bag mounted_fluorescent_lights "
              # The back yard
              "wooden_picnic_table plastic_monobloc_chair_01 planter_box_01 planter_box_03 planter_pot_clay potted_plant_04 "
-             "garden_hose_wall_mounted_01 garden_sprinkler_01 garden_gnome watering_can_metal_01 trowel_01 compost_bags shrub_03 shrub_04 "
+             "garden_hose_wall_mounted_01 garden_sprinkler_01 garden_gnome watering_can_metal_01 trowel_01 compost_bags "
              # The roof
              "modular_metal_gutter baseball_01 fishermans_hat dry_branches_medium_01 "
              # The laundry
@@ -25,15 +25,15 @@ MODELS_1K = ("side_table_01 book_encyclopedia_set_01 potted_plant_01 potted_plan
              # The attic
              "treasure_chest GothicCabinet_01 vintage_grandfather_clock_01 vintage_suitcase Rockingchair_01 spinning_wheel_01 "
              "wooden_crate_02 Television_01 filmstrip_projector_8mm fancy_picture_frame_02 ornate_mirror_01 Ukulele_01 mousetrap").split()
-TEXTURES_2K = ("herringbone_parquet plank_flooring_02 poly_wool_herringbone quatrefoil_jacquard_fabric "
-               "painted_plaster_wall rough_linen oak_veneer_01 "
+TEXTURES_2K = ("herringbone_parquet poly_wool_herringbone "
+               "painted_plaster_wall rough_linen "
                "garage_floor concrete_block_wall wooden_garage_door plywood "
                "leafy_grass weathered_plank_siding patio_tiles square_tiles_03 "   # the back yard, and the first two for the roof
                "roof_slates_03 red_brick "
                "floor_tiles_06 "   # the laundry
                "wood_planks old_planks_02").split()   # the attic
 TEXTURES_1K = "terry_cloth waffle_pique_cotton gingham_check denim_fabric rough_wood".split()   # the laundry's washing, and the attic
-HDRIS = {"suburban_garden": "2k", "lythwood_room": "1k"}
+HDRIS = {"suburban_garden": "2k"}
 TOY_CAR = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/ToyCar/glTF-Binary/ToyCar.glb"
 
 
