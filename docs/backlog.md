@@ -70,7 +70,8 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
 - [ ] **Back Yard:** a long track with multiple long straights.
   - One of the long straights is laid across the surface of a swimming pool.
   - The track runs through a child's playset: swing, slide and monkey bars.
-  - A dog does what the cat does in the living room: it gets up and rolls a tennis ball across the track.
+  - A dog does what the cat does in the living room: it gets up and rolls a tennis ball across the track. A car that hits the ball flies off.
+  - **Jim has approved the layout:** see [back_yard.md](back_yard.md). Its art and the dog's model still need his OK to download.
 - [ ] **Garage:** a medium-length track, between the living room and the Back Yard. It runs up to the messy workbench, with piles of tools and parts covering most of it, goes through the mess, comes down in a spiral and loops back around. **Jim has approved the layout, and downloading its art:** see [garage.md](garage.md).
 - [ ] **Roof:** a medium-length track along the roof of a medium-sized family home.
   - At some point it goes over the apex of the roof. A car going too fast flies straight off the track into the air.
