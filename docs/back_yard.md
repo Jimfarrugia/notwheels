@@ -106,11 +106,11 @@ func path(lanes: int) -> Track:
 - The yard is 104 deep instead of 90, because the dog needs room to turn round by the front fence. Beyond the fences are hedges, trees and lawn.
 - **The dog** lies with its nose near the ball, barks, pushes it, gets up, steps over the track after it, and lies down on the other side. The ball comes about 3 seconds after the bark. Its paws always clear the track and cars pass underneath, so only the ball is in the way.
 - **The pool** is solid. Its shader works out the tiles you'd see through the water, so it's the same on Low. A car that lands in it explodes on the water.
-- **Not used:** `shrub_03` and `shrub_04` (single sprigs, one with 27,000 triangles), the football (it looked like a rock) and most of `compost_bags`. Bushes, tree and flowers are cards of leaves from `blender/back_yard.py`.
+- **Not used:** `shrub_03` and `shrub_04` (single sprigs, one with 27,000 triangles; since deleted), the football (it looked like a rock) and most of `compost_bags`. Bushes, tree and flowers are cards of leaves from `blender/back_yard.py`.
 - **The replay camera** sees 84% of the track, with cars about 11 pixels long. Jim: "The current replay is fine."
 - **The light** is baked for all four tracks, with a sky strength of 1.1. The fences have coarser light samples, or they'd be a quarter of the bake.
 
 ## Still to do
 
-- **Time it** on Dad's PC and the laptop, and how long it takes to load there. Its speeds on Jim's PC are in [project.md](project.md#performance-where-it-stands-and-what-we-learned).
+- **Time it** on Dad's PC and the laptop, and how long it takes to load there. Its speeds on Jim's PC are in [performance.md](performance.md).
 - **Small flaws:** Low's lawn is flat with jagged shadows close up (a shorter reach didn't help), and the dog's hind legs fold a little sharply as it lies down.

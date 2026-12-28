@@ -1,0 +1,52 @@
+# What is finished
+
+Moved here from the [backlog](backlog.md) to keep that short. Newest round first.
+
+## The fourth round
+
+Agreed with Jim on 28 December 2026, four sessions side by side:
+
+- [x] **The Laundry** (29 December 2026). Its light is baked for all four tracks. See [laundry.md](laundry.md#still-to-do).
+- [x] **Finishing the Roof and Back Yard** (29 December 2026): both hold 60 FPS on High and Medium on Jim's PC, Low no longer freezes at explosions, and the Roof's light is baked for all four tracks.
+- [x] **Jim's notes on menus and abilities** (28 December 2026). Checked with headless tests, 28 races between simulated PCs and stills:
+  - The choice of laps always starts on 3.
+  - Menu titles, menu choices, and the names of levels and cars are Capitalized.
+  - After a race: "Next Level" (selected, if it's there), "Race Again", "Main Menu".
+  - "Continue" instead of "Carry on" in the pause menu.
+  - Abilities can be used again after 30 seconds, with the picture filling up from the bottom meanwhile. New oil replaces the player's old patch.
+- [x] **The Attic** (29 December 2026). Its light is baked for all four tracks. See [attic.md](attic.md#still-to-do).
+
+## The three rounds before that
+
+All on 28 December 2026. Jim and Dad played the third: "The game plays well". First: room for more than one level, and five new cars. Second: the Garage, abilities, car effects and car sounds. Third: unlocking, the Back Yard and the Roof, while the Laundry's track was sketched.
+
+## Before the rounds
+
+- [x] **Jim's answers and requests of 28 December 2026.** The menu, the logo, Medium and Low, the cat and 3 laps by default are all fine with him, and Settings needs nothing more for now. Built on the same day, not yet seen by Jim:
+  - Escape closes the game from the main menu, and every other menu has a Back choice to click or select. Checked by walking through every menu.
+  - The car in the Collection, and when choosing one for a race, stands in the open on the rug. Checked in renders from all round.
+  - The Not Rod spits flames from its exhaust when it slows down. Checked with a headless test and renders.
+  - The app is on all three PCs, and the menu entries on Jim's PC and Dad's start it. Checked that it starts on each. Dad hasn't played it yet.
+  - Four cars timed on Medium and Low, on the RX 580: a steady 60 and 30 FPS.
+  - Low hardly freezes in the first race any more. See "Low gets ready behind a dark screen" in [performance.md](performance.md).
+
+- [x] **All of it on three PCs** (28 December 2026): Jim's PC, Dad's and the laptop have the same version. Two cars, two crashes and the cat hold 60 FPS on Dad's PC on Medium (slowest frame 32 ms), and the 30 FPS cap on the laptop on Low (slowest 65 ms).
+- [x] **Races for three and four players** (28 December 2026), one lane each: a list of who has joined on the start line, names over the cars, places from 1st to 4th, results for four, and carrying on without someone who is gone for good. Checked by racing up to four headless copies over simulated networks: bad Wi-Fi, one cut off, one or two quitting and coming back, the host quitting for good, arriving late, a fifth player, and two PCs that can't hear each other. Every PC ended with the same times and places. Checked in renders too. Not yet tried by Jim, or on real PCs.
+- [x] **The cat** (28 December 2026), as Jim asked: a ginger cat in place of the rubber duck. It watches the cars, and about once a race it gets up and walks across the track. A car that hits a paw flies off, and one that doesn't can drive between its legs. The robot slows down for it. It meows as it gets up. Nobody has heard that in the game yet. Checked with headless tests of every paw on every track, two copies agreeing on it over a simulated network, renders, and 60 FPS while it crosses (slowest frame 17.4 ms). Not yet seen in a race by Jim.
+- [x] **Graphics levels** (28 December 2026): High, Medium and Low in Settings, remembered on each PC, with a sensible one picked on the first run. Low holds a steady 30 FPS on Jim's laptop through a lap, two crashes and the replay. Medium holds a steady 60 on Dad's PC, which picked it by itself. Jim then saw white flashes over the furniture on the laptop: fixed, and checked in consecutive frames there. High renders as before. Checked with a headless test, renders of all three, and a first run on the laptop, which picked Low and restarted itself. Not yet tried by Jim.
+- [x] **Jim and Dad played it together** on their own PCs, with sound (28 December 2026): "it's good". The squeal warned Dad in time. Jim had wondered whether letting go slows the car too much: "Turned out to be fine".
+- [x] **Sound** (28 December 2026): petrol engines that change gear, rolling wheels, a tyre squeal that starts before the car tips, crashes, explosions, menu clicks and countdown beeps, plus Jim's songs from a folder on each PC and separate volumes for sound and music. Checked by measuring the mixer in a headless race. Jim chose the engine and squeal from recorded samples, and said the rest "sounds good". After playing, he found the menu's blips "too silly", so they're now dry clicks: "Sounds good".
+- [x] **Tracks for one, three and four players, and new baked light for all four tracks** (28 December 2026). Jim approved the shapes from renders. Checked with headless tests of every lane, and 60 FPS over a lap with a car in each. The bake now matches the sun's position, the dark shelf of books is lit, and the dual track's pillars no longer poke through it.
+- [x] **Solo races on the single-lane track** (28 December 2026). Checked with a headless test, renders of a race with a crash and its replay, and 60 FPS over a lap (slowest frame 18.6 ms). Not yet tried by Jim.
+- [x] **Tested on Dad's PC** (28 December 2026): 58–60 FPS on High, and races against Jim's PC over the real network with a crash, a pause, and quitting and coming back. It found two faults, both fixed: the race clocks drifted apart, and a returning player skipped the count-in.
+- [x] **Main menu and two-PC racing** (28 December 2026), as Jim asked: Single Player (robot or solo), Multiplayer (host or join), Collection and Settings, the logo, a moving view of the room behind it, and a choice of map, laps and car. Pauses and counts back in when a player drops out. Checked with two headless copies over simulated networks, including bad Wi-Fi, a cut connection and quitting, and with renders. Jim then raced on both PCs: "It seemed to work very well".
+- [x] **Race replay, lap times and corner panel** (28 December 2026), as Jim asked: the race replays from the full-room angle until the next one starts, with lap times and totals. Track map, position and lap sit bottom left during a race, and messages bottom centre. Checked with headless tests, renders, and 60 FPS in the replay. Jim: "Looks fine", apart from the style of the text and panels.
+- [x] Both cars finish and get a total time (28 December 2026).
+- [x] "Clear" style for everything written on the screen (28 December 2026). Checked in renders. Not yet tried by Jim. Speed repeated on a quiet PC: 60 FPS throughout, slowest frame 25 ms in a lap and 17 ms in crashes and the replay, so the restyle costs nothing noticeable.
+- [x] **Dual-lane race against a robot** (28 December 2026): second car in its own lane, start line, countdown, 3 laps, winner, rematch. Checked with the headless test, whole races played by key press, renders, and 60 FPS with both cars crashing. Jim raced it a few times: the robot's difficulty "seems good".
+- [x] **One car you can drive** (28 December 2026): hold space to go, slide and tip as a warning, fly off in bends or fall out of the loop, explode on the floor, and return after 2 seconds. Stalls roll back instead of crashing, and the crash camera keeps the car in view. Checked with a headless test, renders, and 60 FPS over a lap and two crashes. Driven and approved by Jim: "Feels great".
+- [x] Chase camera through the loop. Jim: "the camera is fine in the loop".
+- [x] Look test approved by Jim (28 December 2026).
+- [x] Project under git and [on GitHub](https://github.com/Jimfarrugia/notwheels), public.
+- [x] GPU pinned at 100%. Shadow blur replaced and frame rate capped: steady 60 FPS, about 48% real load.
+- [x] GPU graph showing waves of 100%. Not a fault: a snapshot effect in the monitor. See [performance.md](performance.md).

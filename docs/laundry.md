@@ -62,5 +62,5 @@ It's in `scripts/laundry_layout.gd`, and serves one to four lanes. Two faults in
 
 ## Still to do
 
-- **Time it** on Dad's PC, the laptop and with four cars. Its speeds on Jim's PC are in [project.md](project.md#performance-where-it-stands-and-what-we-learned).
+- **Time it** on Dad's PC, the laptop and with four cars. Its speeds on Jim's PC are in [performance.md](performance.md).
 - **Small flaw:** on Low, shadows are a little ragged close up.

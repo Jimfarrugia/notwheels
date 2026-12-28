@@ -78,4 +78,4 @@ It's in `scripts/attic_layout.gd`. The table and mattress slope by 34 degrees: a
 ## Still to do
 
 - **Let the web catch a car on a rocket.** See the [backlog](backlog.md#what-comes-next).
-- **Time it** on Dad's PC, the laptop and with four cars. Its speeds on Jim's PC are in [project.md](project.md#performance-where-it-stands-and-what-we-learned).
+- **Time it** on Dad's PC, the laptop and with four cars. Its speeds on Jim's PC are in [performance.md](performance.md).

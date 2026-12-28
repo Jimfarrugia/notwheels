@@ -85,5 +85,5 @@ It's in `scripts/roof_layout.gd`. The ramp's slope, way down, height and roundin
 
 ## Still to do
 
-- **Time it** on Dad's PC and the laptop. Its speeds on Jim's PC are in [project.md](project.md#performance-where-it-stands-and-what-we-learned).
+- **Time it** on Dad's PC and the laptop. Its speeds on Jim's PC are in [performance.md](performance.md).
 - **Listen to a landing.** It makes a knock.

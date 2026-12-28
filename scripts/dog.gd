@@ -3,7 +3,7 @@ extends Animal
 ## The German Shepherd in the back yard, and its tennis ball. It lies beside the track watching the cars. Now and then it
 ## nudges the ball across with its nose, gets up, steps over the track after it and lies down behind it on the other side.
 ## Like the cat, all of it depends only on the race clock and when each crossing began. The dog also moves whatever else
-## stirs in the yard, because it's what the game tells the time. The model isn't in git (see docs/project.md): without it
+## stirs in the yard, because it's what the game tells the time. The model isn't in git (see docs/code.md): without it
 ## there is no dog and no ball, but the swings still swing.
 
 const MODEL := "res://assets/models/dog/dog.glb"

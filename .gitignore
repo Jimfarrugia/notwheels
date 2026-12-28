@@ -6,7 +6,7 @@ __pycache__/
 build/
 # Recordings that tools/build_sounds.py cuts from
 .sounds/
-# The cat: royalty-free, but not to be shared as a model. See docs/project.md
+# The cat: royalty-free, but not to be shared as a model. See docs/code.md
 .cat/
 assets/models/cat/
 # Photos of the cars Jim wants, by other people. Not to be published

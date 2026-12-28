@@ -1,6 +1,6 @@
 # Decisions
 
-Everything here was decided on 28 December 2026. Add new entries with a date and a reason. If a decision changes, mark the old one as replaced instead of deleting it.
+Everything here was decided on 28 December 2026 unless it says otherwise. Add new entries with a date and a reason. If a decision changes, mark the old one as replaced instead of deleting it.
 
 ## Decided by Jim
 
@@ -74,7 +74,7 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The dog is a realistic German Shepherd, a free model from Blendkit | Jim approved it from its picture. The other free ones with a skeleton were a cartoon husky and an unpainted, low-detail dog |
 | Effects for the five new cars: the Batmobile spits flames like the Not Rod, 007 trails bubbles with its propellers spinning, Snub Nose does a wheelie as it pulls away, the Firebird has a jet flame near top speed, and Chomper's jaws snap near top speed | Jim's choice, from the ideas the car sessions had. He changed the Batmobile's: it was an afterburner near top speed |
 | The abilities stay locked in normal play until levels unlock them, with a test switch to try them | Proposed by Claude, agreed by Jim |
-| Oil hits every rival, each the first time they reach that spot. The robot doesn't use abilities, but oil works on it. A boosted car grips twice as well and can still fly off | Suggested by Claude, agreed by Jim |
+| Oil hits every rival, each the first time they reach that spot. The robot doesn't use abilities (**replaced** for Hard on 29 December 2026), but oil works on it. A boosted car grips twice as well and can still fly off | Suggested by Claude, agreed by Jim |
 | Rocket Boost lasts 2 seconds, Sticky Tyres 5, and oil 4 after driving over it | Suggested by Claude, agreed by Jim |
 | Ability pictures sit in a row in the bottom right corner, each with its key underneath. One that is used up turns very transparent but stays in the row | Jim's request |
 | The Not Rod's backfire is a modern car's antilag, and the Great Scoot's lightning is sparks from a high-voltage supply | Jim picked them by ear from three of each |
@@ -102,7 +102,7 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | After a win in single player: "Next Level", with the same car and laps. "Restart race" in the pause menu. An ability just won works in the next race | Jim's requests after playing |
 | "Random" is the first choice of level. "Race again" then picks another one | Jim's request |
 | The robot is called the bot | Jim's request |
-| Bot Difficulty in Settings. Normal is as before, Easy crashes once or twice a race, and Hard must be beatable without abilities | Jim's request |
+| Bot Difficulty in Settings. Normal is as before, Easy crashes once or twice a race, and ~~Hard must be beatable without abilities~~ (**replaced** on 29 December 2026, see the end of this table) | Jim's request |
 | The Roof's straight climb is a launch ramp, less steep than the roof, and clean landings are mainly for it | Jim's request after playing |
 | How strongly slopes speed cars up and slow them down stays as it is until every track is finished | Jim: fine for now, but maybe slightly too strong |
 | An ability can be used again 30 seconds after it was used. **Replaces** once per race. While it waits, its picture fills from the bottom up at 50 to 70% opacity over a used-up one at about 25%. Those two and a ready one at full must be easy to tell apart | Jim's request |
@@ -123,6 +123,11 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The Attic's layout, from a sketch: over a leaning table-tennis table, down through the hatch, up a mattress and along the big beam | Jim: "I like it". The plan is in [attic.md](attic.md) |
 | The Attic's art (40 MB) may be downloaded from Poly Haven | Jim approved the list from pictures |
 | The look of the Laundry and of the Attic with its spider | Jim, from stills: "Looks right, go on" and "Looks great" |
+| The Hard bot uses each ability once in every race, at sensible moments, and only those the player has unlocked. It should be extremely difficult to beat without using abilities well. Before the player has any, it stays about as hard as it is now. Not built yet: see the backlog | Jim, 29 December 2026, after playing: "Hard difficulty feels too easy" |
+| The results show each car's number of crashes, beneath the total times. Not built yet | Jim's request, 29 December 2026 |
+| "Change Car" is one of the choices after a race, in multiplayer too, including cars just unlocked. Not built yet | Jim's request, 29 December 2026: he had won 007 and wanted it for the next level |
+| The Firebird's flame is blue and shoots straight out of the back. **Replaces** the orange one. Not built yet | Jim, 29 December 2026: from behind it often looks like a flame standing still and pointing up |
+| The look test, its stills and nine unused pieces of art are deleted | Jim, 29 December 2026: remove files we won't need any more |
 
 ### Godot or Unreal
 

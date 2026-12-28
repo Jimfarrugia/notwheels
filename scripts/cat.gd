@@ -2,7 +2,7 @@ class_name Cat
 extends Animal
 ## The cat in the living room. It sits beside the track watching the cars, and now and then walks across to the other side.
 ## Where every paw is depends only on the race clock and when each crossing began, so all PCs and the replay show the same
-## cat. Only where it looks is up to each PC. The model isn't in git (see docs/project.md): without it, there is no cat.
+## cat. Only where it looks is up to each PC. The model isn't in git (see docs/code.md): without it, there is no cat.
 
 const MODEL := "res://assets/models/cat/cat.glb"
 const MEOW := "res://assets/sounds/meow.ogg"
