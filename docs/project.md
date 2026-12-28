@@ -131,7 +131,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 - 60 times a second, each PC sends every other PC a report with everything it knows about the race (UDP port 47810). A lost report doesn't matter: the next one replaces it.
 - **No PC is in the middle.** The host only decides who is in the next race, which lane each gets, and when it starts. If the host drops out during a race, the others can finish it without them.
 - Each PC times its own laps from its own GO, so a slow network can't cost anyone time. The best total wins. Reports carry everyone's lap times, so all PCs end up with the same results even if one missed something.
-- **An ability is sent as the moment it was used,** not as a key press, so a lost report doesn't matter and nobody gets a second use by quitting and coming back. Each PC decides whether its own car ran over oil.
+- **An ability is sent in `marks` as the moment it was used,** not as a key press, so a lost report doesn't matter and nobody gets a second use by quitting and coming back. Each PC decides whether its own car ran over oil.
 - The other cars are drawn where they must be by now, worked out from the last report's position, speed and clock.
 - To find each other, each PC calls out to the whole network twice a second. Nobody types an address. This assumes the network's addresses only differ in the last number, as on nearly every home network.
 - Everyone races on the host's level. A PC goes quiet while it loads one, so it says it's busy first, and the others wait up to 30 seconds for it.

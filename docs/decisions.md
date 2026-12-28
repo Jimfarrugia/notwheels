@@ -337,6 +337,19 @@ Made by Claude on 28 December 2026. Jim approved all five from renders.
 | Dots on the map: violet, lime, bronze, pink and teal | Black and white cars would disappear or look like others |
 | The list of cars in the menu shrinks to fit the screen | Eleven didn't fit |
 
+## Choices made while building the car effects and the Garage
+
+Made by Claude on 28 December 2026. Jim approved both from stills.
+
+| Choice | Why |
+|---|---|
+| Snub Nose lifts its nose by 17° at most, and it's down again by a speed of 17 | Any more puts its floor in the track |
+| 007's bubbles start at a speed of 3, are thickest from 18, and pop after about a second | Its propellers push it along whenever it moves |
+| Chomper's jaws snap every 0.4 seconds, and its front suspension is shorter than before | The old one poked into the open mouth |
+| The sun in the Garage is 13° up | Low enough to reach the bench at the back |
+| The Garage's block walls are painted: only the shape of the blocks shows | The texture was too busy |
+| Oil and glue leave marks on the track | From behind, most cars hide their own wheels |
+
 ## Choices made while building the abilities
 
 Made by Claude on 28 December 2026. Jim has played with them.

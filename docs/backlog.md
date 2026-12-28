@@ -11,7 +11,7 @@ Everything Jim listed for the base game is built. **Races for one and two player
 - Claude suggests building a new level's track for one and two lanes first, and three and four later.
 - Jim says Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
-All PCs need the same version, so ask Jim, then update them together. **The apps on all three are behind the project:** they lack the abilities in the Collection, the car centred there, the choice of level, the Garage, the abilities, the five new cars with their effects, the car sounds and the font (28 December 2026). Until all three are updated, they can still race each other, but not a PC with the new version.
+All PCs need the same version. **Jim wants all three updated after the next round** (28 December 2026). Ask him before touching Dad's PC or the laptop. **The apps on all three are behind the project:** they lack the abilities in the Collection, the car centred there, the choice of level, the Garage, the abilities, the five new cars with their effects, the car sounds and the font (28 December 2026). Until all three are updated, they can still race each other, but not a PC with the new version.
 
 ### What can be done at the same time
 
@@ -19,13 +19,22 @@ The first round is done: room for more than one level, and the five new cars (28
 
 The second round is done too (28 December 2026): the Garage, the three abilities, the car effects and the car sounds.
 
-**Next:** the progression (section 6), now that the Garage and its abilities exist, and the next levels, [the Back Yard](back_yard.md) and [the Roof](roof.md). The Laundry's track still has to be sketched.
+**The next round** isn't agreed with Jim yet. Claude suggests three sessions side by side, while the orchestrator sketches the Laundry's track with him:
+
+| Session | Its files | What it needs from Jim first |
+|---|---|---|
+| **Unlocking,** section 6 | `scripts/menu.gd`, `scripts/music.gd`, `game.gd` | Answers to the questions under "Single-player progression" |
+| **The Back Yard,** from [back_yard.md](back_yard.md) | New ones of its own, the box in `scripts/speed_effect.gd` that trails are drawn in | His OK for its art, about 71 MB |
+| **The Roof,** from [roof.md](roof.md) | New ones of its own, plus `scripts/race_car.gd`, `racer.gd` and `autopilot.gd` for flying off the ridge | An art list to approve. None is chosen yet |
+
+Both levels also add a line to `scripts/level.gd` and their art to `tools/fetch_assets.py`.
 
 **Rules for tasks running together:**
 
 - Only one may use the graphics card at a time. `tools/offscreen.sh` and `tools/bake.sh` queue by themselves. Ask Jim before every bake.
 - Only one may run `tools/test_two_pcs.py` at a time.
-- A new checkout lacks what git ignores: `.godot`, `environments/living_room.scn`, `assets/models/cat/` and Jim's photos in `docs/images/`. Copy them from the main checkout.
+- **Branches that merge without a conflict can still break each other.** In the second round one session changed how a flame is set up, and another used the old way. Merge in a scratch checkout and run the tests there first.
+- A new checkout lacks what git ignores: `.godot`, `environments/living_room.scn`, `environments/garage.scn`, `assets/models/cat/` and Jim's photos in `docs/images/`. Copy them from the main checkout.
 - Commit the main checkout first, or new ones start from old code.
 
 ## 1. Base game
@@ -33,8 +42,10 @@ The second round is done too (28 December 2026): the Garage, the three abilities
 - [ ] **Three and four players: try it for real.** Jim can't do this any time soon. Robots have raced three real PCs against each other, the laptop on Wi-Fi: same times, places and cat on each, and cars shown within about 4 cm. Still to judge then: the results table covering the left of the track with four players, which Jim doesn't expect to be a problem.
 - [ ] **Time four cars on Dad's PC and the laptop.** Timed so far on the RX 580 only.
 - [ ] **Low's first race on the laptop still hitches** two or three times, for up to 0.3 seconds, once per PC. It was 1.7. Probably not worth more work.
-
 - [ ] **High freezes once just after GO in its very first race,** for 0.45 to 0.9 seconds with some cars (the Great Scoot worst, Green and Blue not at all). Seen with nothing cached. Probably older than the new effects. High has no warm-up as Low has, so that may be the cure.
+
+- [ ] **On oily tyres above a speed of about 19,** the Not Rod and Batmobile don't spit flames or backfire as the driver lets go. `SpeedEffect` doesn't know about oil. The engine's sound does.
+- [ ] **The app grew** from 572 to 835 MB when the Garage came in, before its baked light. How much of that is needed hasn't been looked at.
 
 ## 2. The cat
 
@@ -46,6 +57,7 @@ Jim: "The cat is fine". If it ever needs tuning: how often it crosses (`think_ah
 - [ ] **Uneven motion on the 100 Hz monitor.** 60 FPS doesn't divide evenly into 100 Hz, so it may look slightly jerky there. Consider a frame rate option, or run at 60 Hz.
 - [ ] **Thin bright line along the foot of the bookshelf.** Finer light samples shrank it from about half the height of the plinth to a sliver, but didn't remove it. Only worth another go when the room is next baked.
 - [ ] **One book under the dual track's climb** reaches 2 to 5 mm into the plastic at its edge, 52 along the lap. Moving that pile a little would fix it. No bake needed.
+- [ ] **The sky through the windows is probably too dark on Low.** The Garage corrects it with `low_gamma` in `environments/window_sky.gdshader`. The living room doesn't yet.
 - [ ] **Blue joint on the loop** is a plain rectangle. Give it a moulded shape.
 
 ## 4. After the base game
@@ -55,7 +67,7 @@ Jim: "The cat is fine". If it ever needs tuning: how often it crosses (`think_ah
 
 ## 5. New levels
 
-Jim's plans, 28 December 2026. They replace the garage workshop and backyard first noted here. Not started. "Medium" is between the living room's 188 units and the Back Yard.
+Jim's plans, 28 December 2026. They replace the garage workshop and backyard first noted here. "Medium" is between the living room's 188 units and the Back Yard.
 
 - [x] **Room for more than one level** (28 December 2026): the map chosen in the menu counts, and everyone in a race gets the host's. Checked with headless tests, including 23 races between PCs, and the living room looks, plays and runs as before. See "Adding a level" in [project.md](project.md#adding-a-level).
 - [ ] **Back Yard:** a long track with multiple long straights.
@@ -78,7 +90,7 @@ Grass and plants are the hardest on older cards.
 
 ## 6. Jim's ideas for after the base game
 
-Jim's requests, 28 December 2026. Not started, apart from the cars.
+Jim's requests, 28 December 2026. The cars and abilities are done.
 
 ### Special abilities
 
@@ -109,6 +121,11 @@ Win a 3-lap race against a level's robot to earn what it unlocks, and to open th
 | 7 | Baggage Claim | Firebird |
 | 8 | Park | Nothing planned yet |
 
+- [ ] **Ask Jim before building it:**
+  - The living room and the Garage exist now. Should the cars they unlock (Not Rod, Kind Man Van and Great Scoot) be locked at once, although Jim and Dad already have them? The cars of levels that don't exist yet stay free.
+  - Does the robot drive a car that is still locked? Now it takes the next one in the list after the player's.
+  - Does a win count if the player used abilities?
+  - What does the player see on winning something?
 - [ ] Build it. What has been earned is kept on each PC: the Collection already reads abilities from `unlocked/abilities` in `user://settings.cfg`.
 
 ### New cars
