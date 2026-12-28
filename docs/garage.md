@@ -70,6 +70,6 @@ t.finish(lanes, 10 if lanes < 3 else 20)
 
 ## Still to do
 
-- **Baked light.** The two-lane track was baked once on 28 December 2026, with a sky strength of 2: 45 seconds, 62°C at most, 114 W on average and 157 W at its peak. The shade is deep, and perhaps too dark on the bench and in the cardboard box, so Jim is to judge it first. A stronger sky needs another bake. Then one bake each for one, three and four lanes, which borrow the two-lane light until then. Ask Jim before each.
+- **Baked light.** The two-lane track is baked, with a sky strength of 4.5. A first bake at 2 left the shade too dark. The inside of the cardboard box is still dark, because hardly any light gets in. Each bake took about 45 seconds, reached 62°C and averaged 114 W, with a peak of 157 W. One, three and four lanes borrow the two-lane light until they have their own. **Ask Jim before each bake.**
 - **Try it on the laptop and Dad's PC,** and time how long it takes to load there. Other PCs wait 30 seconds for one that is loading a level (`Link.PATIENCE`).
 - **Time four cars here.**
