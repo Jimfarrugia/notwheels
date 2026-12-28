@@ -7,7 +7,8 @@ const VISUAL_LAYER := 2   # apart from the room, so scorch marks don't land on c
 const SIZE := Vector3(0.38, 0.236, LENGTH)
 ## Every car there is, in the order of Style.CARS: a paint for the die-cast car, or the name of a model of its own.
 const PAINTS := {"Green": null, "Blue": preload("res://assets/models/toy_car/paint_blue.png"), "Not Rod": "not_rod",
-	"Great Scoot": "great_scoot", "Kind Man Van": "kind_man_van", "Match Box": "match_box"}
+	"Great Scoot": "great_scoot", "Kind Man Van": "kind_man_van", "Match Box": "match_box",
+	"Firebird": "firebird"}
 const TURN := 0.55         # most a wheel turns in a tick. Any more and its spokes would seem to stand still or run backwards
 
 static var _pieces := []   # of the die-cast car
