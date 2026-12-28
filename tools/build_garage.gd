@@ -207,6 +207,7 @@ func _lights() -> void:
 	sun.basis = Basis.looking_at(Vector3(-0.06, 0, -1).normalized() * cos(deg_to_rad(13)) + Vector3.DOWN * sin(deg_to_rad(13)))   # low enough to reach the bench
 	sun.light_energy = 4.0   # it shines straight at the bench
 	sun.set_meta("low", 2.6)   # its strength on Low
+	(room.get_node("LightmapGI") as LightmapGI).environment_custom_energy = 2.0   # a wide open door lets in far more sky than the living room's windows
 	var probe: ReflectionProbe = room.get_node("RoomReflection")
 	probe.size = Vector3(66.5, 26.2, 52.5)
 	probe.origin_offset = Vector3(0, -4, 0)
