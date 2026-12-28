@@ -1,6 +1,6 @@
 extends "test_unlocks.gd"
-## Checks what can be done after a race and from the pause menu without other PCs: again, restart, the next level, and random ones. By key
-## press, as in the test this builds on. No GPU, about 30 seconds.
+## Checks what can be done after a race and from the pause menu without other PCs: again, restart, the next level, random ones, and
+## another car. Also counts crashes. By key press, as in the test this builds on. No GPU, about 45 seconds.
 ## Run: godot --headless --path . -s tools/test_after_race.gd
 
 
@@ -18,6 +18,8 @@ func _initialize() -> void:
 	await _restart()
 	await _an_ability_at_once()
 	await _random()
+	await _crashes()
+	await _change_car()
 	game.free()
 	DirAccess.remove_absolute(Menu.settings)
 	print("FAILED" if failed else "All checks after a race passed")
@@ -34,7 +36,7 @@ func _random_with_one_level() -> void:
 	_check(root.gui_get_focus_owner().text == "Random", "Random stays lit up in the list")
 	game._line_up()
 	await _finish()
-	_check(_offered() == ["Race Again", "Main Menu"], "after a random race there's no next level")
+	_check(_offered() == ["Race Again", "Change Car", "Main Menu"], "after a random race there's no next level")
 	await _tap()
 	_check(game.level == Level.all[0] and game.race.stage == Race.Stage.COUNTDOWN, "again is the same one, for want of another")
 	game._to_menu()
@@ -44,18 +46,18 @@ func _random_with_one_level() -> void:
 func _next_level() -> void:
 	menu.laps = 5
 	game._line_up()
-	_check(await _finish(true) == ["Next Level", "Race Again", "Main Menu"], "after a win there's a choice of three")
+	_check(await _finish(true) == ["Next Level", "Race Again", "Change Car", "Main Menu"], "after a win there's a choice of four")
 	game._line_up()
 	await _race_and_win(true)
 	for i in 60:
 		await _tap()
-	_check(game.race.stage == Race.Stage.FINISHED and _offered().size() == 3 and game.patience > 0, "someone who keeps tapping space chooses nothing")
-	_check(await _finish(true) == ["Next Level", "Race Again", "Main Menu"], "winning a level again also leads on")
+	_check(game.race.stage == Race.Stage.FINISHED and _offered().size() == 4 and game.patience > 0, "someone who keeps tapping space chooses nothing")
+	_check(await _finish(true) == ["Next Level", "Race Again", "Change Car", "Main Menu"], "winning a level again also leads on")
 	var lit := []
-	for key: Key in [KEY_RIGHT, KEY_DOWN, KEY_RIGHT, KEY_LEFT, KEY_UP, KEY_LEFT]:
+	for key: Key in [KEY_RIGHT, KEY_DOWN, KEY_RIGHT, KEY_DOWN, KEY_LEFT, KEY_UP, KEY_LEFT, KEY_UP]:
 		await _press(key)
 		lit.append(root.gui_get_focus_owner().text)
-	_check(lit == ["Race Again", "Main Menu", "Next Level", "Main Menu", "Race Again", "Next Level"], "Next Level starts lit up, and any arrow key moves between them")
+	_check(lit == ["Race Again", "Change Car", "Main Menu", "Next Level", "Main Menu", "Change Car", "Race Again", "Next Level"], "Next Level starts lit up, and any arrow key moves between them")
 	await _tap()
 	await _ticks(3)
 	_check(game.level == Level.all[1] and game.race.stage == Race.Stage.COUNTDOWN and game.racers.size() == 2, "Next Level starts a race on the next one")
@@ -66,10 +68,10 @@ func _next_level() -> void:
 	game.rival.rules.put_at(game.track.length * 3 - 5)
 	await _until(func() -> bool: return game.race.winner == 1)
 	await _finish()
-	_check(_offered() == ["Race Again", "Main Menu"], "after losing there's no Next Level")
+	_check(_offered() == ["Race Again", "Change Car", "Main Menu"], "after losing there's no Next Level")
 	menu.robot = false
 	game._line_up()
-	_check(await _finish() == ["Race Again", "Main Menu"], "nor after a solo race")
+	_check(await _finish() == ["Race Again", "Change Car", "Main Menu"], "nor after a solo race")
 	menu.robot = true
 	menu.level = Level.all.size() - 1
 	game._line_up()
@@ -155,6 +157,85 @@ func _random() -> void:
 	menu._choose_map()
 	_line("Garage").pressed.emit()
 	_check(not menu.random and menu.level == 1, "choosing a level puts an end to it")
+
+
+## Holding space all the way flies off the first bend.
+func _crashes() -> void:
+	menu.level = 0
+	menu.car = 1
+	menu.laps = 1
+	game._line_up()
+	game.race.clock = 0
+	var mine: RaceCar = game.racer.rules
+	Input.action_press("ui_accept")
+	for i in 2:
+		await _until(func() -> bool: return mine.state == RaceCar.State.WRECKED)
+		await _until(func() -> bool: return mine.state == RaceCar.State.DRIVING)
+	Input.action_release("ui_accept")
+	_check(mine.crashes == 2 and game.rival.rules.crashes == 0, "two crashes are counted, and none for the bot")
+	await _finish()
+	_check(mine.crashes == 2, "the results still have them")
+	await _tap()
+	_check(game.race.stage == Race.Stage.COUNTDOWN and mine.crashes == 0, "the next race starts from none")
+	game._to_menu()
+
+
+## Jim's example: he wins 007, takes it, and drives it on the next level.
+func _change_car() -> void:
+	var paints := ToyCar.PAINTS.keys()
+	var prize := paints.find("007")
+	menu.level = Level.all.find(Unlocks.giver("007"))
+	menu.car = 1
+	menu.laps = 3
+	game._line_up()
+	_check(game.rival.rules.model == prize, "the bot has the car to be won")
+	await _finish(true)
+	var next: int = Unlocks.after(game.level)
+	await _open_the_cars()
+	_check(menu.visible and menu.title == "Choose Your Car" and root.gui_get_focus_owner().text == paints[1], "Change Car opens the list, on the car just raced")
+	_check(not game.hud.visible and not game.rival.visible and game.racer.visible and game.racer.rules.model == 1, "with only that car on show")
+	await _press(KEY_UP)
+	_check(menu.car == 0, "another one lights up")
+	await _press(KEY_ESCAPE)
+	await _ticks(3)
+	_check(game.racing and not menu.visible and menu.car == 1 and game.racer.rules.model == 1, "Escape goes back to the results with the same car")
+	_check(_offered().size() == 4 and root.gui_get_focus_owner().text == "Next Level", "and to the same choices, from the first")
+	await _tap()
+	_check(game.race.stage == Race.Stage.FINISHED, "tapping space once too often there chooses nothing")
+	await _until(func() -> bool: return game.patience <= 0)
+	await _open_the_cars()
+	_line("007").grab_focus()
+	await _ticks(3)
+	await _tap()
+	await _ticks(3)
+	_check(not menu.visible and game.racer.rules.model == prize and game.cam.fov == 62, "a car that was just won can be chosen")
+	_check(game.rival.rules.model != prize, "and the bot, which had it, takes another")
+	_check(_offered() == ["Next Level", "Race Again", "Change Car", "Main Menu"], "Next Level is still there")
+	await _until(func() -> bool: return game.patience <= 0)
+	await _tap()
+	await _ticks(3)
+	_check(menu.level == next and game.level == Level.all[next] and game.race.stage == Race.Stage.COUNTDOWN and game.racer.rules.model == prize and game.rival.rules.model != prize,
+		"and starts there with the new car")
+	await _finish()
+	await _open_the_cars()
+	_line("Green").grab_focus()
+	await _ticks(3)
+	await _tap()
+	await _until(func() -> bool: return game.patience <= 0)
+	await _ticks(3)
+	while root.gui_get_focus_owner().text != "Race Again":
+		await _press(KEY_RIGHT)
+	await _tap()
+	await _ticks(3)
+	_check(game.race.stage == Race.Stage.COUNTDOWN and game.racer.rules.model == 0 and game.rival.visible, "Race Again has the new car too")
+	game._to_menu()
+
+
+func _open_the_cars() -> void:
+	while root.gui_get_focus_owner().text != "Change Car":
+		await _press(KEY_RIGHT)
+	await _tap()
+	await _ticks(3)
 
 
 ## Race to the end, look at any prizes, and wait until there's something to choose. Gives back the choices.

@@ -256,7 +256,7 @@ func _in_the_game() -> void:
 	var ours: Dictionary = game._report()
 	ours.version = 1
 	ours.grid = PackedInt64Array([1, 2])   # as if it had been between two PCs
-	for key: String in ["cars", "dists", "slips"]:
+	for key: String in ["cars", "dists", "slips", "crashes"]:
 		ours[key].resize(2)
 	ours.homes = PackedStringArray(["", ""])
 	ours.times.resize(2 * ours.laps)

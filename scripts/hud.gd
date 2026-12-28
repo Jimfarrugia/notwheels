@@ -4,6 +4,8 @@ extends Control
 
 signal chosen(what: String)   # one of the choices beside the results
 
+const TALK := 84   # height of the line under the choices after a race between PCs
+
 var me := 0
 var names := []   # of each car's driver
 var said := ""
@@ -95,15 +97,20 @@ func show_prize(prize: String) -> void:
 	_prize.fill(prize)
 
 
-func show_results(race: Race) -> void:
+## `talking` leaves room for what say() writes under the choices.
+func show_results(race: Race, talking := false) -> void:
 	_show(_results)
-	_results.show_race(race, verdict(race), names)
+	_results.show_race(race, verdict(race), names, TALK if talking else 0)
+	_offer.position.y = 1080 - Style.EDGE - 78 - (TALK if talking else 0)
 
 
-## What to do next, in a row under the results. Until it's `ready` it's faint, and choosing does nothing.
+## What to do next, in a row under the results, if there's anything. Until it's `ready` it's faint, and choosing does nothing.
 func offer(choices: Array, ready: bool) -> void:
 	_may_choose = ready
 	_offer.modulate.a = 1.0 if ready else 0.45
+	if not choices:
+		_offer.hide()
+		return
 	if _offer.visible and choices == _offered:
 		return
 	_offered = choices
@@ -116,6 +123,8 @@ func offer(choices: Array, ready: bool) -> void:
 		button.add_theme_font_size_override("font_size", 46)
 		button.add_theme_color_override("font_outline_color", Color(Style.FADE, 0.6))   # the last ones can be over the bright track
 		button.add_theme_constant_override("outline_size", 12)
+		if Input.mouse_mode == Input.MOUSE_MODE_HIDDEN:   # between PCs. Lying unseen over a choice, it would light it up
+			button.mouse_filter = MOUSE_FILTER_IGNORE
 		button.pressed.connect(func() -> void:
 			if _may_choose:
 				chosen.emit(text))
@@ -359,24 +368,28 @@ class Prize extends VBoxContainer:
 ## Who won, and every lap time.
 class Results extends Control:
 	const COLUMNS := [360.0, 610.0, 860.0, 1110.0]   # right-hand edge of each car's times
+	const PLACE := 50.0                              # height of the line with everyone's place, if there are more than two
 	var _race: Race
 	var _verdict := ""
 	var _names := []
+	var _under := 0.0   # room to leave at the bottom, besides that for the choices
 	var _title := Style.font(800, 5)
 	var _plain := Style.font(500)
 	var _total := Style.font(800, 1)
 
-	func show_race(race: Race, verdict: String, names: Array) -> void:
+	func show_race(race: Race, verdict: String, names: Array, under: float) -> void:
 		_race = race
 		_verdict = verdict
 		_names = names
+		_under = under + (PLACE if names.size() > 2 else 0.0)
 		queue_redraw()
 
 	func _draw() -> void:
 		var left := float(Style.EDGE)
-		var row := minf(76, 440.0 / _race.laps)   # up to 10 laps fit
+		var row := minf(76, (440 - _under) / _race.laps)   # up to 10 laps fit
 		var size := mini(40, int(row * 0.8))
-		var top := -338 - row * (_race.laps - 1)
+		var total := -226 - _under
+		var top := total - 112 - row * (_race.laps - 1)
 		draw_string(_title, Vector2(left - 5, top - 190), _verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, 116, Style.TEXT)
 		var order := range(_names.size())   # with more than two cars, from first to last
 		if order.size() > 2:
@@ -388,13 +401,15 @@ class Results extends Control:
 			draw_circle(Vector2(edge - wide - 26, top - 92), 12, Style.CARS[_race.cars[car].model], true, -1, true)
 			for lap: int in _race.crossings[car].size():
 				_right(_plain, _clock(_race.lap_time(car, lap)), edge, top + lap * row, size, Style.TEXT)
-			_right(_total, _clock(_race.total_time(car)) if _race.finished(car) else "Left", edge, -226, 52, Style.TEXT)
+			_right(_total, _clock(_race.total_time(car)) if _race.finished(car) else "Left", edge, total, 52, Style.TEXT)
+			_right(_plain, str(_race.cars[car].crashes), edge, total + 54, 40, Style.TEXT)
 			if order.size() > 2 and _race.finished(car):
-				_right(_plain, Hud.ordinal(_race.place(car)), edge, -172, 36, Style.QUIET)
+				_right(_plain, Hud.ordinal(_race.place(car)), edge, total + 54 + PLACE, 36, Style.QUIET)
 		for lap in _race.laps:
 			draw_string(_plain, Vector2(left, top + lap * row), "Lap %d" % (lap + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, size, Style.QUIET)
-		draw_line(Vector2(left, -302), Vector2(COLUMNS[_names.size() - 1], -302), Color(1, 1, 1, 0.3), 3)
-		draw_string(_plain, Vector2(left, -226), "Total", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Style.QUIET)
+		draw_line(Vector2(left, total - 76), Vector2(COLUMNS[_names.size() - 1], total - 76), Color(1, 1, 1, 0.3), 3)
+		draw_string(_plain, Vector2(left, total), "Total", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Style.QUIET)
+		draw_string(_plain, Vector2(left, total + 54), "Crashes", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Style.QUIET)
 
 	func _right(with: Font, text: String, edge: float, y: float, size: int, color: Color) -> float:
 		var wide := with.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x

@@ -35,6 +35,7 @@ func _init(racing: Array[RaceCar], lap_count := 3) -> void:
 func start() -> void:
 	for car in cars:
 		car.put_at(START)
+		car.crashes = 0
 	stage = Stage.COUNTDOWN
 	clock = COUNTDOWN
 	hold = 0

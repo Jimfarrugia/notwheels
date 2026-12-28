@@ -41,6 +41,7 @@ var fell := false          # left the track by dropping out of a loop, not by ti
 var flew := false          # left the track by going too fast over a ridge
 var over := 0.0            # the place on the track that a flying car is nearest to
 var wait := 0.0
+var crashes := 0           # in this race
 var boosted := false       # which abilities are at work on it. Race sets these
 var sticky := false
 var oily := false
@@ -167,6 +168,7 @@ func touch_down(at: Transform3D, velocity: Vector3, spin: Vector3, delta: float)
 func land() -> void:
 	state = State.WRECKED
 	wait = RETURN_AFTER
+	crashes += 1
 
 
 ## Back where it came off, or far enough before a loop to get round it.
