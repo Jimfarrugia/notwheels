@@ -19,6 +19,7 @@ Everything about a level hangs on its id, such as `garage`.
 2. **Room:** a script like `tools/build_garage.gd`, which extends `build_living_room.gd` and replaces only what differs. It saves `environments/<id>.scn`, which git ignores. It needs the parts in `Level.PARTS`, by those names. Whatever belongs to one track goes in a holder with `lanes` metadata. The plastic's shapes go on the `Racer.TRACK` layer and the rest on `Racer.ROOM`. What a flying car explodes on is in the group `floor`. It takes `--bake=N`: copy `_initialize()`.
 3. **Entry:** a line in `Level.all`. Its prizes are already in `scripts/unlocks.gd`, by id. An animal is optional. The order is the menu's, and the network sends a level's place in it.
 4. Import, build the room and run the tests. They cover every level by themselves.
+   - **Keep the app small:** add the room's own model (`assets/<id>/<id>.glb`) to `exclude_filter` in `export_presets.cfg`, and any picture that only the build script uses. The room carries its own copy, so the game never loads them. Furniture (`.gltf` in `assets/models/`) is left out already. Models that a script loads while the game runs must be `.glb`.
 5. Look at it, and time it, with `--level=garage` after the `--`. It works with `--perf` and with the stills of tracks, cars and the cat. `--shots` is made for the living room's loop, and would wait for ever on a track without one.
 6. Bake with `tools/bake.sh 2 garage`. **Ask Jim first.** Until then the level works without baked light.
 

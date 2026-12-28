@@ -29,10 +29,10 @@ It crosses itself once, so left and right turns cancel out. Changing one bend me
 | The web | Appears behind it across all lanes, and stays for the rest of the race |
 | What it does | Drags a car towards a speed of 8 for 2 seconds, each time it crosses. With space held it settles at about 12, half the usual top speed. It can't get stuck |
 | What it costs | 0.7 to 0.8 seconds a crossing |
-| Rocket Boost | Tears through without slowing. **Jim wants this changed:** the web should catch a car on a rocket too. See the [backlog](backlog.md#what-comes-next) |
+| Rocket Boost | No help. The web holds it as strongly as any other car, and the boost keeps running out meanwhile. What's left works again afterwards. So a catch costs a boosted car 2.3 to 2.5 seconds |
 | Sticky Tyres | No help |
 
-**Jim agreed to the rest of these rules** on 29 December 2026: "The rest is good." The numbers are `WEB_SPEED`, `WEB_PULL` and `WEB_LASTS` in `scripts/race_car.gd`. Down to 10 for 1.5 seconds would cost about 0.5 a crossing, and down to 6 for 3 about 1.3.
+**Jim agreed to these rules** on 29 December 2026. The numbers are `WEB_SPEED`, `WEB_PULL` and `WEB_LASTS` in `scripts/race_car.gd`. Down to 10 for 1.5 seconds would cost about 0.5 a crossing, and down to 6 for 3 about 1.3.
 
 **How every PC agrees:** the spider is the level's animal, so it uses `crossings`, as the cat does. Where the web lies follows from the race clock and `crossings[0]`, so nothing new is sent. Each PC works out who runs into it, but only a car's own PC slows it. The replay keeps it for each tick.
 
@@ -77,5 +77,4 @@ It's in `scripts/attic_layout.gd`. The table and mattress slope by 34 degrees: a
 
 ## Still to do
 
-- **Let the web catch a car on a rocket.** See the [backlog](backlog.md#what-comes-next).
 - **Time it** on Dad's PC, the laptop and with four cars. Its speeds on Jim's PC are in [performance.md](performance.md).

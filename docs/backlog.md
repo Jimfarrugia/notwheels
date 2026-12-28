@@ -4,25 +4,16 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Start here
 
-**Four rounds are finished, with six levels.** After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." Two levels are left, in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
+**Five rounds are finished, with six levels.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." Two levels are left, in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
-All PCs need the same version. **Jim's PC has the fourth round's version, with six levels** (29 December 2026). **Dad's PC has the third round's,** so the two can't race each other until it's updated, and **the laptop has one from before the second round.** The older versions on Jim's PC were deleted on 29 December 2026, because Dad's will be updated before they next play. Ask Jim before touching Dad's PC or the laptop.
+All PCs need the same version. **Jim's PC has the fifth round's version** (29 December 2026). **Dad's PC has the third round's,** so the two can't race each other until it's updated, and **the laptop has one from before the second round.** The older versions on Jim's PC were deleted on 29 December 2026, because Dad's will be updated before they next play. Ask Jim before touching Dad's PC or the laptop.
 
 ### What comes next
 
 - [x] **Housekeeping** (29 December 2026): old working copies, branches and builds deleted, the look test and unused art removed from the repository, and test scripts no longer fill the memory. The docs every session loads are down from about 39,000 tokens to 3,000, and `CLAUDE.md` says which work goes to Sonnet and how to keep usage low.
 - [ ] **Jim's notes from playing the fourth round.** See the next section.
-- [ ] **Shrink the app before building the last two levels.** It has grown from 572 MB to 1.64 GB with six levels, and every level adds more. What fills it, as imported files (1.49 GB in all, measured on 29 December 2026):
-  - Models: 573 MB in 455 files. Jim's cars are only 17 to 19 MB each, so **furniture and props are the first place to look.** Nobody has checked yet which are larger than they need to be.
-  - Baked light: 475 MB in 24 files, already compressed for the graphics card. The Garage's four are the largest, at 33 MB each.
-  - Rooms and `.lmbake` files: 220 MB. Textures: 207 MB.
-  - Unused art: nine pieces went on 29 December 2026. The app hasn't been built since, so what that saved isn't known.
-- [ ] **The spider's web should catch a car on a rocket too.** Now Rocket Boost tears through it. Jim, 29 December 2026: "Rocket boost shouldn't tear through it. The rest is good." **It should hold a rocket just as strongly as any other car** (Jim's choice, 29 December 2026), so boosting into it wastes the boost. Build it in the fifth round, before the Hard bot: it changes when a boost is worth using in the Attic. What it touches:
-  - `Race.catch()` in `scripts/race.gd` and `_drive()` in `scripts/race_car.gd`, which both leave out a boosted car
-  - The trailing threads in `scripts/ability_effect.gd` and the message in `game.gd`, which do the same
-  - `_try_blasts()` and `_warm_up()` in `game.gd`: they show the web with the boost off, or hide it with the boost on
-  - `tools/test_spider.gd`, `spider_web` in `tools/test_two_pcs.py`, and [attic.md](attic.md#the-spider-and-its-web)
-- [ ] **Update Dad's PC and the laptop** when they're on. Then time the new levels there, on Medium and Low.
+- [ ] **Update Dad's PC and the laptop** with the fifth round's app. Jim will say when they're online and ready. Then time the new levels there, on Medium and Low.
+- [x] **Shrink the app** (29 December 2026): from 1.64 GB to 1.50, and the packed copy from 1.12 GB to 0.99. What else could go, and what Jim turned down, is in [decisions.md](decisions.md).
 - [ ] **The sixth round,** agreed with Jim on 29 December 2026. It starts after his usage resets, on 31 December at 20:00 UTC:
   - The Hard bot: see Jim's notes below. Opus.
   - **The last two levels,** Baggage Claim and the Park, each from a sketch first: see section 5. Opus.
@@ -31,12 +22,11 @@ All PCs need the same version. **Jim's PC has the fourth round's version, with s
     - The sky through the living room's windows on Low, and the book under its climb: section 3.
     - In the results, "Total" nearly touches your own time when that is over a minute (about 3 pixels). `Results` in `scripts/hud.gd`.
     - In the Back Yard, the ground pokes slightly through the trowel near the house (Jim, 29 December 2026). It lies at a height of 0.45, set by hand in `tools/build_back_yard.gd` (line 114).
-- [ ] **Before that:** finish the web, shrink the app, build it for Jim's PC, and then Dad's PC and the laptop when Jim says so.
 - [ ] **Once all the tracks are finished:** perhaps lessen how much slopes speed cars up and slow them down. Jim finds it fine for now, but maybe slightly too strong. He'll decide then.
 
 ### Jim's notes of 29 December 2026
 
-From playing the fourth round. **Still to do: the Hard bot,** after the web above. Jim put it off until the week's usage resets, on 31 December 2026 at 20:00 UTC. The crashes, "Change Car", the Firebird's flame and the Great Scoot's fire and cables are finished: see [history.md](history.md#the-fifth-round). They're in `master`, but not yet in any built app.
+From playing the fourth round. **Still to do: the Hard bot.** Jim put it off until the week's usage resets, on 31 December 2026 at 20:00 UTC. The crashes, "Change Car", the Firebird's flame and the Great Scoot's fire and cables are finished: see [history.md](history.md#the-fifth-round). 
 
 - [ ] **A much harder Hard bot, which uses abilities.** Jim: "Hard difficulty feels too easy." It should be extremely difficult to beat without using your own abilities effectively.
   - It uses each ability once in every race, and only those the player has unlocked (`Unlocks.abilities()`).
@@ -49,6 +39,7 @@ From playing the fourth round. **Still to do: the Hard bot,** after the web abov
     - With one patch of oil in its lane, both crash in 7 of 16 races in the Laundry, depending on where it lies. A crash costs 3 to 4 seconds, so one good patch outweighs Hard's whole lead. In the Living Room and on the Roof, oil makes Hard crash more often than Normal.
     - Jim did use Oil Slick in the Laundry races he won: "That must be it." **The bot doesn't notice that it's on oil.** A Hard bot that eases off while `oily` would cure most of it. The web and the animals weren't measured. The script is `build/orchestrator/oil_bot.gd`, only on Jim's PC: add `-- 4` for the Laundry.
   - `tools/test_bot.gd` demands that a careful player beats Hard without abilities. Keep that for a bot without abilities. For a bot with them, such a player should nearly always lose, and one who uses abilities well should be able to win, on every level.
+  - **Boosts and the web** (measured on 29 December 2026 in the Attic, with Hard's care): one catch costs an ordinary car about 1 second and a boosted one 2.3 to 2.5. Once the web is there, a boost lit from about 17 before it (235 on the lap) until it lets go is mostly wasted. It's worth most lit at 24 to 48: about 2 seconds. Holding space for a whole boost crashes if it's lit at 72 to 78, or at 114 to about 230. The full table is in `build/orchestrator/notes/round_5_web.md`, only on Jim's PC.
   - Easy and Normal stay as they are.
 
 ### Rules for tasks running together

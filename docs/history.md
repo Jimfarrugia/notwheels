@@ -4,12 +4,14 @@ Moved here from the [backlog](backlog.md) to keep that short. Newest round first
 
 ## The fifth round
 
-Under way since 29 December 2026. Jim approved each of these from stills. All headless and network tests pass with them together, `land_on_the_roof` only when repeated by itself, as before. Not yet tried on Dad's PC or the laptop, or watched by Jim in a race.
+29 December 2026. Jim approved what can be seen from stills. The Hard bot was put off to the sixth round. Not yet tried on Dad's PC or the laptop, or watched by Jim in a race.
 
 - [x] **Crashes in the results** (29 December 2026): a "Crashes" line beneath the total times. Each PC reports what it knows, so the counts survive quitting and coming back.
 - [x] **"Change Car" after a race** (29 December 2026), in single player and between PCs. While someone is in the list, the others read "Your opponent is choosing a car", and no race can start.
 - [x] **The Firebird's flame** (29 December 2026): a blue jet, straight out of the back from every angle. A new `jet` switch in `speed_flame.gdshader`, which only the Firebird sets.
 - [x] **The Great Scoot's fire and cables** (29 December 2026), after Jim's two pictures: fire with a blue foot and yellow tips, and cables that glow and flicker. On High a lap still averages 60 FPS, with the slowest frame at 17.6 ms. A first run on Low wasn't timed. Seen very close on Low, the blue has a stepped edge.
+- [x] **The web catches a car on a rocket too** (29 December 2026), as strongly as any other. Jim, from stills: "Looks right".
+- [x] **A smaller app** (29 December 2026): 143 MB less. Half was art deleted earlier. The rest is models and three pictures that only the build scripts use. The built app loads all six levels without a missing file.
 
 ## The fourth round
 
