@@ -20,9 +20,9 @@ const LOOP_FROM := -1.1                      # ...where the first begins, z...
 const DEEPER := 3.2                          # ...and how much further in each one ends
 const ASIDE := 0.85                          # they begin this far past the lowest point, and end as far before it
 const SHOW_CAR := Vector3(4, 0.005, 10.5)    # in the sun, where the menu shows one car from all round
-const WHOLE_ROOM_FROM := Vector3(22, 13, 6)
-const WHOLE_ROOM_AT := Vector3(-3, 0, 1)
-const BLASTS := [Vector3(-10, 0, 2), Vector3(8, 0, -11)]
+const WHOLE_ROOM_FROM := Vector3(-4, 18, 17)   # from here 62% of the track is in view: the most there is. The rest is in and behind the machines
+const WHOLE_ROOM_AT := Vector3(-6, 1, -1)
+const BLASTS := [Vector3(6, 0, 7.5), Vector3(-21, 0, 11), Vector3(18.5, 0, -7), Vector3(-1.5, 0.9, -4)]   # where most cars land: in front, by the windows, beside the sink, and in the barrel. Low tries out explosions there as it gets ready
 const STILLS := {   # for tools/track_shots.gd, as in LivingRoomLayout
 	"whole_room": [10.0, WHOLE_ROOM_FROM, WHOLE_ROOM_AT, 62.0],
 	"room": [10.0, Vector3(12, 21, 17), Vector3(-3, 1.5, -2.5), 62.0],

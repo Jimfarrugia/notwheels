@@ -14,19 +14,22 @@ func _materials() -> void:
 	super()
 	mats.floor = _pbr("floor_tiles_06", 0.75, 0.55, Color.WHITE, 0.6)   # tiles of 33 cm
 	mats.floor.albedo_texture = load("res://assets/laundry/tiles.jpg")
-	mats.wall = _pbr("painted_plaster_wall", 0.5, 1.0, Color(1.30, 1.36, 1.24), 0.5)
+	mats.wall = _pbr("painted_plaster_wall", 0.5, 1.0, Color(0.70, 0.77, 0.78), 0.5)
+	mats.wall.albedo_texture = null   # freshly painted: only its bumps show
+	mats.tiles = _pbr("square_tiles_03", 0.8, 0.5, Color(0.86, 0.87, 0.85), 0.8)
+	mats.tiles.albedo_texture = null
 	mats.trim = _flat(Color(0.86, 0.86, 0.83), 0.4)
 	mats.enamel = _flat(Color(0.86, 0.87, 0.88), 0.22)
 	mats.gloss = _flat(Color(0.025, 0.027, 0.032), 0.12)
 	mats.display = _flat(Color(0.02, 0.05, 0.06), 0.1)
 	mats.display.emission_enabled = true
-	mats.display.emission = Color(0.10, 0.55, 0.62)
+	mats.display.emission = Color(0.05, 0.30, 0.34)
 	mats.rubber = _flat(Color(0.12, 0.125, 0.13), 0.65)
 	mats.chrome = _flat(Color(0.78, 0.79, 0.81), 0.16, 1.0)
 	mats.steel = _flat(Color(0.62, 0.63, 0.65), 0.38, 0.9)
 	mats.drum = _flat(Color(0.74, 0.75, 0.77), 0.33, 0.85)
 	mats.drum.albedo_texture = _holes()
-	mats.drum.uv1_scale = Vector3.ONE * 22   # a hole every 4.5 cm
+	mats.drum.uv1_scale = Vector3.ONE * 34   # a hole every 3 cm
 	mats.drum.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	mats.drum.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mats.tub = _flat(Color(0.72, 0.74, 0.75), 0.45)
@@ -34,7 +37,7 @@ func _materials() -> void:
 	mats.glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mats.glass.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mats.foil = _flat(Color(0.75, 0.75, 0.76), 0.34, 1.0)
-	mats.copper = _flat(Color(0.80, 0.42, 0.26), 0.32, 1.0)
+	mats.copper = _flat(Color(0.62, 0.40, 0.30), 0.36, 1.0)
 	mats.pipe = _flat(Color(0.70, 0.71, 0.70), 0.5)
 	mats.red = _flat(Color(0.62, 0.04, 0.03), 0.4)
 	mats.blue = _flat(Color(0.04, 0.16, 0.50), 0.4)

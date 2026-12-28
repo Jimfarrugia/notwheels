@@ -196,6 +196,14 @@ for i, (a, b) in enumerate(WINDOWS):
 boxes("Skirting", "trim", ((-1.75, 0, BACK + 0.12), (RIGHT - LEFT, 1.1, 0.24)), ((-1.75, 0, FRONT - 0.12), (RIGHT - LEFT, 1.1, 0.24)),
       ((LEFT + 0.12, 0, 2.25), (0.24, 1.1, FRONT - BACK)), ((RIGHT - 0.12, 0, 2.25), (0.24, 1.1, FRONT - BACK)), bevel=0.08)
 
+TILED = 8.4                         # tiles up to here
+sheets("TilesBack", "tiles", (0, 0, 1), upright(LEFT, RIGHT, 0, TILED, BACK + 0.08))
+sheets("TilesFront", "tiles", (0, 0, -1), upright(LEFT, RIGHT, 0, TILED, FRONT - 0.08))
+sheets("TilesLeft", "tiles", (1, 0, 0), across(BACK, FRONT, 0, TILED, LEFT + 0.08))
+sheets("TilesRight", "tiles", (-1, 0, 0), across(BACK, FRONT, 0, TILED, RIGHT - 0.08))
+boxes("TilesEdge", "trim", ((-1.75, TILED, BACK + 0.1), (RIGHT - LEFT, 0.3, 0.2)), ((-1.75, TILED, FRONT - 0.1), (RIGHT - LEFT, 0.3, 0.2)),
+      ((LEFT + 0.1, TILED, 2.25), (0.2, 0.3, FRONT - BACK)), ((RIGHT - 0.1, TILED, 2.25), (0.2, 0.3, FRONT - BACK)), bevel=0.07)
+
 # Solid outer blockers: they stop light leaking round the thin walls while it's baked. Only their shadows show
 mx, mz, wx, wz = (LEFT + RIGHT) / 2, (BACK + FRONT) / 2, RIGHT - LEFT, FRONT - BACK
 for n, (at, size) in {"Back": ((mx, -1, BACK - 1.1), (wx + 4, H + 3, 2)), "Front": ((mx, -1, FRONT + 1.1), (wx + 4, H + 3, 2)), "Right": ((RIGHT + 1.1, -1, mz), (2, H + 3, wz + 4)),
@@ -293,7 +301,7 @@ tubes("DryerHose", "foil", (ribs, [0.62 + 0.07 * (i % 4 in (1, 2)) for i in rang
 # --- the sink ---
 SX, SW, SF, SB = 13.05, 4.9, -0.7, -7.8     # its middle, width, front and back
 mid, deep = (SF + SB) / 2, SF - SB
-boxes("SinkCabinet", "cabinet", ((SX, 0.9, mid), (SW, 6.9, deep)), bevel=0.05)
+boxes("SinkCabinet", "cabinet", *[((SX + s * (SW / 2 - 0.1), 0.9, mid), (0.2, 6.95, deep)) for s in (-1, 1)], *[((SX, 0.9, z), (SW, 6.95, 0.2)) for z in (SF - 0.1, SB + 0.1)], bevel=0.05)
 boxes("SinkPlinth", "rubber", ((SX, 0, mid - 0.2), (SW - 0.3, 0.92, deep - 0.6)), bevel=0)
 boxes("SinkDoors", "cabinet", *[((SX + s * (SW / 4 - 0.02), 1.05, SF + 0.09), (SW / 2 - 0.14, 6.55, 0.18)) for s in (-1, 1)], bevel=0.06)
 boxes("SinkPanels", "cabinet", *[((SX + s * (SW / 4 - 0.02), 1.75, SF + 0.19), (SW / 2 - 1.0, 5.15, 0.06)) for s in (-1, 1)], bevel=0.05)
