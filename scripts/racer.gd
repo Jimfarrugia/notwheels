@@ -12,6 +12,7 @@ const LONGEST_FLIGHT := 2.5  # a car that comes to rest on furniture explodes th
 var rules: RaceCar
 var car: ToyCar
 var sound: CarSound
+var abilities := AbilityEffect.new()
 var _air := 0.0
 
 
@@ -19,6 +20,8 @@ func _init(track: Track, lane_offset: float, voice := 1.0) -> void:
 	rules = RaceCar.new(track, lane_offset)
 	car = ToyCar.create()
 	add_child(car)
+	abilities.fit(car)
+	add_child(abilities)
 	sound = CarSound.new(voice)
 	add_child(sound)
 	car.pieces()
@@ -64,6 +67,7 @@ func drive(delta: float, gas: bool) -> void:
 			if landed or _air > LONGEST_FLIGHT:
 				_explode()
 	car.roll(rules.speed)
+	abilities.follow(rules, 1 - car.shadow.transparency)
 	sound.follow(rules, linear_velocity)
 
 
@@ -76,6 +80,7 @@ func trip() -> void:
 func wear(model: int) -> void:
 	rules.model = model
 	car.wear(model)
+	abilities.fit(car)
 
 
 ## Follow a car driven on another PC. Its report is `age` seconds old, so show the car that much further on,
@@ -104,6 +109,7 @@ func appear() -> void:
 	collision_layer = CARS
 	transform = _on_track()
 	car.settle()
+	abilities.stop()
 	sound.hush()
 	show()
 	reset_physics_interpolation()
@@ -123,6 +129,7 @@ func show_snapshot(now: Array, before: Array) -> void:
 	var moved: Vector3 = (now[0].origin - before[0].origin) * Engine.physics_ticks_per_second if before and before[1] else Vector3.ZERO
 	if not get_tree().paused:   # the other PC's car is still followed then, but its flames should hold still
 		car.roll(now[3])
+		abilities.follow(rules, 1 - car.shadow.transparency)
 	if before and before[1] and not visible:
 		get_parent().add_child(Explosion.new(self, moved.limit_length(30)))
 	if not before or visible != before[1]:

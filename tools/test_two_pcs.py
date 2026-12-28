@@ -458,7 +458,7 @@ def speed():
 
 def shots():
     folder = os.path.abspath(os.environ["SHOTS"])
-    return drawn(leaver=300, shots=folder, laps=3, carry=2)
+    return drawn(leaver=300, shots=folder, laps=3, carry=2, boost=10, sticky=70, oil=130)
 
 
 def main():

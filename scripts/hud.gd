@@ -1,6 +1,6 @@
 class_name Hud
 extends Control
-## Everything written on the screen: prompts, the countdown, who has joined, the race corner and the results.
+## Everything written on the screen: prompts, the countdown, who has joined, the race corner, the abilities and the results.
 
 var me := 0
 var names := []   # of each car's driver
@@ -11,6 +11,7 @@ var _count := Style.label("", 300, 800, 8)
 var _prompt: HBoxContainer
 var _corner := RaceCorner.new()
 var _results := Results.new()
+var _abilities := Abilities.new()
 var _players := Players.new()
 var _tags := Tags.new()
 
@@ -18,7 +19,7 @@ var _tags := Tags.new()
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	for part: Control in [_tags, _low, _side, _corner, _results, _players, _count]:
+	for part: Control in [_tags, _low, _side, _corner, _abilities, _results, _players, _count]:
 		add_child(part)
 	_low.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
 	_low.offset_top = -430
@@ -30,6 +31,7 @@ func _ready() -> void:
 	_count.grow_horizontal = GROW_DIRECTION_BOTH
 	_count.position.y -= 300   # above the cars
 	_corner.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
+	_abilities.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
 	_results.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
 	_players.set_anchors_and_offsets_preset(PRESET_CENTER_LEFT)
 	_show(null)
@@ -38,6 +40,11 @@ func _ready() -> void:
 ## The track to draw in the corner.
 func show_track(track: Track) -> void:
 	_corner.use(track)
+
+
+## The abilities this player has, by name, for the row in the other corner.
+func show_abilities(names_of: Array) -> void:
+	_abilities.fill(names_of)
 
 
 ## One line at the bottom of the screen: in the middle, or on the left under the results.
@@ -69,6 +76,8 @@ func show_players(rows: Array) -> void:
 func show_race(race: Race) -> void:
 	_show(_corner)
 	_corner.show_race(race, me)
+	_abilities.visible = not race.finished(me)   # they're no use after that, and what is said then can be long
+	_abilities.show_race(race, me)
 
 
 func show_results(race: Race) -> void:
@@ -98,7 +107,7 @@ func tag(racers: Array[Racer], mine_too: bool) -> void:
 
 ## Which part to show, if any.
 func _show(part: Control) -> void:
-	for each: Control in [_corner, _results, _players]:
+	for each: Control in [_corner, _abilities, _results, _players]:
 		each.visible = each == part
 	_low.visible = part != _results
 	_side.visible = part in [_results, _players]
@@ -222,6 +231,50 @@ class RaceCorner extends Control:
 		draw_circle(at, radius + (1 if numbered else 0), Style.CARS[_race.cars[car].model], true, -1, true)
 		if numbered:
 			draw_string(_place_font, at + Vector2(-10, 6), str(car + 1), HORIZONTAL_ALIGNMENT_CENTER, 20, 17, Style.INK)
+
+
+## A picture of each ability this player has earned, with its key underneath. It drains while it works, and stays as a ghost once used.
+class Abilities extends Control:
+	const SIZE := 130.0
+	const GAP := 26.0
+	const GHOST := 0.16
+	var _slots := []   # for each, which ability it is, its picture and its key
+	var _left := {}    # by ability, how much there is still to use, from 1 to 0
+
+	func fill(names_of: Array) -> void:
+		for slot: Array in _slots:
+			slot[2].queue_free()
+		_slots.clear()
+		var x := -Style.EDGE - names_of.size() * SIZE - (names_of.size() - 1) * GAP
+		for ability in Menu.ABILITIES.size():
+			var called: String = Menu.ABILITIES.keys()[ability]
+			if called not in names_of:
+				continue
+			var key := Style.prompt("{%d}" % (ability + 1))
+			key.alignment = BoxContainer.ALIGNMENT_CENTER
+			key.scale = Vector2.ONE * 0.75
+			key.size.x = SIZE / 0.75
+			key.position = Vector2(x, -Style.EDGE - 50)
+			add_child(key)
+			_slots.append([ability, load("res://assets/abilities/%s.svg" % called.to_snake_case()), key])
+			x += SIZE + GAP
+
+	func show_race(race: Race, me: int) -> void:
+		for slot: Array in _slots:
+			var since: float = race.marks[me][slot[0]]
+			var works: bool = slot[0] != RaceCar.Ability.OIL   # oil is out of this player's hands at once
+			_left[slot[0]] = 1.0 if since == INF else Race.left_of(since, slot[0], race.clock) if works else 0.0
+			slot[2].modulate.a = 1.0 if since == INF else GHOST
+		queue_redraw()
+
+	func _draw() -> void:
+		for slot: Array in _slots:
+			var picture: Texture2D = slot[1]
+			var at := Vector2(slot[2].position.x, slot[2].position.y - SIZE - 10)
+			var gone: float = 1 - _left.get(slot[0], 1.0)
+			var all := picture.get_size()
+			draw_texture_rect_region(picture, Rect2(at, Vector2(SIZE, SIZE * gone)), Rect2(Vector2.ZERO, all * Vector2(1, gone)), Color(1, 1, 1, GHOST))
+			draw_texture_rect_region(picture, Rect2(at + Vector2(0, SIZE * gone), Vector2(SIZE, SIZE * (1 - gone))), Rect2(all * Vector2(0, gone), all * Vector2(1, 1 - gone)))
 
 
 ## Who won, and every lap time.

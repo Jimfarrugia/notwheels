@@ -3,7 +3,7 @@ extends Node3D
 ## Hold space to go, let go to coast. Escape pauses.
 ## Dev flags after "--": --shots=<dir> saves stills of racing and crashing (made for the living room's loop and bends);
 ## --perf times the menu, a lap and crashes; --level=<id> starts on that level instead of the first;
-## --abilities lets this player use every special ability, earned or not.
+## --abilities lets this player use every special ability, earned or not, and --perf then uses them.
 
 ## By where a key is, not what it types, so the number pad works with Num Lock off too.
 const ABILITY_KEYS := {KEY_1: RaceCar.Ability.BOOST, KEY_2: RaceCar.Ability.STICKY, KEY_3: RaceCar.Ability.OIL,
@@ -29,7 +29,12 @@ var grid := PackedInt64Array()    # who is in this race, by lane: the PCs' ids i
 var lobby := PackedInt64Array()   # who will be in the next one. The host decides
 var race_id := 0        # counts the races run with the other PCs...
 var ready_for := 0      # ...and which one this player has pressed space for
-var abilities := []     # the names of those this player can use
+var abilities := []:    # the names of those this player can use
+	set(names):
+		if names != abilities:
+			abilities = names
+			hud.show_abilities(names)
+var puddles := {}       # the oil on the track, by whose it is and whose lane it's in
 var racing := false     # at the track, not in the menus
 var cam := Camera3D.new()
 var lens := CameraAttributesPractical.new()
@@ -103,6 +108,9 @@ func _warm_up() -> void:
 	words.position = Vector2(Style.EDGE, 1080 - Style.EDGE - 80)
 	cover.add_child(words)
 	await _drawn(2)   # the words, then the whole room
+	for lane in racers.size():   # at the first two places it looks at
+		puddles[Vector2i(0, lane)] = AbilityEffect.puddle(track, Race.START + 1.5 + lane * track.length / ToyCar.PAINTS.size(), racers[lane].rules.offset)
+		add_child(puddles[Vector2i(0, lane)])
 	hud.show()
 	hud.show_race(race)
 	hud.say("Hold {space} to go", "3")
@@ -110,6 +118,11 @@ func _warm_up() -> void:
 		racer.wear(model)
 		racer.rules.put_at(Race.START + model * track.length / ToyCar.PAINTS.size())   # look round the whole room too
 		racer.appear()
+		racer.rules.boosted = true
+		racer.rules.sticky = model % 2 == 0
+		racer.rules.oily = true
+		for i in 6:   # until the rocket is at full strength
+			racer.abilities.follow(racer.rules, 1)
 		_jump_to_car()
 		await _drawn(1)
 		racer.position = level.layout.BLASTS[model % 2]   # look a different way each time
@@ -126,7 +139,9 @@ func _warm_up() -> void:
 	Explosion.clear_all(get_tree())
 	cover.queue_free()
 	hud.hide()
+	_mop_up()
 	racer.wear(menu.car)
+	race.apply_abilities(0)
 	racer.rules.put_at(Race.START)
 	racer.appear()
 	get_viewport().gui_disable_input = false
@@ -238,6 +253,7 @@ func _set_up(count: int, laps: int) -> void:
 	for car in racers:
 		cars.append(car.rules)
 	race = Race.new(cars, laps)
+	_mop_up()
 	if link:
 		race.reported = range(count).filter(func(lane: int) -> bool: return lane != me)
 	racer.wear(menu.car)
@@ -277,6 +293,7 @@ func _lay_track(count: int) -> void:
 func _start_race() -> void:
 	race.start()
 	replay = Replay.new()
+	_mop_up()
 	cat_plan = level.animal.think_ahead(track, race.laps) if level.animal else []
 	if cat:
 		cat.crossings = []
@@ -618,7 +635,7 @@ func _race(delta: float) -> void:
 		rival.drive(delta, race.can_drive(1) and robot.gas(rival.rules) and not _cat_ahead(rival.rules))
 	race.step(delta)
 	_run_cat(delta)
-	race.apply_abilities(cat_clock)
+	_show_abilities()
 	if race.stage >= Race.Stage.RACING:
 		replay.record(racers, cat_clock)
 	if racer.rules.state != RaceCar.State.DRIVING:
@@ -631,6 +648,26 @@ func _race(delta: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	cam.h_offset = shake * shake * 0.22 * sin(t * 71)
 	cam.v_offset = shake * shake * 0.22 * sin(t * 83 + 1)
+
+
+## Show what every ability is doing at this moment of the race or its replay.
+func _show_abilities() -> void:
+	race.apply_abilities(cat_clock)
+	for from in racers.size():
+		for lane in racers.size():
+			var place := Vector2i(from, lane)
+			var lies := race.oil_lies(from, lane, cat_clock)
+			if lies and not puddles.has(place):
+				puddles[place] = AbilityEffect.puddle(track, race.marks[from][Race.SPOT], racers[lane].rules.offset)
+				add_child(puddles[place])
+			if puddles.has(place):
+				puddles[place].visible = lies
+
+
+func _mop_up() -> void:
+	for place: Vector2i in puddles:
+		puddles[place].queue_free()
+	puddles.clear()
 
 
 ## Move the cat along, and trip any car driven here that runs into its paws.
@@ -681,7 +718,7 @@ func _cat_ahead(car: RaceCar) -> bool:
 ## The whole race again from up in a corner of the room, over and over until the next one.
 func _replay() -> void:
 	_show_cat(replay.clocks[replay.at], 1.0 / Engine.physics_ticks_per_second)
-	race.apply_abilities(cat_clock)
+	_show_abilities()
 	replay.play(racers)
 	cam.look_at_from_position(level.layout.WHOLE_ROOM_FROM, level.layout.WHOLE_ROOM_AT)
 	cam.reset_physics_interpolation()
@@ -756,6 +793,8 @@ func _show_messages() -> void:
 				text = "Let go of {space} to roll back"
 			elif stopped and race.clock > 0.8:
 				text = "Hold {space} to go"
+			elif driving and racer.rules.oily:
+				text = "Oil on your tyres! Let go early"
 			elif not solo and race.winner not in [-1, me] and race.clock < race.total_time(race.winner) + 3:
 				text = (_names([race.winner], "Your opponent") if link else "The robot") + " wins! Finish your race"
 			if race.hold > 0:
@@ -969,6 +1008,7 @@ func _perf() -> void:
 	await _time_frames("the menu", func() -> bool: return Time.get_ticks_msec() > until)
 	_line_up()
 	race.clock = 0
+	_use_all()
 	await _time_frames("a lap", func() -> bool: return racer.rules.dist > track.length + 10)
 	robot.limit.fill(RaceCar.TOP_SPEED)   # the rival crashes too
 	var first := replay.frames.size()
@@ -982,6 +1022,17 @@ func _perf() -> void:
 	replay.at = first
 	await _time_frames("the replay, both crashes", func() -> bool: return replay.at > first + 600)
 	get_tree().quit()
+
+
+## With --abilities, use each of them during the timed lap, and drive over some oil.
+func _use_all() -> void:
+	var spots := [8, 60, 80]
+	for ability in 3:
+		await _until(func() -> bool: return racer.rules.dist > spots[ability])
+		_use(ability)
+	if abilities:
+		race.marks[1][RaceCar.Ability.OIL] = race.clock   # as if the robot had left it
+		race.marks[1][Race.SPOT] = 172.0
 
 
 func _time_frames(what: String, done: Callable) -> void:

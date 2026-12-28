@@ -171,6 +171,7 @@ func _in_the_game() -> void:
 			order.append(_used().size() == i + 1 and game.race.marks[0][i] != INF)
 		_check(order == [true, true, true], "%s, %s: 1, 2 and 3 use one each" % ["against the robot" if game.racers.size() == 2 else "alone", OS.get_keycode_string(keys[3])])
 
+	await _the_row()
 	await _start(true)
 	await _press(KEY_1, KEY_1)
 	_check(game.racer.rules.boosted, "the boost is on")
@@ -202,9 +203,45 @@ func _in_the_game() -> void:
 			right[j] += int(now[j] and due)
 			wrong += int(now[j] != due)
 	_check(right[0] > 60 and right[1] > 60 and wrong <= 8, "the replay shows both at the right moments (%d and %d ticks, %d out of step)" % [right[0], right[1], wrong])
+	var ours: Dictionary = game._report()
+	ours.version = 1
+	var older := ours.duplicate()
+	older.erase("marks")
+	_check(Link._same_shape(ours, ours) and not Link._same_shape(older, ours) and not Link._same_shape(ours, older), "a PC without abilities and one with them each see that their versions differ")
 	DirAccess.remove_absolute(Menu.settings)
 	game.queue_free()
 	await process_frame
+
+
+## The row of pictures: what's in it, and that nothing is written across it.
+func _the_row() -> void:
+	var row: Control = game.hud._abilities
+	game.menu._save("unlocked", "abilities", ["Rocket Boost", "Oil Slick"])
+	await _start(true)
+	_check(row._slots.map(func(slot: Array) -> int: return slot[0]) == [BOOST, OIL], "the row shows only what has been earned")
+	game.menu._save("unlocked", "abilities", Menu.ABILITIES.keys())
+	await _start(true)
+	game.set_physics_process(false)   # or it says something else
+	_check(row.visible and row._slots.size() == 3, "all three, once they are")
+	var left: float = row.global_position.x + row._slots[0][2].position.x
+	var widest := 0.0
+	for text: String in ["Let go of {space} to roll back", "Hold {space} to go", "Oil on your tyres! Let go early", "Your opponent wins! Finish your race", "Player 4 wins! Finish your race"]:
+		game.hud.say(text)
+		await process_frame
+		await process_frame
+		var last: Control = game.hud._prompt.get_child(-1)
+		widest = maxf(widest, last.global_position.x + last.size.x)
+	_check(widest < left, "nothing said during the race reaches it (%.0f, and it begins at %.0f)" % [widest, left])
+	game.race.use(0, BOOST)
+	game.race.clock += RaceCar.LASTS[BOOST] / 2
+	game.hud.show_race(game.race)
+	_check(is_equal_approx(row._left[BOOST], 0.5) and row._left[STICKY] == 1, "a picture drains as its ability runs out")
+	game.race.clock += RaceCar.LASTS[BOOST]
+	game.hud.show_race(game.race)
+	_check(row._left[BOOST] == 0 and row._slots.size() == 3 and row._slots[0][2].modulate.a < 0.3, "and stays in the row as a ghost")
+	game.hud.show_results(game.race)
+	_check(not row.visible, "it goes away for the results")
+	game.set_physics_process(true)
 
 
 ## A new race, already past GO.
