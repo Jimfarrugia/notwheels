@@ -1,6 +1,6 @@
 extends SceneTree
-## Checks the shape of every track in the built room: equal lanes, and nothing in the way of a car. No GPU.
-## Run after tools/build_living_room.gd: godot --headless --path . -s tools/test_tracks.gd
+## Checks every track of every level in its built room: equal lanes, and nothing in the way of a car. No GPU.
+## Run after each level's build script, such as tools/build_living_room.gd: godot --headless --path . -s tools/test_tracks.gd
 
 const HEADROOM := 0.36     # the car is 0.24 high
 const SPARE := 0.1         # gap to keep beside the track
@@ -9,18 +9,21 @@ var failed := false
 
 
 func _initialize() -> void:
-	var room: Node3D = (load("res://environments/living_room.scn") as PackedScene).instantiate()
-	root.add_child(room)
-	for lanes in [1, 2, 3, 4]:
-		LivingRoomLayout.use_track(room, lanes)
-		for i in 3:   # let the physics engine catch up
-			await physics_frame
-		var track := LivingRoomLayout.track(lanes)
-		print("--- %d lane%s: %.1f long" % [lanes, "" if lanes == 1 else "s", track.length])
-		_equal_lanes(track, lanes)
-		_clear_of_itself(track, lanes)
-		_clear_of_the_room(room, track, lanes)
-	room.free()
+	for level in Level.all:
+		var room := level.room()
+		root.add_child(room)
+		var missing := Level.PARTS.filter(func(part: String) -> bool: return not room.has_node(part))
+		_check(missing.is_empty(), "%s has everything the game expects in a room" % level.title + _where(missing))
+		for lanes in [1, 2, 3, 4]:
+			level.use_track(room, lanes)
+			for i in 3:   # let the physics engine catch up
+				await physics_frame
+			var track := level.track(lanes)
+			print("--- %s, %d lane%s: %.1f long" % [level.title, lanes, "" if lanes == 1 else "s", track.length])
+			_equal_lanes(track, lanes)
+			_clear_of_itself(track, lanes)
+			_clear_of_the_room(room, track, lanes)
+		room.free()
 	await _in_the_game()
 	print("FAILED" if failed else "All track checks passed")
 	quit(1 if failed else 0)
@@ -31,17 +34,19 @@ func _in_the_game() -> void:
 	print("--- in the game")
 	var game: Node = (load("res://game.tscn") as PackedScene).instantiate()
 	root.add_child(game)
-	for solo: bool in [true, false, true]:
-		game.menu.robot = not solo
-		game._line_up()
-		await physics_frame
-		var shown: Array = game.room.get_children().filter(func(part: Node) -> bool: return part.name.begins_with("Track") and part.visible).map(func(part: Node) -> String: return part.name)
-		var middle: Vector3 = game.track.pose(Race.START).origin
-		var aside: float = game.racer.position.distance_to(middle)
-		_check(shown == (["Track1"] if solo else ["Track2"]) and absf(aside - (0.0 if solo else 0.285)) < 0.01,
-			"%s: %s, with the car %.2f from its middle" % ["solo" if solo else "against the robot", shown, aside])
-		game._to_menu()
-		_check(game.room.get_node("Track2").visible, "back on the dual track behind the menu")
+	for i in Level.all.size():
+		game.menu.level = i
+		for solo: bool in [true, false, true]:
+			game.menu.robot = not solo
+			game._line_up()
+			await physics_frame
+			var shown: Array = game.room.get_children().filter(func(part: Node) -> bool: return part.name.begins_with("Track") and part.visible).map(func(part: Node) -> String: return part.name)
+			var middle: Vector3 = game.track.pose(Race.START).origin
+			var aside: float = game.racer.position.distance_to(middle)
+			_check(shown == (["Track1"] if solo else ["Track2"]) and absf(aside - (0.0 if solo else 0.285)) < 0.01,
+				"%s, %s: %s, with the car %.2f from its middle" % [Level.all[i].title, "solo" if solo else "against the robot", shown, aside])
+			game._to_menu()
+			_check(game.room.get_node("Track2").visible, "back on the dual track behind the menu")
 	game.free()
 
 
@@ -104,7 +109,7 @@ func _clear_of_the_room(room: Node3D, track: Track, lanes: int) -> void:
 		box.size = Vector3(2 * (Track.half_width(lanes) + SPARE), HEADROOM, EVERY)
 		query.transform = at * Transform3D(Basis.IDENTITY, Vector3(0, HEADROOM / 2, 0))
 		for hit in space.intersect_shape(query):
-			if hit.collider.get_parent().get_parent().name.rstrip("1234") not in ["Supports", "BookStacks"]:
+			if not hit.collider.get_parent().get_parent().has_meta("lanes"):
 				beside[_name(hit)] = beside.get(_name(hit), []) + [roundi(i * EVERY)]
 	_check(above.is_empty(), "nothing in the room is in a car's way" + _where(above))
 	_check(beside.is_empty(), "nothing in the room touches the track" + _where(beside))

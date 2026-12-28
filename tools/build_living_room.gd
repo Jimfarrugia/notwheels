@@ -3,6 +3,7 @@ extends SceneTree
 ## Run: godot --headless --path . -s tools/build_living_room.gd
 ## tools/bake.sh runs it with "-- --bake=4" (or 1 to 3) to show only the track whose light it's about to bake.
 
+var level: Level = Level.all.filter(func(l: Level) -> bool: return l.layout == LivingRoomLayout)[0]
 const OUT := "res://environments/living_room.scn"
 var room := Node3D.new()
 var showing := 2             # which track is visible. Hidden ones are left out of a bake
@@ -13,8 +14,8 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--bake="):
 			showing = int(a.trim_prefix("--bake="))
-			if not ResourceLoader.exists(LivingRoomLayout.light_data(showing)):
-				ResourceSaver.save(LightmapGIData.new(), LivingRoomLayout.light_data(showing))
+			if not ResourceLoader.exists(level.light_data(showing)):
+				ResourceSaver.save(LightmapGIData.new(), level.light_data(showing))
 	room.name = "LivingRoom"
 	_materials()
 	_shell()
@@ -25,7 +26,7 @@ func _initialize() -> void:
 		_supports(lanes)
 	_lights()
 	_collisions()
-	LivingRoomLayout.use_track(room, showing)
+	level.use_track(room, showing)
 	_own(room)
 	var packed := PackedScene.new()
 	packed.pack(room)
@@ -243,7 +244,7 @@ func _blocked(track: Track, p: Vector3, lanes: int) -> bool:
 func _track(lanes: int) -> void:
 	var track := LivingRoomLayout.track(lanes)
 	var holder := _holder("Track%d" % lanes, lanes)
-	var lit := lanes == showing or ResourceLoader.exists(LivingRoomLayout.light_data(lanes))
+	var lit := lanes == showing or ResourceLoader.exists(level.light_data(lanes))
 	for m in track.pieces(lanes):
 		m.lightmap_unwrap(Transform3D.IDENTITY, 0.05)
 		_mesh(m, Transform3D.IDENTITY, holder, "Piece", lit, mats.orange)

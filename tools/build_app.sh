@@ -12,7 +12,9 @@ mkdir -p "$app"
 touch "$out/.gdignore"
 
 "$godot" --headless --path "$project" --import
-"$godot" --headless --path "$project" -s tools/build_living_room.gd
+for layout in "$project"/scripts/*_layout.gd; do   # one for each level
+	"$godot" --headless --path "$project" -s "tools/build_$(basename "$layout" _layout.gd).gd"
+done
 "$godot" --headless --path "$project" --export-release Linux "$app/NotWheels"
 [ -x "$app/NotWheels" ] || { echo "Godot didn't make the app. Its reasons are above." >&2; exit 1; }
 

@@ -5,11 +5,13 @@ extends RefCounted
 
 const PORT := 47810
 const MOST := 4         # players in one race
-const SILENCE := 1.0    # seconds without a word before another PC counts as gone
+const SILENCE := 1.0    # seconds without a word before another PC counts as gone...
+const PATIENCE := 30.0  # ...unless it said it was busy, bringing out another level
 
 var id := randi()
 var leader := 0         # the PC hosting the races this one is in, which may be this one
 var _others := {}       # for each other PC, its latest report, when it came and where from
+var _version := [ToyCar.PAINTS.keys(), Level.all.map(func(level: Level) -> String: return level.title)].hash()   # a car or level sent by its place in the list must mean the same to everyone
 var _once := []         # every id this PC has gone by, to know its own voice
 var _socket := PacketPeerUDP.new()
 var _problem := ""
@@ -37,7 +39,7 @@ func hosting() -> bool:
 
 ## Is this other PC there?
 func here(who: int) -> bool:
-	return _others.has(who) and _now() - _others[who].at < SILENCE
+	return _others.has(who) and _now() - _others[who].at < (PATIENCE if _others[who].said.busy else SILENCE)
 
 
 ## Every other PC that is there, in the order they arrived.
@@ -69,6 +71,7 @@ func problem() -> String:
 func exchange(mine: Dictionary) -> void:
 	mine.id = id
 	mine.tick = _ticks
+	mine.version = _version
 	mine.follows = leader if paired() else 0
 	while _socket.get_available_packet_count() > 0:
 		_hear(_socket.get_packet(), mine)
@@ -116,6 +119,8 @@ func _complain(problem_now: String) -> void:
 ## Anything on the network can send us a packet, so only accept one just like our own, with something about every car in its race.
 static func _same_shape(a: Dictionary, b: Dictionary) -> bool:
 	if a.size() != b.size() or not b.keys().all(func(key: String) -> bool: return typeof(a.get(key)) == typeof(b[key])):
+		return false
+	if a.version != b.version or a.level < 0 or a.level >= Level.all.size():
 		return false
 	var lanes: int = a.grid.size()
 	return lanes <= MOST and a.laps > 0 and a.times.size() == lanes * a.laps and [a.cars, a.dists, a.homes].all(func(each: Variant) -> bool: return each.size() == lanes)

@@ -38,6 +38,12 @@ static func pick(type: RenderingDevice.DeviceType, card: String) -> String:
 	return "Medium" if card.contains("Radeon R") and not card.contains("Radeon RX") else "High"
 
 
+## Call whenever another level's room comes into the scene.
+static func use(room: Node3D) -> void:
+	_room = room
+	_apply()
+
+
 static func choose(level: String) -> void:
 	chosen = level
 	save()

@@ -131,7 +131,7 @@ def agree(*pcs, races=1):
 
 def same_race(seen):
     """These results, one from each PC, all tell the same story."""
-    for what in ("times", "places", "out", "models", "cat"):
+    for what in ("level", "long", "times", "places", "out", "models", "cat"):
         told = [x[what] for x in seen]
         assert all(t == told[0] for t in told), f"different {what}: {told}"
     assert len({x["me"] for x in seen}) == len(seen), "two think they're the same car"
@@ -193,18 +193,19 @@ def cut(count=2):
     return f"all {count} froze while one was disconnected, counted back in, and finished with the same times"
 
 
-def quit_and_return(role="join"):
+def quit_and_return(role="join", **where):
     a, b = network(2)
-    a.play(role="host")
-    b.play(role="join", quit=80)
+    a.play(role="host", **where)
+    b.play(role="join", quit=80, **where)
     b.wait_for("QUIT")
     a.wait_for("SCREEN Opponent is reconnecting")
     b.game.wait(10)
-    b.play(role=role)
+    b.play(role=role, **where)
     back = b.wait_for("REJOINED")
     a.wait_for("SCREEN count-in")
-    assert 50 < float(back.split()[3]) <= 85, back
-    agree(a, b)
+    assert 50 < float(back.split()[3]) <= 90, back   # already on its way again, faster on some levels than others
+    ra, _, _ = agree(a, b)
+    on_the_right_level(ra, where)
     return f"quit at 80, came back as '{role}' and {back[2:].lower()}, and the race finished with the same times"
 
 
@@ -325,17 +326,59 @@ def back_too_late():
     return "one was cut off, the others carried on, and all three raced again once it was back"
 
 
-def late_arrival():
+def late_arrival(skip=150, **where):
     pcs = network(3)
-    join(pcs[:2], races=2, skip=150, full=1)
+    join(pcs[:2], races=2, skip=skip, full=1, **where)
     pcs[0].wait_past(60)
-    pcs[2].play(role="join", players=3, skip=150)
+    pcs[2].play(role="join", players=3, skip=skip, **where)
     pcs[2].wait_for("SAYS A race is under way")
     a, b, c = (pc.results() for pc in pcs)
     same_race([a[0], b[0]])
     assert len(a[1]["times"]) == 3, "the late player wasn't in the second race"
     same_race([a[1], b[1], c[0]])
+    on_the_right_level(a + b + c, where)
     return "a third player arrived during a race between two, waited, and was in the next one"
+
+
+OTHER = {"levels": 2, "level": 1}   # everyone has a second level, a stand-in, and whoever hosts picks it
+
+
+def on_the_right_level(results, where):
+    wanted = "Stand-in" if where.get("level") else "Living room"
+    assert all(r["level"] == wanted for r in results), f"raced on {[r['level'] for r in results]}, not {wanted}"
+
+
+def other_level():
+    return "on the level the host picked: " + quit_and_return(**OTHER)
+
+
+def late_on_other_level():
+    return "on the level the host picked: " + late_arrival(skip=90, laps=3, limit=60, **OTHER)
+
+
+def new_host_on_other_level():
+    a, b = network(2)
+    a.play(role="host", levels=2)
+    b.play(role="join", levels=2, races=2, outstay=1, limit=60)
+    first = a.results()
+    a.play(role="host", **OTHER)
+    both, again = b.results(), a.results()[1:]
+    same_race([first[0], both[0]])
+    same_race([again[0], both[1]])
+    on_the_right_level([first[0], both[0]], {})
+    on_the_right_level([again[0], both[1]], OTHER)
+    return "the host left after a race, a new one picked another level, and the player who stayed followed"
+
+
+def different_versions():
+    a, b = network(2)
+    a.play(role="host", levels=2)   # even though it picks a level they both have
+    b.play(role="join")
+    a.wait_for("SAYS The PCs have different versions of the game", 15)
+    b.wait_for("SCREEN The PCs have different versions of the game", 15)
+    for pc in (a, b):
+        pc.game.kill()
+    return "one PC has a level the other lacks, and both are told their versions differ"
 
 
 def two_cannot_hear_each_other():
@@ -398,8 +441,8 @@ def main():
     by_name = {speed: 4, shots: 4}
     everything = {   # and how many PCs each needs
         fifth_player: 5, four_on_bad_wifi: 4, one_of_four_cut: 4, one_of_four_quits: 4, two_of_four_quit: 4, host_of_four_quits: 4, host_gone_for_good: 4,
-        back_too_late: 3, late_arrival: 3, three: 3, two_cannot_hear_each_other: 3,
-        rematch: 2, quit_and_return: 2, wrong_button: 2, host_quits: 2, same_button: 4, pause: 2, bad_wifi: 2, cut: 2}
+        back_too_late: 3, late_arrival: 3, late_on_other_level: 3, three: 3, two_cannot_hear_each_other: 3,
+        rematch: 2, other_level: 2, new_host_on_other_level: 2, different_versions: 2, quit_and_return: 2, wrong_button: 2, host_quits: 2, same_button: 4, pause: 2, bad_wifi: 2, cut: 2}
     scenarios = [s for name in wanted for s in [*everything, *by_name] if s.__name__ == name] or list(everything)
     everything |= by_name
     failed = []

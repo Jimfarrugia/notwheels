@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
-# Bake the bounced light for one track in the living room, on a hidden display. Usage: tools/bake.sh 1|2|3|4  (its lanes)
+# Bake the bounced light for one track, on a hidden display. Usage: tools/bake.sh 1|2|3|4 [level]
+# The number is the track's lanes. The level is living_room unless you name another, by its id in scripts/level.gd.
 # Ask Jim first: on the RX 580 this is 40 to 60 seconds of full load, and a longer bake took it down. See docs/project.md.
 # To bake on the processor instead, install vulkan-swrast and put this in front (slow, not tried yet):
 #   LIMIT=3600 VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json
 set -euo pipefail
 lanes=${1:-}
-[[ $lanes =~ ^[1-4]$ ]] || { echo "Usage: tools/bake.sh 1|2|3|4" >&2; exit 2; }
+[[ $lanes =~ ^[1-4]$ ]] || { echo "Usage: tools/bake.sh 1|2|3|4 [level]" >&2; exit 2; }
+level=${2:-living_room}
 godot=${GODOT:-$HOME/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64}
 project=$(cd "$(dirname "$0")/.." && pwd)
+[[ -e $project/scripts/${level}_layout.gd ]] || { echo "There is no level called $level" >&2; exit 2; }
 # shellcheck source=tools/gpu_turn.sh
 source "$project/tools/gpu_turn.sh"
-export NW_BAKE=res://environments/living_room.scn
-build() { env -u VK_DRIVER_FILES "$godot" --headless --path "$project" -s tools/build_living_room.gd "$@"; }
+export NW_BAKE=res://environments/$level.scn
+build() { env -u VK_DRIVER_FILES "$godot" --headless --path "$project" -s "tools/build_$level.gd" "$@"; }
 
-data=$project/environments/living_room$([[ $lanes == 2 ]] || echo "_$lanes").lmbake
+data=$project/environments/$level$([[ $lanes == 2 ]] || echo "_$lanes").lmbake
 [[ -e $data ]] && first=no || first=yes
 work=$(mktemp -d)
 baked=no

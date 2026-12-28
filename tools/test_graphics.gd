@@ -20,7 +20,7 @@ func _initialize() -> void:
 	var menu: Menu = game.menu
 	menu._save("volume", "Music", 50)
 	Graphics.choose("High")
-	var untouched: Node3D = (load("res://environments/living_room.scn") as PackedScene).instantiate()
+	var untouched: Node3D = game.level.room()
 	_check(_same(game.room.get_node("Environment").environment, untouched.get_node("Environment").environment)
 		and _same(game.room.get_node("Sun"), untouched.get_node("Sun")), "High leaves the room's light and effects alone")
 	untouched.free()

@@ -10,6 +10,17 @@ const RUG_Y := 0.22
 const SHOW_CAR := Vector3(10, 0.115, 9)   # on the sunny part of the rug, where the menu shows one car from all round
 const WHOLE_ROOM_FROM := Vector3(25, 17, 11)   # from here 98% of the track is in view, and none of it is under the writing
 const WHOLE_ROOM_AT := Vector3(-1, -3, 3)
+const BLASTS := [Vector3(-18, 0, 2), SHOW_CAR]   # on the bare floor and on the rug, where Low tries out explosions as it gets ready
+const STILLS := {   # for tools/track_shots.gd: where the first car is, then the camera, what it looks at, and its angle. Without a camera, it chases the last car
+	"whole_room": [30.0, WHOLE_ROOM_FROM, WHOLE_ROOM_AT, 62.0],
+	"loop": [22.0, Vector3(-5.5, 1.6, -7.5), Vector3(0.3, 2.0, -12.8), 58.0],
+	"loop_end_on": [31.0, Vector3(9.5, 2.4, -12.6), Vector3(0, 2.0, -12.7), 50.0],
+	"climb": [52.0, Vector3(23.5, 4.5, -11.5), Vector3(16, 1.6, -3.0), 60.0],
+	"table": [74.0, Vector3(-4.2, 5.4, 6.4), Vector3(4.5, 4.0, 2.4), 50.0],
+	"left_bend": [92.0, Vector3(-15.5, 5.5, 14.5), Vector3(-9, 2.0, 8), 60.0],
+	"hairpin": [184.0, Vector3(-14.5, 3.5, -4.0), Vector3(-21, 0.2, -10.0), 60.0],
+	"chase_start": [3.0], "chase_loop": [21.0], "chase_climb": [52.0], "chase_table": [74.0], "chase_underpass": [133.0],
+}
 
 
 ## A slow drift from side to side of the room, with the track right of centre so the menu can sit on the left.
@@ -66,24 +77,6 @@ static func _wide(lanes: int) -> Track:
 	t.arc(-19, -9.9, 4.1, 90, 270, FLOOR_Y, FLOOR_Y, 16)    # right, hairpin by the window
 	t.finish(lanes, 20)
 	return t
-
-
-## Show the track for this many players, with its own supports, collision shapes and bounced light.
-## `room` is an instance of living_room.scn.
-static func use_track(room: Node3D, lanes: int) -> void:
-	for part in room.get_children():
-		if part.has_meta("lanes"):   # which track it belongs to, set by the build script
-			part.visible = part.get_meta("lanes") == lanes
-			part.process_mode = Node.PROCESS_MODE_INHERIT if part.visible else Node.PROCESS_MODE_DISABLED   # also takes its shapes out of the physics
-	var gi: LightmapGI = room.get_node("LightmapGI")
-	var own := light_data(lanes)
-	gi.light_data = load(own if ResourceLoader.exists(own) else light_data(2))   # until it has its own bake
-	var shine: ReflectionProbe = room.get_node("RoomReflection")
-	shine.max_distance = shine.max_distance   # setting anything makes it look at the room afresh
-
-
-static func light_data(lanes: int) -> String:
-	return "res://environments/living_room%s.lmbake" % ("" if lanes == 2 else "_%d" % lanes)
 
 
 ## Height of whatever the track stands on.
