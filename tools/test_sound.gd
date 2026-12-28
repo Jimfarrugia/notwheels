@@ -2,6 +2,7 @@ extends SceneTree
 ## Checks what is heard and when, by measuring what comes out of the mixer. No GPU, and nothing is played aloud.
 ## Run: godot --headless --path . -s tools/test_sound.gd
 ## Add "-- --record=/absolute/file.wav" to save a sample race to listen to instead: start, lap, squeal, crash, blast.
+## Add "--car=2" too for another car, by its place in ToyCar.PAINTS from 0. The robot gets the next one.
 
 const SILENT := -60.0
 var game: Node
@@ -24,6 +25,7 @@ func _initialize() -> void:
 	else:
 		_gears()
 		await _race()
+		await _effects()
 		await _music()
 		print("FAILED" if failed else "All sound checks passed")
 	quit(1 if failed else 0)
@@ -45,6 +47,12 @@ func _gears() -> void:
 			power += level * level
 		even = even and is_equal_approx(power, 1)
 	_check(even, "the engine is equally loud at all revs")
+	var told := true
+	for speed in range(6, 35):   # a boost reaches 34, and then holding space slows the car as well
+		var held := RaceCar.ENGINE * (1 - speed / RaceCar.TOP_SPEED) / 60
+		var let_go := -(RaceCar.FRICTION + RaceCar.DRAG * speed) / 60
+		told = told and not CarSound.is_coasting(speed + held, speed, Basis()) and CarSound.is_coasting(speed + let_go, speed, Basis())
+	_check(told, "it knows holding space from letting go at any speed, also after a boost")
 
 
 func _race() -> void:
@@ -105,6 +113,67 @@ func _race() -> void:
 	_check(await _loudest(0.5) < SILENT, "and so is the menu afterwards")
 
 
+## The backfire and the lightning, for the car driven here and one driven on another PC. And the engine during a boost.
+func _effects() -> void:
+	var cars := ToyCar.PAINTS.keys()
+	var me: Racer = game.racer
+	var rival: Racer = game.rival
+	game.menu.car = cars.find("Not Rod")
+	game.menu.robot = true
+	game._line_up()
+	game.race.clock = 0
+	game.driver = func() -> bool: return true
+	await _until(func() -> bool: return me.rules.speed > 14)
+	_check(not me.sound._backfire.playing, "the Not Rod doesn't backfire while it's pulling")
+	game.driver = func() -> bool: return false
+	await create_timer(0.2).timeout
+	_check(me.sound._backfire.playing and me.sound._backfire.pitch_scale == 1, "it does when the driver lets go")
+	game.menu.pause()
+	me.sound._backfire.stop()
+	_follow(me, 14, -0.2)
+	_check(not me.sound._backfire.playing, "but not during a pause")
+	game.menu.close()
+	game.race.hold = 0
+
+	rival.wear(cars.find("Not Rod"))
+	_follow(rival, 10, 0.3)
+	_check(not rival.sound._backfire.playing, "another PC's Not Rod is quiet while it's pulling")
+	_follow(rival, 14, -0.2)
+	_check(rival.sound._backfire.playing, "and backfires as it slows down")
+	rival.sound.hush()
+	rival.wear(cars.find("Batmobile"))
+	if not rival.car._effect:   # until it has flames of its own
+		rival.car._effect = SpeedEffect.Backfire.new()
+		rival.car.add_child(rival.car._effect)
+	_follow(rival, 14, -0.2)
+	_check(rival.sound._backfire.playing and rival.sound._backfire.pitch_scale < 0.8, "the Batmobile's backfire is deeper")
+
+	for racer: Racer in [me, rival]:
+		var whose := "the Great Scoot" if racer == me else "another PC's Great Scoot"
+		racer.wear(cars.find("Great Scoot"))
+		racer.sound.hush()
+		_follow(racer, 17, 0)
+		_check(racer.sound._lightning.volume_linear < 0.01, "%s has no lightning below its speed" % whose)
+		_follow(racer, 22, 0)
+		_check(racer.sound._lightning.playing and racer.sound._lightning.volume_linear > 0.5, "and it crackles near top speed")
+	rival.wear(cars.find("Green"))
+	rival.sound.hush()
+	_follow(rival, 24, 0)
+	var top := rival.sound.revs
+	_follow(rival, 34, 0)
+	_check(top < CarSound.FULL and rival.sound.revs > top * 1.3 and rival.sound._engine[3].pitch_scale > 1.3,
+		"a boost revs the engine past its usual limit (%.0f, then %.0f)" % [top, rival.sound.revs])
+	_check(not rival.sound._lightning.playing and not rival.sound._backfire.playing, "a car without these effects makes neither sound")
+	game._to_menu()
+
+
+## Half a second of reports from a car on another PC, ending at `speed` and gaining `gain` with each.
+func _follow(racer: Racer, speed: float, gain: float) -> void:
+	for i in range(-29, 1):
+		racer.mirror({"state": RaceCar.State.DRIVING, "speed": speed + gain * i, "strain": 0.0, "tip": 0.0, "dist": 10.0, "at": Transform3D(),
+			"velocity": Vector3.ZERO}, 0)
+
+
 ## A song, a file that isn't one, and a song still locked away, in a folder of their own.
 func _music() -> void:
 	var real := Music.folder
@@ -146,6 +215,9 @@ func _record(path: String) -> void:
 	var pilot := Autopilot.new(game.track)
 	game.driver = func() -> bool: return pilot.gas(me.rules)
 	game.menu.robot = true
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--car="):
+			game.menu.car = int(arg.trim_prefix("--car="))
 	game._line_up()
 	tape.set_recording_active(true)
 	await _until(func() -> bool: return me.rules.dist > game.track.length)

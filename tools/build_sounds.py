@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Makes every sound in assets/sounds/: engine, squeal, crashes, blasts and meow from CC0 recordings, wheels and beeps from
+"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts and meow from CC0 recordings, wheels and beeps from
 scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
-The recordings (7 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game."""
+The recordings (8 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game."""
 import array, hashlib, itertools, math, multiprocessing, operator, random, struct, subprocess, urllib.parse, urllib.request
 from pathlib import Path
 
@@ -21,6 +21,8 @@ RECORDINGS = {
     "maserati": (FREESOUND + "585/585215_1252192-hq.ogg", "0b6a6601fb0960ecaffe08e0a54f703099c6616f"),    # Maserati V8 idling, myeclecticself
     "tyres": (FREESOUND + "71/71739_995351-hq.ogg", "9bc99d09c52a295c4ef5265403a747b79f89cfab"),          # car circling the microphone, audible-edge
     "cat": (FREESOUND + "156/156643_2792951-hq.mp3", "424958b0e0cf87f586e521d0f57d3e91ab5b861b"),           # a cat longing for sun, Yoyodaman234
+    "antilag": (FREESOUND + "797/797835_15956618-hq.ogg", "067397243d4d0b19c374b4729bb46dc460564c0d"),     # car with antilag, modusmogulus
+    "sparks": (FREESOUND + "396/396470_5415774-hq.ogg", "4676ecadee6d344f9ee7e7e3368668aa73cbbe46"),       # sparks from 35,000 volts, kev_durr
 }
 
 
@@ -139,11 +141,28 @@ def engine(name, start, revs, wanted, length):
     return [out[i] * i / fade + out[whole + i] * (1 - i / fade) for i in range(fade)] + out[fade:whole]
 
 
+def squash(sound, drive):
+    """Louder without going over, by flattening the sharpest peaks."""
+    return [math.tanh(drive * s) for s in loud(sound, 1)]
+
+
+def melt(sound, length, fade):
+    """A loop of that many seconds. What follows it melts into its start."""
+    fade, whole = int(fade * RATE), int(length * RATE)
+    return [sound[i] * math.sqrt(i / fade) + sound[whole + i] * math.sqrt(1 - i / fade) for i in range(fade)] + list(sound[fade:whole])
+
+
 def squeal():
     """Tyres in a long hard corner, without the engine under them."""
-    fade, whole = int(0.35 * RATE), int(2.2 * RATE)
-    sound = even(read("tyres", 11.6, 2.6, "highpass=f=450"), 0.15)
-    return [sound[i] * math.sqrt(i / fade) + sound[whole + i] * math.sqrt(1 - i / fade) for i in range(fade)] + list(sound[fade:whole])
+    return melt(even(read("tyres", 11.6, 2.6, "highpass=f=450"), 0.15), 2.2, 0.35)
+
+
+def lightning():
+    return squash(melt(read("sparks", 5.8, 3.75), 3.4, 0.3), 2.1)
+
+
+def backfire(at):
+    return squash(cut("antilag", at, 0.17, 0.12, "highpass=f=90"), 2.6)
 
 
 def wheels():
@@ -191,13 +210,14 @@ def crash(thump_at, crunch_at):
 LOOPS = {
     "engine_1000": (engine, "maserati", 2.0, 850, 1000, 1.6), "engine_3300": (engine, "supra", 14.0, 3330, 3300, 1.2),
     "engine_5000": (engine, "supra", 20.3, 4150, 5000, 1.2), "engine_7200": (engine, "supra", 23.75, 7000, 7200, 0.8),
-    "squeal": (squeal,), "wheels": (wheels,),
+    "squeal": (squeal,), "lightning": (lightning,), "wheels": (wheels,),
 }
 ONCE = {
     "crash_1": lambda: crash(0.68, 7.98), "crash_2": lambda: crash(1.24, 16.64), "crash_3": lambda: crash(1.80, 17.52),
     "blast_1": lambda: boom(cut("wood", 1.15, 5.2, 3.5, "bass=g=5:f=90"), 7.98),
     "blast_2": lambda: boom(cut("huge", 0.08, 4.2, 3, "bass=g=5:f=90"), 9.4),
     "blast_3": lambda: boom(cut("crisp", 3.16, 4.0, 2.5, "bass=g=5:f=90"), 16.64),
+    "backfire_1": lambda: backfire(1.572), "backfire_2": lambda: backfire(2.172), "backfire_3": lambda: backfire(5.272),
     "meow": lambda: cut("cat", 0, 0.86, 0.05),
     "move": lambda: [s * 0.1 for s in loud(click([(2300, 1), (3900, 0.4)], 0.03), 1)],
     "choose": lambda: [s * 0.25 for s in loud(click([(950, 1), (2100, 0.6)], 0.08, 0.6), 1)],
