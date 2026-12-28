@@ -13,6 +13,7 @@ const PARTS := ["Environment", "Sun", "Dust", "LightmapGI", "RoomReflection", "T
 static var all: Array[Level] = [
 	Level.new("living_room", "Living room", LivingRoomLayout, Cat),
 	Level.new("garage", "Garage", GarageLayout),
+	Level.new("roof", "Roof", RoofLayout),
 ]
 
 var id: String

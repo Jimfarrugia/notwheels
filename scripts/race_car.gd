@@ -19,6 +19,11 @@ const LASTS := [2.0, 5.0, 4.0]   # seconds each ability works for. Oil: from whe
 const BOOST_SPEED := 34.0  # top speed with the rocket on...
 const ROCKET := 70.0       # ...and its push from a standstill, instead of the engine's
 const BOOST_GRIP := 2.0    # times the usual grip meanwhile, so bends feel as they do at top speed. Without it, almost any use ended in a crash
+const THROW := Vector2(0.13, 0.27)   # least and most that a ridge kicks a car upwards, for each unit of speed...
+const SWERVE := 3.0        # ...and at most how many degrees to either side. Harder on both and hardly any car lands back on the track
+const UPRIGHT := 25.0      # degrees a car may be tilted and still land on its wheels...
+const STRAIGHT := 20.0     # ...or be turned away from the way its lane goes...
+const ASIDE := 0.12        # ...or how far from the middle of its lane: a wheel may be up on the rail
 const OILY := 0.35         # share of the usual slowing left when coasting on oily tyres
 
 var track: Track
@@ -30,6 +35,8 @@ var speed := 0.0           # below zero when rolling back out of a stall
 var strain := 0.0          # sideways load as a share of grip. Positive when turning right
 var tip := 0.0             # 0 is on its wheels, 1 is over the rail
 var fell := false          # left the track by dropping out of a loop, not by tipping over
+var flew := false          # left the track by going too fast over a ridge
+var over := 0.0            # the place on the track that a flying car is nearest to
 var wait := 0.0
 var boosted := false       # which abilities are at work on it. Race sets these
 var sticky := false
@@ -49,6 +56,7 @@ func put_at(where: float) -> void:
 	strain = 0
 	tip = 0
 	fell = false
+	flew = false
 
 
 func step(delta: float, gas: bool) -> void:
@@ -86,8 +94,14 @@ func _drive(delta: float, gas: bool) -> void:
 	tip = clampf(tip + ((absf(strain) - 1) * TIP_RATE if absf(strain) > 1 else -3.0) * delta, 0, 1)
 	# Only a car near the very top of a loop can drop. One that stalls lower down rolls back, and small humps never throw it.
 	fell = at.basis.y.y < -0.85 and load.dot(at.basis.y) <= 0
-	if fell or tip >= 1:
-		state = State.FLYING
+	flew = absf(speed) > track.take_off_speed(dist)
+	if fell or flew or tip >= 1:
+		_leave()
+
+
+func _leave() -> void:
+	state = State.FLYING
+	over = dist
 
 
 ## What the track has to push against: the car's weight, plus the force of following the curve.
@@ -100,6 +114,8 @@ func launch() -> Vector3:
 	var at := track.pose(dist)
 	if fell:
 		return -at.basis.z * speed + at.basis.y
+	if flew:
+		return -at.basis.z.rotated(Vector3.UP, deg_to_rad(randf_range(-SWERVE, SWERVE))) * speed + Vector3.UP * randf_range(THROW.x, THROW.y) * speed
 	return -at.basis.z * speed - at.basis.x * signf(strain) * 2.5 + Vector3.UP * (4 + speed * 0.25)
 
 
@@ -110,7 +126,31 @@ func trip() -> bool:
 		return false
 	speed *= 0.45
 	strain = 1 if randf() < 0.5 else -1
-	state = State.FLYING
+	_leave()
+	return true
+
+
+## Call on each tick of a flight. If the car is about to come down cleanly on its lane, it drives on. True if it does.
+func touch_down(at: Transform3D, velocity: Vector3, spin: Vector3, delta: float) -> bool:
+	if track.ridges.is_empty():
+		return false
+	for i in 3:
+		var near := track.pose(over)
+		over += (at.origin - near.origin).dot(-near.basis.z)
+	var lane := track.pose(over, offset)
+	var here := lane.affine_inverse() * at
+	var turned := absf(atan2(here.basis.z.x, here.basis.z.z))
+	if velocity.dot(lane.basis.y) >= 0 or absf(here.origin.x) > ASIDE or here.basis.y.y < cos(deg_to_rad(UPRIGHT)) or turned > deg_to_rad(STRAIGHT):
+		return false
+	var lowest := INF
+	for x: float in [-0.5, 0.5]:
+		for z: float in [-0.5, 0.5]:
+			var corner := at.basis * (ToyCar.SIZE * Vector3(x, 0, z))
+			lowest = minf(lowest, (lane.affine_inverse() * (at.origin + corner + (velocity + spin.cross(corner)) * delta)).y)
+	if lowest > 0.02 or here.origin.y < -0.1:
+		return false
+	put_at(over)
+	speed = velocity.dot(-lane.basis.z)
 	return true
 
 

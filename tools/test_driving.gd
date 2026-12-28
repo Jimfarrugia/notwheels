@@ -15,6 +15,9 @@ func _initialize() -> void:
 			for lane in lanes:
 				_lane(Track.lane_offset(lanes, lane))
 				_loop(Track.lane_offset(lanes, lane))
+				_ridges(Track.lane_offset(lanes, lane))
+			if track.ridges:
+				await _landing(Track.lane_offset(lanes, lanes - 1))
 	track = Level.all[0].track()
 	_race()
 	_dead_heat()
@@ -34,7 +37,7 @@ func _lane(offset: float) -> void:
 
 	car = RaceCar.new(track, offset)
 	_run(car, true, 20)
-	_check(car.state == RaceCar.State.FLYING and not car.fell, "holding space all the way tips over in a bend (at %.0f, speed %.1f)" % [car.dist, car.speed])
+	_check(car.state == RaceCar.State.FLYING and not car.fell and car.flew == not track.ridges.is_empty(), "holding space all the way %s (at %.0f, speed %.1f)" % ["flies off the ridge" if track.ridges else "tips over in a bend", car.dist, car.speed])
 	var crash := car.dist
 	car.land()
 	_run(car, true, RaceCar.RETURN_AFTER - 0.1)
@@ -99,6 +102,76 @@ func _loop(offset: float) -> void:
 	while car.state == RaceCar.State.DRIVING and car.dist < beyond:
 		car.step(DT, true)
 	_check(car.dist >= beyond, "it returns far enough back (at %.0f) to clear the loop" % from)
+
+
+## Going too fast over a ridge, and what counts as landing cleanly afterwards.
+func _ridges(offset: float) -> void:
+	for ridge in track.ridges:
+		var top := INF
+		for i in 200:
+			top = minf(top, track.take_off_speed(lerpf(ridge.x, ridge.y, i / 200.0)))
+		var flew := []   # just below that speed, just above it, sticky at top speed, and boosted
+		for how in 4:
+			var car := RaceCar.new(track, offset)
+			car.dist = ridge.x
+			car.sticky = how == 2
+			car.boosted = how == 3
+			while car.state == RaceCar.State.DRIVING and car.dist < ridge.y:
+				car.speed = [top - 0.3, top + 0.3, RaceCar.TOP_SPEED, RaceCar.BOOST_SPEED][how]
+				car.step(DT, false)
+			flew.append(car.flew)
+		_check(flew == [false, true, false, true], "above %.1f it flies off the ridge at %.0f, boosted too, but not with sticky tyres" % [top, (ridge.x + ridge.y) / 2])
+	if track.ridges.is_empty():
+		var car := RaceCar.new(track, offset)
+		car.state = RaceCar.State.FLYING
+		_check(not car.touch_down(track.pose(0, offset), Vector3.DOWN, Vector3.ZERO, DT), "a car that comes off here never lands back on the track")
+		return
+	var from := track.ridges[0].x
+	var spot := track.pose(from + 5, offset)
+	var ahead := -spot.basis.z * 18
+	var down := ahead - spot.basis.y * 3
+	var tries := {   # where the car is as seen from its lane, and how it moves
+		"level, in its lane": [Transform3D.IDENTITY, down], "a little crooked": [Transform3D(Basis.from_euler(Vector3(0.2, 0.2, 0.1)), Vector3(0.08, 0.05, 0)), down],
+		"on its roof": [Transform3D(Basis(Vector3.BACK, PI), Vector3.ZERO), down], "nose down": [Transform3D(Basis(Vector3.RIGHT, -0.8), Vector3.ZERO), down],
+		"sideways": [Transform3D(Basis(Vector3.UP, 0.8), Vector3.ZERO), down], "backwards": [Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO), down],
+		"in the next lane": [Transform3D(Basis.IDENTITY, Vector3(0.57, 0, 0)), down], "still above it": [Transform3D(Basis.IDENTITY, Vector3(0, 0.4, 0)), down],
+		"on its way up": [Transform3D.IDENTITY, ahead + spot.basis.y]}
+	var landed := []
+	for how: String in tries:
+		var car := RaceCar.new(track, offset)
+		car.dist = from
+		car._leave()
+		if car.touch_down(spot * tries[how][0], tries[how][1], Vector3.ZERO, DT):
+			landed.append(how)
+			_check(car.state == RaceCar.State.DRIVING and absf(car.dist - from - 5) < 0.1 and absf(car.speed - 18) < 0.1, "a car that lands %s drives on from there" % how)
+	_check(landed == ["level, in its lane", "a little crooked"], "and only these land: %s" % ", ".join(landed))
+
+
+## The same with the physics engine: a real flight without any tumbling comes down on the track.
+func _landing(offset: float) -> void:
+	var racer := Racer.new(track, offset)
+	root.add_child(racer)
+	await physics_frame   # until it's in the scene
+	racer.rules.dist = track.ridges[0].x
+	racer.rules.speed = 18
+	var pilot := Autopilot.new(track, 0.9)
+	var air := 0
+	var hop := 0.0
+	var square := false
+	for i in 90:
+		var was := racer.position
+		var before := racer.rules.state
+		racer.drive(DT, pilot.gas(racer.rules) or not air)
+		if before == RaceCar.State.DRIVING and racer.rules.state == RaceCar.State.FLYING:
+			racer.linear_velocity = -racer.basis.z * racer.rules.speed + Vector3.UP * 0.5
+			racer.angular_velocity = Vector3.ZERO
+		air += int(racer.rules.state == RaceCar.State.FLYING)
+		hop = maxf(hop, racer.position.distance_to(was) - racer.rules.speed * DT if i else 0.0)
+		square = racer.transform.is_equal_approx(racer._on_track()) and racer._askew == Transform3D.IDENTITY
+		await physics_frame
+	_check(air > 2 and racer.rules.state == RaceCar.State.DRIVING and racer.freeze and racer.visible, "a car that flies straight is in the air for %.2f s, then drives on" % (air * DT))
+	_check(hop < 0.1 and square, "without a jump (%.3f), and soon sits square on its lane" % hop)
+	racer.free()
 
 
 func _race() -> void:

@@ -67,7 +67,7 @@ func _ready() -> void:
 	add_child(line)
 	cam.attributes = lens
 	cam.near = 0.05
-	cam.far = 250
+	cam.far = 600   # to the hills round the Roof
 	add_child(cam)
 	cam.make_current()
 	add_child(hud)
@@ -153,7 +153,7 @@ func _warm_up() -> void:
 			racer.abilities.follow(racer.rules, 1)
 		_jump_to_car()
 		await _drawn(1)
-		racer.position = level.layout.BLASTS[model % 2]   # look a different way each time
+		racer.position = level.layout.BLASTS[model % level.layout.BLASTS.size()]   # look a different way each time
 		cam.look_at_from_position(racer.position + Vector3(4, 1.6, 0).rotated(Vector3.UP, model * TAU / ToyCar.PAINTS.size()), racer.position + Vector3.UP * 0.4)
 		cam.reset_physics_interpolation()
 		var blast := Explosion.new(racer, Vector3.ZERO)

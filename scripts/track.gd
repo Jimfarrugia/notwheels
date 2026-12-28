@@ -15,6 +15,7 @@ var fwd := PackedVector3Array()
 var up := PackedVector3Array()
 var bend := PackedVector3Array()  # how sharply the path curves (1 / radius), pointing to the inside of the curve
 var length := 0.0
+var ridges := PackedVector2Array()   # from where to where a car going too fast takes off. With any, cars that come off may also land back on it. Only on the Roof
 
 # Raw path while drawing; bank is in radians, positive leans into a right turn.
 var _p := PackedVector3Array()
@@ -119,6 +120,17 @@ func pose(s: float, offset := 0.0) -> Transform3D:
 
 func bend_at(s: float) -> Vector3:
 	return bend[int(fposmod(s, length) / length * bend.size()) % bend.size()]
+
+
+## The fastest a car can go here without taking off.
+func take_off_speed(s: float) -> float:
+	var at := fposmod(s, length)
+	for ridge in ridges:
+		if at > ridge.x and at < ridge.y:
+			var u := pose(s).basis.y
+			var falls := -bend_at(s).dot(u)
+			return sqrt(RaceCar.GRAVITY * u.y / falls) if falls > 0 else INF
+	return INF
 
 
 ## From the centre line to the outside edge of the plastic.
