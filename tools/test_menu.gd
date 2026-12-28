@@ -1,5 +1,5 @@
 extends SceneTree
-## Checks the menus: a way back from every one, Escape closing the game from the first, and what the Collection shows of the abilities.
+## Checks the menus: a way back from every one, Escape closing the game from the first, how choices are written, and what the Collection shows of the abilities.
 ## Run: godot --headless --path . -s tools/test_menu.gd
 
 var failed := false
@@ -23,6 +23,16 @@ func _initialize() -> void:
 		if back.size() == 1:
 			back[0].pressed.emit()
 		_check(back.size() == 1 and menu.title == escape and escape != here, "%s has one Back, which goes where Escape does" % here)
+
+	var small := []
+	for open: Callable in [menu.main, menu._single, menu._multi, menu._choose_map, menu._choose_laps, menu._choose_car, menu._collection, menu._settings, menu.pause, menu.wait.bind("", "Player 2", menu.close)]:
+		open.call()
+		for text: String in [menu.title] + _choices(menu):
+			small.append_array(Array(text.split(" ", false)).filter(func(word: String) -> bool: return word != "a" and word != "the" and word[0] != word[0].to_upper()))
+	_check(small.is_empty(), "every title and choice is Capitalized, levels and cars too %s" % [small])
+	menu.laps = 10
+	menu._choose_laps()
+	_check(root.gui_get_focus_owner().text == "3 Laps", "the choice of laps starts on 3, whatever was chosen last")
 
 	for open: Callable in [menu._choose_car, menu._collection]:
 		open.call()

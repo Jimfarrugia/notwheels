@@ -20,6 +20,11 @@ func _initialize() -> void:
 	menu.robot = true
 	menu._settings(3)
 	await _still("0_settings")
+	menu._single()
+	await _still("0_single_player")
+	menu._multi()
+	await _still("0_multiplayer")
+	menu.multiplayer_race = false
 	menu._choose_map()
 	await _still("1_map")
 	menu._choose_laps()

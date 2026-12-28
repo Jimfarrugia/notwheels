@@ -8,6 +8,7 @@ var opts := {"role": "host", "laps": 1, "care": 0.9, "races": 1, "crash": 0, "pa
 	"random": 0,               # 1 hosts on random levels
 	"fly": 0,                  # 1 holds space up to the first ridge, and flies off it so straight that the car lands back on the track
 	"boost": 0, "sticky": 0, "oil": 0,   # how far along to press each ability's key, or 0 for not having earned it
+	"again": 0,                # 1 goes on pressing them four times a second for the rest of the race, instead of only once more
 	"outstay": 0}   # 1 waits for the host to leave after the first race before pressing space again
 var seen := {}          # for each half second of the race: where each car was, what it was doing, and how far apart our clocks were at most
 var blasts := 0
@@ -51,7 +52,7 @@ func _play() -> void:
 			await _press(KEY_UP)                 # above the first level
 		await _press(KEY_SPACE)                  # the map
 		await _press(KEY_UP)
-		if opts.laps == 3:
+		for i in Menu.LAPS.find(opts.laps):      # from a single lap
 			await _press(KEY_DOWN)
 		await _press(KEY_SPACE)
 	if opts.shots:
@@ -114,9 +115,17 @@ func _play() -> void:
 			continue
 		i += 1
 		var race: Race = game.race
+		var uses := Array(race.uses).map(func(use: Vector4) -> Array: return [use.x, use.y, use.z, use.w])
+		uses.sort()   # each PC heard of them in its own order
+		var oil := []                            # where some lies in this PC's replay, every time that changes
+		for clock in game.replay.clocks:
+			var spots := race.oil(clock).map(func(each: int) -> Array: return [race.uses[each].x, race.uses[each].w])
+			spots.sort()
+			if not oil or oil[-1] != spots:
+				oil.append(spots)
 		_tell("RESULT " + JSON.stringify({"me": game.me, "level": game.level.title, "long": roundi(game.track.length), "won": race.winner == game.me, "models": race.cars.map(func(c: RaceCar) -> int: return c.model),
 			"places": range(race.cars.size()).map(race.place), "out": race.out.filter(func(car: int) -> bool: return not race.finished(car)),
-			"times": race.crossings, "blasts": blasts, "slips": slips, "hop": worst_hop, "landings": landings, "leap": worst_leap, "seen": seen, "marks": race.marks.map(func(row: Array) -> Array: return row.map(func(x: float) -> float: return -1.0 if x == INF else x)), "cat": game.cat.crossings if game.cat else []}))
+			"times": race.crossings, "blasts": blasts, "slips": slips, "hop": worst_hop, "landings": landings, "leap": worst_leap, "seen": seen, "uses": uses, "slipped": Array(race.slips).map(func(at: float) -> float: return maxf(at, -1)), "oil": oil, "puddles": game.puddles.values().filter(func(puddle: Node3D) -> bool: return puddle.visible).size(), "cat": game.cat.crossings if game.cat else []}))
 		_tell_frames("a race")
 		await _until(func() -> bool: return race.stage == Race.Stage.FINISHED and race.clock > 1.6)
 		await _snap("results_%d" % (i - 1))
@@ -173,7 +182,7 @@ func _watch() -> void:
 		return
 	_use_abilities()
 	for lane in race.cars.size():
-		var last: float = race.marks[lane].slice(Race.SLIP).reduce(func(most: float, at: float) -> float: return most if at == INF else maxf(most, at), -INF)
+		var last: float = race.slips[lane]
 		var before: Array = slips.get_or_add(lane, [])
 		if last > -INF and (not before or last > before[-1] + 3):
 			before.append(last)
@@ -214,7 +223,7 @@ func _watch() -> void:
 	_last = [dists, states, game.racers.map(func(car: Racer) -> Vector3: return car.position)]
 
 
-## Press each ability's key once its place is reached, and once more a little later, which must do nothing.
+## Press each ability's key once its place is reached, and once more a little later, which must do nothing. Or over and over, with `again`.
 var _pressed := {}
 func _use_abilities() -> void:
 	game.abilities = Menu.ABILITIES.keys().filter(func(a: String) -> bool: return opts[["boost", "sticky", "oil"][Menu.ABILITIES.keys().find(a)]] > 0)
@@ -223,7 +232,8 @@ func _use_abilities() -> void:
 	for i in 3:
 		var at: float = opts[["boost", "sticky", "oil"][i]]
 		var times: int = _pressed.get(i, 0)
-		if at and times < 2 and game.racer.rules.dist > at + times * 15 and game.racer.rules.state == RaceCar.State.DRIVING:
+		var due: bool = Engine.get_physics_frames() % 15 == i * 5 if opts.again else times < 2 and game.racer.rules.dist > at + times * 15
+		if at and game.racer.rules.dist > at and due and game.racer.rules.state == RaceCar.State.DRIVING:
 			_pressed[i] = times + 1
 			_press([KEY_KP_1, KEY_KP_2, KEY_KP_3][i])
 
