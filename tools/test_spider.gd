@@ -1,6 +1,6 @@
 extends SceneTree
 ## Checks the spider in the attic on every track: it walks without sliding or stepping into the plastic, its legs hold
-## together, its web lies behind it, and it sets off once in every race. No GPU, a few seconds.
+## together, its web lies behind it and slows cars, and it sets off once in every race. No GPU, about a minute.
 ## Run: godot --headless --path . -s tools/test_spider.gd
 
 var level: Level = Level.all.filter(func(l: Level) -> bool: return l.animal == Spider)[0]
@@ -17,6 +17,8 @@ func _initialize() -> void:
 		_walk(spider, lanes)
 	_sets_off(spider)
 	spider.free()
+	_slows()
+	await _in_the_game()
 	print("FAILED" if failed else "All spider checks passed")
 	quit(1 if failed else 0)
 
@@ -96,6 +98,84 @@ func _sets_off(spider: Spider) -> void:
 	_check(sent[190] == 0 and sent[191] == 1 and sent[-1] == 1, "the first car to come near sends it, and nobody does again")
 	for car in cars:
 		car.free()
+
+
+## What its web does to a car that runs into it.
+func _slows() -> void:
+	print("--- the web and a car")
+	var track := level.track(2)
+	var after := func(speed: float, seconds: float, what := "") -> RaceCar:
+		var car := RaceCar.new(track, 0)
+		car.put_at(5)
+		car.speed = speed
+		car.webbed = true
+		if what:
+			car.set(what, true)
+		for i in roundi(seconds * 60):
+			car.step(1.0 / 60, true)
+		return car
+	var caught: float = after.call(20, 1).speed
+	_check(caught > RaceCar.WEB_SPEED and caught < 13, "it drags a car down (from 20 to %.1f in a second)" % caught)
+	_check(after.call(0, 1).speed > RaceCar.WEB_SPEED, "but never holds one fast: from a standstill it gets going (%.1f)" % after.call(0, 1).speed)
+	_check(absf(after.call(20, 1, "sticky").speed - caught) < 0.01, "Sticky Tyres don't help")
+	_check(after.call(20, 1, "boosted").speed > 24, "a rocket tears it free (%.1f)" % after.call(20, 1, "boosted").speed)
+	var race := Race.new([RaceCar.new(track, 0), RaceCar.new(track, 0)] as Array[RaceCar], 1)
+	race.stage = Race.Stage.RACING
+	race.clock = 10
+	race.cars[1].boosted = true
+	race.catch(0)
+	race.catch(1)
+	_check(race.webs[0] == 10 and race.webs[1] == -INF, "and one that comes to it on a rocket isn't caught")
+	var on := [9.9, 10.0, 11.9, 12.1].map(func(now: float) -> bool:
+		race.apply_abilities(now)
+		return race.cars[0].webbed)
+	_check(on == [false, true, true, false], "it works for %.0f seconds" % RaceCar.WEB_LASTS)
+
+
+## A whole race against the bot, and its replay.
+func _in_the_game() -> void:
+	print("--- in a race")
+	Menu.settings = "user://test_spider.cfg"
+	DirAccess.remove_absolute(Menu.settings)
+	var game: Node = (load("res://game.tscn") as PackedScene).instantiate()
+	root.add_child(game)
+	await process_frame
+	var pilot := Autopilot.new(level.track(2), 0.5)
+	game.driver = func() -> bool: return pilot.gas(game.racer.rules) and not game._cat_ahead(game.racer.rules)
+	game.menu.level = Level.all.find(level)
+	game.menu.robot = true
+	game.menu.laps = 2
+	game._line_up()
+	game.race.clock = 0
+	var caught := [[], []]   # the race clock each time a car is caught
+	var was := [false, false]
+	var blasts := 0
+	while game.race.stage != Race.Stage.FINISHED:
+		await physics_frame
+		for lane in 2:
+			var car: RaceCar = game.racers[lane].rules
+			blasts += int(car.state != RaceCar.State.DRIVING)
+			if car.webbed and not was[lane]:
+				caught[lane].append(game.race.clock)
+			was[lane] = car.webbed
+	_check(game.cat.crossings.size() == 1 and game.cat.crossings[0] < game.race.crossings[0][0], "the spider sets off once, in the first lap")
+	_check(caught.all(func(times: Array) -> bool: return times.size() == 2), "its web catches both cars at the end of both laps: %s" % [caught])
+	_check(blasts == 0, "nobody flies off, the bot included")
+	await _until(func() -> bool: return game.race.clock > 1.6)
+	var shown := 0
+	for i in game.replay.frames.size():
+		await physics_frame
+		shown += int(game.racer.rules.webbed) + int(game.rival.rules.webbed)
+	var due: int = game.replay.webbed.reduce(func(sum: int, both: Array) -> int: return sum + int(both[0]) + int(both[1]), 0)
+	_check(due > 4 * RaceCar.WEB_LASTS * 60 and absi(shown - due) < 5, "and the replay shows it (%d ticks of %d)" % [shown, due])
+	DirAccess.remove_absolute(Menu.settings)
+	game.queue_free()
+	await process_frame
+
+
+func _until(done: Callable) -> void:
+	while not done.call():
+		await physics_frame
 
 
 func _check(ok: bool, what: String) -> void:

@@ -28,8 +28,10 @@ const HIP := Vector2(0.39, 0.11)   # how high, and how far to the side
 var crossings: Array = []      # race clock when it set off, if it has. Set this before showing it
 var lanes := 2
 var _track_y := 0.1
+var _place := 0.0          # how far round the track its web lies
+var _long := 1.0           # and how long that track is
 var _web := MeshInstance3D.new()
-var _veil := ShaderMaterial.new()
+var _veil := threads()
 var _voice := AudioStreamPlayer3D.new()
 var _heard := false
 
@@ -59,8 +61,6 @@ func _init() -> void:
 			skin.rim = 0.12
 			skin.rim_tint = 0.6
 		mesh.material_override = skin
-	_veil.shader = load("res://effects/web.gdshader")
-	_veil.set_shader_parameter("threads", load("res://assets/models/spider/web.png"))
 	_web.material_override = _veil
 	_web.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 	_web.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -77,7 +77,9 @@ func _init() -> void:
 ## The track it walks across, with a web to fit.
 func use_track(track: Track, lane_count: int) -> void:
 	lanes = lane_count
-	_track_y = track.pose(place_on(track)).origin.y
+	_place = place_on(track)
+	_long = track.length
+	_track_y = track.pose(_place).origin.y
 	_web.mesh = _spin()
 
 
@@ -106,7 +108,7 @@ func in_the_way(clock: float) -> bool:
 
 ## Call on the PC that decides, every tick of a race. It sets off once a race, when the first car is some four seconds away.
 func decide(clock: float, plan: Array, racers: Array[Racer]) -> void:
-	if crossings.is_empty() and racers.any(func(car: Racer) -> bool: return car.rules.dist > plan[0][0]):
+	if plan and crossings.is_empty() and racers.any(func(car: Racer) -> bool: return car.rules.dist > plan[0][0]):
 		crossings.append(clock)
 
 
@@ -170,9 +172,21 @@ func trips(clock: float, car: Transform3D) -> bool:
 
 # --- the web ---
 
+static func threads() -> ShaderMaterial:
+	var look := ShaderMaterial.new()
+	look.shader = load("res://effects/web.gdshader")
+	look.set_shader_parameter("threads", load("res://assets/models/spider/web.png"))
+	return look
+
+
 ## Is its web lying in this lane by now? It lays it as it goes.
 func web_lies(clock: float, lane: int) -> bool:
 	return _progress(clock).number > 0 and _laid(clock) > TRACK_Z - Track.lane_offset(lanes, lane) + Track.LANE / 2
+
+
+## Is this car, in this lane, running through the web?
+func catches(clock: float, lane: int, car: RaceCar) -> bool:
+	return fposmod(car.dist - _place + WEB_LONG / 2, _long) < WEB_LONG and web_lies(clock, lane)
 
 
 ## How far towards the front the web reaches: just behind the spider.

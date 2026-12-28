@@ -1,6 +1,7 @@
 class_name AbilityEffect
 extends Node3D
 ## What the special abilities look like on one car: the rocket's flame, green glue on sticky wheels and black oil on oily ones.
+## And the spider's web on a car that ran into it.
 ## Which are at work is read from its RaceCar, so it's the same for another PC's car and in the replay.
 ## Also makes the puddles of oil on the track.
 
@@ -14,7 +15,10 @@ static var _green: StandardMaterial3D
 static var _black: StandardMaterial3D
 static var _puddle: StandardMaterial3D
 static var _any_puddle: ArrayMesh
+static var _rag: ArrayMesh
+static var _threads: ShaderMaterial
 var _flame := RocketFlame.new()
+var _web := MeshInstance3D.new()
 var _coats: Array[MeshInstance3D] = []   # one round each wheel
 var _wheels: Array[Node3D] = []          # what each goes round. Empty for a car made in one piece
 var _turned := 0.0
@@ -28,6 +32,12 @@ func _init() -> void:
 	if not _ring:
 		_prepare()
 	add_child(_flame)
+	_web.mesh = _rag
+	_web.material_override = _threads
+	_web.layers = ToyCar.VISUAL_LAYER
+	_web.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+	_web.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_web)
 	var strip := PlaneMesh.new()
 	strip.size = Vector2.ONE
 	_smears = MultiMesh.new()
@@ -75,6 +85,8 @@ func fit(car: ToyCar) -> void:
 ## Call once per physics tick, after the car's own wheels have turned. `grip` falls to 0 as the car leaves the track.
 func follow(rules: RaceCar, grip: float) -> void:
 	_flame.follow(float(rules.boosted), grip)
+	_web.visible = rules.webbed and not rules.boosted and grip > 0
+	_web.rotation = Vector3(0.03 * sin(rules.dist * 5), 0.05 * sin(rules.dist * 3.1), 0)   # it flutters behind
 	_turned = fposmod(_turned - clampf(rules.speed / 0.058 / Engine.physics_ticks_per_second, -ToyCar.TURN, ToyCar.TURN), TAU)
 	for coat in _coats:
 		coat.visible = rules.sticky or rules.oily
@@ -108,6 +120,7 @@ func _smear(from: Vector3, to: Vector3, messy: bool) -> void:
 ## Everything off at once, for a car that has just been put somewhere.
 func stop() -> void:
 	_flame.stop()
+	_web.hide()
 	for coat in _coats:
 		coat.hide()
 	for i in SMEARS:
@@ -187,6 +200,9 @@ static func _prepare() -> void:
 	_black.emission = Color.BLACK
 	_black.cull_mode = BaseMaterial3D.CULL_DISABLED
 
+	_rag = _tear()
+	_threads = Spider.threads()
+
 	# The puddle: a blob with a ragged edge, black with a hint of rainbow
 	Explosion.prepare()
 	var lumps := Explosion.clouds.get_image()
@@ -206,6 +222,21 @@ static func _prepare() -> void:
 	_puddle.metallic_specular = 0.25
 	_puddle.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_puddle.render_priority = -1   # under a car's soft shadow
+
+
+## A strip torn out of the web, caught on the car's nose and trailing behind on both sides.
+static func _tear() -> ArrayMesh:
+	var side := [Vector3(0, 0.10, -0.43), Vector3(0.12, 0.10, -0.425), Vector3(0.20, 0.10, -0.38), Vector3(0.215, 0.10, -0.1), Vector3(0.21, 0.10, 0.3), Vector3(0.17, 0.09, 0.6), Vector3(0.13, 0.07, 0.95), Vector3(0.10, 0.05, 1.3)]
+	var wide := [0.08, 0.08, 0.08, 0.075, 0.07, 0.055, 0.04, 0.015]   # half of it, less and less behind the car
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i in range(1 - side.size(), side.size()):
+		var at: Vector3 = side[absi(i)] * Vector3(signf(i), 1, 1)
+		for edge: int in [-1, 1]:
+			st.set_normal(Vector3.UP)
+			st.set_uv(Vector2(0.5 + i * 0.065, 0.5 + edge * 0.16))
+			st.add_vertex(at + Vector3(0, edge * wide[absi(i)], 0))
+	return st.commit()
 
 
 ## One big flame out of the back.

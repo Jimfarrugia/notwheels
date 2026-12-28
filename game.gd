@@ -152,6 +152,7 @@ func _warm_up() -> void:
 		racer.rules.boosted = true
 		racer.rules.sticky = model % 2 == 0
 		racer.rules.oily = true
+		racer.rules.webbed = true
 		for i in 6:   # until the rocket is at full strength
 			racer.abilities.follow(racer.rules, 1)
 		_jump_to_car()
@@ -846,6 +847,10 @@ func _run_cat(delta: float) -> void:
 		for car in racers:
 			if (car == racer or not link) and car.rules.state == RaceCar.State.DRIVING and cat.trips(cat_clock, car.transform):
 				car.trip()
+		if cat is Spider:
+			for lane in racers.size():
+				if cat.catches(cat_clock, lane, racers[lane].rules):
+					race.catch(lane)
 	_show_cat(cat_clock, delta)
 
 
