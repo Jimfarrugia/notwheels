@@ -1,6 +1,6 @@
 # The Roof
 
-**Built on 28 December 2026,** without baked light. Jim approved the layout from [this sketch](roof_sketch.jpg): "Layout is good." He and Dad have raced it. The track is as planned, except for the ramp up the back, which was made gentler after they played it.
+**Built on 28 December 2026,** and lit on the 29th, so far for two lanes. Jim approved the layout from [this sketch](roof_sketch.jpg): "Layout is good." He and Dad have raced it. The track is as planned, except for the ramp up the back, which was made gentler after they played it.
 
 ## The lap
 
@@ -85,7 +85,7 @@ It's in `scripts/roof_layout.gd`. The ramp's slope, way down, height and roundin
 
 ## Still to do
 
-- **Bake the light.** Ask Jim first. The sky strength is 0.9: 1.2 left little difference between sun and shade in stills. Bake two lanes and look at the shade before the others. Until then an even pale light fills the shade, which goes by itself once `roof.lmbake` exists.
+- **Bake the light for one, three and four lanes.** Ask Jim first. Two lanes are done (29 December 2026): 25 seconds, up to 59°C, with a sky strength of 0.9, and it looks right on High and Low. The others borrow its light until then.
 - **Ask Jim about the new ramp** once he has raced it: how high cars fly, and how often they land.
 - **Time it** on Dad's PC and the laptop. Its speeds on Jim's PC are in [project.md](project.md#performance-where-it-stands-and-what-we-learned).
 - **Listen to a landing.** It makes a knock.

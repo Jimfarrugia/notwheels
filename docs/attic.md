@@ -73,6 +73,6 @@ It's in `scripts/attic_layout.gd`. The table and mattress slope by 34 degrees: a
 ## Still to do
 
 - **Ask Jim about the web's rules** and the rustle.
-- **Bake the light.** Ask Jim first. The sky strength is 6, a guess, so bake two lanes and look before the others. Check that cars on the landing below aren't too dark. Until then an even light fills the shade, and the track looks more red than orange there.
+- **Bake the light.** Ask Jim first. A first try for two lanes, with a sky strength of 6, took 49 seconds at up to 60°C on 29 December 2026. The start and the whole left side came out nearly black, and so did the cars, so it isn't used. It should end up about as bright as with the even light, which Jim approved. Until then an even light fills the shade, and the track looks more red than orange there.
 - **Low hitches once** in a first run, for 73 ms at the top of the table. Unexplained.
 - **Time it** on Dad's PC, the laptop and with four cars. Its speeds on Jim's PC are in [project.md](project.md#performance-where-it-stands-and-what-we-learned).

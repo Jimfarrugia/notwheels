@@ -57,6 +57,6 @@ It's in `scripts/laundry_layout.gd`, and serves one to four lanes. Two faults in
 
 ## Still to do
 
-- **Bake the light.** Ask Jim first. The sky strength is 7, a guess from the living room, so bake two lanes and look before the others. It has under half the living room's light samples. Until then an even light fills the shade, which goes by itself once `laundry.lmbake` exists.
+- **Bake the light.** Ask Jim first. A first try for two lanes, with a sky strength of 7, took 22 seconds at up to 58°C on 29 December 2026. The open room looked better, but the back of the barrel and the space behind the machines came out nearly black, so it isn't used. The cause is being looked into. Until then an even light fills the shade, which goes by itself once `laundry.lmbake` exists.
 - **Time it** on Dad's PC, the laptop and with four cars. Its speeds on Jim's PC are in [project.md](project.md#performance-where-it-stands-and-what-we-learned).
 - **Small flaw:** on Low, shadows are a little ragged close up.
