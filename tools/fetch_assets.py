@@ -8,9 +8,15 @@ MODELS_2K = "sofa_03 mid_century_lounge_chair modern_coffee_table_01 modern_wood
 MODELS_1K = ("side_table_01 book_encyclopedia_set_01 potted_plant_01 potted_plant_02 throw_pillows_01 "
              "standing_picture_frame_01 hanging_picture_frame_01 fancy_picture_frame_01 ceramic_vase_02 brass_vase_01 "
              "rubber_duck_toy chess_set desk_lamp_arm_01 wicker_basket_01 boombox football carved_wooden_elephant "
-             "tea_set_01 modern_ceiling_lamp_01 mantel_clock_01 gamepad").split()
+             "tea_set_01 modern_ceiling_lamp_01 mantel_clock_01 gamepad "
+             # The garage
+             "bench_vice_01 old_drill_press metal_toolbox cardboard_box_01 cross_pein_hammer adjustable_wrench combination_wrench "
+             "pliers screwdrivers_02 ratchet_wrench measuring_tape_01 Drill_01 hand_plane_no4 handsaw_wood small_oil_can_01 oil_tin "
+             "spray_paint_bottles cleaner_tin_01 can_rusted barrel_03 old_tyre metal_tool_chest steel_frame_shelves_01 "
+             "metal_jerrycan_green ladder_sectioned_01 plastic_broom hand_truck cement_bag mounted_fluorescent_lights").split()
 TEXTURES_2K = ("herringbone_parquet plank_flooring_02 poly_wool_herringbone quatrefoil_jacquard_fabric "
-               "painted_plaster_wall rough_linen oak_veneer_01").split()
+               "painted_plaster_wall rough_linen oak_veneer_01 "
+               "garage_floor concrete_block_wall wooden_garage_door plywood").split()
 HDRIS = {"suburban_garden": "2k", "lythwood_room": "1k"}
 TOY_CAR = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/ToyCar/glTF-Binary/ToyCar.glb"
 

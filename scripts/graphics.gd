@@ -105,7 +105,7 @@ static func _apply() -> void:
 	env.fog_sky_affect = 0
 	_room.get_node("Dust").hide()
 	var sun: DirectionalLight3D = _room.get_node("Sun")
-	sun.light_energy = 3.4   # this renderer whites out sooner
+	sun.light_energy = sun.get_meta("low", 3.4)   # this renderer whites out sooner. A level may say how strong it is there
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL   # split shadows lose whatever is far from the camera here
 	var screen := _room.get_viewport()
 	screen.msaa_3d = Viewport.MSAA_2X   # TAA needs the other renderer
