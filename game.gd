@@ -712,7 +712,7 @@ func _show_cat(clock: float, delta: float) -> void:
 ## Should a careful driver let go because of the cat?
 func _cat_ahead(car: RaceCar) -> bool:
 	var gap := fposmod(cat_place - car.dist, track.length)
-	return cat != null and cat.in_the_way(cat_clock) and gap > 1.2 and gap < 20
+	return cat != null and cat.in_the_way(cat_clock) and gap > 1.2 and gap < level.animal.SEEN_FROM
 
 
 ## The whole race again from up in a corner of the room, over and over until the next one.

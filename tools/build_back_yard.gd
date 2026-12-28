@@ -3,7 +3,7 @@ extends "build_living_room.gd"
 ## Run: godot --headless --path . -s tools/build_back_yard.gd      Takes "-- --bake=4" too, for tools/bake.sh
 
 const SUN := Vector3(0.62, -0.78, -0.62)   # the way it shines: from the front left, so the fence behind the track is lit
-const MOVES := ["Swing", "Float"]          # scripts/dog.gd moves these, by the race clock
+const MOVES := ["Swing", "Float"]
 
 
 func _init() -> void:
@@ -74,13 +74,19 @@ func _shell(_model := "") -> void:
 	for part: MeshInstance3D in room.get_node("Shell").get_children():
 		var moves := MOVES.any(func(word: String) -> bool: return part.name.begins_with(word) and part.name != "SwingFrame")
 		if moves:
-			part.add_to_group("moves", true)
+			_let_move(part)
 		if moves or part.name.begins_with("Leaves") or part.name.ends_with("Beyond") or part.name == "Water":
 			part.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 		if part.name.begins_with("Leaves") or part.name == "Water":
 			part.layers = ToyCar.VISUAL_LAYER   # no scorch marks on these
 	for flat: String in ["Lawn", "Beyond", "Water"]:
 		room.get_node("Shell/" + flat).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## For scripts/dog.gd, which moves these round where they are now.
+func _let_move(thing: Node3D) -> void:
+	thing.add_to_group("moves", true)
+	thing.set_meta("still", thing.transform)
 
 
 func _furniture() -> void:
@@ -104,7 +110,7 @@ func _furniture() -> void:
 	trowel.position.y = 0.45
 	var duck := _put("rubber_duck_toy", Vector3(33, BackYardLayout.WATER - 0.5, -20), 130, 1.0, false)
 	duck.name = "FloatDuck"
-	duck.add_to_group("moves", true)
+	_let_move(duck)
 
 
 func _book_stacks(_lanes: int) -> void:
@@ -123,23 +129,22 @@ func _track(lanes: int) -> void:
 ## Blades close to the track, thinning out into the plain lawn. In patches, so that those out of sight aren't drawn.
 func _grass(lanes: int) -> void:
 	const PATCH := 12.0
-	const REACH := 2.8
+	const REACH := 3.4
 	var track := level.track(lanes)
 	var holder := _holder("Grass%d" % lanes, lanes)
-	holder.set_script(load("res://scripts/grass.gd"))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 8
 	var tuft := _tuft(rng)
 	var edge := Track.half_width(lanes) + 0.1
 	for i in int(track.length / PATCH):
 		var spots: Array[Transform3D] = []
-		for n in int(PATCH * REACH * 2 * 26):
+		for n in int(PATCH * REACH * 2 * 22):
 			var at := track.pose((i + rng.randf()) * PATCH, 0)
 			var out := rng.randf() ** 1.6 * REACH
 			var p := at * Vector3((edge + out) * (1 if n % 2 else -1), 0, 0)
 			if at.origin.y > 0.5 or not _is_lawn(p):
 				continue
-			var tall := rng.randf_range(0.75, 1.25) * lerpf(1, 0.45, out / REACH)
+			var tall := rng.randf_range(0.75, 1.25) * lerpf(1, 0.12, (out / REACH) ** 1.5)
 			spots.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(1, tall, 1)), Vector3(p.x, 0, p.z)))
 		if _bends(track, i * PATCH, PATCH):   # only there can a blade beside one bit of the track stand on another
 			var middle := PackedVector2Array()
@@ -159,11 +164,12 @@ func _grass(lanes: int) -> void:
 		many.use_custom_data = true
 		many.mesh = tuft
 		many.instance_count = spots.size()
-		for n in spots.size():
-			many.set_instance_transform(n, spots[n])
-			many.set_instance_custom_data(n, Color(rng.randf(), 0, 0))
-		var patch := MultiMeshInstance3D.new()
+		var patch := Grass.new()
 		patch.multimesh = many
+		for spot in spots:
+			for row in 3:
+				patch.tufts.append_array([spot.basis.x[row], spot.basis.y[row], spot.basis.z[row], spot.origin[row]])
+			patch.tufts.append_array([rng.randf(), 0, 0, 0])
 		patch.name = "Patch"
 		patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		patch.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
