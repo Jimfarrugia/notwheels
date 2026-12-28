@@ -61,7 +61,7 @@ func step(delta: float) -> void:
 					crossings[i].append(clock - past / cars[i].speed)   # to better than a tick
 			var home := range(cars.size()).filter(finished)
 			for i: int in home:   # a better time can still arrive from the other PC a moment later
-				if winner < 0 or total_time(i) < total_time(winner):
+				if winner < 0 or _ahead(i, winner):
 					winner = i
 			if range(cars.size()).all(func(i: int) -> bool: return finished(i) or i in out):
 				stage = Stage.FINISHED

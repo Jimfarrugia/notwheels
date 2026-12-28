@@ -17,6 +17,7 @@ func _initialize() -> void:
 				_loop(Track.lane_offset(lanes, lane))
 	track = Level.all[0].track()
 	_race()
+	_dead_heat()
 	_solo_with_a_pause()
 	print("FAILED" if failed else "All driving checks passed")
 	quit(1 if failed else 0)
@@ -126,6 +127,20 @@ func _race() -> void:
 		_check(race.total_time(1) < race.total_time(0) - 1, "the winner's time stops at the line (%.2f)" % race.total_time(1))
 		cars[0].dist = cars[1].dist + 5
 		_check(race.place(1) == 1, "coasting further after the line doesn't change who won")
+
+
+## Over the network, each PC hears of its rival's finish after its own. Both must still name the same winner.
+func _dead_heat() -> void:
+	for late in 2:
+		var race := Race.new([RaceCar.new(track, 0), RaceCar.new(track, 0)], 1)
+		race.start()
+		race.stage = Race.Stage.RACING
+		race.reported = [0, 1]
+		race.crossings[1 - late] = [12.5]
+		race.step(DT)
+		race.crossings[late] = [12.5]
+		race.step(DT)
+		_check(race.winner == 0 and race.place(0) == 1, "a dead heat goes to the car further left, even if car %d's time arrives last" % (late + 1))
 
 
 func _solo_with_a_pause() -> void:
