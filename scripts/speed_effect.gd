@@ -221,7 +221,11 @@ class JetFlame extends SpeedEffect:
 
 	func _init() -> void:
 		_shine(Color(0.35, 0.6, 1.0), Vector3(0, 0.12, 0.55))
-		_stream(56, 0.26, 0.085, 0.4, {"core": Vector3(0.4, 1.9, 4.6), "edge": Vector3(0.0, 0.3, 2.4)})
+		# Low's renderer shows the deep blue darker and heavier, so there it's lighter, and shorter round the same pale core
+		var simple := RenderingServer.get_current_rendering_method() == Graphics.SIMPLE
+		var long := 0.7 if simple else 1.0
+		var deep := Vector3(0.0, 0.9, 3.0) if simple else Vector3(0.0, 0.3, 2.4)
+		_stream(56, 0.26 * long, 0.085, 0.4 * long, {"core": Vector3(0.4, 1.9, 4.6), "edge": deep})
 		_stream(24, 0.09, 0.048, 0.28, {"core": Vector3(4.6, 5.2, 5.8), "edge": Vector3(0.9, 2.2, 4.8)})
 		_looks[1].render_priority = 1   # or the blue hides the pale core
 
