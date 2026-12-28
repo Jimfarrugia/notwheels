@@ -199,9 +199,6 @@ func _music() -> void:
 	music._next()
 	await create_timer(0.5).timeout
 	_check(music.playing, "a song in the music folder plays")
-	music.set_racing(true)
-	await create_timer(0.7).timeout
-	_check(music.playing and is_equal_approx(music.volume_linear, Music.RACE), "and carries on more quietly in a race")
 	music.free()
 	var others := range(20).map(func(i: int) -> String: return "%d.wav" % i)
 	for other: String in others:
@@ -211,6 +208,15 @@ func _music() -> void:
 	root.add_child(music)
 	await create_timer(0.5).timeout
 	_check(music.playing and music.stream is AudioStreamOggVorbis and Music.FIRST not in music._songs, "the game always starts with the same song")
+	music.set_racing(true)
+	await create_timer(0.7).timeout
+	_check(music.playing and music.stream is AudioStreamWAV and is_equal_approx(music.volume_linear, Music.RACE), "the first race skips to another one, more quietly")
+	var playing := music.stream
+	music.set_racing(false)
+	await create_timer(0.7).timeout
+	music.set_racing(true)
+	await create_timer(0.7).timeout
+	_check(music.playing and music.stream == playing, "which carries on in the menu and the next race")
 	music.free()
 	for file: String in others + [Music.FIRST, "song.wav", "notes.txt", "locked/song.wav", "locked", ""]:
 		DirAccess.remove_absolute(Music.folder + file)

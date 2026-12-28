@@ -51,7 +51,7 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The engine is a Toyota Supra, and the squeal a car circling in hard corners | Jim picked them by ear from three engines and two squeals. The others were a Scion FR-S, a Renault 19 and a burnout |
 | Music in the menu and in races, with its own volume | Jim's request. He'd like to use songs he owns |
 | The same songs play in the menu and in races | Jim's choice |
-| "People Who Died" is always the first song in the menu | Jim's request |
+| "People Who Died" is always the first song in the menu. The first race after starting the game skips to a random one, and it plays on from there | Jim's request |
 | "The Power Of Love" unlocks with the Great Scoot, plays first in the next race, and then only joins in with that car | Jim's request |
 | Cars are heard only during a race, not in the replay or behind the menu | Jim's choice |
 | Races for one and two players are the main focus | Jim can't try three or four PCs any time soon |
@@ -194,7 +194,7 @@ Made by Claude on 28 December 2026. Jim has since heard them: "The music and rac
 |---|---|
 | Songs are played from a folder on each PC, never from the project | The repository is public, and Jim's songs are copyrighted. Jim asked whether a private repository would change this. It would limit who sees them, but copies would still go to GitHub and stay in its history |
 | No music comes with the game | Jim wants his own |
-| A song carries on from the menu into the race, only quieter | The same songs play in both, so there's no reason to cut one off |
+| A song carries on from the menu into the race, only quieter. **Except in the first race:** see Jim's decisions | The same songs play in both, so there's no reason to cut one off |
 | The squeal starts at 60% of the grip a car has, and is at its loudest as it starts to tip | It warns Dad while letting go still saves the car |
 | The engine has four gears | Revs that climb and drop make the speed easy to hear |
 | Three stretches of the Supra pulling from low to high revs, each held at a steady pitch and faded into the next. A Maserati V8 for the idle | Keeps the real engine's changing character, and still follows the car's speed. The Supra recording has no clean idle |

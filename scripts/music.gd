@@ -4,13 +4,14 @@ extends AudioStreamPlayer
 ## They can be copyrighted, so they never go in the project. With an empty folder there's no music.
 ## Songs in folders inside it are left alone: they're waiting to be unlocked.
 
-const FIRST := "People Who Died.ogg"   # opens the menu every time the game starts, if it's there
+const FIRST := "People Who Died.ogg"   # opens the menu every time the game starts, if it's there. The first race skips to another
 const MENU := 0.6
 const RACE := 0.3   # under the engines
 
 static var folder := "user://music/"   # tests use their own
 
 var _songs: Array[String] = []
+var _raced := false
 
 
 func _ready() -> void:
@@ -25,8 +26,11 @@ func _ready() -> void:
 	_next()
 
 
-## Quieter in a race. The song carries on.
+## Quieter in a race. The song carries on, except that the first race since the game started skips to the next one.
 func set_racing(racing: bool) -> void:
+	if racing and not _raced:
+		_raced = true
+		_next()
 	create_tween().tween_property(self, "volume_linear", RACE if racing else MENU, 0.5)
 
 
