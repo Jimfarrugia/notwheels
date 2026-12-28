@@ -12,22 +12,23 @@ All PCs need the same version. **Jim's PC has the fourth round's version, with s
 
 - [x] **Housekeeping** (29 December 2026): old working copies, branches and builds deleted, the look test and unused art removed from the repository, and test scripts no longer fill the memory. The docs every session loads are down from about 39,000 tokens to 3,000, and `CLAUDE.md` says which work goes to Sonnet and how to keep usage low.
 - [ ] **Jim's notes from playing the fourth round.** See the next section.
-- [ ] **Shrink the app before building the last two levels.** It has grown from 572 MB to 1.64 GB with six levels, and every level adds more. How much of that is needed hasn't been looked at. The first suspects:
-  - The baked light: 860 MB of `.exr` files for six levels with four tracks each. How big it is inside the app hasn't been measured.
+- [ ] **Shrink the app before building the last two levels.** It has grown from 572 MB to 1.64 GB with six levels, and every level adds more. What fills it, as imported files (1.49 GB in all, measured on 29 December 2026):
+  - Models: 573 MB in 455 files. Jim's cars are only 17 to 19 MB each, so **furniture and props are the first place to look.** Nobody has checked yet which are larger than they need to be.
+  - Baked light: 475 MB in 24 files, already compressed for the graphics card. The Garage's four are the largest, at 33 MB each.
+  - Rooms and `.lmbake` files: 220 MB. Textures: 207 MB.
   - Unused art: nine pieces went on 29 December 2026. The app hasn't been built since, so what that saved isn't known.
-- [ ] **The spider's web should catch a car on a rocket too.** Now Rocket Boost tears through it. Jim, 29 December 2026: "Rocket boost shouldn't tear through it. The rest is good." It isn't changed yet, at his request. What it touches:
+- [ ] **The spider's web should catch a car on a rocket too.** Now Rocket Boost tears through it. Jim, 29 December 2026: "Rocket boost shouldn't tear through it. The rest is good." **It should hold a rocket just as strongly as any other car** (Jim's choice, 29 December 2026), so boosting into it wastes the boost. Build it in the fifth round, before the Hard bot: it changes when a boost is worth using in the Attic. What it touches:
   - `Race.catch()` in `scripts/race.gd` and `_drive()` in `scripts/race_car.gd`, which both leave out a boosted car
   - The trailing threads in `scripts/ability_effect.gd` and the message in `game.gd`, which do the same
   - `_try_blasts()` and `_warm_up()` in `game.gd`: they show the web with the boost off, or hide it with the boost on
   - `tools/test_spider.gd`, `spider_web` in `tools/test_two_pcs.py`, and [attic.md](attic.md#the-spider-and-its-web)
-  - Decide how strongly the web pulls against a rocket. It drags towards a speed of 8, and a boost reaches 34.
 - [ ] **Update Dad's PC and the laptop** when they're on. Then time the new levels there, on Medium and Low.
 - [ ] **The last two levels:** Baggage Claim and the Park, each from a sketch first.
 - [ ] **Once all the tracks are finished:** perhaps lessen how much slopes speed cars up and slow them down. Jim finds it fine for now, but maybe slightly too strong. He'll decide then.
 
 ### Jim's notes of 29 December 2026
 
-From playing the fourth round. None is started.
+From playing the fourth round. The fifth round started on 29 December 2026 with the crashes, "Change Car" and the Firebird's flame. The Hard bot comes after them.
 
 - [ ] **Crashes in the results,** beneath the total times: how often each car crashed in the race.
   - `RaceCar` enters `WRECKED` in one place, but nothing counts it yet. A clean landing on the Roof isn't a crash. A stall isn't either.

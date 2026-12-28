@@ -116,7 +116,8 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The Roof's light may be baked once Jim is happy with its ramp | Jim: "yes" |
 | The light of the Roof, the Laundry and the Attic may be baked for all four tracks, and merged without showing stills first | Jim, 29 December 2026: "No need - just merge them" and "You can do all the baking" |
 | The six levels as they are after the fourth round | Jim, 29 December 2026: "I'm happy with the new levels" |
-| The spider's web stays for the whole race, slows a car for 2 seconds, and Sticky Tyres don't help. **A rocket shouldn't tear through it.** Not built yet: see the backlog | Jim: "Rocket boost shouldn't tear through it. The rest is good." |
+| The spider's web stays for the whole race, slows a car for 2 seconds, and Sticky Tyres don't help. **It holds a car on a rocket just as strongly,** so the boost is wasted. Not built yet: see the backlog | Jim: "Rocket boost shouldn't tear through it. The rest is good." How strongly was suggested by Claude, chosen by Jim |
+| The fifth round starts with the Firebird's flame and "After a race" (crashes in the results, and "Change Car"). The web, the Hard bot and shrinking the app follow | Suggested by Claude, agreed by Jim on 29 December 2026, with 76% of the week's usage gone |
 | The Roof's ramp stays as it is, with how high cars fly and how often they land | Jim: "It's fine for now" |
 | The washer stays a NOT DIRTY and the dryer a NOT WET | Jim: "It's fine for now" |
 | The app is made smaller before the last two levels are built | Suggested by Claude, agreed by Jim |
