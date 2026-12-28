@@ -218,7 +218,7 @@ func _music() -> void:
 	await create_timer(0.7).timeout
 	_check(music.playing and music.stream == playing, "which carries on in the menu and the next race")
 	music.free()
-	for file: String in others + [Music.FIRST, "song.wav", "notes.txt", "locked/song.wav", "locked", ""]:
+	for file: String in others + [Music.FIRST, "song.wav", "notes.txt", "locked/song.wav", "locked", Music.SPECIAL, ""]:
 		DirAccess.remove_absolute(Music.folder + file)
 	Music.folder = real
 

@@ -11,7 +11,7 @@ signal leave                   # quit the race
 const LAPS := [1, 3, 5, 10]
 static var settings := "user://settings.cfg"   # tests use their own
 const VOLUMES := [100, 75, 50, 25, 0]
-## Every ability, and what it does. None can be earned yet. In the order of RaceCar.Ability. Their pictures are in assets/abilities/.
+## Every ability, and what it does. Unlocks says where each is won. In the order of RaceCar.Ability. Their pictures are in assets/abilities/.
 const ABILITIES := {"Rocket Boost": "A short burst of super speed.", "Sticky Tyres": "For a few seconds, nothing can throw you off the track.",
 	"Oil Slick": "Oils rivals' lanes, so letting go barely slows them."}
 
@@ -20,10 +20,11 @@ var multiplayer_race := false
 var robot := true
 var level := 0              # its place in Level.all. The host's, if we joined
 var laps := 3
-var car := 0
+var car := 0                # never one that is still locked, unless a dev tool sets it
 
 var title := ""
-var showing_car := false    # look at one car, not the whole room
+var showing_car := false    # look at one car, not the whole room...
+var shown := 0              # ...this one, which may be locked
 var looking := false        # for the PC hosting a race
 var pausing := false        # the player opened the pause menu, so only they can close it
 var _back := Callable()
@@ -31,6 +32,7 @@ var _list := VBoxContainer.new()
 var _logo := TextureRect.new()
 var _keys: HBoxContainer
 var _shelf: Control         # the abilities, beside the cars in the Collection
+var _secret := VBoxContainer.new()   # over a car that is still locked
 var _blips := AudioStreamPlayer.new()
 
 
@@ -45,6 +47,12 @@ func _ready() -> void:
 	_logo.position = Vector2(Style.EDGE - 10, Style.EDGE - 10)
 	_logo.size = Vector2(850, 360)
 	add_child(_logo)
+	_secret.position = Vector2(670, 440)   # the car stands in the middle of this
+	_secret.size.x = 560
+	_secret.add_theme_constant_override("separation", 90)
+	_secret.add_child(_centred("?", 190, 800))
+	_secret.add_child(_outlined(_centred("", 40, 700)))
+	add_child(_secret)
 	add_child(_list)
 	_list.add_theme_constant_override("separation", 14)
 	var saved := ConfigFile.new()
@@ -125,11 +133,18 @@ func _join() -> void:
 
 
 func _choose_map() -> void:
+	var open := range(Level.all.size()).map(func(i: int) -> bool: return multiplayer_race or Unlocks.is_open(Level.all[i]))
 	var choices := range(Level.all.size()).map(func(i: int) -> Array:
 		return [Level.all[i].title, func() -> void:
-			level = i
-			_choose_laps()])
-	_open("Choose a map", choices, _multi if multiplayer_race else _single, level)
+			if open[i]:
+				level = i
+				_choose_laps()])
+	_open("Choose a map", choices, _multi if multiplayer_race else _single, level if open[level] else 0)
+	for i in open.size():
+		if not open[i]:
+			_lock(i)
+	if false in open:
+		_note("Beat the robot on a map to open the next one")
 
 
 func _choose_laps() -> void:
@@ -138,16 +153,16 @@ func _choose_laps() -> void:
 			laps = n
 			_choose_car()])
 	_open("How many laps?", choices, _choose_map, LAPS.find(laps))
+	if robot and not multiplayer_race and Level.all[level].id not in Unlocks.won():
+		_note("Win over %d laps or more to earn something new" % Unlocks.FEWEST_LAPS)
 
 
 func _choose_car() -> void:
-	_open("Choose your car", _cars(ready_to_race.emit), _multi if looking else _choose_laps, car)
-	showing_car = true
+	_open_cars("Choose your car", ready_to_race.emit, _multi if looking else _choose_laps, "{space} Choose | {esc} Back")
 
 
 func _collection() -> void:
-	_open("Collection", _cars(func() -> void: pass), main, car, "{esc} Back")
-	showing_car = true
+	_open_cars("Collection", func() -> void: pass, main, "{esc} Back")
 	_shelf = _abilities()
 	add_child(_shelf)
 
@@ -156,9 +171,7 @@ func _collection() -> void:
 static func earned_abilities() -> Array:
 	if "--abilities" in OS.get_cmdline_user_args():
 		return ABILITIES.keys()
-	var saved := ConfigFile.new()
-	saved.load(settings)
-	return saved.get_value("unlocked", "abilities", [])
+	return Unlocks.abilities()
 
 
 ## A picture of each ability with what it does, down the right of the screen. One still to be earned is only a shape with a question mark.
@@ -192,10 +205,50 @@ func _centred(text: String, high: int, weight: int) -> Label:
 	return line
 
 
-## Every car the player has. Moving to one shows it.
-func _cars(chosen: Callable) -> Array:
-	return ToyCar.PAINTS.keys().map(func(paint: String) -> Array:
-		return [paint, chosen, func() -> void: car = ToyCar.PAINTS.keys().find(paint)])
+## Easier to read where the picture behind it is bright.
+func _outlined(line: Label) -> Label:
+	line.add_theme_color_override("font_outline_color", Color(Style.FADE, 0.6))
+	line.add_theme_constant_override("outline_size", 12)
+	return line
+
+
+## Every car there is. Moving to one shows it. One still to be won is only a shape with a question mark, and can't be chosen.
+func _open_cars(heading: String, chosen: Callable, back: Callable, keys: String) -> void:
+	var paints := ToyCar.PAINTS.keys()
+	var had := paints.map(Unlocks.has_car)
+	if not had[car]:
+		car = 0
+	_open(heading, range(paints.size()).map(func(i: int) -> Array:
+		return [paints[i] if had[i] else "?", chosen if had[i] else func() -> void: pass, func() -> void:
+			shown = i
+			_secret.visible = not had[i]
+			if had[i]:
+				car = i
+			else:
+				_secret.get_child(1).text = "Beat the robot on the map \"%s\" to win this car" % Unlocks.giver(paints[i]).title]), back, car, keys)
+	showing_car = true
+	for i in had.size():
+		if not had[i]:
+			_lock(i)
+
+
+## Is the car on show still to be won?
+func hides_car() -> bool:
+	return showing_car and _secret.visible
+
+
+## Mark a line of the list as one that can't be chosen yet.
+func _lock(at: int) -> void:
+	var line: Button = _list.get_child(at + 1)   # under the heading
+	line.icon = load("res://assets/lock.svg")
+	line.add_theme_constant_override("h_separation", 24)
+	line.modulate.a = 0.6
+
+
+## A smaller line under the choices.
+func _note(text: String) -> void:
+	_list.add_child(_outlined(Style.label(text, 40, 600)))
+	_place()
 
 
 func _settings(at := 0) -> void:
@@ -218,7 +271,7 @@ func _switch_full_screen() -> void:
 	_settings()
 
 
-func _save(section: String, key: String, value: Variant) -> void:
+static func _save(section: String, key: String, value: Variant) -> void:
 	var saved := ConfigFile.new()
 	saved.load(settings)   # or the other settings would be lost
 	saved.set_value(section, key, value)
@@ -271,6 +324,7 @@ func _open(heading: String, choices: Array, back: Callable, at := 0, keys := "{s
 	showing_car = false
 	looking = false
 	pausing = false
+	_secret.hide()
 	_logo.visible = heading == ""
 	if at >= 0 and not choices.any(func(choice: Array) -> bool: return choice[1] == back):
 		choices = choices + [["Back", back]]

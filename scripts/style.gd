@@ -6,6 +6,7 @@ extends RefCounted
 const TEXT := Color.WHITE
 const QUIET := Color(1, 1, 1, 0.78)
 const INK := Color(0.10, 0.07, 0.05)
+const SECRET := Color(0.45, 0.42, 0.40)   # the shape of something still to be won
 const TRACK := Color(1, 0.48, 0.10)
 const TRACK_AHEAD := Color(0.70, 0.67, 0.65)
 const FADE := Color(0.047, 0.031, 0.02)
@@ -98,7 +99,7 @@ static func picture(image: Texture2D, size: int, known: bool) -> TextureRect:
 	rect.custom_minimum_size.y = size
 	if not known:
 		var shape := Shader.new()
-		shape.code = "shader_type canvas_item; void fragment() { COLOR = vec4(0.45, 0.42, 0.40, texture(TEXTURE, UV).a); }"
+		shape.code = "shader_type canvas_item; void fragment() { COLOR = vec4(%f, %f, %f, texture(TEXTURE, UV).a); }" % [SECRET.r, SECRET.g, SECRET.b]
 		rect.material = ShaderMaterial.new()
 		rect.material.shader = shape
 		var mark := label("?", roundi(size * 0.6), 800)

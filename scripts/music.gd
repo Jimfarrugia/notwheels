@@ -2,9 +2,11 @@ class_name Music
 extends AudioStreamPlayer
 ## Plays the players' own songs, shuffled, from a folder on this PC: user://music.
 ## They can be copyrighted, so they never go in the project. With an empty folder there's no music.
-## Songs in folders inside it are left alone: they're waiting to be unlocked.
+## Songs in folders inside it are left alone, apart from the Great Scoot's own. That one has to be won with the car, and then
+## only plays while its owner is driving it.
 
 const FIRST := "People Who Died.ogg"   # opens the menu every time the game starts, if it's there. The first race skips to another
+const SPECIAL := "great_scoot/"
 const MENU := 0.6
 const RACE := 0.3   # under the engines
 
@@ -12,13 +14,15 @@ static var folder := "user://music/"   # tests use their own
 
 var _songs: Array[String] = []
 var _raced := false
+var _with_scoot := false
+var _now := ""              # the song that is playing, or on its way
 
 
 func _ready() -> void:
 	bus = "Music"
 	volume_linear = MENU
 	finished.connect(_next)
-	DirAccess.make_dir_recursive_absolute(folder)
+	DirAccess.make_dir_recursive_absolute(folder + SPECIAL)
 	_shuffle()
 	if FIRST in _songs:
 		_songs.erase(FIRST)
@@ -31,30 +35,66 @@ func set_racing(racing: bool) -> void:
 	if racing and not _raced:
 		_raced = true
 		_next()
+	if not racing:
+		_with_scoot = false   # its song may finish, but not start again
 	create_tween().tween_property(self, "volume_linear", RACE if racing else MENU, 0.5)
+
+
+## Call as each race starts: is this player driving the Great Scoot, and have they just won its song, which then plays at once?
+func start_race(with_scoot: bool, just_won := false) -> void:
+	_with_scoot = with_scoot
+	var special := _special()
+	if just_won and special:
+		_play(special[0])
+	elif not _may_play(_now):
+		stop()
+		_next()
+	elif with_scoot and not _now:   # there's no other song on this PC
+		_next()
 
 
 func _shuffle() -> void:
 	_songs.assign(Array(DirAccess.get_files_at(folder)))
+	if Unlocks.has_car(Unlocks.SINGER):
+		_songs.append_array(_special())
 	_songs.shuffle()
 
 
+func _special() -> Array:
+	return Array(DirAccess.get_files_at(folder + SPECIAL)).map(func(file: String) -> String: return SPECIAL + file)
+
+
 func _next() -> void:
-	if _songs.is_empty():
+	_now = ""
+	if not _songs.any(_may_play):
 		_shuffle()
-	if _songs:   # opening one can take a fifth of a second, which would show in a race
-		WorkerThreadPool.add_task(_fetch.bind(folder + _songs.pop_back()))
+	var left := _songs.filter(_may_play)
+	if left:
+		_songs.erase(left[-1])   # the Great Scoot's song waits its turn until the car is driven
+		_play(left[-1])
 
 
-func _fetch(path: String) -> void:
-	_start.call_deferred(open(path))
+func _may_play(song: String) -> bool:
+	return _with_scoot or not song.begins_with(SPECIAL)
 
 
-func _start(song: AudioStream) -> void:
-	if song:
-		stream = song
+## Opening a song can take a fifth of a second, which would show in a race.
+func _play(song: String) -> void:
+	_now = song
+	WorkerThreadPool.add_task(_fetch.bind(song))
+
+
+func _fetch(song: String) -> void:
+	_start.call_deferred(song, open(folder + song))
+
+
+func _start(song: String, sound: AudioStream) -> void:
+	if song != _now:   # another one has been asked for since
+		return
+	if sound:
+		stream = sound
 		play()
-	elif _songs:
+	elif _songs.any(_may_play):
 		_next()
 
 
