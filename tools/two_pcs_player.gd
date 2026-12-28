@@ -1,8 +1,11 @@
 extends SceneTree
 ## One player for tools/test_two_pcs.py: works the real menus by key press, races, and prints what it saw.
 
+const StandIn := preload("stand_in_level.gd")
 var game: Node
-var opts := {"role": "host", "laps": 1, "care": 0.9, "races": 1, "crash": 0, "pause": 0, "quit": 0, "skip": 0, "players": 2, "carry": 0, "full": 0, "limit": 38, "shots": "", "drawn": 0, "cat": 20}
+var opts := {"role": "host", "laps": 1, "care": 0.9, "races": 1, "crash": 0, "pause": 0, "quit": 0, "skip": 0, "players": 2, "carry": 0, "full": 0, "limit": 38, "shots": "", "drawn": 0, "cat": 20,
+	"levels": 1, "level": 0,   # how many levels this copy has: 2 adds the stand-in. And which of them to host
+	"outstay": 0}   # 1 waits for the host to leave after the first race before pressing space again
 var seen := {}          # for each half second of the race: where each car was, what it was doing, and how far apart our clocks were at most
 var blasts := 0
 var worst_hop := 0.0    # furthest another car strayed in one tick from where its speed should take it
@@ -15,6 +18,8 @@ func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
 		var pair := arg.split("=")
 		opts[pair[0]] = int(pair[1]) if pair[1].is_valid_int() else float(pair[1]) if pair[1].is_valid_float() else pair[1]
+	if opts.levels == 2:
+		StandIn.add()
 	game = (load("res://game.tscn") as PackedScene).instantiate()
 	root.add_child(game)
 	create_timer(opts.limit).timeout.connect(func() -> void: _tell("TIMEOUT stage %d, menu '%s'" % [game.race.stage, game.menu.title]); quit(1))
@@ -34,7 +39,9 @@ func _play() -> void:
 		await _press(KEY_DOWN)
 	await _press(KEY_SPACE)                      # Host or Join
 	if opts.role == "host":
-		await _press(KEY_SPACE)                  # the only map
+		for i in opts.level:
+			await _press(KEY_DOWN)
+		await _press(KEY_SPACE)                  # the map
 		await _press(KEY_UP)
 		if opts.laps == 3:
 			await _press(KEY_DOWN)
@@ -61,6 +68,8 @@ func _play() -> void:
 	var i := 0
 	var left_out := false
 	while i < opts.races:
+		if opts.outstay and i == 1:
+			await _until(func() -> bool: return game.lobby.size() < 2)
 		if game.race.stage != Race.Stage.RACING and game.race.stage != Race.Stage.COUNTDOWN:
 			await _until(func() -> bool:
 				var waiting: bool = game.race.stage == Race.Stage.READY or game.race.clock > 1.6
@@ -89,7 +98,7 @@ func _play() -> void:
 			continue
 		i += 1
 		var race: Race = game.race
-		_tell("RESULT " + JSON.stringify({"me": game.me, "won": race.winner == game.me, "models": race.cars.map(func(c: RaceCar) -> int: return c.model),
+		_tell("RESULT " + JSON.stringify({"me": game.me, "level": game.level.title, "long": roundi(game.track.length), "won": race.winner == game.me, "models": race.cars.map(func(c: RaceCar) -> int: return c.model),
 			"places": range(race.cars.size()).map(race.place), "out": race.out.filter(func(car: int) -> bool: return not race.finished(car)),
 			"times": race.crossings, "blasts": blasts, "hop": worst_hop, "seen": seen, "cat": game.cat.crossings if game.cat else []}))
 		_tell_frames("a race")

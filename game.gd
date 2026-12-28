@@ -1,13 +1,15 @@
 extends Node3D
-## The game: the menus, and races round the living room against a robot, up to three other PCs or the clock.
+## The game: the menus, and races on any of the levels against a robot, up to three other PCs or the clock.
 ## Hold space to go, let go to coast. Escape pauses.
-## Dev flags after "--": --shots=<dir> saves stills of racing and crashing; --perf times the menu, a lap and crashes.
+## Dev flags after "--": --shots=<dir> saves stills of racing and crashing (made for the living room's loop and bends);
+## --perf times the menu, a lap and crashes; --level=<id> starts on that level instead of the first.
 
 const VOICES := [1.0, 0.93, 1.07, 0.87]   # so cars side by side don't sound like one
 
-var tracks := {2: LivingRoomLayout.track()}   # by number of lanes, made as they're needed
-var track: Track = tracks[2]                  # the one in use
-var room: Node3D = (load("res://environments/living_room.scn") as PackedScene).instantiate()
+var level: Level        # the one in use. menu.level is the one it should be
+var tracks := {}        # the level's, by number of lanes, made as they're needed
+var track: Track        # the one in use
+var room: Node3D
 var line := _start_line()
 var lanes: Array[Racer] = []   # every car there can be...
 var racers: Array[Racer] = []  # ...and those in this race, by lane: only one when racing solo
@@ -17,7 +19,7 @@ var racer: Racer:
 var rival: Racer:       # the robot. Hidden in a solo race
 	get: return lanes[1]
 var race: Race
-var robot := Autopilot.new(track, 0.5)
+var robot: Autopilot
 var link: Link          # to the other PCs, only in multiplayer
 var grid := PackedInt64Array()    # who is in this race, by lane: the PCs' ids in the link
 var lobby := PackedInt64Array()   # who will be in the next one. The host decides
@@ -30,22 +32,24 @@ var hud := Hud.new()
 var menu := Menu.new()
 var music := Music.new()
 var replay: Replay
-var cat := Cat.create()  # or null on a PC without its model
+var cat: Node3D         # or whatever animal the level has. Null if it has none, or on a PC without its model
 var cat_clock := 0.0    # the race clock, carrying on after the finish
-var cat_place := Cat.place_on(track)   # how far round the track it crosses
+var cat_place := 0.0    # how far round the track it crosses
 var cat_plan := []      # when it will cross, if this PC is the one to send it
 var shake := 0.0
 var gas := false
 var unseen := 0.0       # how long something has hidden a crashing car
 var stalled := false    # rolled back down a loop with space still held
 var beeped := 0         # the last number of a countdown that beeped
+var warm := []          # the levels that Low has got ready
 var driver: Callable    # dev flags put a robot at the player's wheel
 
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS        # a pause stops the physics engine and explosions, but not the menus or the link
 	get_tree().physics_interpolation = true   # cars and camera move 60 times a second, whatever the frame rate
-	add_child(room)
+	menu.level = Level.asked()
+	_open_level()
 	Graphics.start(room)
 	add_child(line)
 	cam.attributes = lens
@@ -53,8 +57,6 @@ func _ready() -> void:
 	cam.far = 250
 	add_child(cam)
 	cam.make_current()
-	if cat:
-		add_child(cat)
 	add_child(hud)
 	add_child(menu)
 	add_child(music)
@@ -83,6 +85,9 @@ func _ready() -> void:
 ## So draw one of everything behind a dark screen before the menu. They're kept on disk, so it's only slow the first time.
 ## shortcut: two or three hitches of up to 0.3 seconds are left in a laptop's very first race. Trace what builds then if they bother anyone.
 func _warm_up() -> void:
+	if level in warm:
+		return
+	warm.append(level)
 	set_physics_process(false)
 	get_viewport().gui_disable_input = true
 	var cover := ColorRect.new()
@@ -102,7 +107,7 @@ func _warm_up() -> void:
 		racer.appear()
 		_jump_to_car()
 		await _drawn(1)
-		racer.position = LivingRoomLayout.SHOW_CAR if model % 2 else Vector3(-18, 0, 2)   # blow up on the rug and on the bare floor, looking a different way each time
+		racer.position = level.layout.BLASTS[model % 2]   # look a different way each time
 		cam.look_at_from_position(racer.position + Vector3(4, 1.6, 0).rotated(Vector3.UP, model * TAU / ToyCar.PAINTS.size()), racer.position + Vector3.UP * 0.4)
 		cam.reset_physics_interpolation()
 		var blast := Explosion.new(racer, Vector3.ZERO)
@@ -189,8 +194,31 @@ func _line_up() -> void:
 		_start_race()
 
 
-## A new race for this many cars. `me` has to be right first.
+## Bring out the chosen level in place of the last one. The track comes next, in _lay_track().
+func _open_level() -> void:
+	if room:   # let go of it first, so the graphics card never holds two
+		Explosion.clear_all(get_tree())
+		room.free()
+	if cat:
+		cat.free()
+	level = Level.all[menu.level]
+	room = level.room()
+	add_child(room)
+	move_child(room, 0)
+	tracks = {2: level.track(2)}
+	track = tracks[2]
+	robot = Autopilot.new(track, 0.5)
+	cat = level.animal.create() if level.animal else null
+	if cat:
+		add_child(cat)
+	racers = []
+
+
+## A new race for this many cars, on the level chosen in the menu. `me` has to be right first.
 func _set_up(count: int, laps: int) -> void:
+	if level != Level.all[menu.level]:
+		_open_level()
+		Graphics.use(room)
 	if racers.size() != count:
 		_lay_track(count)
 	var cars: Array[RaceCar] = []
@@ -220,14 +248,14 @@ func _set_up(count: int, laps: int) -> void:
 ## Bring out the track for this many cars, and everything that goes with it.
 func _lay_track(count: int) -> void:
 	if not tracks.has(count):
-		tracks[count] = LivingRoomLayout.track(count) if count > 2 else tracks[2]   # one and two lanes share a path
+		tracks[count] = level.track(count)
 	track = tracks[count]
 	racers = lanes.slice(0, count)
 	for lane in count:
 		racers[lane].rules.track = track
 		racers[lane].rules.offset = Track.lane_offset(count, lane)
-	LivingRoomLayout.use_track(room, count)
-	cat_place = Cat.place_on(track)
+	level.use_track(room, count)
+	cat_place = level.animal.place_on(track) if level.animal else 0.0
 	line.size = Vector3(count * 0.57 + 0.16, 0.4, 0.32)
 	line.transform = track.pose(Race.LINE + (ToyCar.LENGTH + 0.32) / 2)
 	hud.show_track(track)
@@ -236,7 +264,7 @@ func _lay_track(count: int) -> void:
 func _start_race() -> void:
 	race.start()
 	replay = Replay.new()
-	cat_plan = Cat.think_ahead(track, race.laps)
+	cat_plan = level.animal.think_ahead(track, race.laps) if level.animal else []
 	if cat:
 		cat.crossings = []
 	Explosion.clear_all(get_tree())
@@ -273,6 +301,7 @@ func _rejoin(held: Dictionary, lane: int) -> void:
 	link.be(held.grid[lane], held.grid[0])   # the host is always in the first lane
 	menu.car = clampi(held.cars[lane], 0, ToyCar.PAINTS.size() - 1)
 	menu.laps = held.laps
+	menu.level = held.level
 	_line_up()
 	_begin(held.race, held.grid, held.laps)
 	for i in racers.size():
@@ -298,7 +327,20 @@ func _physics_process(delta: float) -> void:
 	if link:
 		link.exchange(_report())
 		if not racing or race.stage in [Race.Stage.READY, Race.Stage.FINISHED]:
+			if link.paired() and not link.hosting():
+				menu.level = link.said(link.leader).level   # everyone races where the host chose
 			_look_for_our_place()
+	if level != Level.all[menu.level]:
+		if link:   # this takes a while, so ask the others to wait. More than once, in case some get lost
+			for i in 5:
+				link.exchange(_report(true))
+		if racing:
+			_line_up()
+		else:
+			_set_up(2, 3)
+		if Graphics.builds_late():
+			_warm_up()
+			return
 	if not racing:
 		_behind_the_menu(delta)
 		_show_cat(cat_clock + delta, delta)
@@ -344,7 +386,7 @@ func _beep() -> void:
 
 
 ## Everything the other PCs need to know, all of it every time.
-func _report() -> Dictionary:
+func _report(busy := false) -> Dictionary:
 	var car := racer.rules
 	var cars := PackedInt32Array()   # about every car, in case its player quits and comes back
 	var dists := PackedFloat64Array()
@@ -364,7 +406,7 @@ func _report() -> Dictionary:
 		elif lane != me and not race.finished(lane) and not link.here(grid[lane]):
 			missing.append(grid[lane])
 	return {
-		"lobby": lobby, "at_line": racing, "race": race_id, "ready": ready_for, "stage": race.stage, "clock": race.clock, "paused": menu.pausing,
+		"busy": busy, "lobby": lobby, "at_line": racing, "level": menu.level, "race": race_id, "ready": ready_for, "stage": race.stage, "clock": race.clock, "paused": menu.pausing,
 		"grid": grid, "laps": laps, "cars": cars, "dists": dists, "homes": homes, "times": times, "missing": missing, "out": out,
 		"car": menu.car, "state": car.state, "dist": car.dist, "speed": car.speed, "strain": car.strain, "tip": car.tip,
 		"at": racer.transform, "velocity": racer.linear_velocity,
@@ -623,7 +665,7 @@ func _cat_ahead(car: RaceCar) -> bool:
 func _replay() -> void:
 	_show_cat(replay.clocks[replay.at], 1.0 / Engine.physics_ticks_per_second)
 	replay.play(racers)
-	cam.look_at_from_position(LivingRoomLayout.WHOLE_ROOM_FROM, LivingRoomLayout.WHOLE_ROOM_AT)
+	cam.look_at_from_position(level.layout.WHOLE_ROOM_FROM, level.layout.WHOLE_ROOM_AT)
 	cam.reset_physics_interpolation()
 	_plain_view()
 
@@ -641,7 +683,7 @@ func _behind_the_menu(delta: float) -> void:
 		if racer.rules.model != menu.car:
 			racer.wear(menu.car)
 			rival.wear((menu.car + 1) % ToyCar.PAINTS.size())
-		var spot := LivingRoomLayout.SHOW_CAR
+		var spot: Vector3 = level.layout.SHOW_CAR
 		if racer.position != spot:
 			racer.rules.put_at(Race.START)
 			racer.appear()
@@ -660,7 +702,7 @@ func _behind_the_menu(delta: float) -> void:
 	for car in racers:
 		car.drive(delta, robot.gas(car.rules))
 	cam.fov = 62
-	cam.transform = LivingRoomLayout.menu_view(t)
+	cam.transform = level.layout.menu_view(t)
 
 
 func _plain_view() -> void:

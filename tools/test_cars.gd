@@ -41,7 +41,7 @@ func _initialize() -> void:
 
 ## A replay stores only where a car was and its speed, so its wheels and effects must follow from that.
 func _replay() -> void:
-	var racer := Racer.new(LivingRoomLayout.track(), 0)
+	var racer := Racer.new(Level.all[0].track(), 0)
 	root.add_child(racer)
 	for i in ToyCar.PAINTS.size():
 		racer.wear(i)

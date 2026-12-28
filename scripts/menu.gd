@@ -8,7 +8,6 @@ signal offline
 signal ready_to_race           # everything is chosen
 signal leave                   # quit the race
 
-const MAPS := ["Living room"]
 const LAPS := [1, 3, 5, 10]
 static var settings := "user://settings.cfg"   # tests use their own
 const VOLUMES := [100, 75, 50, 25, 0]
@@ -19,6 +18,7 @@ const ABILITIES := {"Rocket Boost": "A short burst of super speed.", "Sticky Tyr
 # What has been chosen
 var multiplayer_race := false
 var robot := true
+var level := 0              # its place in Level.all. The host's, if we joined
 var laps := 3
 var car := 0
 
@@ -125,7 +125,11 @@ func _join() -> void:
 
 
 func _choose_map() -> void:
-	_open("Choose a map", MAPS.map(func(map: String) -> Array: return [map, _choose_laps]), _multi if multiplayer_race else _single)
+	var choices := range(Level.all.size()).map(func(i: int) -> Array:
+		return [Level.all[i].title, func() -> void:
+			level = i
+			_choose_laps()])
+	_open("Choose a map", choices, _multi if multiplayer_race else _single, level)
 
 
 func _choose_laps() -> void:

@@ -1,18 +1,21 @@
 extends SceneTree
-## Checks the speed, corner and loop rules. No GPU.
+## Checks the speed, corner and loop rules on every level. No GPU.
 ## Run: godot --headless --path . -s tools/test_driving.gd
 
 const DT := 1.0 / 60
-var track := LivingRoomLayout.track()
+var track: Track
 var failed := false
 
 
 func _initialize() -> void:
-	for lanes in [1, 3, 4, 2]:   # the races below use the dual track
-		track = LivingRoomLayout.track(lanes)
-		print("--- %d lane%s" % [lanes, "" if lanes == 1 else "s"])
-		for lane in lanes:
-			_lane(Track.lane_offset(lanes, lane))
+	for level in Level.all:
+		for lanes in [1, 2, 3, 4]:
+			track = level.track(lanes)
+			print("--- %s, %d lane%s" % [level.title, lanes, "" if lanes == 1 else "s"])
+			for lane in lanes:
+				_lane(Track.lane_offset(lanes, lane))
+				_loop(Track.lane_offset(lanes, lane))
+	track = Level.all[0].track()
 	_race()
 	_solo_with_a_pause()
 	print("FAILED" if failed else "All driving checks passed")
@@ -39,24 +42,52 @@ func _lane(offset: float) -> void:
 		car.step(DT, false)
 	_check(car.speed == 0 and car.tip == 0 and is_equal_approx(car.dist, crash), "it returns where it left, from a standstill")
 
+	car = RaceCar.new(track, offset)
+	_run(car, true, 0.4)
+	_run(car, false, 8)
+	_check(car.state == RaceCar.State.DRIVING and car.speed == 0, "letting go on the flat rolls to a stop (at %.1f)" % car.dist)
+
+
+## The first loop of the track, if it has one.
+func _loop(offset: float) -> void:
+	var foot := 0.0
+	while track.pose(foot).basis.y.y > 0 and foot < track.length:
+		foot += 0.1
+	if foot >= track.length:
+		print("      no loop")
+		return
+	var beyond := foot
+	while track.pose(foot).basis.y.y < 0.999:
+		foot -= 0.1
+	while track.pose(beyond).basis.y.y < 0.999:
+		beyond += 0.1
+	foot -= 1
+
+	var stalls := 0
 	var recovered := 0
+	var car: RaceCar
 	for entry in 12:
 		car = RaceCar.new(track, offset)
-		car.dist = 17.5
+		car.dist = foot
 		car.speed = entry
 		_run(car, true, 6)
-		var stalled := car.state == RaceCar.State.DRIVING and car.dist < 34
+		var stalled := car.state == RaceCar.State.DRIVING and car.dist < beyond
+		stalls += int(stalled)
 		_run(car, false, 8)
-		while car.state == RaceCar.State.DRIVING and car.speed >= 0 and car.dist < 34:
+		while car.state == RaceCar.State.DRIVING and car.speed >= 0 and car.dist < beyond:
 			car.step(DT, true)
-		if stalled and car.dist >= 34:
+		if stalled and car.dist >= beyond:
 			recovered += 1
-	_check(recovered == 12, "too slow for the loop stalls and rolls back, and the next run clears it (%d of 12 speeds)" % recovered)
+	_check(stalls > 0 and recovered == stalls, "too slow for the loop stalls and rolls back, and the next run clears it (%d of %d speeds)" % [recovered, stalls])
 
 	car = RaceCar.new(track, offset)
-	car.dist = 17.5
-	car.speed = 14
-	_run(car, true, 5)
+	var entry := 12.0
+	while not (car.fell or entry > RaceCar.TOP_SPEED):   # only a narrow band of speeds gets there
+		car = RaceCar.new(track, offset)
+		car.dist = foot
+		car.speed = entry
+		_run(car, true, 5)
+		entry += 0.25
 	_check(car.fell, "running out of speed at the very top drops out of the loop (at %.0f)" % car.dist)
 	car.land()
 	var began := Time.get_ticks_usec()
@@ -64,14 +95,9 @@ func _lane(offset: float) -> void:
 		car.step(DT, false)
 	print("      finding a restart took %.1f ms" % ((Time.get_ticks_usec() - began) / 1000.0))
 	var from := car.dist
-	while car.state == RaceCar.State.DRIVING and car.dist < 34:
+	while car.state == RaceCar.State.DRIVING and car.dist < beyond:
 		car.step(DT, true)
-	_check(car.dist >= 34, "it returns far enough back (at %.0f) to clear the loop" % from)
-
-	car = RaceCar.new(track, offset)
-	_run(car, true, 0.4)
-	_run(car, false, 8)
-	_check(car.state == RaceCar.State.DRIVING and car.speed == 0, "letting go on the flat rolls to a stop (at %.1f)" % car.dist)
+	_check(car.dist >= beyond, "it returns far enough back (at %.0f) to clear the loop" % from)
 
 
 func _race() -> void:

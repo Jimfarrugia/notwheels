@@ -150,11 +150,13 @@ class Players extends Control:
 
 ## The track from above, filling in as you go round, with your place and lap beside it.
 class RaceCorner extends Control:
-	const SCALE := 6.8
+	const SCALE := 6.8        # pixels a unit...
+	const WIDEST := 310.0     # ...or less, if the track would be bigger than this: beside it is your place
 	const STEP := 0.8
 	var _track: Track
 	var _path := PackedVector2Array()   # from the start line all the way round to it
 	var _along := PackedFloat32Array()  # how far round the track each point is
+	var _scale := SCALE
 	var _shift: Vector2
 	var _race: Race
 	var _me := 0
@@ -166,9 +168,11 @@ class RaceCorner extends Control:
 		_track = track
 		_path.clear()
 		_along.clear()
-		var box := Rect2(Vector2(track.pos[0].x, track.pos[0].z) * SCALE, Vector2.ZERO)
+		var box := Rect2(Vector2(track.pos[0].x, track.pos[0].z), Vector2.ZERO)
 		for p in track.pos:
-			box = box.expand(Vector2(p.x, p.z) * SCALE)
+			box = box.expand(Vector2(p.x, p.z))
+		_scale = minf(SCALE, WIDEST / maxf(box.size.x, box.size.y))
+		box = Rect2(box.position * _scale, box.size * _scale)
 		_shift = Vector2(Style.EDGE + 4, -Style.EDGE - 4) - Vector2(box.position.x, box.end.y)
 		for i in ceili(track.length / STEP) + 1:
 			var s := minf(i * STEP, track.length)
@@ -178,7 +182,7 @@ class RaceCorner extends Control:
 
 	func _at(dist: float) -> Vector2:
 		var p := _track.pose(dist).origin
-		return Vector2(p.x, p.z) * SCALE + _shift
+		return Vector2(p.x, p.z) * _scale + _shift
 
 	func show_race(race: Race, me: int) -> void:
 		_race = race

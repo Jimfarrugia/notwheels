@@ -1,6 +1,7 @@
 extends SceneTree
 ## Saves stills of one of the cars: standing on the sunny floor from all round, then from the chase camera and beside the track at speed, then blowing up.
 ## Run: tools/offscreen.sh -s tools/car_shots.gd -- 2 /absolute/existing/folder     (its place in ToyCar.PAINTS, from 0)
+## Add --level=garage for another level than the first. The spots along the lap were chosen for the living room.
 
 const STANDING := {   # where the camera is and its angle, from the car's middle: right, up and back
 	"front": [Vector3(0.75, 0.5, -1.15), 32.0], "side": [Vector3(1.4, 0.25, 0), 34.0], "rear": [Vector3(0.75, 0.6, 1.1), 32.0],
@@ -15,10 +16,11 @@ func _initialize() -> void:
 	physics_interpolation = true
 	var args := OS.get_cmdline_user_args()
 	folder = "%s/%s_" % [args[1], (ToyCar.PAINTS.keys()[int(args[0])] as String).to_snake_case()]
-	var track := LivingRoomLayout.track(2)
-	var room: Node3D = (load("res://environments/living_room.scn") as PackedScene).instantiate()
+	var level := Level.all[Level.asked()]
+	var track := level.track()
+	var room := level.room()
 	root.add_child(room)
-	LivingRoomLayout.use_track(room, 2)
+	level.use_track(room, 2)
 	var racer := Racer.new(track, Track.lane_offset(2, 0))
 	root.add_child(racer)
 	racer.wear(int(args[0]))
