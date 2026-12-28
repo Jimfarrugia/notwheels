@@ -100,13 +100,27 @@ func _ready() -> void:
 
 
 ## On High and Medium, the first blast with one of the die-cast cars and the first with one of Jim's froze for a third of a second each.
-## So blow up one of both, as they stand behind the menu, before the screen lights up. On a PC that has done it before, it takes a few frames.
+## So blow up one of both, as they stand behind the menu, before the screen lights up, and show what the abilities and the web look like.
+## On a PC that has done it before, it takes a few frames.
 func _try_blasts() -> void:
 	var cover := _cover()
 	for car in racers:
 		add_child(Explosion.new(car, Vector3.ZERO))
+	var puddle := AbilityEffect.puddle(track, Race.START, racer.rules.offset)
+	add_child(puddle)
 	for i in 8:
+		for lane in racers.size():   # and glue, oil, the rocket and the web on a car. The first of each froze the race too
+			var rules := racers[lane].rules
+			rules.sticky = (i + lane) % 2 == 0   # glue covers oil
+			rules.oily = true
+			rules.boosted = i < 4   # it tears the web
+			rules.webbed = true
+			racers[lane].abilities.follow(rules, 1)
 		await get_tree().process_frame
+	puddle.queue_free()
+	race.apply_abilities(0)
+	for car in racers:
+		car.abilities.stop()
 	for flash: Light3D in find_children("*", "OmniLight3D", true, false):
 		if flash.get_parent() is Explosion:   # everything looks different without it
 			flash.hide()
