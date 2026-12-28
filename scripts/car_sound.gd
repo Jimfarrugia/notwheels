@@ -85,7 +85,7 @@ func follow(car: RaceCar, velocity: Vector3) -> void:
 		return
 	var delta := get_physics_process_delta_time()
 	var flying := car.state == RaceCar.State.FLYING
-	if flying and _flying:
+	if _flying:   # coming down on the track is a knock too
 		_listen_for_knocks(velocity)
 	_moving = velocity
 	_flying = flying

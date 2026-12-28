@@ -64,7 +64,7 @@ func _ready() -> void:
 	add_child(line)
 	cam.attributes = lens
 	cam.near = 0.05
-	cam.far = 250
+	cam.far = 600   # to the hills round the Roof
 	add_child(cam)
 	cam.make_current()
 	add_child(hud)

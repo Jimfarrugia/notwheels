@@ -7,6 +7,7 @@ signal exploded
 const ROOM := 1    # collision layers
 const TRACK := 2
 const CARS := 4
+const SPIN := 3.0            # how fast a car may tumble when it flies off a ridge, about each of its axes
 const LONGEST_FLIGHT := 2.5  # a car that comes to rest on furniture explodes there
 
 var rules: RaceCar
@@ -14,6 +15,7 @@ var car: ToyCar
 var sound: CarSound
 var abilities := AbilityEffect.new()
 var _air := 0.0
+var _askew := Transform3D.IDENTITY   # how far a car that has just landed still is from where it should be on the track
 
 
 func _init(track: Track, lane_offset: float, voice := 1.0) -> void:
@@ -54,6 +56,7 @@ func drive(delta: float, gas: bool) -> void:
 	rules.step(delta, gas)
 	match rules.state:
 		RaceCar.State.DRIVING:
+			_straighten()
 			transform = _on_track()
 			if before == RaceCar.State.WRECKED:
 				appear()
@@ -66,6 +69,10 @@ func drive(delta: float, gas: bool) -> void:
 			var landed := get_colliding_bodies().any(func(b: Node) -> bool: return b.is_in_group("floor"))
 			if landed or _air > LONGEST_FLIGHT:
 				_explode()
+			elif rules.touch_down(transform, linear_velocity, angular_velocity, delta):
+				freeze = true
+				_askew = _on_track().affine_inverse() * transform
+				linear_velocity = -rules.track.pose(rules.dist).basis.z * rules.speed   # for the sound of it, here and on the other PCs
 	car.roll(rules.speed)
 	abilities.follow(rules, 1 - car.shadow.transparency)
 	sound.follow(rules, linear_velocity)
@@ -87,6 +94,7 @@ func wear(model: int) -> void:
 ## or further back if that PC's race is slightly ahead of ours.
 func mirror(report: Dictionary, age: float) -> void:
 	var before := snapshot()
+	var flying := rules.state == RaceCar.State.FLYING
 	rules.state = report.state
 	rules.speed = report.speed
 	rules.strain = report.strain
@@ -95,6 +103,11 @@ func mirror(report: Dictionary, age: float) -> void:
 	var at: Transform3D = report.at
 	if rules.state == RaceCar.State.DRIVING:
 		rules.dist += rules.speed * age
+		_straighten()
+		if flying:
+			_askew = _on_track().affine_inverse() * transform
+			if _askew.origin.length() > 1:   # so many reports were lost that it must have been back on the track for a while
+				_askew = Transform3D.IDENTITY
 		at = _on_track()
 	elif rules.state == RaceCar.State.FLYING:
 		at.origin += report.velocity * age
@@ -107,6 +120,7 @@ func mirror(report: Dictionary, age: float) -> void:
 func appear() -> void:
 	freeze = true
 	collision_layer = CARS
+	_askew = Transform3D.IDENTITY
 	transform = _on_track()
 	car.settle()
 	abilities.stop()
@@ -145,7 +159,15 @@ func _on_track() -> Transform3D:
 	var wheel := Vector3(out * ToyCar.SIZE.x / 2, 0, 0)   # the outer wheels stay down
 	var turn := Basis(Vector3.UP, out * slide * 0.09 + shiver)
 	car.shadow.transparency = clampf(rules.tip * 4, 0, 1)
-	return rules.track.pose(rules.dist, rules.offset + out * slide * 0.06) * Transform3D(turn * lean, turn * (wheel - lean * wheel))
+	return rules.track.pose(rules.dist, rules.offset + out * slide * 0.06) * Transform3D(turn * lean, turn * (wheel - lean * wheel)) * _askew
+
+
+## A car that has just landed settles onto its wheels in about a quarter of a second.
+func _straighten() -> void:
+	if _askew != Transform3D.IDENTITY:
+		_askew = _askew.interpolate_with(Transform3D.IDENTITY, 0.25)
+		if _askew.is_equal_approx(Transform3D.IDENTITY):
+			_askew = Transform3D.IDENTITY
 
 
 func _take_off() -> void:
@@ -153,6 +175,9 @@ func _take_off() -> void:
 	car.shadow.transparency = 1
 	freeze = false
 	linear_velocity = rules.launch()
+	if rules.flew:
+		angular_velocity = global_basis * Vector3(randf_range(-SPIN, SPIN), randf_range(-SPIN, SPIN), randf_range(-SPIN, SPIN))
+		return
 	var roll := randf_range(-2, 2) if rules.fell else signf(rules.strain) * randf_range(9, 14)
 	angular_velocity = global_basis * Vector3(randf_range(-5, 2), randf_range(-4, 4), roll)
 

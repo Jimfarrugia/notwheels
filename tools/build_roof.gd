@@ -1,0 +1,240 @@
+extends "build_living_room.gd"
+## Assembles environments/roof.scn from the roof and garden of blender/roof.py, toys and track, the way the living room is built.
+## Run: godot --headless --path . -s tools/build_roof.gd      Takes "-- --bake=4" too, for tools/bake.sh
+
+const FAR := ["Lawn", "Road", "Neighbour", "Tree", "Trunks", "Hedge", "Hills", "Woods"]   # too big or leafy for baked light
+
+
+func _init() -> void:
+	level = Level.all.filter(func(l: Level) -> bool: return l.layout == RoofLayout)[0]
+
+
+func _materials() -> void:
+	super()
+	mats.slate = _pbr("roof_slates_03", 1.0, 1.0, Color(0.50, 0.53, 0.58), 1.2)
+	mats.ridge = _flat(Color(0.24, 0.25, 0.27), 0.8)
+	mats.lead = _flat(Color(0.24, 0.25, 0.27), 0.7)
+	mats.gutter = _flat(Color(0.74, 0.74, 0.72), 0.45)
+	mats.trim = _flat(Color(0.80, 0.79, 0.76), 0.6)
+	mats.siding = _pbr("weathered_plank_siding", 0.6, 1.0, Color(1.35, 1.32, 1.25), 0.8)
+	mats.brick = _pbr("red_brick", 1.0, 1.0, Color(1.1, 1.05, 1.0), 1.2)
+	mats.stone = _flat(Color(0.45, 0.44, 0.42), 0.95)
+	mats.clay = _flat(Color(0.52, 0.22, 0.11), 0.85)
+	mats.steel = _flat(Color(0.62, 0.63, 0.65), 0.35, 0.9)
+	mats.paint = _flat(Color(0.72, 0.72, 0.70), 0.4)
+	mats.frame = _flat(Color(0.12, 0.12, 0.13), 0.5)
+	mats.glass = _flat(Color(0.03, 0.05, 0.07), 0.06)
+	mats.pane = _flat(Color(0.05, 0.07, 0.09), 0.1)
+	mats.pink = _flat(Color(0.90, 0.10, 0.32), 0.35)
+	mats.lawn = _pbr("leafy_grass", 0.5, 1.0, Color(0.50, 0.68, 0.42), 1.0)
+	mats.fields = _flat(Color.WHITE, 1.0)
+	mats.fields.albedo_texture = _fields()
+	mats.render = _flat(Color(0.52, 0.48, 0.42), 0.95)
+	mats.tiles = _pbr("roof_slates_03", 1.0, 1.0, Color(0.80, 0.40, 0.28), 1.0)
+	mats.bark = _flat(Color(0.17, 0.12, 0.08), 1.0)
+	mats.cells = _flat(Color.WHITE, 0.12)
+	mats.cells.albedo_texture = _cells()
+	mats.cells.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	mats.leaves = _flat(Color.WHITE, 0.75)
+	mats.leaves.albedo_texture = _sprig()
+	mats.leaves.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	mats.leaves.alpha_scissor_threshold = 0.4
+	mats.leaves.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mats.leaves.backlight_enabled = true
+	mats.leaves.backlight = Color(0.16, 0.24, 0.04)
+
+
+## One cell of a solar panel.
+func _cells() -> ImageTexture:
+	var one := Image.create_empty(64, 64, false, Image.FORMAT_RGB8)
+	for y in 64:
+		for x in 64:
+			var edge := mini(mini(x, 63 - x), mini(y, 63 - y))
+			one.set_pixel(x, y, Color(0.35, 0.38, 0.42) if edge < 1 else Color(0.10, 0.13, 0.20) if x in [21, 42] else Color(0.012, 0.022, 0.065))
+	one.generate_mipmaps()
+	return ImageTexture.create_from_image(one)
+
+
+## The hills: fields of different greens with hedges between them, and woods.
+func _fields() -> ImageTexture:
+	const SIZE := 512
+	var plots := FastNoiseLite.new()
+	plots.noise_type = FastNoiseLite.TYPE_CELLULAR
+	plots.frequency = 0.035
+	plots.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
+	var hedges: FastNoiseLite = plots.duplicate()
+	hedges.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+	var woods := FastNoiseLite.new()
+	woods.frequency = 0.012
+	var grain := RandomNumberGenerator.new()
+	grain.seed = 2
+	var map := Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGB8)
+	for y in SIZE:
+		for x in SIZE:
+			var plot := plots.get_noise_2d(x, y) * 0.5 + 0.5
+			var green := Color(0.11, 0.19, 0.045).lerp(Color(0.27, 0.29, 0.09), fposmod(plot * 7, 1))
+			if hedges.get_noise_2d(x, y) < -0.93 or woods.get_noise_2d(x, y) > 0.22:
+				green = Color(0.045, 0.085, 0.022)
+			map.set_pixel(x, y, green * grain.randf_range(0.8, 1.15))
+	map.generate_mipmaps()
+	return ImageTexture.create_from_image(map)
+
+
+## A summer sky. The panorama of the other levels was taken standing in a garden, and its fences would tower over the house.
+func _sky() -> ProceduralSkyMaterial:
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.006
+	noise.fractal_octaves = 6
+	var clouds := noise.get_seamless_image(1024, 512)
+	clouds.convert(Image.FORMAT_RGBA8)
+	for y in 512:
+		for x in 1024:
+			var thick := smoothstep(0.52, 0.85, clouds.get_pixel(x, y).r) * smoothstep(256, 190, y)
+			clouds.set_pixel(x, y, Color(1, 1, 1, thick * 0.8))
+	var sky := ProceduralSkyMaterial.new()
+	sky.sky_top_color = Color(0.13, 0.30, 0.62)
+	sky.sky_horizon_color = Color(0.58, 0.70, 0.82)
+	sky.sky_curve = 0.12
+	sky.ground_horizon_color = Color(0.58, 0.70, 0.82)
+	sky.ground_bottom_color = Color(0.12, 0.17, 0.07)
+	sky.ground_curve = 0.05
+	sky.sun_angle_max = 6
+	sky.sky_cover = ImageTexture.create_from_image(clouds)
+	sky.sky_cover_modulate = Color(0.9, 0.9, 0.9)
+	return sky
+
+
+## A twig full of leaves, with nothing between them.
+func _sprig() -> ImageTexture:
+	const SIZE := 256
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var card := Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+	card.fill(Color(0.10, 0.17, 0.03, 0))
+	for i in 170:
+		var middle := Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * 98 + Vector2.ONE * SIZE / 2
+		var along := Vector2.from_angle(rng.randf() * TAU)
+		var long := rng.randf_range(10, 16)
+		var shade := Color(0.13, 0.22, 0.035).lerp(Color(0.27, 0.36, 0.07), rng.randf()) * rng.randf_range(0.65, 1.0)
+		for y in range(maxi(0, int(middle.y - long)), mini(SIZE, int(middle.y + long) + 1)):
+			for x in range(maxi(0, int(middle.x - long)), mini(SIZE, int(middle.x + long) + 1)):
+				var p := Vector2(x, y) - middle
+				var t := p.dot(along) / long
+				var side := p.dot(along.orthogonal()) / long
+				if absf(t) < 1 and absf(side) < 0.42 * (1 - t * t):
+					card.set_pixel(x, y, Color(shade * (0.8 if absf(side) < 0.04 else 1.0), 1))
+	card.generate_mipmaps()
+	return ImageTexture.create_from_image(card)
+
+
+func _shell(_model := "") -> void:
+	super("res://assets/roof/roof.glb")
+	for part: MeshInstance3D in room.get_node("Shell").get_children():
+		if FAR.any(func(word: String) -> bool: return String(part.name).begins_with(word)):
+			part.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+
+
+func _furniture() -> void:
+	_lean("football", 43.5, 35.1, 40, 1.0, ["inflated"])
+	_lean("rubber_duck_toy", 27, -35.1, 120, 0.72)
+	_lean("baseball_01", 32.5, 6.2, 0)              # stopped by a skylight
+	_lean("fishermans_hat", -31, 1.9, 60, 0.9)
+	_lean("dry_branches_medium_01", -45.5, 35.2, 84, 0.42, ["_c"])
+	_lean("dry_branches_medium_01", 38, -35.2, 95, 0.55, ["_b"])
+	_lean("dry_branches_medium_01", -27.5, -35.1, 86, 0.5, ["_c"])
+	_lean("dry_branches_medium_01", -36, -14.5, 70, 0.6, ["_a"])   # behind the chimney
+	for x: float in [-46.9, 46.9]:                  # downpipes at the corners
+		for side: int in [-1, 1]:
+			for i in 6:
+				_put("modular_metal_gutter", Vector3(x, -10.8 - 9.4 * i, 32.6 * side), 0, 0.94, false, ["_section"])
+
+
+## Something lying on the slates, or in a gutter: where, how it's turned, and which part of it if not all.
+func _lean(model: String, x: float, z: float, yaw: float, size := 1.0, only := []) -> Node3D:
+	var slope := Basis(Vector3.RIGHT, signf(z) * atan(RoofLayout.PITCH)) if absf(z) < RoofLayout.EAVES else Basis.IDENTITY
+	var thing := _put(model, Vector3.ZERO, yaw, size, false, only)
+	var lowest := INF
+	for part: MeshInstance3D in thing.get_children():
+		lowest = minf(lowest, (thing.transform * part.transform * part.mesh.get_aabb()).position.y)
+	thing.basis = slope * thing.basis
+	thing.position = Vector3(x, RoofLayout.ground(x, z), z) - slope.y * (lowest + 0.02)
+	return thing
+
+
+func _book_stacks(_lanes: int) -> void:
+	pass
+
+
+func _loop_foot(_lanes: int) -> void:
+	pass
+
+
+## Pairs of short posts under each joint, or one under a single lane. A stretch of them is one mesh.
+func _supports(lanes: int) -> void:
+	var track := level.track(lanes)
+	var holder := _holder("Supports%d" % lanes, lanes)
+	var n := roundi(track.length / Track.PIECE)
+	for first in range(0, n, 6):
+		var posts := SurfaceTool.new()
+		posts.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var any := false
+		for i in range(first, mini(first + 6, n)):
+			for side: float in [-0.5, 0.5]:
+				var p := track.pose(track.length * i / n, side * (0.4 + 0.45 * lanes))
+				if _blocked(track, p.origin, lanes):
+					continue
+				var head := p * Vector3(0, -0.08, 0)
+				var foot := RoofLayout.ground(head.x, head.z) - 0.1
+				if head.y - foot < 0.14:
+					continue
+				var post := CylinderMesh.new()
+				post.top_radius = 0.09
+				post.bottom_radius = 0.09
+				post.height = head.y - foot
+				post.radial_segments = 10
+				post.rings = 1
+				posts.append_from(post, 0, Transform3D(Basis.IDENTITY, Vector3(head.x, (head.y + foot) / 2, head.z)))
+				any = true
+		if any:
+			_mesh(posts.commit(), Transform3D.IDENTITY, holder, "Posts", false, mats.clip)
+
+
+func _collisions() -> void:
+	super()
+	room.get_node("Shell/Road").get_child(-1).add_to_group("floor", true)
+
+
+func _lights() -> void:
+	super()
+	var sun: DirectionalLight3D = room.get_node("Sun")
+	sun.basis = Basis.looking_at(Vector3(0.62, -0.72, -0.58))   # from the front left, over the driver's shoulder
+	sun.light_color = Color(1.0, 0.92, 0.80)
+	sun.light_energy = 3.3
+	sun.set_meta("low", 2.2)
+	sun.directional_shadow_max_distance = 150
+	var gi: LightmapGI = room.get_node("LightmapGI")
+	gi.interior = false
+	gi.environment_custom_energy = 1.2   # the whole sky, not a window's worth
+	var probe: ReflectionProbe = room.get_node("RoomReflection")
+	probe.position = Vector3(0, 10, 0)
+	probe.size = Vector3(110, 60, 90)
+	probe.origin_offset = Vector3(0, 12, 20)
+	probe.box_projection = false
+	probe.interior = false
+	probe.max_distance = 250
+	var env: Environment = room.get_node("Environment").environment
+	env.sky.sky_material = _sky()
+	env.volumetric_fog_enabled = false   # clear air, but for a haze over the hills
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.58, 0.70, 0.82)
+	env.fog_density = 0.0011
+	env.fog_sky_affect = 0
+	if not ResourceLoader.exists(level.light_data(2)):   # nothing bounces until it's baked, so light the shade evenly
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color(0.80, 0.89, 1.0)
+		env.ambient_light_energy = 0.75
+		probe.ambient_mode = ReflectionProbe.AMBIENT_ENVIRONMENT
+	var dust: GPUParticles3D = room.get_node("Dust")   # none out here, but every level has to have it
+	dust.emitting = false
+	dust.amount = 1
+	dust.hide()

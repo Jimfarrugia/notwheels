@@ -4,12 +4,15 @@ extends SceneTree
 const StandIn := preload("stand_in_level.gd")
 var game: Node
 var opts := {"role": "host", "laps": 1, "care": 0.9, "races": 1, "crash": 0, "pause": 0, "quit": 0, "skip": 0, "players": 2, "carry": 0, "full": 0, "limit": 38, "shots": "", "drawn": 0, "cat": 20,
-	"levels": 1, "level": 0,   # how many levels this copy has: 2 adds the stand-in. And which to host: 0 for the first, 1 for the stand-in
+	"levels": 0, "level": "",   # 1 adds the stand-in to the levels. And which to host, by its name in the menu. Without one, the first
+	"fly": 0,                  # 1 holds space up to the first ridge, and flies off it so straight that the car lands back on the track
 	"boost": 0, "sticky": 0, "oil": 0,   # how far along to press each ability's key, or 0 for not having earned it
 	"outstay": 0}   # 1 waits for the host to leave after the first race before pressing space again
 var seen := {}          # for each half second of the race: where each car was, what it was doing, and how far apart our clocks were at most
 var blasts := 0
 var worst_hop := 0.0    # furthest another car strayed in one tick from where its speed should take it
+var landings := {}      # for each car, where it landed back on the track after flying
+var worst_leap := 0.0   # the same as worst_hop for its place in the room, from one that takes off until it has settled again
 var frames := PackedFloat32Array()   # how long each took while racing, in ms
 var overlay := ""
 var said := ""
@@ -19,7 +22,7 @@ func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
 		var pair := arg.split("=")
 		opts[pair[0]] = int(pair[1]) if pair[1].is_valid_int() else float(pair[1]) if pair[1].is_valid_float() else pair[1]
-	if opts.levels == 2:
+	if opts.levels:
 		StandIn.add()
 	game = (load("res://game.tscn") as PackedScene).instantiate()
 	root.add_child(game)
@@ -40,7 +43,7 @@ func _play() -> void:
 		await _press(KEY_DOWN)
 	await _press(KEY_SPACE)                      # Host or Join
 	if opts.role == "host":
-		for i in (Level.all.size() - 1 if opts.level else 0):   # the stand-in is last
+		for i in maxi(0, Level.all.map(func(level: Level) -> String: return level.title).find(opts.level)):
 			await _press(KEY_DOWN)
 		await _press(KEY_SPACE)                  # the map
 		await _press(KEY_UP)
@@ -59,12 +62,19 @@ func _play() -> void:
 		await _snap("first_there")
 	var pilots := {}                             # one for each track, which changes as players join
 	var crashed := [false]
+	var flown := [false]
 	game.driver = func() -> bool:
 		var car: RaceCar = game.racer.rules
 		if not pilots.has(car.track):
 			pilots[car.track] = Autopilot.new(car.track, opts.care)
 		var pilot: Autopilot = pilots[car.track]
 		crashed[0] = crashed[0] or car.state != RaceCar.State.DRIVING
+		if opts.fly and car.flew and car.state == RaceCar.State.FLYING and not flown[0]:
+			flown[0] = true
+			game.racer.linear_velocity = -game.racer.basis.z * car.speed + Vector3.UP * 0.5
+			game.racer.angular_velocity = Vector3.ZERO
+		if opts.fly and not flown[0] and car.dist > 85:
+			return true
 		return (opts.crash and not crashed[0] and car.dist > 35) or (pilot.gas(car) and not game._cat_ahead(car))
 	var i := 0
 	var left_out := false
@@ -101,7 +111,7 @@ func _play() -> void:
 		var race: Race = game.race
 		_tell("RESULT " + JSON.stringify({"me": game.me, "level": game.level.title, "long": roundi(game.track.length), "won": race.winner == game.me, "models": race.cars.map(func(c: RaceCar) -> int: return c.model),
 			"places": range(race.cars.size()).map(race.place), "out": race.out.filter(func(car: int) -> bool: return not race.finished(car)),
-			"times": race.crossings, "blasts": blasts, "hop": worst_hop, "seen": seen, "marks": race.marks.map(func(row: Array) -> Array: return row.map(func(x: float) -> float: return -1.0 if x == INF else x)), "cat": game.cat.crossings if game.cat else []}))
+			"times": race.crossings, "blasts": blasts, "hop": worst_hop, "landings": landings, "leap": worst_leap, "seen": seen, "marks": race.marks.map(func(row: Array) -> Array: return row.map(func(x: float) -> float: return -1.0 if x == INF else x)), "cat": game.cat.crossings if game.cat else []}))
 		_tell_frames("a race")
 		await _until(func() -> bool: return race.stage == Race.Stage.FINISHED and race.clock > 1.6)
 		await _snap("results_%d" % (i - 1))
@@ -183,7 +193,13 @@ func _watch() -> void:
 		for lane: int in others:
 			if states[lane] == RaceCar.State.WRECKED and _last[1][lane] != RaceCar.State.WRECKED:
 				blasts += get_nodes_in_group("explosions").size()
-	_last = [dists, states]
+		for lane in states.size():
+			var car: Racer = game.racers[lane]
+			if _last[1][lane] == RaceCar.State.FLYING and states[lane] == RaceCar.State.DRIVING:
+				landings[lane] = landings.get(lane, []) + [dists[lane]]
+			if lane != game.me and _last[1][lane] != RaceCar.State.WRECKED and states[lane] != RaceCar.State.WRECKED and (states[lane] == RaceCar.State.FLYING or landings.has(lane)):
+				worst_leap = maxf(worst_leap, car.position.distance_to(_last[2][lane]) - absf(car.rules.speed) / 60)
+	_last = [dists, states, game.racers.map(func(car: Racer) -> Vector3: return car.position)]
 
 
 ## Press each ability's key once its place is reached, and once more a little later, which must do nothing.

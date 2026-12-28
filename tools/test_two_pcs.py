@@ -340,11 +340,11 @@ def late_arrival(skip=150, **where):
     return "a third player arrived during a race between two, waited, and was in the next one"
 
 
-OTHER = {"levels": 2, "level": 1}   # everyone has a second level, a stand-in, and whoever hosts picks it
+OTHER = {"levels": 1, "level": "Stand-in"}   # everyone has a second level, a stand-in, and whoever hosts picks it
 
 
 def on_the_right_level(results, where):
-    wanted = "Stand-in" if where.get("level") else "Living room"
+    wanted = where.get("level", "Living room")
     assert all(r["level"] == wanted for r in results), f"raced on {[r['level'] for r in results]}, not {wanted}"
 
 
@@ -358,8 +358,8 @@ def late_on_other_level():
 
 def new_host_on_other_level():
     a, b = network(2)
-    a.play(role="host", levels=2)
-    b.play(role="join", levels=2, races=2, outstay=1, limit=60)
+    a.play(role="host", levels=1)
+    b.play(role="join", levels=1, races=2, outstay=1, limit=60)
     first = a.results()
     a.play(role="host", **OTHER)
     both, again = b.results(), a.results()[1:]
@@ -372,7 +372,7 @@ def new_host_on_other_level():
 
 def different_versions():
     a, b = network(2)
-    a.play(role="host", levels=2)   # even though it picks a level they both have
+    a.play(role="host", levels=1)   # even though it picks a level they both have
     b.play(role="join")
     a.wait_for("SAYS The PCs have different versions of the game", 15)
     b.wait_for("SCREEN The PCs have different versions of the game", 15)
@@ -409,6 +409,21 @@ def oil_for_all():
     marks = results[0][0]["marks"]
     assert marks[0][OIL] > 0 and marks[0][SLIP] == -1 and marks[1][SLIP] > 0 and marks[2][SLIP] > 0, marks
     return "one player's oil caught both rivals, and all three agree on when"
+
+
+def land_on_the_roof():
+    """On bad Wi-Fi, the joiner flies off the ridge, lands back on the track and drives on, and the host sees all of it."""
+    a, b = network(2, WIFI)
+    a.play(role="host", level="Roof", care=0.6, limit=60)
+    b.play(role="join", fly=1, limit=60)
+    ra, rb, off = agree(a, b)
+    on_the_right_level(ra + rb, {"level": "Roof"})
+    shown, true = ra[0]["landings"].get("1", []), rb[0]["landings"].get("1", [])
+    assert len(true) == 1, f"the joiner landed {len(true)} times"
+    assert len(shown) == 1 and abs(shown[0] - true[0]) < 3, f"landed at {true}, but the host saw {shown}"
+    assert ra[0]["blasts"] == rb[0]["blasts"] == 0, "something exploded"
+    assert off < 0.8 and ra[0]["hop"] < 1 and ra[0]["leap"] < 1, f"saw the other car {off:.2f} from its true place, hop {ra[0]['hop']:.2f}, or leap {ra[0]['leap']:.2f}"
+    return f"{WIFI}: one flew off the ridge and landed at {true[0]:.0f}, the other saw it at {shown[0]:.0f}, and it leapt {ra[0]['leap'] * 10:.1f} cm at most"
 
 
 def two_cannot_hear_each_other():
@@ -472,7 +487,7 @@ def main():
     everything = {   # and how many PCs each needs
         fifth_player: 5, four_on_bad_wifi: 4, one_of_four_cut: 4, one_of_four_quits: 4, two_of_four_quit: 4, host_of_four_quits: 4, host_gone_for_good: 4,
         back_too_late: 3, late_arrival: 3, late_on_other_level: 3, three: 3, oil_for_all: 3, two_cannot_hear_each_other: 3,
-        rematch: 2, other_level: 2, new_host_on_other_level: 2, different_versions: 2, quit_and_return: 2, wrong_button: 2, host_quits: 2, same_button: 4, pause: 2, abilities: 2, bad_wifi: 2, cut: 2}
+        rematch: 2, land_on_the_roof: 2, other_level: 2, new_host_on_other_level: 2, different_versions: 2, quit_and_return: 2, wrong_button: 2, host_quits: 2, same_button: 4, pause: 2, abilities: 2, bad_wifi: 2, cut: 2}
     scenarios = [s for name in wanted for s in [*everything, *by_name] if s.__name__ == name] or list(everything)
     everything |= by_name
     failed = []

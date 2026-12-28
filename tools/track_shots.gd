@@ -21,7 +21,7 @@ func _initialize() -> void:
 		root.add_child(cars[lane])
 	var cam := Camera3D.new()
 	cam.near = 0.05
-	cam.far = 250
+	cam.far = 600
 	root.add_child(cam)
 	cam.make_current()
 	for view: String in level.layout.STILLS:
