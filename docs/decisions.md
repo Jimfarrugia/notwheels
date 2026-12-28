@@ -115,6 +115,11 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The Laundry's art (25 MB) may be downloaded from Poly Haven | Jim approved the list from pictures |
 | The Roof's light may be baked once Jim is happy with its ramp | Jim: "yes" |
 | The light of the Roof, the Laundry and the Attic may be baked for all four tracks, and merged without showing stills first | Jim, 29 December 2026: "No need - just merge them" and "You can do all the baking" |
+| The six levels as they are after the fourth round | Jim, 29 December 2026: "I'm happy with the new levels" |
+| The spider's web stays for the whole race, slows a car for 2 seconds, and Sticky Tyres don't help. **A rocket shouldn't tear through it.** Not built yet: see the backlog | Jim: "Rocket boost shouldn't tear through it. The rest is good." |
+| The Roof's ramp stays as it is, with how high cars fly and how often they land | Jim: "It's fine for now" |
+| The washer stays a NOT DIRTY and the dryer a NOT WET | Jim: "It's fine for now" |
+| The app is made smaller before the last two levels are built | Suggested by Claude, agreed by Jim |
 | The Attic's layout, from a sketch: over a leaning table-tennis table, down through the hatch, up a mattress and along the big beam | Jim: "I like it". The plan is in [attic.md](attic.md) |
 | The Attic's art (40 MB) may be downloaded from Poly Haven | Jim approved the list from pictures |
 | The look of the Laundry and of the Attic with its spider | Jim, from stills: "Looks right, go on" and "Looks great" |
@@ -455,7 +460,7 @@ Made by Claude on 28 December 2026. Jim has seen stills of the menus and abiliti
 | In the Laundry, one path serves one to four lanes | Once two faults in it were cured, the lanes came out equal enough |
 | A stalled car with a hill or a loop behind it is drawn back over it | At the bottom of the washer's barrel it was stuck for ever |
 | The washer is a NOT DIRTY and the dryer a NOT WET | A joke on the game's name |
-| The web drags a car towards a speed of 8 for 2 seconds, a boost tears through and Sticky Tyres don't help. **Put to Jim, not answered yet** | It costs about 0.75 seconds each time, the same for everyone |
+| The web drags a car towards a speed of 8 for 2 seconds, a boost tears through and Sticky Tyres don't help. **Replaced in part:** see Jim's decisions | It costs about 0.75 seconds each time, the same for everyone |
 | The Attic has three skylights the sketch didn't | One small window left it too dark |
 
 ## Proposed, not agreed or built

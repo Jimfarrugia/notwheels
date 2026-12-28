@@ -4,17 +4,25 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Start here
 
-**Jim and Dad played the third round** on 28 December 2026: "The game plays well". Jim's notes from it are all built, checked with headless tests, races between simulated PCs and stills. **He hasn't tried any of them yet:**
+**Four rounds are finished, with six levels.** After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." Two levels are left, in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
-- [x] The car no longer twitches in the car menu. It wasn't only on High or when joining: it showed when the frame rate drifted.
-- [x] Oil stays for the rest of the race, "Next Level", "Restart race", "Random", "Bot" instead of "robot", and an ability just won works in the next race.
-- [x] "Bot Difficulty": Easy, Normal and Hard.
-- [x] The Roof's straight climb is a gentler launch ramp. See [roof.md](roof.md#flying-off-the-ridge).
-- [ ] **Later, once all the tracks are finished:** perhaps lessen how much slopes speed cars up and slow them down. Jim finds it fine for now, but maybe slightly too strong. He'll decide then.
+All PCs need the same version. **Jim's PC has the fourth round's version, with six levels** (29 December 2026). **Dad's PC has the third round's,** so the two can't race each other yet, and **the laptop has one from before the second round.** Each desktop keeps its previous version in a folder ending in `.old`. Jim's PC also has a copy of Dad's version, in `notwheels.dads-version`. Ask Jim before touching Dad's PC or the laptop.
 
-Built so far: the base game, the living room, the Garage, the Back Yard, the Roof, the Laundry and the Attic, with unlocking. Two levels are left in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
+### What comes next
 
-All PCs need the same version. **Jim's PC has the fourth round's version, with six levels** (29 December 2026). **Dad's PC has the third round's,** so the two can't race each other yet, and **the laptop has one from before the second round.** Each desktop keeps its previous version in a folder ending in `.old`. Ask Jim before touching Dad's PC or the laptop.
+- [ ] **Housekeeping first.** Jim wants some before development goes on, in a new session (29 December 2026).
+- [ ] **Shrink the app before building the last two levels.** It has grown from 572 MB to 1.64 GB with six levels, and every level adds more. How much of that is needed hasn't been looked at. The first suspects:
+  - The baked light: 860 MB of `.exr` files for six levels with four tracks each. How big it is inside the app hasn't been measured.
+  - Unused art. See "Tidy up" in section 4.
+- [ ] **The spider's web should catch a car on a rocket too.** Now Rocket Boost tears through it. Jim, 29 December 2026: "Rocket boost shouldn't tear through it. The rest is good." It isn't changed yet, at his request. What it touches:
+  - `Race.catch()` in `scripts/race.gd` and `_drive()` in `scripts/race_car.gd`, which both leave out a boosted car
+  - The trailing threads in `scripts/ability_effect.gd` and the message in `game.gd`, which do the same
+  - `_try_blasts()` and `_warm_up()` in `game.gd`: they show the web with the boost off, or hide it with the boost on
+  - `tools/test_spider.gd`, `spider_web` in `tools/test_two_pcs.py`, and [attic.md](attic.md#the-spider-and-its-web)
+  - Decide how strongly the web pulls against a rocket. It drags towards a speed of 8, and a boost reaches 34.
+- [ ] **Update Dad's PC and the laptop** when they're on. Then time the new levels there, on Medium and Low.
+- [ ] **The last two levels:** Baggage Claim and the Park, each from a sketch first.
+- [ ] **Once all the tracks are finished:** perhaps lessen how much slopes speed cars up and slow them down. Jim finds it fine for now, but maybe slightly too strong. He'll decide then.
 
 ### The fourth round
 
@@ -22,17 +30,17 @@ Agreed with Jim on 28 December 2026, four sessions side by side:
 
 - [x] **The Laundry** (29 December 2026). Its light is baked for all four tracks. See [laundry.md](laundry.md#still-to-do).
 - [x] **Finishing the Roof and Back Yard** (29 December 2026): both hold 60 FPS on High and Medium on Jim's PC, Low no longer freezes at explosions, and the Roof's light is baked for all four tracks.
-- [x] **Jim's notes on menus and abilities** (28 December 2026). Checked with headless tests, 28 races between simulated PCs and stills. Jim hasn't played them yet:
+- [x] **Jim's notes on menus and abilities** (28 December 2026). Checked with headless tests, 28 races between simulated PCs and stills:
   - The choice of laps always starts on 3.
   - Menu titles, menu choices, and the names of levels and cars are Capitalized.
   - After a race: "Next Level" (selected, if it's there), "Race Again", "Main Menu".
   - "Continue" instead of "Carry on" in the pause menu.
   - Abilities can be used again after 30 seconds, with the picture filling up from the bottom meanwhile. New oil replaces the player's old patch.
-- [x] **The Attic** (29 December 2026). Its light is baked for all four tracks. Left: Jim's word on the web's rules. See [attic.md](attic.md#still-to-do).
+- [x] **The Attic** (29 December 2026). Its light is baked for all four tracks. See [attic.md](attic.md#still-to-do).
 
-### Three rounds so far
+### The three rounds before that
 
-All on 28 December 2026. First: room for more than one level, and five new cars. Second: the Garage, abilities, car effects and car sounds. Third: unlocking, the Back Yard and the Roof, while the Laundry's track was sketched.
+All on 28 December 2026. Jim and Dad played the third: "The game plays well". First: room for more than one level, and five new cars. Second: the Garage, abilities, car effects and car sounds. Third: unlocking, the Back Yard and the Roof, while the Laundry's track was sketched.
 
 **Rules for tasks running together:**
 
@@ -40,7 +48,7 @@ All on 28 December 2026. First: room for more than one level, and five new cars.
 - Only one may run `tools/test_two_pcs.py` at a time.
 - **A full run of `tools/test_two_pcs.py` crowds even an idle PC,** and then a scenario or two may fail that shouldn't. `land_on_the_roof` misses its landing in 1 to 3 of 12 crowded runs, before the fourth round too, and passes every time by itself. Repeat what failed by name, a few times.
 - **Branches that merge without a conflict can still break each other.** In the second round one session changed how a flame is set up, and another used the old way. Merge in a scratch checkout and run the tests there first.
-- **`tools/offscreen.sh` and `tools/bake.sh` used to leave three or four KDE helpers running after every use.** By 28 December 2026 there were over 1,300 of them, holding about 8 GB, which probably helped the PC run out of memory. Both scripts stop them now (`tools/bake.sh` hasn't run a bake since).
+- **`tools/offscreen.sh` and `tools/bake.sh` used to leave three or four KDE helpers running after every use.** By 28 December 2026 there were over 1,300 of them, holding about 8 GB, which probably helped the PC run out of memory. Both scripts stop them now.
 - A new checkout lacks what git ignores: `.godot`, every `environments/*.scn`, `assets/models/cat/`, `assets/models/dog/` and Jim's photos in `docs/images/`. Copy them from the main checkout.
 - **Mind the memory.** It ran out again at 03:54 on 29 December, when a script started sixty headless Godots at once: run many copies only with `xargs -P3` under a memory cap (`systemd-run --user --scope -p MemoryMax=6G`). At 19:01 on 28 December 2026 the PC ran out and the Claude app was closed, with three sessions, four Blender renders and copies of the project in `/tmp` at once. `/tmp` is in memory here: put copies in `build/`, and run no more than two renders side by side.
 - Commit the main checkout first, or new ones start from old code.
@@ -54,8 +62,8 @@ All on 28 December 2026. First: room for more than one level, and five new cars.
 - [ ] **On Low, the Garage's first replay hitches once** for about 0.13 seconds, in the very first run. It was 0.09 before unlocking came in.
 
 - [ ] **With four players, "You win! Waiting for Player 3 and Player 4" is written over the lap count** in the corner. From before the fourth round.
+- [ ] **One test run of the built app hung,** on 29 December 2026, for the rest of its 110 seconds. It had used as much processor time as a finished run, so it was probably stuck while quitting, on the hidden display. It didn't come back in 14 quick starts and quits, 5 more drawn runs and 28 simulated ones. If the game ever hangs as it closes, start here.
 - [ ] **On oily tyres above a speed of about 19,** the Not Rod and Batmobile don't spit flames or backfire as the driver lets go. `SpeedEffect` doesn't know about oil. The engine's sound does.
-- [ ] **The app has grown** from 572 MB to 1.64 GB with six levels. How much of that is needed hasn't been looked at. The light files of each level and unused art are the first suspects.
 
 ## 2. The cat
 
@@ -65,7 +73,8 @@ Jim: "The cat is fine". If it ever needs tuning: how often it crosses (`think_ah
 
 - [ ] **Find out why the RX 580 dropped out.** Unknown. It had been under full load for about three minutes. No graphics errors in later short tests. Overheating of the main chip looks less likely if the fan was already at the 95% Jim sets in CoreCtrl, but power supply, driver and card age are all possible. If it happens in other games, suspect the hardware.
 - [ ] **Uneven motion on the 100 Hz monitor.** 60 FPS doesn't divide evenly into 100 Hz, so it may look slightly jerky there. Consider a frame rate option, or run at 60 Hz.
-- [ ] **Thin bright line along the foot of the bookshelf.** Finer light samples shrank it from about half the height of the plinth to a sliver, but didn't remove it. Only worth another go when the room is next baked.
+- [ ] **Thin bright line along the foot of the bookshelf.** Finer light samples shrank it from about half the height of the plinth to a sliver, but didn't remove it. Only worth another go when the room is next baked. In the Laundry, the same kind of line came from a rounded edge thinner than a light sample: see "When a bake comes out too dark or too bright" in [project.md](project.md#adding-a-level).
+- [ ] **The sun may shine through the living room's window wall,** as it did in the Laundry, because a one-sided sheet only throws a shadow from its front. Not checked. Jim approved the look as it is, and curing it would mean baking again.
 - [ ] **One book under the dual track's climb** reaches 2 to 5 mm into the plastic at its edge, 52 along the lap. Moving that pile a little would fix it. No bake needed.
 - [ ] **The sky through the windows is probably too dark on Low.** The Garage corrects it with `low_gamma` in `environments/window_sky.gdshader`. The living room doesn't yet.
 - [ ] **Blue joint on the loop** is a plain rectangle. Give it a moulded shape.
@@ -84,8 +93,8 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
 - [x] **Garage** (28 December 2026): a medium-length track, between the living room and the Back Yard. It runs up to the messy workbench, with piles of tools and parts covering most of it, goes through the mess, comes down in a spiral and loops back around. Jim approved the look from stills. Checked with headless tests, races between simulated PCs, and speed on Jim's PC. What's left is in [garage.md](garage.md).
 - [x] **Roof** (28 December 2026): along the gutter and twice over the top. A car going too fast flies off the ridge, and now and then one lands and drives on. Checked as the Back Yard was, and raced by Jim and Dad. The light isn't baked yet. What's left is in [roof.md](roof.md#still-to-do).
 - [ ] **Park:** a long track through a children's play area at a public park. Jim has left the layout open and wants it creative. Snaking through the monkey bars might be nice.
-- [x] **Attic** (29 December 2026): a medium-length track. In the first lap a spider crawls across the track and leaves some web across all lanes. It slows cars that cross it for a while. Checked with headless tests, races between simulated PCs, stills and speed on Jim's PC. Not driven yet. What's left is in [attic.md](attic.md#still-to-do).
-- [x] **Laundry** (29 December 2026): a short track round a washer and dryer. It goes into the front-loading washing machine and loops round the inside of the barrel twice before coming out. Checked as the Attic was. Not driven yet. What's left is in [laundry.md](laundry.md#still-to-do).
+- [x] **Attic** (29 December 2026): a medium-length track. In the first lap a spider crawls across the track and leaves some web across all lanes. It slows cars that cross it for a while. Checked with headless tests, races between simulated PCs, stills and speed on Jim's PC. What's left is in [attic.md](attic.md#still-to-do).
+- [x] **Laundry** (29 December 2026): a short track round a washer and dryer. It goes into the front-loading washing machine and loops round the inside of the barrel twice before coming out. Checked as the Attic was. What's left is in [laundry.md](laundry.md#still-to-do).
 - [ ] **Baggage Claim:** a long track through the baggage claim area of an airport. At some point it runs along the conveyor belt, including the covered part.
 
 Grass and plants are the hardest on older cards.

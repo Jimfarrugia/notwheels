@@ -1,6 +1,6 @@
 # The Laundry
 
-**Built on 28 and 29 December 2026.** Jim approved the layout from [this sketch](laundry_sketch.jpg), "I like the Laundry sketch", and then how it looks, from stills: "Looks right, go on". He hasn't driven it yet.
+**Built on 28 and 29 December 2026.** Jim approved the layout from [this sketch](laundry_sketch.jpg), "I like the Laundry sketch", and then how it looks, from stills: "Looks right, go on". After the fourth round: "I'm happy with the new levels".
 
 ## The lap
 
@@ -46,7 +46,7 @@ It's in `scripts/laundry_layout.gd`, and serves one to four lanes. Two faults in
   - The drum's front faced outwards, so its light was measured in the gap behind it.
   - The sun shone through the left wall, because a sheet only throws a shadow from its front. Both side walls now throw one from both sides. So there is less sun than in the first stills, and the basket stands in shade.
 - **The replay** shows the whole track in the frame, 62% of it in plain sight. Jim doesn't mind the washer hiding the rest.
-- The machines are called NOT DIRTY and NOT WET, Claude's joke. Jim hasn't been asked.
+- The machines are called NOT DIRTY and NOT WET, Claude's joke. Jim: "It's fine for now".
 
 ## Art
 

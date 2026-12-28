@@ -40,7 +40,7 @@ How it works:
 | Height above the track | 5.5 cm | 10 cm |
 | Lands with space held | About 1 in 13 | 1 in 14 with one or two lanes, 1 in 13 over all |
 
-**Jim wants landings to be rare and lucky, and mainly on the ramp.** He approved about 1 in 14 for the first ridge: "Yes, keep it". Nobody has asked him about the ramp's yet. If it's too rare there, Claude would try 1 in 8, with a kick of 0.2 to 0.3 instead of 0.28 to 0.38, at the price of some height. Slower cars land more often, about 1 in 4 just above the take-off speed.
+**Jim wants landings to be rare and lucky, and mainly on the ramp.** He approved about 1 in 14 for the first ridge: "Yes, keep it". The ramp's, and how high cars fly there: "It's fine for now" (29 December 2026). If he ever wants more landings, Claude would try 1 in 8, with a kick of 0.2 to 0.3 instead of 0.28 to 0.38, at the price of some height. Slower cars land more often, about 1 in 4 just above the take-off speed.
 
 **Why the ramp was changed:** Jim found it almost impossible to get any air there and thought it was steeper than the roof. It was: 0.58 against 0.4, because the bridge rose while the track was still climbing. Cars arrived at 14.6 and needed 20. Now it's one even slope of 0.3 from the back gutter to just above the ridge, on posts round the bend.
 
@@ -85,6 +85,5 @@ It's in `scripts/roof_layout.gd`. The ramp's slope, way down, height and roundin
 
 ## Still to do
 
-- **Ask Jim about the new ramp** once he has raced it: how high cars fly, and how often they land.
 - **Time it** on Dad's PC and the laptop. Its speeds on Jim's PC are in [project.md](project.md#performance-where-it-stands-and-what-we-learned).
 - **Listen to a landing.** It makes a knock.
