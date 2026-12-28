@@ -8,7 +8,8 @@ from mathutils import Euler, Matrix, Vector, noise
 
 random.seed(5)
 LEFT, RIGHT, BACK, FRONT, H = -24, 20.5, -14, 18.5, 24      # the walls and the ceiling
-WINDOWS, SILL, LINTEL, REVEAL = ((-11.5, -4), (5, 17)), 9.5, 20.5, 1.4   # in the left wall, from z to z
+WINDOWS = ((LEFT, -12.5, -2), (LEFT, 3, 17.5), (RIGHT, -12.5, -3.5))   # which wall, and from z to z. Without the last, the machines keep all daylight from behind them
+SILL, LINTEL, REVEAL = 9.5, 20.5, 1.4
 WX, WY = -1.5, 4.1                                          # the middle of the washer's door, x and y
 DOOR, DRUM = 3.32, 3.55                                     # the radius of its opening, and of the barrel
 WIDE, TALL, DEEP = 7.9, 9.6, 7.9                            # the washer
@@ -182,15 +183,18 @@ sheets("Floor", "floor", (0, 1, 0), lying(LEFT, RIGHT, BACK, FRONT, 0))
 sheets("Ceiling", "ceiling", (0, -1, 0), lying(LEFT, RIGHT, BACK, FRONT, H))
 sheets("WallBack", "wall", (0, 0, 1), upright(LEFT, RIGHT, 0, H, BACK))
 sheets("WallFront", "wall", (0, 0, -1), upright(LEFT, RIGHT, 0, H, FRONT))
-sheets("WallRight", "wall", (-1, 0, 0), across(BACK, FRONT, 0, H, RIGHT))
-zs, ys = sorted({BACK, FRONT, *(z for w in WINDOWS for z in w)}), (0, SILL, LINTEL, H)
-sheets("WallLeft", "wall", (1, 0, 0), *[across(a, b, c, d, LEFT) for a, b in zip(zs, zs[1:]) for c, d in zip(ys, ys[1:]) if not ((a, b) in WINDOWS and c == SILL)])
-for i, (a, b) in enumerate(WINDOWS):
-    x, middle = LEFT - REVEAL / 2, (a + b) / 2
+ys = (0, SILL, LINTEL, H)
+for name, wall in (("WallLeft", LEFT), ("WallRight", RIGHT)):
+    holes = [(a, b) for x, a, b in WINDOWS if x == wall]
+    zs = sorted({BACK, FRONT, *(z for hole in holes for z in hole)})
+    sheets(name, "wall", (-wall, 0, 0), *[across(a, b, c, d, wall) for a, b in zip(zs, zs[1:]) for c, d in zip(ys, ys[1:]) if not ((a, b) in holes and c == SILL)])
+for i, (wall, a, b) in enumerate(WINDOWS):
+    out, middle, panes = math.copysign(1, wall), (a + b) / 2, round((b - a) / 5)
+    x = wall + out * REVEAL / 2
     boxes(f"Reveal{i}", "trim", ((x, SILL, a - 0.05), (REVEAL, LINTEL - SILL, 0.1)), ((x, SILL, b + 0.05), (REVEAL, LINTEL - SILL, 0.1)), ((x, LINTEL, middle), (REVEAL, 0.1, b - a)), bevel=0)
-    boxes(f"Sill{i}", "trim", ((x + 0.4, SILL - 0.35, middle), (REVEAL + 0.8, 0.35, b - a + 1)), bevel=0.1)
-    x = LEFT - 0.95
-    bars = [((x, SILL, a + 0.3), (0.55, LINTEL - SILL, 0.6)), ((x, SILL, b - 0.3), (0.55, LINTEL - SILL, 0.6)), ((x, SILL, middle), (0.55, LINTEL - SILL, 0.7))]
+    boxes(f"Sill{i}", "trim", ((x - out * 0.4, SILL - 0.35, middle), (REVEAL + 0.8, 0.35, b - a + 1)), bevel=0.1)
+    x = wall + out * 0.95
+    bars = [((x, SILL, a + 0.3), (0.55, LINTEL - SILL, 0.6)), ((x, SILL, b - 0.3), (0.55, LINTEL - SILL, 0.6)), *[((x, SILL, a + (b - a) * k / panes), (0.55, LINTEL - SILL, 0.6)) for k in range(1, panes)]]
     bars += [((x, y, middle), (0.55, 0.6, b - a)) for y in (SILL, LINTEL - 0.6)] + [((x, (SILL + LINTEL) / 2 - 0.15, middle), (0.35, 0.3, b - a))]
     boxes(f"Window{i}", "trim", *bars, bevel=0.06)
 boxes("Skirting", "trim", ((-1.75, 0, BACK + 0.12), (RIGHT - LEFT, 1.1, 0.24)), ((-1.75, 0, FRONT - 0.12), (RIGHT - LEFT, 1.1, 0.24)),
@@ -206,7 +210,7 @@ boxes("TilesEdge", "trim", ((-1.75, TILED, BACK + 0.1), (RIGHT - LEFT, 0.3, 0.2)
 
 # Solid outer blockers: they stop light leaking round the thin walls while it's baked. Only their shadows show
 mx, mz, wx, wz = (LEFT + RIGHT) / 2, (BACK + FRONT) / 2, RIGHT - LEFT, FRONT - BACK
-for n, (at, size) in {"Back": ((mx, -1, BACK - 1.1), (wx + 4, H + 3, 2)), "Front": ((mx, -1, FRONT + 1.1), (wx + 4, H + 3, 2)), "Right": ((RIGHT + 1.1, -1, mz), (2, H + 3, wz + 4)),
+for n, (at, size) in {"Back": ((mx, -1, BACK - 1.1), (wx + 4, H + 3, 2)), "Front": ((mx, -1, FRONT + 1.1), (wx + 4, H + 3, 2)),
         "Top": ((mx, H + 0.1, mz), (wx + 6, 2, wz + 4)), "Under": ((mx, -3, mz), (wx + 6, 2.99, wz + 4))}.items():
     boxes("Blocker" + n, "trim", (at, size), bevel=0)
 
@@ -250,6 +254,7 @@ drum = [(DRUM, -0.7)]
 for z in (-2.2, -3.8, -5.4):   # pressed rings
     drum += [(DRUM, z + 0.2), (DRUM - 0.05, z + 0.1), (DRUM - 0.05, z - 0.1), (DRUM, z - 0.2)]
 turned("WasherDrum", "drum", (WX, WY, 0), [*drum, (DRUM, -6.7), (DRUM + 0.04, -6.8)], closed=False, around=128)
+bpy.data.objects["WasherDrum"].data.flip_normals()   # inwards. Light is only baked on the front of a sheet
 turned("WasherTub", "tub", (WX, WY, 0), [(DRUM + 0.04, -6.8), (DRUM + 0.16, -6.8), (DRUM + 0.16, -0.6), (DRUM + 0.04, -0.6)])
 paddles = []
 for k in range(3):   # what tumbles the washing. Low, to stay clear of the track
@@ -542,6 +547,17 @@ new.pixels.foreach_set(pixels[::-1].ravel())
 new.filepath_raw = os.path.join(OUT, "tiles.jpg")
 new.file_format = "JPEG"
 new.save(quality=92)
+
+# What lies flat against the floor and walls, or beyond them, looks straight out of the room: it bakes as bright as the sky, and that leaks
+for name in ("Skirting", "TilesEdge", "RoomDoor", "Shelf", "Brackets", "WasherFeet", "DryerFeet"):
+    me = bpy.data.objects[name].data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    outside = [lambda x, y, z: x < LEFT + 0.03, lambda x, y, z: x > RIGHT - 0.03, lambda x, y, z: z < BACK + 0.03, lambda x, y, z: z > FRONT - 0.03, lambda x, y, z: y < 0.03]
+    spots = lambda f: [(v.co.x * 10, v.co.z * 10, -v.co.y * 10) for v in f.verts]
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if any(all(side(*at) for at in spots(f)) for side in outside)], context="FACES")
+    bm.to_mesh(me)
+    bm.free()
 
 out = os.path.join(OUT, "laundry.glb")
 bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_apply=True, export_materials="EXPORT", export_image_format="NONE")

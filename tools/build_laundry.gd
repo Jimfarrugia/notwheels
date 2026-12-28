@@ -34,7 +34,7 @@ func _materials() -> void:
 	mats.drum.albedo_texture = _holes()
 	mats.drum.uv1_scale = Vector3.ONE * 34   # a hole every 3 cm
 	mats.drum.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	mats.drum.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mats.drum.disable_specular_occlusion = true   # or, once baked, it's black: reflections are nearly all that metal shows, and Godot dims them wherever it's dark
 	mats.tub = _flat(Color(0.72, 0.74, 0.75), 0.45)
 	mats.glass = _flat(Color(0.10, 0.14, 0.17, 0.42), 0.04)
 	mats.glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -80,6 +80,8 @@ func _bands() -> ImageTexture:
 
 func _shell(_model := "") -> void:
 	super("res://assets/laundry/laundry.glb")
+	for wall: String in ["WallLeft", "WallRight"]:   # a sheet only throws a shadow from its front, so the sun shone straight through these. A bake doesn't
+		room.get_node("Shell/" + wall).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	for part: MeshInstance3D in room.get_node("Shell").get_children():
 		if PROBES.any(func(word: String) -> bool: return part.name.begins_with(word)):   # too thin or crumpled for a lightmap
 			part.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
@@ -130,7 +132,7 @@ func _lights() -> void:
 	sun.set_meta("low", 3.0)
 	sun.set_meta("low_reach", 45.0)   # as far as the replay sees
 	sun.set_meta("low_bias", 4.0)
-	(room.get_node("LightmapGI") as LightmapGI).environment_custom_energy = 7.0   # through two windows, as in the living room
+	(room.get_node("LightmapGI") as LightmapGI).environment_custom_energy = 8.0   # through three windows smaller than the living room's. That has 7
 	var probe: ReflectionProbe = room.get_node("RoomReflection")
 	probe.position = Vector3(-1.75, 12, 2.25)
 	probe.size = Vector3(45, 24.2, 33)
