@@ -5,6 +5,9 @@ extends "build_garage.gd"
 
 const SUN := Vector3(0.84, -0.47, -0.27)   # the way it shines: in at the left windows, and along behind the machines
 
+const PROBES := ["Washing", "Basket", "Sock", "Peg", "Hoses", "Cables", "Plugs", "Screws", "DialMarks", "WasherName", "DryerName", "DryerHose", "DoorGlass", "HandTowel", "Hook",
+		"Copper", "Taps", "Handle", "Tap", "SinkHandles", "Drain"]
+
 
 func _init() -> void:
 	level = Level.all.filter(func(l: Level) -> bool: return l.layout == LaundryLayout)[0]
@@ -45,6 +48,7 @@ func _materials() -> void:
 	mats.ceramic = _flat(Color(0.90, 0.90, 0.87), 0.14)
 	mats.wood = _pbr("plywood", 0.8, 0.9, Color(1.25, 1.02, 0.80))
 	mats.basket = _flat(Color(0.88, 0.87, 0.82), 0.45)
+	mats.lamp = _flat(Color(0.93, 0.92, 0.88), 0.3)
 	mats.terry = _cloth("terry_cloth", 3.0, Color(1.1, 1.1, 1.1))
 	mats.waffle = _cloth("waffle_pique_cotton", 3.0)
 	mats.gingham = _cloth("gingham_check", 2.0)
@@ -76,6 +80,11 @@ func _bands() -> ImageTexture:
 
 func _shell(_model := "") -> void:
 	super("res://assets/laundry/laundry.glb")
+	for part: MeshInstance3D in room.get_node("Shell").get_children():
+		if PROBES.any(func(word: String) -> bool: return part.name.begins_with(word)):   # too thin or crumpled for a lightmap
+			part.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+		if part.name == "DoorGlass":
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _furniture() -> void:
@@ -93,8 +102,8 @@ func _furniture() -> void:
 	_put("wall_clock", Vector3(-10.5, 17, -13.98), 0, 1.5, false)
 	_rest("plastic_broom", Vector3(-22.9, 0, -12.6), Vector3(0, 60, 0))
 	_rest("plastic_container", Vector3(-18.5, 0, -9.6), Vector3(0, 12, 0), 0.85)
-	_rest("WetFloorSign_01", Vector3(-3.5, 0, 12.5), Vector3(0, 25, 0), 0.85)
-	_rest("cardboard_box_01", Vector3(15.5, 0, 11.5), Vector3(0, 28, 0), 1.1)
+	_rest("WetFloorSign_01", Vector3(9.4, 0, 9.4), Vector3(0, -30, 0), 0.75)
+	_rest("cardboard_box_01", Vector3(17.4, 0, 14.6), Vector3(0, 28, 0), 1.1)
 	_rest("wicker_basket_01", Vector3(6.5, 0, 15.5), Vector3(0, 8, 0), 1.3)
 
 
@@ -118,7 +127,9 @@ func _lights() -> void:
 	sun.basis = Basis.looking_at(SUN)
 	sun.light_color = Color(1.0, 0.90, 0.74)
 	sun.light_energy = 5.0
-	sun.set_meta("low", 3.2)
+	sun.set_meta("low", 3.0)
+	sun.set_meta("low_reach", 45.0)   # as far as the replay sees
+	sun.set_meta("low_bias", 4.0)
 	(room.get_node("LightmapGI") as LightmapGI).environment_custom_energy = 7.0   # through two windows, as in the living room
 	var probe: ReflectionProbe = room.get_node("RoomReflection")
 	probe.position = Vector3(-1.75, 12, 2.25)

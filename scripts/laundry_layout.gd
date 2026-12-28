@@ -19,8 +19,8 @@ const LOOP_FOOT := 1.7                       # ...the height of their lowest poi
 const LOOP_FROM := -1.1                      # ...where the first begins, z...
 const DEEPER := 3.2                          # ...and how much further in each one ends
 const ASIDE := 0.85                          # they begin this far past the lowest point, and end as far before it
-const SHOW_CAR := Vector3(4, 0.005, 10.5)    # in the sun, where the menu shows one car from all round
-const WHOLE_ROOM_FROM := Vector3(-4, 18, 17)   # from here 62% of the track is in view: the most there is. The rest is in and behind the machines
+const SHOW_CAR := Vector3(4, 0.005, 6.2)    # in the sun, where the menu shows one car from all round
+const WHOLE_ROOM_FROM := Vector3(-4, 19.5, 18)   # from here 62% of the track is in view: the most there is. The rest is in and behind the machines
 const WHOLE_ROOM_AT := Vector3(-6, 1, -1)
 const BLASTS := [Vector3(6, 0, 7.5), Vector3(-21, 0, 11), Vector3(18.5, 0, -7), Vector3(-1.5, 0.9, -4)]   # where most cars land: in front, by the windows, beside the sink, and in the barrel. Low tries out explosions there as it gets ready
 const STILLS := {   # for tools/track_shots.gd, as in LivingRoomLayout
@@ -40,9 +40,9 @@ const STILLS := {   # for tools/track_shots.gd, as in LivingRoomLayout
 ## A slow drift from side to side of the room, with the track right of centre so the menu can sit on the left.
 static func menu_view(seconds: float) -> Transform3D:
 	var sway := sin(seconds * 0.11)
-	var eye := Vector3(5 + 8 * sway, 19 - 1.5 * absf(sway), 22)
-	var view := Transform3D(Basis.IDENTITY, eye).looking_at(Vector3(-1 + 3 * sway, 0, -2))
-	return view.translated_local(Vector3(-4, 0, 0))
+	var eye := Vector3(1 + 6 * sway, 19.5 - absf(sway), 16.3 - 1.6 * sway)   # inside the front wall all the way
+	var view := Transform3D(Basis.IDENTITY, eye).looking_at(Vector3(-3 + 2 * sway, 0, 0))
+	return view.translated_local(Vector3(-5, 0, 0))
 
 
 static func track(lanes := 2) -> Track:

@@ -8,7 +8,7 @@ from mathutils import Euler, Matrix, Vector, noise
 
 random.seed(5)
 LEFT, RIGHT, BACK, FRONT, H = -24, 20.5, -14, 18.5, 24      # the walls and the ceiling
-WINDOWS, SILL, LINTEL, REVEAL = ((-11.5, -4), (2.5, 14.5)), 9.5, 20.5, 1.4   # in the left wall, from z to z
+WINDOWS, SILL, LINTEL, REVEAL = ((-11.5, -4), (5, 17)), 9.5, 20.5, 1.4   # in the left wall, from z to z
 WX, WY = -1.5, 4.1                                          # the middle of the washer's door, x and y
 DOOR, DRUM = 3.32, 3.55                                     # the radius of its opening, and of the barrel
 WIDE, TALL, DEEP = 7.9, 9.6, 7.9                            # the washer
@@ -451,8 +451,73 @@ def sock(name, mat, x, z, turn, flip=1, y=0.0, size=1.0):
     add(name, bm, mat, sharp=60)
 
 
-for i, (mat, x, z, turn, flip) in enumerate((("rose", -3.6, -11.6, 65, 1), ("stripes", 7.6, -8.6, 100, -1), ("stripes", 1.5, 9.8, 20, 1), ("terry", 9.6, 8.0, 150, 1), ("waffle", -20.6, -4.8, 60, -1), ("rose", -8.2, 0.4, 250, 1))):
+for i, (mat, x, z, turn, flip) in enumerate((("rose", -3.6, -11.6, 65, 1), ("stripes", 7.6, -8.6, 100, -1), ("stripes", -1.2, 10.2, 20, 1), ("terry", -7.5, 14.6, 150, 1), ("waffle", -20.6, -4.8, 60, -1), ("rose", -8.2, 0.4, 250, 1))):
     sock(f"Sock{i}", mat, x, z, turn, flip)
+
+sock("SockInBarrel", "stripes", WX + 0.1, -4.6, 8, 1, WY - DRUM + 0.06, 0.8)   # there's always one left
+
+# --- small things ---
+def writing(name, text, mat, at, high):
+    """Raised letters on the front of something. `at` is their middle."""
+    font = bpy.data.fonts.load(os.path.join(ROOT, "assets", "fonts", "Rubik.ttf"), check_existing=True)
+    letters = bpy.data.curves.new(name, "FONT")
+    letters.body, letters.font, letters.size, letters.extrude = text, font, high / 7, 0.0012
+    letters.align_x = letters.align_y = "CENTER"
+    letters.resolution_u = 3
+    ob = bpy.data.objects.new(name, letters)
+    scene.collection.objects.link(ob)
+    bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(ob)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.transform(Matrix.Translation(place(*at)) @ Matrix.Rotation(math.pi / 2, 4, "X"))
+    flat_uv(bm)
+    add(name, bm, mat)
+
+
+writing("WasherName", "NOT DIRTY", "gloss", (WX - 2.65, 8.67, 0.155), 0.34)
+writing("DryerName", "NOT WET", "chrome", (DX - 2.6, 8.67, 0.075), 0.42)
+marks = []   # round the dials
+for x, z in ((WX + 0.9, 0.06), (DX + 0.8, 0.06)):
+    for k in range(11):
+        a = math.radians(-30 + 24 * k)
+        marks.append(((x + 0.5 * math.cos(a), 8.65 + 0.42 * math.sin(a), z + 0.015), (0.05, 0.05, 0.02)))
+boxes("DialMarks", "enamel", *marks, bevel=0)
+screws = [(WX + s * (half - 0.5), y, -DEEP + 0.05) for s in (-1, 1) for y in (0.7, TALL - 0.82)]
+screws += [(DX + s * 3.2, y, -DEEP_D - 0.06) for s in (-1, 1) for y in (1.3, 4.8, 8.0)]
+boxes("Screws", "chrome", *[((x, y - 0.09, z), (0.18, 0.18, 0.06), (0, 0, 45)) for x, y, z in screws], bevel=0.03)
+boxes("DryerVents", "rubber", *[((DX - 1.6, 2.0 + 0.36 * k, -DEEP_D - 0.065), (2.6, 0.13, 0.02)) for k in range(9)], bevel=0)
+boxes("DryerSticker", "enamel", ((DX - 1.6, 6.2, -DEEP_D - 0.065), (1.7, 1.1, 0.02)), bevel=0)
+tubes("Cables", "rubber", (curve((DX - 2.9, 8.4, -DEEP_D), (DX - 3.0, 7.7, -9.0), (2.9, 8.2, BACK + 1.6), (1.9, 10.4, BACK + 0.4), (1.8, 11.6, BACK + 0.35)), 0.08),
+      (curve((WX + 3.2, 9.0, -DEEP + 0.1), (1.9, 8.3, -9.4), (1.2, 9.4, BACK + 1.2), (1.0, 11.2, BACK + 0.5), (1.0, 11.6, BACK + 0.35)), 0.08))
+boxes("Plugs", "rubber", *[((x, 11.4, BACK + 0.32), (0.42, 0.5, 0.34)) for x in (1.0, 1.8)], bevel=0.08)
+
+boards, springs = {"red": [], "blue": [], "wood": []}, []   # clothes pegs, dropped all over
+for x, z, turn, mat in ((-9.6, 6.6, 25, "red"), (-9.0, 5.7, 140, "wood"), (1.2, 6.4, 70, "wood"), (5.6, 6.3, 160, "blue"), (13.6, 6.4, 35, "red"), (-20.6, 15.2, 80, "wood"),
+        (-6.8, -4.6, 15, "blue"), (4.4, -8.4, 60, "wood"), (11.6, -8.7, 130, "red"), (-10.9, 1.7, 100, "wood"), (19.4, 6.2, 10, "blue"), (-4.4, 9.4, 50, "wood")):
+    c, s_ = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    for side in (-1, 1):
+        lean = 3.5 * side
+        boards[mat].append(((x - 0.075 * side * s_, 0, z + 0.075 * side * c), (0.75, 0.1, 0.1), (0, turn + lean, 0)))
+    springs.append(((x + 0.05 * c, 0.0, z + 0.05 * s_), (0.1, 0.125, 0.27), (0, turn, 0)))
+for mat, parts in boards.items():
+    boxes("Pegs" + mat.capitalize(), mat, *parts, bevel=0.02)
+boxes("PegSprings", "steel", *springs, bevel=0.03)
+
+turned("Hook", "chrome", (-8.4, 14.2, BACK), [(0, 0.9), (0.16, 0.88), (0.2, 0.75), (0.1, 0.66), (0.1, 0.08), (0.35, 0.05), (0.35, 0)], closed=False, around=24)
+
+
+def hanging(u, v, seed, folds):
+    """From one hook, gathered at the top."""
+    down = v / 5.6 + 0.5
+    spread = 0.10 + 0.75 * down ** 0.6
+    wave = math.sin(u * 5.2 + 0.6 * down) * (0.10 + 0.30 * down) + 0.12 * noise.noise(Vector((u * 0.9, v * 0.7, seed)))
+    return place(-8.4 + u * spread * 0.85, 14.45 - down * 5.6 + 0.5 * abs(u / 1.7) * (1 - down) - 0.35 * abs(u / 1.7), BACK + 0.62 + wave * 0.9)
+
+
+rag("HandTowel", "gingham", 3.4, 5.6, hanging, 1, 3)
+turned("LampShade", "lamp", (-2, H - 0.8, 3), [(0, -0.35), (1.6, -0.3), (2.5, -0.05), (2.7, 0.3), (2.7, 0.55), (0, 0.55)], axis="y", closed=False, around=64)
 
 # Folded towels on the dryer
 for i, (mat, wide, long, high, turn) in enumerate((("rose", 4.4, 3.4, 0.62, 2), ("linen", 4.3, 3.3, 0.5, -3), ("terry", 4.2, 3.3, 0.6, 4), ("waffle", 4.0, 3.2, 0.55, -2))):
