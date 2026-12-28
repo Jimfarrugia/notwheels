@@ -21,14 +21,18 @@ MODELS_1K = ("side_table_01 book_encyclopedia_set_01 potted_plant_01 potted_plan
              "modular_metal_gutter baseball_01 fishermans_hat dry_branches_medium_01 "
              # The laundry
              "all_purpose_cleaner bleach_bottle multi_cleaner_5_litre drain_cleaner plunger WetFloorSign_01 plastic_container "
-             "plastic_crate_02 wall_clock").split()
+             "plastic_crate_02 wall_clock "
+             # The attic
+             "treasure_chest GothicCabinet_01 vintage_grandfather_clock_01 vintage_suitcase Rockingchair_01 spinning_wheel_01 "
+             "wooden_crate_02 Television_01 filmstrip_projector_8mm fancy_picture_frame_02 ornate_mirror_01 Ukulele_01 mousetrap").split()
 TEXTURES_2K = ("herringbone_parquet plank_flooring_02 poly_wool_herringbone quatrefoil_jacquard_fabric "
                "painted_plaster_wall rough_linen oak_veneer_01 "
                "garage_floor concrete_block_wall wooden_garage_door plywood "
                "leafy_grass weathered_plank_siding patio_tiles square_tiles_03 "   # the back yard, and the first two for the roof
                "roof_slates_03 red_brick "
-               "floor_tiles_06").split()   # the laundry
-TEXTURES_1K = "terry_cloth waffle_pique_cotton gingham_check denim_fabric".split()   # its washing
+               "floor_tiles_06 "   # the laundry
+               "wood_planks old_planks_02").split()   # the attic
+TEXTURES_1K = "terry_cloth waffle_pique_cotton gingham_check denim_fabric rough_wood".split()   # the laundry's washing, and the attic
 HDRIS = {"suburban_garden": "2k", "lythwood_room": "1k"}
 TOY_CAR = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/ToyCar/glTF-Binary/ToyCar.glb"
 

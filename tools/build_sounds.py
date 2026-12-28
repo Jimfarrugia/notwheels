@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels and beeps from
-scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
+"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle and beeps
+from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
 The recordings (8 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game."""
 import array, hashlib, itertools, math, multiprocessing, operator, random, struct, subprocess, urllib.parse, urllib.request
 from pathlib import Path
@@ -197,6 +197,24 @@ def click(rings, length, body=0.0):
     return [(s + t) * min(1, (n - i) / (0.3 * n)) for i, (s, t) in enumerate(zip(sound, thump))]
 
 
+def rustle():
+    """A spider setting off: eight dry little feet on floorboards, quicker and quicker, over a papery scrape."""
+    rng = random.Random(8)
+    n = int(1.5 * RATE)
+    taps, scrape = [0.0] * n, [0.0] * n
+    at = 0.02
+    while at < 1.35:
+        tap = click([(rng.uniform(1900, 3100), 1), (rng.uniform(4200, 5600), 0.7)], 0.035, 0.25)
+        level = rng.uniform(0.35, 1) * min(1, (1.5 - at) / 0.4)
+        for i, x in enumerate(tap, int(at * RATE)):
+            taps[i] += x * level
+        at += rng.uniform(0.5, 1.3) * (0.11 - 0.065 * min(1, at / 0.7))
+    for i in range(n):
+        t = i / RATE
+        scrape[i] = rng.uniform(-1, 1) * max(0, math.sin(math.tau * 5.5 * t)) ** 3 * min(1, t / 0.1) * min(1, (1.5 - t) / 0.5)
+    return mix((loud(taps, 1), 1, 0), (loud(band(scrape, 3600, 0.9, loop=False), 1), 0.22, 0))
+
+
 def boom(recorded, crunch_at):
     """A recorded blast with a deep thud under it and the car's metal tearing on top."""
     thud = beep(85, 0.9, 0.35)
@@ -221,6 +239,7 @@ ONCE = {
     "backfire_1": lambda: backfire(1.572), "backfire_2": lambda: backfire(2.172), "backfire_3": lambda: backfire(5.272),
     "meow": lambda: cut("cat", 0, 0.86, 0.05),
     "bark": lambda: cut("dog", 5.17, 0.98, 0.15),   # twice
+    "rustle": rustle,
     "move": lambda: [s * 0.1 for s in loud(click([(2300, 1), (3900, 0.4)], 0.03), 1)],
     "choose": lambda: [s * 0.25 for s in loud(click([(950, 1), (2100, 0.6)], 0.08, 0.6), 1)],
     "count": lambda: [s * 0.22 for s in beep(587, 0.22)], "go": lambda: [s * 0.22 for s in beep(1175, 0.7)],

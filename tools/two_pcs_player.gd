@@ -15,6 +15,7 @@ var blasts := 0
 var worst_hop := 0.0    # furthest another car strayed in one tick from where its speed should take it
 var landings := {}      # for each car, where it landed back on the track after flying
 var slips := {}         # for each car, when it ran over oil. Once for each time it came past some
+var webs := {}          # the same for the spider's web
 var worst_leap := 0.0   # the same as worst_hop for its place in the room, from one that takes off until it has settled again
 var frames := PackedFloat32Array()   # how long each took while racing, in ms
 var overlay := ""
@@ -97,6 +98,7 @@ func _play() -> void:
 		if not game.racer.rules.dist > 50:       # not straight back into a race that was waiting
 			seen.clear()
 			slips.clear()
+			webs.clear()
 		if opts.skip and (i >= opts.full or left_out):        # most of the lap
 			game.racer.rules.dist += opts.skip
 		if opts.pause and i == 0:
@@ -125,7 +127,7 @@ func _play() -> void:
 				oil.append(spots)
 		_tell("RESULT " + JSON.stringify({"me": game.me, "level": game.level.title, "long": roundi(game.track.length), "won": race.winner == game.me, "models": race.cars.map(func(c: RaceCar) -> int: return c.model),
 			"places": range(race.cars.size()).map(race.place), "out": race.out.filter(func(car: int) -> bool: return not race.finished(car)),
-			"times": race.crossings, "blasts": blasts, "slips": slips, "hop": worst_hop, "landings": landings, "leap": worst_leap, "seen": seen, "uses": uses, "slipped": Array(race.slips).map(func(at: float) -> float: return maxf(at, -1)), "oil": oil, "puddles": game.puddles.values().filter(func(puddle: Node3D) -> bool: return puddle.visible).size(), "cat": game.cat.crossings if game.cat else []}))
+			"times": race.crossings, "blasts": blasts, "slips": slips, "webs": webs, "hop": worst_hop, "landings": landings, "leap": worst_leap, "seen": seen, "uses": uses, "slipped": Array(race.slips).map(func(at: float) -> float: return maxf(at, -1)), "oil": oil, "puddles": game.puddles.values().filter(func(puddle: Node3D) -> bool: return puddle.visible).size(), "cat": game.cat.crossings if game.cat else []}))
 		_tell_frames("a race")
 		await _until(func() -> bool: return race.stage == Race.Stage.FINISHED and race.clock > 1.6)
 		await _snap("results_%d" % (i - 1))
@@ -182,12 +184,13 @@ func _watch() -> void:
 		return
 	_use_abilities()
 	for lane in race.cars.size():
-		var last: float = race.slips[lane]
-		var before: Array = slips.get_or_add(lane, [])
-		if last > -INF and (not before or last > before[-1] + 3):
-			before.append(last)
-		elif before:
-			before[-1] = last
+		for each: Array in [[race.slips, slips], [race.webs, webs]]:
+			var last: float = each[0][lane]
+			var before: Array = each[1].get_or_add(lane, [])
+			if last > -INF and (not before or last > before[-1] + 3):
+				before.append(last)
+			elif before:
+				before[-1] = last
 	if seen.is_empty() and race.stage == Race.Stage.RACING and race.clock > 1:   # from the menu or from the start line
 		seen[0] = [[], [], 0]
 		_tell("REJOINED at %.0f as Player %d" % [game.racer.rules.dist, game.me + 1])

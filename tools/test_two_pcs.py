@@ -446,6 +446,21 @@ def oil_for_all():
     return f"one player's oil stayed and caught both rivals on every lap, {times[0][1]} and {times[0][2]} times, and all three agree on when"
 
 
+def spider_web():
+    """On bad Wi-Fi, the web catches everyone on every lap, but for the player who comes to it on a rocket."""
+    pcs = network(3, WIFI)
+    join(pcs, level=["Attic", "", ""], laps=3, boost=[0, 0, 245], limit=80)
+    *results, off = agree(*pcs)
+    on_the_right_level([r[0] for r in results], {"level": "Attic"})
+    assert len(results[0][0]["cat"]) == 1, f"the spider set off at {results[0][0]['cat']}"
+    webs = [[r[0]["webs"].get(str(lane), []) for lane in range(3)] for r in results]
+    assert all([len(times) for times in w] == [3, 3, 2] for w in webs), f"caught at, by PC: {webs}"
+    apart = max(abs(a - b) for w in webs[1:] for theirs, first in zip(w, webs[0]) for a, b in zip(theirs, first))
+    assert apart < 0.3, f"a car was caught {apart:.2f} s apart on two PCs"
+    assert off < 1.2, f"saw another car {off:.2f} from its true place"
+    return f"{WIFI}: one spider, its web caught all three but not the one on a rocket, seen at most {apart:.2f} s apart, cars shown within {off * 10:.1f} cm"
+
+
 def land_on_the_roof():
     """On bad Wi-Fi, the joiner flies off the ridge, lands back on the track and drives on, and the host sees all of it."""
     a, b = network(2, WIFI)
@@ -534,7 +549,7 @@ def main():
     by_name = {speed: 4, shots: 4}
     everything = {   # and how many PCs each needs
         fifth_player: 5, four_on_bad_wifi: 4, one_of_four_cut: 4, one_of_four_quits: 4, two_of_four_quit: 4, host_of_four_quits: 4, host_gone_for_good: 4,
-        back_too_late: 3, late_arrival: 3, late_on_other_level: 3, three: 3, oil_for_all: 3, random_level: 3, two_cannot_hear_each_other: 3,
+        back_too_late: 3, late_arrival: 3, late_on_other_level: 3, three: 3, oil_for_all: 3, spider_web: 3, random_level: 3, two_cannot_hear_each_other: 3,
         rematch: 2, land_on_the_roof: 2, other_level: 2, new_host_on_other_level: 2, different_versions: 2, quit_and_return: 2, wrong_button: 2, host_quits: 2, same_button: 4, pause: 2, abilities: 2, abilities_again: 2, bad_wifi: 2, cut: 2}
     scenarios = [s for name in wanted for s in [*everything, *by_name] if s.__name__ == name] or list(everything)
     everything |= by_name

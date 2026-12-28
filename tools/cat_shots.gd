@@ -28,7 +28,7 @@ func _initialize() -> void:
 	root.add_child(cam)
 	cam.make_current()
 	var where: float = level.animal.place_on(track)
-	var size := 1.0 if level.animal == Cat else 3.0   # a dog needs more room
+	var size: float = {Cat: 1.0, Dog: 3.0, Spider: 0.6}[level.animal]   # how much room it needs in the picture
 	var walk: float = level.animal.crossing_time() - level.animal.NOTICE - level.animal.REST
 	await process_frame
 	var shots := []   # when, and where the camera is from the cat
