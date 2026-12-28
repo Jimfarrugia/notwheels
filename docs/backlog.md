@@ -15,7 +15,7 @@ Everything Jim listed for the base game is built. **Races for one and two player
 - Claude suggests building a new level's track for one and two lanes first, and three and four later.
 - Jim says Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
-All PCs need the same version, so ask Jim, then update them together.
+All PCs need the same version, so ask Jim, then update them together. **The apps on all three are behind the project:** they lack the abilities in the Collection, and the car centred there (28 December 2026).
 
 ### What can be done at the same time
 

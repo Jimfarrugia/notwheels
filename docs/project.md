@@ -269,6 +269,10 @@ tools/offscreen.sh -- --shots=/absolute/existing/folder
 tools/offscreen.sh -- --graphics=Medium --perf
 tools/offscreen.sh --rendering-method gl_compatibility -- --perf
 
+# A first run on Low, with no shader built before. Do this after adding a car, an effect or a level: a slowest frame far above
+# the usual means something new is first drawn mid-race, and belongs in _warm_up() in game.gd
+t=$(mktemp -d); XDG_DATA_HOME=$t XDG_CACHE_HOME=$t MESA_SHADER_CACHE_DIR=$t tools/offscreen.sh --rendering-method gl_compatibility -- --graphics=Low --perf
+
 # True GPU load of the game while it is running
 tools/gpu_load.py
 
