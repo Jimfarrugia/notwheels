@@ -8,16 +8,20 @@ const SIZE := Vector3(0.38, 0.236, LENGTH)
 ## Every car there is, in the order of Style.CARS: a paint for the die-cast car, or the name of a model of its own.
 const PAINTS := {"Green": null, "Blue": preload("res://assets/models/toy_car/paint_blue.png"), "Not Rod": "not_rod",
 	"Great Scoot": "great_scoot", "Kind Man Van": "kind_man_van", "Match Box": "match_box",
-	"Batmobile": "batmobile"}
+	"Batmobile": "batmobile", "007": "double_o_seven", "Snub Nose": "snub_nose", "Chomper": "chomper"}
 const TURN := 0.55         # most a wheel turns in a tick. Any more and its spokes would seem to stand still or run backwards
+## What differs for cars of an unusual shape: how high they are, their soft shadow's share of the usual length, and TURN for wheels with more spokes.
+const ODD := {"snub_nose": [0.265, 0.5, 0.3], "chomper": [0.473, 0.85, 0.3]}
 
 static var _pieces := []   # of the die-cast car
 static var _models := {}   # Jim's cars that have been worn, as [scene, paint, burnt paint]. Kept, so they load only once
 var shadow: MeshInstance3D
 var burnt: BaseMaterial3D
+var height := SIZE.y
 var _diecast_burnt: BaseMaterial3D
 var _model: Node3D         # one of Jim's cars, instead of the die-cast one
 var _wheels: Array[Node3D] = []
+var _turn := TURN
 var _effect: SpeedEffect
 
 
@@ -73,6 +77,10 @@ func wear(model: int) -> void:
 		_effect.free()
 		_effect = null
 	_wheels.clear()
+	var odd: Array = ODD.get(look, [SIZE.y, 1.0, TURN])
+	height = odd[0]
+	shadow.scale.z = odd[1]
+	_turn = odd[2]
 	for i in 2:   # the die-cast body and its glass
 		get_child(i).visible = look is not String
 	if look is String:
@@ -117,7 +125,7 @@ func _wear_model(look: String) -> void:
 ## Turn the wheels, if they're separate, and show what the car does near top speed. Call once per physics tick.
 func roll(speed: float) -> void:
 	for wheel in _wheels:
-		wheel.rotate_x(-clampf(speed / wheel.position.y / Engine.physics_ticks_per_second, -TURN, TURN))
+		wheel.rotate_x(-clampf(speed / wheel.position.y / Engine.physics_ticks_per_second, -_turn, _turn))
 	if _effect:
 		_effect.follow(speed, 1 - shadow.transparency)
 

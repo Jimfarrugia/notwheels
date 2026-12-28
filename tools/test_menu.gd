@@ -24,6 +24,12 @@ func _initialize() -> void:
 			back[0].pressed.emit()
 		_check(back.size() == 1 and menu.title == escape and escape != here, "%s has one Back, which goes where Escape does" % here)
 
+	for open: Callable in [menu._choose_car, menu._collection]:
+		open.call()
+		await process_frame
+		var list := menu._list.get_global_rect()
+		_check(list.position.y >= 0 and list.end.y < menu._keys.position.y, "all %d cars fit between the top and the prompt (%.0f to %.0f)" % [ToyCar.PAINTS.size(), list.position.y, list.end.y])
+
 	for earned: Array in [[], ["Sticky Tyres"], Menu.ABILITIES.keys()]:
 		menu._save("unlocked", "abilities", earned)
 		menu._collection()

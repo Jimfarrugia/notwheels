@@ -298,10 +298,12 @@ func _open(heading: String, choices: Array, back: Callable, at := 0, keys := "{s
 	_place()
 
 
-## Below the logo, or in the middle of the screen's height.
+## Below the logo, or in the middle of the screen's height. The list of cars shrinks to stay clear of the prompt under it.
 func _place() -> void:
 	_list.reset_size()
-	_list.position = Vector2(Style.EDGE, 445 if _logo.visible else 500 - _list.get_combined_minimum_size().y / 2)
+	var high := _list.get_combined_minimum_size().y
+	_list.scale = Vector2.ONE * minf(1, 860 / high)
+	_list.position = Vector2(Style.EDGE, 445 if _logo.visible else 500 - high * _list.scale.y / 2)
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
