@@ -112,7 +112,7 @@ func lean() -> void:
 
 ## Still to work out
 
-- **Three and four lanes aren't quite fair.** The outer lanes are up to 1.4 longer, about a tenth of a second a lap, because the leaning track twists quickly. The other levels stay within 0.21. They may need a path of their own, as in the living room.
+- **Three and four lanes aren't quite fair.** The outer lanes are up to 1.4 longer, about a tenth of a second a lap, because the leaning track twists quickly. The other levels stay within 0.21, and `tools/test_tracks.gd` allows 0.64 here, so both fail it as they are. They may need a path of their own, as in the living room.
 - **The replay camera.** The machines hide a lot: from the best spot found, 53% of the track is in plain sight. With the washer's casing hidden during the replay it's 80%. Claude suggests doing that.
 - **The chase camera** inside the barrel, and light in there and behind the machines.
 - **A 3-lap race is short.** Unlocking asks for 3 laps.

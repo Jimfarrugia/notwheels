@@ -290,7 +290,7 @@ func _pillar(h: float, top: float) -> ArrayMesh:
 			var c0 := Vector2.from_angle(TAU * i / SEG)
 			var c1 := Vector2.from_angle(TAU * (i + 1) / SEG)
 			var v := [Vector3(c0.x * a.x, a.y, c0.y * a.x), Vector3(c0.x * b.x, b.y, c0.y * b.x), Vector3(c1.x * b.x, b.y, c1.y * b.x), Vector3(c1.x * a.x, a.y, c1.y * a.x)]
-			for q in [0, 1, 2, 0, 2, 3]:
+			for q in [0, 2, 1, 0, 3, 2]:   # clockwise from outside, which is what Godot draws
 				st.add_vertex(v[q])
 	st.generate_normals()
 	st.index()

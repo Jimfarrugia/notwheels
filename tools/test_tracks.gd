@@ -14,6 +14,7 @@ func _initialize() -> void:
 		root.add_child(room)
 		var missing := Level.PARTS.filter(func(part: String) -> bool: return not room.has_node(part))
 		_check(missing.is_empty(), "%s has everything the game expects in a room" % level.title + _where(missing))
+		_right_way_out(room)
 		for lanes in [1, 2, 3, 4]:
 			level.use_track(room, lanes)
 			for i in 3:   # let the physics engine catch up
@@ -27,6 +28,19 @@ func _initialize() -> void:
 	await _in_the_game()
 	print("FAILED" if failed else "All track checks passed")
 	quit(1 if failed else 0)
+
+
+## An inside-out pillar shows the underside of its foot, which flickers against the floor.
+func _right_way_out(room: Node3D) -> void:
+	var wrong := []
+	for pillar: MeshInstance3D in room.find_children("Pillar*", "MeshInstance3D", true, false):
+		var corners := pillar.mesh.get_faces()
+		var volume := 0.0
+		for i in range(0, corners.size(), 3):
+			volume += corners[i].dot(corners[i + 2].cross(corners[i + 1])) / 6
+		if volume <= 0:
+			wrong.append(pillar.name)
+	_check(wrong.is_empty(), "the pillars are the right way out" + _where(wrong))
 
 
 ## A solo race runs down the middle of the single lane, and everything else on the dual track.
