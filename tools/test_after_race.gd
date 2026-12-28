@@ -124,7 +124,7 @@ func _an_ability_at_once() -> void:
 	game.race.clock = 0
 	await _ticks(5)
 	await _press(KEY_1)
-	_check(game.abilities == ["Rocket Boost"] and game.race.marks[0][RaceCar.Ability.BOOST] != INF and game.hud._abilities._slots.size() == 1, "an ability just won works when racing again")
+	_check(game.abilities == ["Rocket Boost"] and game.race.uses.size() == 1 and game.hud._abilities._slots.size() == 1, "an ability just won works when racing again")
 	game._to_menu()
 
 

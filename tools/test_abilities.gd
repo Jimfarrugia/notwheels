@@ -1,5 +1,5 @@
 extends SceneTree
-## Checks the three special abilities: what each does to a car, once a race, by key press, through a pause, and in the replay.
+## Checks the three special abilities: what each does to a car, using one again, by key press, through a pause, and in the replay.
 ## Between PCs, tools/test_two_pcs.py checks them. No GPU.
 ## Run: godot --headless --path . -s tools/test_abilities.gd
 
@@ -18,7 +18,7 @@ func _initialize() -> void:
 		for lanes in [1, 2, 3, 4]:
 			_sticky(level.track(lanes), lanes)
 		_oil(level.track())
-	_once_and_marks()
+	_uses()
 	_oil_in_a_race()
 	await _in_the_game()
 	print("FAILED" if failed else "All ability checks passed")
@@ -76,36 +76,45 @@ func _oil(track: Track) -> void:
 	_check(lost[1] < lost[0] * 0.5 and lost[1] > 0, "on oil, letting go slows a car much less (by %.1f instead of %.1f)" % [lost[1], lost[0]])
 
 
-func _once_and_marks() -> void:
+func _uses() -> void:
 	var race := _race(3)
 	race.stage = Race.Stage.COUNTDOWN
 	_check(not race.use(0, BOOST), "nothing can be used in the countdown")
 	race.stage = Race.Stage.RACING
 	race.clock = 5
 	race.cars[0].state = RaceCar.State.WRECKED
-	_check(not race.use(0, BOOST) and race.marks[0][BOOST] == INF, "a wrecked car can't use one, and doesn't lose it")
+	_check(not race.use(0, BOOST) and race.uses.is_empty(), "a wrecked car can't use one, and doesn't lose it")
 	race.cars[0].state = RaceCar.State.DRIVING
-	_check(race.use(0, BOOST) and not race.use(0, BOOST), "one can only be used once")
+	_check(race.use(0, BOOST) and not race.use(0, BOOST), "one can't be used twice running")
 	race.apply_abilities(5 + RaceCar.LASTS[BOOST] - 0.1)
 	_check(race.cars[0].boosted and not race.cars[1].boosted, "it works for its time, for that car only")
 	race.apply_abilities(5 + RaceCar.LASTS[BOOST])
 	_check(not race.cars[0].boosted, "and then stops")
 	race.clock = 20
-	_check(not race.use(0, BOOST), "and can't be used again later")
-	race.apply_abilities(6)
-	_check(race.cars[0].boosted, "a replay of that moment shows it again")
+	_check(not race.use(0, BOOST) and race.charge(0, BOOST) == 0.5 and race.charge(0, STICKY) == 1, "halfway through its wait it can't be used again")
+	race.clock = 5 + Race.AGAIN - 0.01
+	_check(not race.use(0, BOOST), "nor just before the end of it")
+	race.clock = 5 + Race.AGAIN
+	_check(race.use(0, BOOST) and not race.use(0, BOOST), "then it can, and the wait begins again")
+	var at_work := []
+	for now: float in [4.9, 6, 20, 36, 38]:
+		race.apply_abilities(now)
+		at_work.append(race.cars[0].boosted)
+	_check(at_work == [false, true, false, true, false], "a replay shows both uses at their moments")
 
 	# What another PC knows. Then this one quits, and comes back knowing nothing
 	var other := _race(3)
 	other.stage = Race.Stage.RACING
 	other.use(1, STICKY)
-	var sent := PackedFloat64Array()
-	for each in race.marks:
-		sent.append_array(each)
-	other.learn(sent)
-	_check(other.marks[0][BOOST] == 5 and other.marks[1][STICKY] == 0, "PCs add what the others know to what they know")
-	other.clock = 21
-	_check(not other.use(0, BOOST), "so quitting and coming back doesn't give a second use")
+	other.learn(race.uses.slice(0, 1), race.slips)   # an older report, then the latest one twice
+	for i in 2:
+		other.learn(race.uses, race.slips)
+	_check(other.uses.size() == 3 and other.last_use(0, BOOST) == 35 and other.last_use(1, STICKY) == 0, "PCs add what the others know to what they know, once")
+	race.learn(other.uses, other.slips)
+	other.learn(race.uses.slice(0, 1), race.slips)
+	_check(race.last_use(1, STICKY) == 0 and other.uses.size() == 3, "both ways, and older news takes nothing away")
+	other.clock = 40
+	_check(not other.use(0, BOOST), "so quitting and coming back doesn't give an early use")
 	race.start()
 	race.stage = Race.Stage.RACING
 	_check(race.use(0, BOOST), "a rematch gives everything back")
@@ -121,11 +130,11 @@ func _oil_in_a_race() -> void:
 	race.step(DT)
 	race.apply_abilities(race.clock)
 	_check(not race.cars.any(func(c: RaceCar) -> bool: return c.oily), "oil does nothing to cars that aren't at it")
-	_check(not race.oil_lies(0, 0, race.clock) and race.oil_lies(0, 1, race.clock) and race.oil_lies(0, 2, race.clock), "it lies in every lane but your own")
+	_check(range(3).map(func(lane: int) -> bool: return Race.oil_lies(race.uses[0], lane, race.clock)) == [false, true, true], "it lies in every lane but your own")
 	race.cars[1].dist = 60.3
 	race.step(DT)
 	race.apply_abilities(race.clock)
-	_check(race.cars[1].oily and race.oil_lies(0, 1, race.clock) and race.oil_lies(0, 2, race.clock), "a car that runs over it is oily, and the oil stays")
+	_check(race.cars[1].oily and Race.oil_lies(race.uses[0], 1, race.clock) and Race.oil_lies(race.uses[0], 2, race.clock), "a car that runs over it is oily, and the oil stays")
 	race.cars[1].dist = 70
 	for i in roundi(RaceCar.LASTS[OIL] / DT) + 2:
 		race.step(DT)
@@ -134,26 +143,33 @@ func _oil_in_a_race() -> void:
 	race.cars[1].dist = 60 + race.cars[1].track.length
 	race.step(DT)
 	race.apply_abilities(race.clock)
-	_check(race.cars[1].oily and race.marks[1][Race.SLIP] == race.clock, "a lap later it does the same again")
+	_check(race.cars[1].oily and race.slips[1] == race.clock, "a lap later it does the same again")
 	var knows := _race(3)   # another PC, which has only heard of the first time
-	knows.marks[0][OIL] = race.marks[0][OIL]
-	knows.marks[1][Race.SLIP] = 0.1
-	var sent := PackedFloat64Array()
-	for each in race.marks:
-		sent.append_array(each)
-	knows.learn(sent)
-	var latest: float = knows.marks[1][Race.SLIP]
-	sent[Race.SLIP + 3 + Race.SLIP] = 0.1
-	knows.learn(sent)
-	_check(latest == race.clock and knows.marks[1][Race.SLIP] == latest, "other PCs go by the last time, even if older news comes later")
+	var first := PackedFloat64Array([-INF, 0.1, -INF])
+	knows.learn(race.uses, first)
+	knows.learn(race.uses, race.slips)
+	var latest := knows.slips[1]
+	knows.learn(race.uses, first)
+	_check(latest == race.clock and knows.slips[1] == latest, "other PCs go by the last time, even if older news comes later")
 	race.cars[2].dist = 60 + race.cars[2].track.length
 	race.step(DT)
 	race.apply_abilities(race.clock)
 	_check(race.cars[2].oily, "a car that was ahead finds it a lap later")
+	race.cars[0].dist = 120
+	race.clock = Race.AGAIN + 1
+	race.use(0, OIL)
+	var caught := []
+	for at: float in [60.0, 90.0, 120.0]:
+		race.slips[2] = -INF
+		race.cars[2].dist = at + race.cars[2].track.length
+		race.step(DT)
+		caught.append(race.slips[2] == race.clock)
+	_check(caught == [true, false, true], "a second use leaves a second patch, and the first one stays")
 	race.reported = [1]
-	race.marks[1][Race.SLIP] = INF
+	race.slips[1] = -INF
+	race.cars[1].dist = 60
 	race.step(DT)
-	_check(race.marks[1][Race.SLIP] == INF, "another PC's car is left for that PC to judge")
+	_check(race.slips[1] == -INF, "another PC's car is left for that PC to judge")
 
 
 ## By key press in the real game, against the robot and then alone.
@@ -184,7 +200,7 @@ func _in_the_game() -> void:
 		var order := []
 		for i in 3:
 			await _press(keys[i], keys[i + 3])
-			order.append(_used().size() == i + 1 and game.race.marks[0][i] != INF)
+			order.append(_used().size() == i + 1 and i in _used())
 		_check(order == [true, true, true], "%s, %s: 1, 2 and 3 use one each" % ["against the robot" if game.racers.size() == 2 else "alone", OS.get_keycode_string(keys[3])])
 
 	await _the_row()
@@ -202,9 +218,9 @@ func _in_the_game() -> void:
 
 	await _press(KEY_3, KEY_3)
 	await _until(func() -> bool: return game.rival.rules.oily)
-	_check(game.race.marks[1][Race.SLIP] < INF, "the robot runs over the oil")
-	var began: Array = [game.race.marks[0][BOOST], game.race.marks[1][Race.SLIP]]
-	game.rival.rules.dist = game.race.marks[0][Race.SPOT] + 5   # once is enough here
+	_check(game.race.slips[1] > 0, "the robot runs over the oil")
+	var began: Array = [game.race.last_use(0, BOOST), game.race.slips[1]]
+	game.rival.rules.dist = game.race.uses[-1].w + 5   # once is enough here
 	Engine.time_scale = 4
 	await _until(func() -> bool: return game.race.stage == Race.Stage.FINISHED)
 	Engine.time_scale = 1
@@ -222,9 +238,20 @@ func _in_the_game() -> void:
 	_check(right[0] > 60 and right[1] > 60 and wrong <= 8, "the replay shows both at the right moments (%d and %d ticks, %d out of step)" % [right[0], right[1], wrong])
 	var ours: Dictionary = game._report()
 	ours.version = 1
+	ours.grid = PackedInt64Array([1, 2])   # as if it had been between two PCs
+	for key: String in ["cars", "dists", "slips"]:
+		ours[key].resize(2)
+	ours.homes = PackedStringArray(["", ""])
+	ours.times.resize(2 * ours.laps)
 	var older := ours.duplicate()
-	older.erase("marks")
+	older.erase("uses")
 	_check(Link._same_shape(ours, ours) and not Link._same_shape(older, ours) and not Link._same_shape(ours, older), "a PC without abilities and one with them each see that their versions differ")
+	var takes := func(use: Vector4) -> bool:
+		var theirs := ours.duplicate()
+		theirs.uses = PackedVector4Array([use])
+		return Link._same_shape(theirs, ours)
+	_check(takes.call(Vector4(1, OIL, 40, 9)) and not [Vector4(2, OIL, 40, 9), Vector4(-1, OIL, 40, 9), Vector4(1, 3, 40, 9), Vector4(1, OIL, NAN, 9), Vector4(1, OIL, INF, 9)].any(takes),
+		"a report about a car, an ability or a moment that can't be is refused")
 	DirAccess.remove_absolute(Menu.settings)
 	game.queue_free()
 	await process_frame
@@ -255,7 +282,13 @@ func _the_row() -> void:
 	_check(is_equal_approx(row._left[BOOST], 0.5) and row._left[STICKY] == 1, "a picture drains as its ability runs out")
 	game.race.clock += RaceCar.LASTS[BOOST]
 	game.hud.show_race(game.race)
-	_check(row._left[BOOST] == 0 and row._slots.size() == 3 and row._slots[0][2].modulate.a < 0.3, "and stays in the row as a ghost")
+	_check(row._left[BOOST] == 0 and row._slots.size() == 3 and row._slots[0][2].modulate.a == row.GHOST, "and stays in the row as a ghost")
+	game.race.clock = game.race.last_use(0, BOOST) + Race.AGAIN * 0.75
+	game.hud.show_race(game.race)
+	_check(is_equal_approx(row._filled[BOOST], 0.75) and row._left[BOOST] == 0, "which fills up while it waits")
+	game.race.clock = game.race.last_use(0, BOOST) + Race.AGAIN
+	game.hud.show_race(game.race)
+	_check(row._left[BOOST] == 1 and row._slots[0][2].modulate.a == 1 and game.race.use(0, BOOST), "and is whole again just when it can be used")
 	game.hud.show_results(game.race)
 	_check(not row.visible, "it goes away for the results")
 	game.set_physics_process(true)
@@ -270,7 +303,7 @@ func _start(robot: bool) -> void:
 
 
 func _used() -> Array:
-	return [BOOST, STICKY, OIL].filter(func(a: int) -> bool: return game.race.marks[0][a] != INF)
+	return [BOOST, STICKY, OIL].filter(func(a: int) -> bool: return game.race.last_use(0, a) > -INF)
 
 
 func _press(where: Key, types: Key) -> void:

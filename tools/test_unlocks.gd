@@ -185,7 +185,7 @@ func _garage() -> void:
 	_check(game.rival.rules.model == 3, "in the Garage, the robot drives the Great Scoot")
 	_check(game.music._now not in [SONG, ""], "its song hasn't played yet")
 	game.race.clock = 0
-	game.race.marks[0][RaceCar.Ability.BOOST] = 0.0   # abilities don't spoil a win
+	game.race.uses.append(Vector4(0, RaceCar.Ability.BOOST, 0, 0))   # abilities don't spoil a win
 	await _race_and_win(true)
 	_check(Unlocks.abilities() == ["Rocket Boost"], "winning it earns Rocket Boost, and saves no other ability")
 	await _until(func() -> bool: return game.hud._prize.visible)

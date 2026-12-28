@@ -36,8 +36,7 @@ func _initialize() -> void:
 	await _still("4_sticky")
 	await _close_up("4_sticky_wheels")
 	# The robot never uses oil, so leave some in its name ahead of the player
-	game.race.marks[1][RaceCar.Ability.OIL] = game.race.clock
-	game.race.marks[1][Race.SPOT] = 158.0
+	game.race.uses.append(Vector4(1, RaceCar.Ability.OIL, game.race.clock, 158))
 	await _past(154.5)
 	game.rival.rules.dist = 140   # so the player's own oil still lies there in the next still
 	game._use(RaceCar.Ability.OIL)
@@ -48,13 +47,13 @@ func _initialize() -> void:
 	await _close_up("6_oily_wheels")
 	await _until(func() -> bool: return game.rival.rules.oily)
 	await _ticks(10)
-	print("the robot ran over the oil at ", game.race.marks[1][Race.SLIP])
+	print("the robot ran over the oil at ", game.race.slips[1])
 	Engine.time_scale = 6
 	await _until(func() -> bool: return game.race.stage == Race.Stage.FINISHED)
 	Engine.time_scale = 1
 	await _until(func() -> bool: return game.race.clock > 1.7)
 	for i in 3:
-		var since: float = game.race.marks[0][i]
+		var since: float = game.race.last_use(0, i)
 		game.replay.at = game.replay.clocks.bsearch(since + 0.4)
 		await _ticks(4)
 		await _still("7_replay_%s" % ["boost", "sticky", "oil"][i])

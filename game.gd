@@ -36,7 +36,7 @@ var abilities := []:    # the names of those this player can use
 		if names != abilities:
 			abilities = names
 			hud.show_abilities(names)
-var puddles := {}       # the oil on the track, by whose it is and whose lane it's in
+var puddles := {}       # the oil on the track, by its place in race.uses and whose lane it's in
 var racing := false     # at the track, not in the menus
 var cam := Camera3D.new()
 var lens := CameraAttributesPractical.new()
@@ -548,7 +548,6 @@ func _report(busy := false) -> Dictionary:
 	var dists := PackedFloat64Array()
 	var homes := PackedStringArray()
 	var times := PackedFloat64Array()
-	var marks := PackedFloat64Array()
 	var missing := PackedInt64Array()
 	var out := PackedInt64Array()
 	var laps := race.laps if racing else menu.laps
@@ -556,7 +555,6 @@ func _report(busy := false) -> Dictionary:
 		cars.append(racers[lane].rules.model)
 		dists.append(racers[lane].rules.dist)
 		homes.append(link.home(grid[lane]))
-		marks.append_array(race.marks[lane].slice(0, Race.SLIP + grid.size()))   # a host waiting alone has a second lane laid out
 		for lap in laps:
 			times.append(race.crossings[lane][lap] if lap < race.crossings[lane].size() else 0.0)
 		if lane in race.out:
@@ -565,7 +563,9 @@ func _report(busy := false) -> Dictionary:
 			missing.append(grid[lane])
 	return {
 		"busy": busy, "lobby": lobby, "at_line": racing, "level": menu.level, "random": menu.random, "race": race_id, "ready": ready_for, "stage": race.stage, "clock": race.clock, "paused": menu.pausing,
-		"grid": grid, "laps": laps, "cars": cars, "dists": dists, "homes": homes, "times": times, "marks": marks, "missing": missing, "out": out,
+		"grid": grid, "laps": laps, "cars": cars, "dists": dists, "homes": homes, "times": times,
+		"uses": race.uses, "slips": race.slips.slice(0, grid.size()),   # a host waiting alone has a second lane laid out
+		"missing": missing, "out": out,
 		"car": menu.car, "state": car.state, "dist": car.dist, "speed": car.speed, "strain": car.strain, "tip": car.tip,
 		"at": racer.transform, "velocity": racer.linear_velocity,
 		"cat": PackedFloat64Array(cat.crossings if cat else []),
@@ -745,7 +745,7 @@ func _follow_others() -> void:
 			var times := _times_in(them, each)
 			if each != me and times.size() > race.crossings[each].size():
 				race.crossings[each] = times
-		race.learn(them.marks)
+		race.learn(them.uses, them.slips)
 		if lane in race.out:
 			continue
 		for each in racers.size():
@@ -795,12 +795,12 @@ func _counts() -> bool:
 ## Show what every ability is doing at this moment of the race or its replay.
 func _show_abilities() -> void:
 	race.apply_abilities(cat_clock)
-	for from in racers.size():
+	for i in race.uses.size():
 		for lane in racers.size():
-			var place := Vector2i(from, lane)
-			var lies := race.oil_lies(from, lane, cat_clock)
+			var place := Vector2i(i, lane)
+			var lies := Race.oil_lies(race.uses[i], lane, cat_clock)
 			if lies and not puddles.has(place):
-				puddles[place] = AbilityEffect.puddle(track, race.marks[from][Race.SPOT], racers[lane].rules.offset)
+				puddles[place] = AbilityEffect.puddle(track, race.uses[i].w, racers[lane].rules.offset)
 				add_child(puddles[place])
 			if puddles.has(place):
 				puddles[place].visible = lies
@@ -1185,8 +1185,7 @@ func _use_all() -> void:
 		await _until(func() -> bool: return racer.rules.dist > spots[ability])
 		_use(ability)
 	if abilities:
-		race.marks[1][RaceCar.Ability.OIL] = race.clock   # as if the robot had left it
-		race.marks[1][Race.SPOT] = 172.0
+		race.uses.append(Vector4(1, RaceCar.Ability.OIL, race.clock, 172))   # as if the robot had left it
 
 
 func _time_frames(what: String, done: Callable) -> void:
