@@ -13,7 +13,7 @@ const DRUM := Vector2(22.5, -17.5)      # the middle of the spiral
 const SHOW_CAR := Vector3(-2, 0.005, 9.5)   # in the sun, where the menu shows one car from all round
 const WHOLE_ROOM_FROM := Vector3(-31, 23, 25)   # from here 86% of the track is in view: the most there is. The rest is behind the tyres and the drum, and in the box
 const WHOLE_ROOM_AT := Vector3(-13, 0, 3)
-const BLASTS := [Vector3(-14, 0, 12), SHOW_CAR]   # where Low tries out explosions as it gets ready
+const BLASTS := [Vector3(-17, 0, -20), Vector3(-19, 0, 22)]   # between the tyres and the bench, where most cars come off, and by the door: where Low tries out explosions as it gets ready
 const STILLS := {   # for tools/track_shots.gd, as in LivingRoomLayout
 	"whole_room": [12.0, WHOLE_ROOM_FROM, WHOLE_ROOM_AT, 62.0],
 	"door": [10.0, Vector3(8, 1.6, 14.5), Vector3(14, 0.6, 21), 60.0],

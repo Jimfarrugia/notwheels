@@ -11,7 +11,7 @@ func _materials() -> void:
 	super()
 	mats.floor = _pbr("garage_floor", 0.53, 0.9, Color(1.1, 1.14, 1.22))
 	mats.drive = _pbr("garage_floor", 0.3, 1.0, Color(1.25, 1.3, 1.4), 0.6)
-	mats.wall = _pbr("concrete_block_wall", 0.5, 1.0, Color(0.74, 0.74, 0.72))
+	mats.wall = _pbr("concrete_block_wall", 0.5, 1.0, Color(0.74, 0.74, 0.72), 0.5)
 	mats.wall.albedo_texture = null   # painted: only the shape of the blocks shows
 	mats.wall.ao_light_affect = 0.6
 	mats.ceiling = _flat(Color(0.72, 0.71, 0.68), 0.95)
@@ -204,7 +204,7 @@ func _supports(lanes: int) -> void:
 func _lights() -> void:
 	super()
 	var sun: DirectionalLight3D = room.get_node("Sun")
-	sun.basis = Basis.looking_at(Vector3(-0.04, 0, -1).normalized() * cos(deg_to_rad(13)) + Vector3.DOWN * sin(deg_to_rad(13)))   # low enough to reach the bench
+	sun.basis = Basis.looking_at(Vector3(-0.06, 0, -1).normalized() * cos(deg_to_rad(13)) + Vector3.DOWN * sin(deg_to_rad(13)))   # low enough to reach the bench
 	sun.light_energy = 4.0   # it shines straight at the bench
 	sun.set_meta("low", 2.6)   # its strength on Low
 	var probe: ReflectionProbe = room.get_node("RoomReflection")

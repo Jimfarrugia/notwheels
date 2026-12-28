@@ -4,7 +4,7 @@ extends SceneTree
 const StandIn := preload("stand_in_level.gd")
 var game: Node
 var opts := {"role": "host", "laps": 1, "care": 0.9, "races": 1, "crash": 0, "pause": 0, "quit": 0, "skip": 0, "players": 2, "carry": 0, "full": 0, "limit": 38, "shots": "", "drawn": 0, "cat": 20,
-	"levels": 1, "level": 0,   # how many levels this copy has: 2 adds the stand-in. And which of them to host
+	"levels": 1, "level": 0,   # how many levels this copy has: 2 adds the stand-in. And which to host: 0 for the first, 1 for the stand-in
 	"outstay": 0}   # 1 waits for the host to leave after the first race before pressing space again
 var seen := {}          # for each half second of the race: where each car was, what it was doing, and how far apart our clocks were at most
 var blasts := 0
@@ -39,7 +39,7 @@ func _play() -> void:
 		await _press(KEY_DOWN)
 	await _press(KEY_SPACE)                      # Host or Join
 	if opts.role == "host":
-		for i in opts.level:
+		for i in (Level.all.size() - 1 if opts.level else 0):   # the stand-in is last
 			await _press(KEY_DOWN)
 		await _press(KEY_SPACE)                  # the map
 		await _press(KEY_UP)
