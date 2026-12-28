@@ -129,6 +129,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | "Change Car" is one of the choices after a race, in multiplayer too, including cars just unlocked. Between PCs, one press of space still means ready, and after that you can't change car until the next race is over. Going back out of the list keeps the old car | Jim's request, 29 December 2026: he had won 007 and wanted it for the next level |
 | The Firebird's flame is blue and shoots straight out of the back. **Replaces** the orange one. On Low it's shorter and lighter | Jim, 29 December 2026: from behind it often looks like a flame standing still and pointing up |
 | The Great Scoot's flame trails are blue at the base with ordinary yellow flame at the tips, as close as possible to Jim's reference picture. **Replaces** all blue. Its cables glow, growing stronger with speed like the rest of its effect, and flicker like a fluorescent light near full strength | Jim's request, 29 December 2026, with two pictures. Approved from stills: "looks right" |
+| The sixth round is the Hard bot, both last levels, Baggage Claim and the Park, and a batch of small fixes. It starts after the usage resets on 31 December 2026 | Jim, 29 December 2026. Claude had suggested one level at a time |
 | The look test, its stills and nine unused pieces of art are deleted | Jim, 29 December 2026: remove files we won't need any more |
 
 ### Godot or Unreal

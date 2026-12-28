@@ -23,7 +23,15 @@ All PCs need the same version. **Jim's PC has the fourth round's version, with s
   - `_try_blasts()` and `_warm_up()` in `game.gd`: they show the web with the boost off, or hide it with the boost on
   - `tools/test_spider.gd`, `spider_web` in `tools/test_two_pcs.py`, and [attic.md](attic.md#the-spider-and-its-web)
 - [ ] **Update Dad's PC and the laptop** when they're on. Then time the new levels there, on Medium and Low.
-- [ ] **The last two levels:** Baggage Claim and the Park, each from a sketch first.
+- [ ] **The sixth round,** agreed with Jim on 29 December 2026. It starts after his usage resets, on 31 December at 20:00 UTC:
+  - The Hard bot: see Jim's notes below. Opus.
+  - **The last two levels,** Baggage Claim and the Park, each from a sketch first: see section 5. Opus.
+  - A batch of small fixes, on Sonnet:
+    - "You win! Waiting for Player 3 and Player 4" is written over the lap count: section 1.
+    - The sky through the living room's windows on Low, and the book under its climb: section 3.
+    - In the results, "Total" nearly touches your own time when that is over a minute (about 3 pixels). `Results` in `scripts/hud.gd`.
+    - In the Back Yard, the ground pokes slightly through the trowel near the house (Jim, 29 December 2026). It lies at a height of 0.45, set by hand in `tools/build_back_yard.gd` (line 114).
+- [ ] **Before that:** finish the web, shrink the app, build it for Jim's PC, and then Dad's PC and the laptop when Jim says so.
 - [ ] **Once all the tracks are finished:** perhaps lessen how much slopes speed cars up and slow them down. Jim finds it fine for now, but maybe slightly too strong. He'll decide then.
 
 ### Jim's notes of 29 December 2026
