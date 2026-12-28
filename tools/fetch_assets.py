@@ -18,12 +18,17 @@ MODELS_1K = ("side_table_01 book_encyclopedia_set_01 potted_plant_01 potted_plan
              "wooden_picnic_table plastic_monobloc_chair_01 planter_box_01 planter_box_03 planter_pot_clay potted_plant_04 "
              "garden_hose_wall_mounted_01 garden_sprinkler_01 garden_gnome watering_can_metal_01 trowel_01 compost_bags shrub_03 shrub_04 "
              # The roof
-             "modular_metal_gutter baseball_01 fishermans_hat dry_branches_medium_01").split()
+             "modular_metal_gutter baseball_01 fishermans_hat dry_branches_medium_01 "
+             # The attic
+             "treasure_chest GothicCabinet_01 vintage_grandfather_clock_01 vintage_suitcase Rockingchair_01 spinning_wheel_01 "
+             "wooden_crate_02 Television_01 filmstrip_projector_8mm fancy_picture_frame_02 ornate_mirror_01 Ukulele_01 mousetrap").split()
 TEXTURES_2K = ("herringbone_parquet plank_flooring_02 poly_wool_herringbone quatrefoil_jacquard_fabric "
                "painted_plaster_wall rough_linen oak_veneer_01 "
                "garage_floor concrete_block_wall wooden_garage_door plywood "
                "leafy_grass weathered_plank_siding patio_tiles square_tiles_03 "   # the back yard, and the first two for the roof
-               "roof_slates_03 red_brick").split()
+               "roof_slates_03 red_brick "
+               "wood_planks old_planks_02").split()   # the attic
+TEXTURES_1K = "rough_wood".split()   # the attic
 HDRIS = {"suburban_garden": "2k", "lythwood_room": "1k"}
 TOY_CAR = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/ToyCar/glTF-Binary/ToyCar.glb"
 
@@ -58,11 +63,12 @@ for names, res in ((MODELS_2K, "2k"), (MODELS_1K, "1k")):
         for rel, inc in gltf["include"].items():
             save(inc, ROOT / "models" / name / rel)
         print("model", name)
-for name in TEXTURES_2K:
-    f = files(name)
-    for key, short in (("Diffuse", "diff"), ("nor_gl", "nor"), ("arm", "arm")):
-        save(f[key]["2k"]["jpg"], ROOT / "textures" / name / f"{name}_{short}.jpg")
-    print("texture", name)
+for names, res in ((TEXTURES_2K, "2k"), (TEXTURES_1K, "1k")):
+    for name in names:
+        f = files(name)
+        for key, short in (("Diffuse", "diff"), ("nor_gl", "nor"), ("arm", "arm")):
+            save(f[key][res]["jpg"], ROOT / "textures" / name / f"{name}_{short}.jpg")
+        print("texture", name)
 for name, res in HDRIS.items():
     save(files(name)["hdri"][res]["hdr"], ROOT / "hdri" / f"{name}.hdr")
     print("hdri", name)
