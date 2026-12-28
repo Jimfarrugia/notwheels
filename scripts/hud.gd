@@ -117,7 +117,7 @@ class Tags extends Control:
 		var cam := get_viewport().get_camera_3d()
 		var taken: Array[Rect2] = []
 		for car: Racer in names:
-			var at := car.get_global_transform_interpolated().origin + Vector3.UP * 0.4
+			var at := car.get_global_transform_interpolated().origin + Vector3.UP * (car.car.height + 0.164)
 			if not cam.is_position_behind(at):
 				var spot := cam.unproject_position(at) - Vector2(150, 0)
 				while taken.any(func(other: Rect2) -> bool: return other.intersects(Rect2(spot, Vector2(130, 32)))):

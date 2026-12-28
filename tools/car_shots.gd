@@ -32,7 +32,7 @@ func _initialize() -> void:
 	for view: String in STANDING:
 		var at := racer.transform
 		cam.fov = STANDING[view][1]
-		cam.look_at_from_position(at * STANDING[view][0], at * Vector3(0, 0.1, 0), at.basis.y)
+		cam.look_at_from_position(at * STANDING[view][0], at * Vector3(0, racer.car.height * 0.42, 0), at.basis.y)
 		cam.reset_physics_interpolation()
 		await _still(view)
 
