@@ -55,7 +55,7 @@ tools/test_two_pcs.py
 # Speed of a race between four, each crashing once, and stills of one. One copy is drawn on a hidden display (about a minute each)
 tools/test_two_pcs.py speed
 ROOM="Back Yard" tools/test_two_pcs.py speed   # on another level, by its name in the menu
-SHOTS=/absolute/existing/folder tools/test_two_pcs.py shots
+SHOTS=/absolute/existing/folder tools/test_two_pcs.py shots   # PLAYERS=2 for a race between two
 
 # The same on another graphics level
 LEVEL=Low tools/test_two_pcs.py speed

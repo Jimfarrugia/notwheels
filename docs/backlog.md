@@ -28,17 +28,8 @@ All PCs need the same version. **Jim's PC has the fourth round's version, with s
 
 ### Jim's notes of 29 December 2026
 
-From playing the fourth round. The fifth round started on 29 December 2026 with the crashes, "Change Car" and the Firebird's flame. The Hard bot comes after them.
+From playing the fourth round. **Still to do: the Hard bot,** after the web above. The crashes, "Change Car", the Firebird's flame and the Great Scoot's fire and cables are finished: see [history.md](history.md#the-fifth-round). They're in `master`, but not yet in any built app.
 
-- [ ] **Crashes in the results,** beneath the total times: how often each car crashed in the race.
-  - `RaceCar` enters `WRECKED` in one place, but nothing counts it yet. A clean landing on the Roof isn't a crash. A stall isn't either.
-  - Each PC knows its own car's count for certain, so reports should carry it (`_report()` in `game.gd`). It must survive quitting and coming back, as lap times do.
-  - Drawn in `hud.gd`, where the total is. With three or four players, the place ("1st") is already under the total, so both need to fit.
-- [ ] **"Change Car" after a race,** next to "Race Again". Cars just unlocked can be chosen. Jim's example: he wins 007, selects "Change Car", picks 007, then "Next Level".
-  - So it must come back to the same choices afterwards, with "Next Level" still there.
-  - The choices are in `_what_next()` and `_carry_out()` in `game.gd`. The list of cars is in `scripts/menu.gd`. Test in `tools/test_after_race.gd`.
-  - The bot drives a car that isn't the player's, so it may need another one.
-  - **Jim wants it in multiplayer too.** Those choices only exist in single player so far: between races on several PCs, space alone says you're ready. So work out how it fits, and what the others see meanwhile. A player choosing a car isn't ready. Reports already carry each player's car.
 - [ ] **A much harder Hard bot, which uses abilities.** Jim: "Hard difficulty feels too easy." It should be extremely difficult to beat without using your own abilities effectively.
   - It uses each ability once in every race, and only those the player has unlocked (`Unlocks.abilities()`).
   - It chooses its moments: no Rocket Boost straight into a hard turn unless Sticky Tyres are also active, no Sticky Tyres at the start of a long straight, and so on.
@@ -51,19 +42,11 @@ From playing the fourth round. The fifth round started on 29 December 2026 with 
     - Jim did use Oil Slick in the Laundry races he won: "That must be it." **The bot doesn't notice that it's on oil.** A Hard bot that eases off while `oily` would cure most of it. The web and the animals weren't measured. The script is `build/orchestrator/oil_bot.gd`, only on Jim's PC: add `-- 4` for the Laundry.
   - `tools/test_bot.gd` demands that a careful player beats Hard without abilities. Keep that for a bot without abilities. For a bot with them, such a player should nearly always lose, and one who uses abilities well should be able to win, on every level.
   - Easy and Normal stay as they are.
-- [ ] **The Firebird's flame:** a blue jet that shoots straight out of the back of the exhaust. From behind, it now often looks like a flame standing still and pointing up.
-  - Probable cause, from reading the code: `effects/speed_flame.gdshader` turns a flame upwards when it's seen end-on ("let it lick upwards instead"), which is just how the chase camera sees a jet. Backfires, burning matches and the Great Scoot's trails share that shader, so change it only for the jet, or give the jet its own.
-  - Its colours are in `JetFlame` in `scripts/speed_effect.gd`, and so is the light it casts, which is orange too.
-  - Judge it from the chase camera and in the replay, on High and Low.
-- [ ] **The Great Scoot's flames and glowing cables.** Jim's reference pictures are in `docs/images/`, only on his PC: `great-scoot-flames.webp` and `great-scoot-glow.png`. In the fifth round, on top of the Firebird's flame, because both change the same two files.
-  - The flame trails: blue at the base, ordinary yellow flame at the tips, as close to the picture as possible.
-  - The pipes and cables that wrap round the car glow like in the other picture. The glow grows with speed as the flames and lightning do, and flickers like a fluorescent light near full strength.
-  - The code is `TimeTravel` in `scripts/speed_effect.gd`. The cables are the car's `WiresL`, `WiresR` and `Coils` parts, which don't glow yet.
 
 ### Rules for tasks running together
 
 - Only one may use the graphics card at a time. `tools/offscreen.sh` and `tools/bake.sh` queue by themselves. Ask Jim before every bake.
-- Only one may run `tools/test_two_pcs.py` at a time.
+- Only one may run `tools/test_two_pcs.py` at a time. Don't put it under a memory cap: it chooses how many copies to run from the PC's free memory, and at 8 GB it's killed without a word.
 - **A full run of `tools/test_two_pcs.py` crowds even an idle PC,** and then a scenario or two may fail that shouldn't. `land_on_the_roof` misses its landing in 1 to 3 of 12 crowded runs, before the fourth round too, and passes every time by itself. Repeat what failed by name, a few times.
 - **Branches that merge without a conflict can still break each other.** In the second round one session changed how a flame is set up, and another used the old way. Merge in a scratch checkout and run the tests there first.
 - **`tools/offscreen.sh` and `tools/bake.sh` used to leave three or four KDE helpers running after every use.** By 28 December 2026 there were over 1,300 of them, holding about 8 GB, which probably helped the PC run out of memory. Both scripts stop them now.
@@ -179,7 +162,7 @@ The older ones, and what's left for them:
 
 - [x] **Their own sounds** (28 December 2026): exhaust backfire for the Not Rod, a deeper one for the Batmobile, and sparks for the Great Scoot. Jim chose them by ear. Checked with a headless test. Every car still has the same engine.
 - [x] **Not Rod** (28 December 2026): a black hot rod with flames painted on the sides and 16 exhaust pipes, which are most of what you see from behind. Jim: "The Not Rod looks good."
-- [x] **Great Scoot** (28 December 2026): the Delorean from *Back to the Future*. Near top speed it leaves two trails of blue flame behind the wheels, with blue and white lightning round it. Approved by Jim from renders.
+- [x] **Great Scoot** (28 December 2026): the Delorean from *Back to the Future*. Near top speed it leaves two trails of fire behind the wheels, with blue and white lightning round it and glowing cables. Approved by Jim from renders.
   - [x] Its song (28 December 2026, checked only with a stand-in file) (Jim): "The Power Of Love" unlocks with the Great Scoot. It plays first in the next race after that, then joins the usual shuffle whenever that player is driving the Great Scoot. It never plays before then or with other cars. The file is on both desktops, in `music/great_scoot/`.
 - [x] **Kind Man Van** (28 December 2026): a dirty white panel van with "Free Candy" crudely painted on both sides and a bloody handprint on the rear. Approved by Jim from renders.
 - [x] **Match Box** (28 December 2026): literally a box of matches, with toothpicks for axles and buttons for wheels. The match heads are at the rear and burn near top speed. Approved by Jim from renders.

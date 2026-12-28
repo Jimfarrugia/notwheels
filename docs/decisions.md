@@ -109,7 +109,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | Using Oil Slick again moves that player's oil: the new patch replaces their old one | Jim's choice, over adding a second patch |
 | Menu titles, menu choices, and the names of levels and cars are Capitalized: "Choose a Map", "Restart Race", "Full Screen", "Join a Race" | Jim's request |
 | The choice of laps always starts on 3 | Jim's request |
-| After a race: "Next Level", "Race Again", "Main Menu", from left to right, with "Next Level" selected if it's there | Jim's request |
+| After a race: "Next Level", "Race Again", "Change Car", "Main Menu", from left to right, with "Next Level" selected if it's there | Jim's request. The place of "Change Car" was suggested by Claude, and Jim approved it from stills: "Looks right" |
 | "Continue" instead of "Carry on" in the pause menu | Jim's request |
 | The fourth round is four sessions side by side: the Laundry, finishing the Roof and Back Yard, these menu and ability changes, and the Attic from its sketch on | Suggested by Claude. The Attic as a session of its own was Jim's idea |
 | The Laundry's art (25 MB) may be downloaded from Poly Haven | Jim approved the list from pictures |
@@ -125,10 +125,10 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The Attic's art (40 MB) may be downloaded from Poly Haven | Jim approved the list from pictures |
 | The look of the Laundry and of the Attic with its spider | Jim, from stills: "Looks right, go on" and "Looks great" |
 | The Hard bot uses each ability once in every race, at sensible moments, and only those the player has unlocked. It should be extremely difficult to beat without using abilities well. Before the player has any, it stays about as hard as it is now. Not built yet: see the backlog | Jim, 29 December 2026, after playing: "Hard difficulty feels too easy" |
-| The results show each car's number of crashes, beneath the total times. Not built yet | Jim's request, 29 December 2026 |
-| "Change Car" is one of the choices after a race, in multiplayer too, including cars just unlocked. Not built yet | Jim's request, 29 December 2026: he had won 007 and wanted it for the next level |
-| The Firebird's flame is blue and shoots straight out of the back. **Replaces** the orange one. Not built yet | Jim, 29 December 2026: from behind it often looks like a flame standing still and pointing up |
-| The Great Scoot's flame trails are blue at the base with ordinary yellow flame at the tips, as close as possible to Jim's reference picture. **Replaces** all blue. Its cables glow, growing stronger with speed like the rest of its effect, and flicker like a fluorescent light near full strength. Not built yet | Jim's request, 29 December 2026, with two pictures |
+| The results show each car's number of crashes, beneath the total times | Jim's request, 29 December 2026 |
+| "Change Car" is one of the choices after a race, in multiplayer too, including cars just unlocked. Between PCs, one press of space still means ready, and after that you can't change car until the next race is over. Going back out of the list keeps the old car | Jim's request, 29 December 2026: he had won 007 and wanted it for the next level |
+| The Firebird's flame is blue and shoots straight out of the back. **Replaces** the orange one. On Low it's shorter and lighter | Jim, 29 December 2026: from behind it often looks like a flame standing still and pointing up |
+| The Great Scoot's flame trails are blue at the base with ordinary yellow flame at the tips, as close as possible to Jim's reference picture. **Replaces** all blue. Its cables glow, growing stronger with speed like the rest of its effect, and flicker like a fluorescent light near full strength | Jim's request, 29 December 2026, with two pictures. Approved from stills: "looks right" |
 | The look test, its stills and nine unused pieces of art are deleted | Jim, 29 December 2026: remove files we won't need any more |
 
 ### Godot or Unreal

@@ -43,7 +43,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `assets/abilities/` | A picture of each ability, drawn by hand as SVG. Edit these directly, then import |
 | `tools/test_menu.gd` | Headless test of the way back from every menu, of the list of cars fitting the screen, of the abilities in the Collection, and of capitals in every title and name |
 | `tools/test_unlocks.gd`, `tools/unlock_shots.gd` | Headless test of Single Player from an empty settings file, and stills of what is locked and of each prize |
-| `tools/test_after_race.gd` | Headless test of Race again, Next Level, Restart, Random, and an ability that was just won |
+| `tools/test_after_race.gd` | Headless test of Race Again, Next Level, Change Car, Restart, Random, the crash counts, and an ability that was just won |
 | `tools/test_bot.gd` | Headless test of the bot on every level: its crashes on Easy, and Hard against a careful player |
 | `tools/test_graphics.gd` | Headless test of which level a PC gets, and what the button in Settings does and saves |
 | `tools/test_sound.gd` | Headless test of what is heard and when. Can also record a sample race to a file |
@@ -53,7 +53,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/level.gd` | **The list of levels,** and what each one needs. `use_track(room, lanes)` shows one of a level's tracks. See [adding.md](adding.md#adding-a-level) |
 | `scripts/living_room_layout.gd` | The living room's track paths, `track(lanes)`, and where its cameras go. One and two lanes share a path, and so do three and four |
 | `scripts/toy_car.gd` | Builds the car and its contact shadow, turns its wheels, and hands an explosion its pieces. `PAINTS` lists the cars to choose from: paints for the die-cast car, or the name of a model. See [adding.md](adding.md#adding-a-car) |
-| `scripts/speed_effect.gd`, `effects/speed_flame.gdshader`, `effects/lightning.gdshader`, `effects/bubble.gdshader` | What eight of the cars do, each in a class of its own: flames, lightning, bubbles, a wheelie, snapping jaws. It follows from the car's speed and place alone. `settle()` puts everything back |
+| `scripts/speed_effect.gd`, `effects/speed_flame.gdshader`, `effects/glowing_cable.gdshader`, `effects/lightning.gdshader`, `effects/bubble.gdshader` | What eight of the cars do, each in a class of its own: flames, lightning, glowing cables, bubbles, a wheelie, snapping jaws. It follows from the car's speed and place alone. `settle()` puts everything back. The places of the Great Scoot's clamps are written in `glowing_cable.gdshader`: if they move in `blender/great_scoot.py`, move them there too |
 | `scripts/ability_effect.gd` | What the abilities look like: the rocket's flame, glue or oil on the wheels and behind them, and the puddles |
 | `tools/test_abilities.gd`, `tools/ability_shots.gd` | Headless test of the abilities, and stills of them |
 | `blender/not_rod.py`, `great_scoot.py`, `kind_man_van.py`, `match_box.py`, `batmobile.py`, `double_o_seven.py`, `snub_nose.py`, `firebird.py`, `chomper.py` | Model Jim's cars into `assets/models/`. **Edit these, not the models** |
