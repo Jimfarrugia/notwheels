@@ -13,7 +13,7 @@ All PCs need the same version. **All three have the fifth round's version, with 
 - [x] **Housekeeping** (29 December 2026): old working copies, branches and builds deleted, the look test and unused art removed from the repository, and test scripts no longer fill the memory. The docs every session loads are down from about 39,000 tokens to 3,000, and `CLAUDE.md` says which work goes to Sonnet and how to keep usage low.
 - [ ] **Jim's notes from playing the fourth round.** See the next section.
 - [x] **Dad's PC and the laptop updated** to the fifth round's version (29 December 2026).
-- [ ] **Time the newer levels** on Dad's PC (Medium) and the laptop (Low), and a first run on Low with the Great Scoot.
+- [ ] **Time the newer levels** on Dad's PC, on Medium. The laptop is done: see [performance.md](performance.md). A first run on Low with the Great Scoot isn't timed yet.
 - [x] **Shrink the app** (29 December 2026): from 1.64 GB to 1.50, and the packed copy from 1.12 GB to 0.99. What else could go, and what Jim turned down, is in [decisions.md](decisions.md).
 - [ ] **The sixth round,** agreed with Jim on 29 December 2026. It starts after his usage resets, on 31 December at 20:00 UTC:
   - The Hard bot: see Jim's notes below. Opus.
@@ -56,10 +56,10 @@ From playing the fourth round. **Still to do: the Hard bot.** Jim put it off unt
   - Green and Blue have no effect, and a car still to be won must stay secret. Cars are muted behind the menu, but **here the car's sounds should play too** (Jim).
 - [ ] **On Low, thin gaps flicker across the track** as the car drives along it. In Jim's recording (Roof, on his PC) they're at the joints between the pieces. `pieces()` in `scripts/track.gd` leaves 0.8 mm between them on purpose. Probable cause, not tried: at Low's 67% resolution that's thinner than a pixel, so it comes and goes, while High's TAA smooths it. Changing the pieces' shape would mean baking again. Something behind the gap, or drawn over it on Low only, wouldn't.
 - [ ] **60 FPS, or close to it, on the laptop.** Jim: the 30 FPS cap is "the most noticeable thing about low settings", and Low looks "much better than I would expect", so there's room to cut. **Replaces** the choice of an even 30, if it can be reached.
-  - A frame must take under 16.7 ms. Last measured there: about 30 ms in the menu, its heaviest view, before the outdoor levels. Laps have only been timed with the cap on. So first time every level on the laptop without it.
-  - It's nearly all pixels. To try: a lower resolution than 67%, no MSAA, a smaller or no sun shadow, no glow, and fewer small props. The writing stays sharp whatever the resolution.
-  - On a 60 Hz screen a frame that's a little late looks like 30. If the menu or replay can't keep up, a cap of 60 for races only may be better.
-  - Mind the heat: the longest test there was two and a half minutes. Needs the laptop online, and Jim's yes.
+  - **Measured on 29 December 2026: it can be reached.** Without the cap, laps already average 40 to 51 FPS. With 50% resolution, no MSAA and a shadow map of 1024 instead of 4096, they average 71 in the living room and 82 on the Roof, the two slowest levels. The menu and replay reach 55 to 71. Shadows, glow and haze can all stay. See [performance.md](performance.md).
+  - All of it is set in `_apply()` in `scripts/graphics.gd`. **Still to do:** judge how it looks, on the laptop's own screen too, decide on a cap of 60, and time the other four levels. Haze costs 1 to 3 ms, if the living room's menu and replay need a little more.
+  - It makes the track gaps above flicker more, so cure those first or together.
+  - Mind the heat: the processor reached 80°C in runs of a minute and a half. Needs the laptop online, and Jim's yes.
   - Best done before the two new levels, because it decides how much they may cost.
 
 ### Rules for tasks running together

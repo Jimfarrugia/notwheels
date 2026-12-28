@@ -66,6 +66,21 @@ On Dad's PC, Medium peaked at 68°C and 112 W, and High at 72°C and 125 W. A ra
   - The very first start takes about 24 seconds on the laptop. Later ones take about 10 there, and 3 on the RX 580.
   - Godot's own shader files aren't the whole story. The driver also builds something for each new mix of light and material it draws, which is why a blast has to be drawn without its flash too.
 - **What Low is up against:** the laptop runs High at 5 to 7 FPS and Godot's Mobile renderer at 7 to 18, but Compatibility at 26 to 31 before any cuts. After that it's nearly all pixels: 75% resolution took a frame from 30 to 21 ms. Curing the white flashes cost several of those in views of the whole room, so it went down to 67%. The heaviest view, the menu, now takes about 30 ms: there's nothing to spare for more in the room.
+- **Low on the laptop without its 30 FPS cap,** with the built app, on 29 December 2026. FPS on average, and the slowest 1% of a lap's frames. The processor reached 80°C:
+
+  | | Menu | A lap | Slowest 1% | Replay |
+  |---|---|---|---|---|
+  | Living Room | 36 | 40 | 37 ms | 32 |
+  | Garage | 45 | 51 | 26 ms | 43 |
+  | Back Yard | 42 | 48 | 28 ms | 37 |
+  | Roof | 38 | 40 | 37 ms | 39 |
+  | Laundry | 42 | 47 | 36 ms | 41 |
+  | Attic | 37 | 43 | 37 ms | 38 |
+  | **Living Room, with three cuts** | 57 | 71 | 17.5 ms | 55 |
+  | **Roof, with three cuts** | 71 | 82 | 16.4 ms | 67 |
+
+  The three cuts: 50% resolution instead of 67%, no MSAA, and a sun shadow map of 1024 instead of 4096. 60 FPS needs 16.7 ms.
+- **What each part of Low costs on the laptop,** in ms a frame, out of 23 to 34, in stopped races on the Living Room, Roof and Attic: resolution 67% rather than 50%, 4 to 8. MSAA 2 to 4. The sun's shadow 2 to 3 indoors, but 6 to 12 on the Roof, and a map of 1024 saves nearly all of it there. Glow 1 to 2, haze 1 to 3, the writing under 1, simpler shapes almost nothing.
 - **What High spends on the RX 580,** out of 9.4 ms a frame behind the car: background blur 1.4, floor reflections 1.1, TAA 1.0, glow 0.4, haze 0.3, contact shading 0.3.
 - **Split shadows go missing in Compatibility** near the camera when what casts them is far away, like the window wall. Low uses a single shadow map.
 - **To check that a change didn't alter the picture,** compare the posed stills from `tools/track_shots.gd` and `tools/cat_shots.gd`. Two runs of the same code differ by at most about 0.07 out of 255. `--shots` runs on the real clock, so its moving stills always differ. To compare whole races, step old and new code headless with `--fixed-fps 60`.
