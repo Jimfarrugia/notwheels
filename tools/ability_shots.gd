@@ -23,6 +23,8 @@ func _initialize() -> void:
 	await _ticks(90)
 	await _still("1_none_used")
 	game.race.clock = 0
+	await _ticks(2)
+	await _states()
 	await _past(8)
 	game._use(RaceCar.Ability.BOOST)
 	await _ticks(20)
@@ -59,6 +61,20 @@ func _initialize() -> void:
 		await _still("7_replay_%s" % ["boost", "sticky", "oil"][i])
 	print("SHOTS done")
 	quit()
+
+
+## The row of pictures with each in another state, as if they had been used at other times.
+func _states() -> void:
+	game.set_physics_process(false)
+	var was: float = game.race.clock
+	game.race.clock = 100
+	for state: Array in [["ready_filling_used", [0, 85, 99.9]], ["at_work_filling_nearly", [99, 80, 72]]]:
+		game.race.uses = PackedVector4Array(range(3).map(func(i: int) -> Vector4: return Vector4(0, i, state[1][i], 0)))
+		game.hud.show_race(game.race)
+		await _still("0_" + state[0])
+	game.race.uses.clear()
+	game.race.clock = was
+	game.set_physics_process(true)
 
 
 ## The race stops while the camera looks at the car from behind and beside.
