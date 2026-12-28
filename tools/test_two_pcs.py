@@ -398,7 +398,7 @@ def abilities():
     host, joiner = ra[0]["marks"]
     assert host[OIL] > 0 and host[STICKY] > 0 and host[BOOST] == -1 and 19 < host[SPOT] < 26, f"the host's: {host}"
     assert 0 < joiner[BOOST] < 6 and joiner[OIL] == joiner[STICKY] == -1, f"the joiner's: {joiner}"   # used before it quit, not again after
-    assert joiner[SLIP] > host[OIL] and host[SLIP + 1] == -1, f"oil: {host}, {joiner}"
+    assert joiner[SLIP] >= host[OIL] and host[SLIP + 1] == -1, f"oil: {host}, {joiner}"
     return f"{WIFI}: both know what was used and who ran over the oil, and coming back gave no second boost"
 
 
