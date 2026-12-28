@@ -53,6 +53,12 @@ func _gears() -> void:
 		var let_go := -(RaceCar.FRICTION + RaceCar.DRAG * speed) / 60
 		told = told and not CarSound.is_coasting(speed + held, speed, Basis()) and CarSound.is_coasting(speed + let_go, speed, Basis())
 	_check(told, "it knows holding space from letting go at any speed, also after a boost")
+	told = true
+	for speed in range(6, 25):
+		var held := RaceCar.ENGINE * (1 - speed / RaceCar.TOP_SPEED) / 60
+		var let_go := -(RaceCar.FRICTION + RaceCar.DRAG * speed) * RaceCar.OILY / 60
+		told = told and not CarSound.is_coasting(speed + held, speed, Basis(), true) and CarSound.is_coasting(speed + let_go, speed, Basis(), true)
+	_check(told, "and on oily tyres, up to top speed")
 
 
 func _race() -> void:
@@ -126,14 +132,17 @@ func _effects() -> void:
 	await _until(func() -> bool: return me.rules.speed > 14)
 	_check(not me.sound._backfire.playing, "the Not Rod doesn't backfire while it's pulling")
 	game.driver = func() -> bool: return false
-	await create_timer(0.2).timeout
+	var until := Time.get_ticks_msec() + 500
+	await _until(func() -> bool: return me.sound._backfire.playing or Time.get_ticks_msec() > until)   # a bang is over in 0.3 seconds
 	_check(me.sound._backfire.playing and me.sound._backfire.pitch_scale == 1, "it does when the driver lets go")
 	game.menu.pause()
+	await _until(func() -> bool: return paused)   # from the game's next tick
 	me.sound._backfire.stop()
 	_follow(me, 14, -0.2)
 	_check(not me.sound._backfire.playing, "but not during a pause")
 	game.menu.close()
 	game.race.hold = 0
+	await _until(func() -> bool: return not paused)
 
 	rival.wear(cars.find("Not Rod"))
 	_follow(rival, 10, 0.3)

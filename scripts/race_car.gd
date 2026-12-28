@@ -4,6 +4,7 @@ extends RefCounted
 ## 1 unit = 10 cm, times in seconds.
 
 enum State { DRIVING, FLYING, WRECKED }
+enum Ability { BOOST, STICKY, OIL }   # in the order of Menu.ABILITIES, and of the keys 1 to 3
 
 const GRAVITY := 40.0      # under half of real, or a fall is over before anyone sees it
 const TOP_SPEED := 24.0
@@ -14,6 +15,11 @@ const HOLD := 12.0         # a stopped car stays put on slopes that pull less th
 const GRIP := 40.0         # sideways push the wheels and rails can take
 const TIP_RATE := 6.0      # how fast an overloaded car tips over
 const RETURN_AFTER := 2.0
+const LASTS := [2.0, 5.0, 4.0]   # seconds each ability works for. Oil: from when a car runs over it
+const BOOST_SPEED := 34.0  # top speed with the rocket on...
+const ROCKET := 70.0       # ...and its push from a standstill, instead of the engine's
+const BOOST_GRIP := 2.0    # times the usual grip meanwhile, so bends feel as they do at top speed. Without it, almost any use ended in a crash
+const OILY := 0.35         # share of the usual slowing left when coasting on oily tyres
 
 var track: Track
 var model := 0             # which of ToyCar.PAINTS it wears
@@ -25,6 +31,9 @@ var strain := 0.0          # sideways load as a share of grip. Positive when tur
 var tip := 0.0             # 0 is on its wheels, 1 is over the rail
 var fell := false          # left the track by dropping out of a loop, not by tipping over
 var wait := 0.0
+var boosted := false       # which abilities are at work on it. Race sets these
+var sticky := false
+var oily := false
 
 
 func _init(on: Track, lane_offset: float) -> void:
@@ -56,18 +65,24 @@ func _drive(delta: float, gas: bool) -> void:
 	var at := track.pose(dist)
 	var pull := GRAVITY * at.basis.z.y
 	speed += pull * delta
-	if gas:
+	if gas and boosted:   # a rocket doesn't need the wheels to grip
+		speed += ROCKET * (1 - speed / BOOST_SPEED) * delta
+	elif gas:
 		# Wheels only push as hard as the car presses on the track, so a slow car can't climb a wall: it stalls and rolls back.
+		# After a boost it's above top speed, and the engine slows it down gently.
 		speed += clampf(_load().dot(at.basis.y), 0, ENGINE * (1 - speed / TOP_SPEED)) * delta
 	elif speed >= 0 or speed < -5 or _can_start_at(dist):   # after a stall, keep rolling back until there's room for a run-up
-		speed = move_toward(speed, 0, (FRICTION + DRAG * absf(speed)) * delta)
+		speed = move_toward(speed, 0, (FRICTION + DRAG * absf(speed)) * (OILY if oily else 1.0) * delta)
 		if absf(speed) < 0.3 and absf(pull) < HOLD:
 			speed = 0
 	dist += speed * delta
 
 	at = track.pose(dist)
 	var load := _load()
-	strain = load.dot(at.basis.x) / GRIP
+	strain = load.dot(at.basis.x) / (GRIP * (BOOST_GRIP if boosted else 1.0))
+	if sticky:
+		tip = 0
+		return
 	tip = clampf(tip + ((absf(strain) - 1) * TIP_RATE if absf(strain) > 1 else -3.0) * delta, 0, 1)
 	# Only a car near the very top of a loop can drop. One that stalls lower down rolls back, and small humps never throw it.
 	fell = at.basis.y.y < -0.85 and load.dot(at.basis.y) <= 0
@@ -88,9 +103,9 @@ func launch() -> Vector3:
 	return -at.basis.z * speed - at.basis.x * signf(strain) * 2.5 + Vector3.UP * (4 + speed * 0.25)
 
 
-## Something is in the way on the track. A crawling car stops at it, a faster one is thrown off. True if it was.
+## Something is in the way on the track. A crawling or sticky car stops at it, a faster one is thrown off. True if it was.
 func trip() -> bool:
-	if absf(speed) < 4:
+	if absf(speed) < 4 or sticky:
 		speed = 0
 		return false
 	speed *= 0.45

@@ -5,6 +5,7 @@ const StandIn := preload("stand_in_level.gd")
 var game: Node
 var opts := {"role": "host", "laps": 1, "care": 0.9, "races": 1, "crash": 0, "pause": 0, "quit": 0, "skip": 0, "players": 2, "carry": 0, "full": 0, "limit": 38, "shots": "", "drawn": 0, "cat": 20,
 	"levels": 1, "level": 0,   # how many levels this copy has: 2 adds the stand-in. And which of them to host
+	"boost": 0, "sticky": 0, "oil": 0,   # how far along to press each ability's key, or 0 for not having earned it
 	"outstay": 0}   # 1 waits for the host to leave after the first race before pressing space again
 var seen := {}          # for each half second of the race: where each car was, what it was doing, and how far apart our clocks were at most
 var blasts := 0
@@ -100,7 +101,7 @@ func _play() -> void:
 		var race: Race = game.race
 		_tell("RESULT " + JSON.stringify({"me": game.me, "level": game.level.title, "long": roundi(game.track.length), "won": race.winner == game.me, "models": race.cars.map(func(c: RaceCar) -> int: return c.model),
 			"places": range(race.cars.size()).map(race.place), "out": race.out.filter(func(car: int) -> bool: return not race.finished(car)),
-			"times": race.crossings, "blasts": blasts, "hop": worst_hop, "seen": seen, "cat": game.cat.crossings if game.cat else []}))
+			"times": race.crossings, "blasts": blasts, "hop": worst_hop, "seen": seen, "marks": race.marks.map(func(row: Array) -> Array: return row.map(func(x: float) -> float: return -1.0 if x == INF else x)), "cat": game.cat.crossings if game.cat else []}))
 		_tell_frames("a race")
 		await _until(func() -> bool: return race.stage == Race.Stage.FINISHED and race.clock > 1.6)
 		await _snap("results_%d" % (i - 1))
@@ -155,6 +156,7 @@ func _watch() -> void:
 					game.menu._list.get_child(1).pressed.emit())
 	if not game.racing:
 		return
+	_use_abilities()
 	if seen.is_empty() and race.stage == Race.Stage.RACING and race.clock > 1:   # from the menu or from the start line
 		seen[0] = [[], [], 0]
 		_tell("REJOINED at %.0f as Player %d" % [game.racer.rules.dist, game.me + 1])
@@ -182,6 +184,20 @@ func _watch() -> void:
 			if states[lane] == RaceCar.State.WRECKED and _last[1][lane] != RaceCar.State.WRECKED:
 				blasts += get_nodes_in_group("explosions").size()
 	_last = [dists, states]
+
+
+## Press each ability's key once its place is reached, and once more a little later, which must do nothing.
+var _pressed := {}
+func _use_abilities() -> void:
+	game.abilities = Menu.ABILITIES.keys().filter(func(a: String) -> bool: return opts[["boost", "sticky", "oil"][Menu.ABILITIES.keys().find(a)]] > 0)
+	if game.race.stage != Race.Stage.RACING or game.race.hold > 0 or game.menu.visible:
+		return
+	for i in 3:
+		var at: float = opts[["boost", "sticky", "oil"][i]]
+		var times: int = _pressed.get(i, 0)
+		if at and times < 2 and game.racer.rules.dist > at + times * 15 and game.racer.rules.state == RaceCar.State.DRIVING:
+			_pressed[i] = times + 1
+			_press([KEY_KP_1, KEY_KP_2, KEY_KP_3][i])
 
 
 ## Save what's on the screen, in a run that draws.
