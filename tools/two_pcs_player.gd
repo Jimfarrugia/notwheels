@@ -9,6 +9,9 @@ var opts := {"role": "host", "laps": 1, "care": 0.9, "races": 1, "crash": 0, "pa
 	"fly": 0,                  # 1 holds space up to the first ridge, and flies off it so straight that the car lands back on the track
 	"boost": 0, "sticky": 0, "oil": 0,   # how far along to press each ability's key, or 0 for not having earned it
 	"again": 0,                # 1 goes on pressing them four times a second for the rest of the race, instead of only once more
+	"change": 0,               # after the first race, this many ticks in the list of cars before choosing the other of the first two
+	"leave": 0,                # 1 closes the game from that list instead
+	"stay": 0,                 # how many players there are from the second race on, if not the same
 	"outstay": 0}   # 1 waits for the host to leave after the first race before pressing space again
 var seen := {}          # for each half second of the race: where each car was, what it was doing, and how far apart our clocks were at most
 var blasts := 0
@@ -90,8 +93,11 @@ func _play() -> void:
 		if game.race.stage != Race.Stage.RACING and game.race.stage != Race.Stage.COUNTDOWN:
 			await _until(func() -> bool:
 				var waiting: bool = game.race.stage == Race.Stage.READY or game.race.clock > 1.6
-				return waiting and game.lobby.size() >= opts.players and game.link.id in game.lobby and not game._under_way())
+				return waiting and (game.lobby.size() == opts.stay if opts.stay and i else game.lobby.size() >= opts.players) and game.link.id in game.lobby and not game._under_way())
 			await _snap("joined_%d" % i)
+			if (opts.change or opts.leave) and i == 1:
+				if not await _change_car():
+					return
 			await _press(KEY_SPACE)
 		await _until(func() -> bool: return game.race.stage == Race.Stage.RACING)
 		game.cat_plan = [[opts.cat, game.me]] if opts.cat else []   # early, so there's a crossing to forget for whoever quits later
@@ -127,7 +133,7 @@ func _play() -> void:
 				oil.append(spots)
 		_tell("RESULT " + JSON.stringify({"me": game.me, "level": game.level.title, "long": roundi(game.track.length), "won": race.winner == game.me, "models": race.cars.map(func(c: RaceCar) -> int: return c.model),
 			"places": range(race.cars.size()).map(race.place), "out": race.out.filter(func(car: int) -> bool: return not race.finished(car)),
-			"times": race.crossings, "blasts": blasts, "slips": slips, "webs": webs, "hop": worst_hop, "landings": landings, "leap": worst_leap, "seen": seen, "uses": uses, "slipped": Array(race.slips).map(func(at: float) -> float: return maxf(at, -1)), "oil": oil, "puddles": game.puddles.values().filter(func(puddle: Node3D) -> bool: return puddle.visible).size(), "cat": game.cat.crossings if game.cat else []}))
+			"times": race.crossings, "crashes": race.cars.map(func(c: RaceCar) -> int: return c.crashes), "blasts": blasts, "slips": slips, "webs": webs, "hop": worst_hop, "landings": landings, "leap": worst_leap, "seen": seen, "uses": uses, "slipped": Array(race.slips).map(func(at: float) -> float: return maxf(at, -1)), "oil": oil, "puddles": game.puddles.values().filter(func(puddle: Node3D) -> bool: return puddle.visible).size(), "cat": game.cat.crossings if game.cat else []}))
 		_tell_frames("a race")
 		await _until(func() -> bool: return race.stage == Race.Stage.FINISHED and race.clock > 1.6)
 		await _snap("results_%d" % (i - 1))
@@ -140,6 +146,25 @@ func _play() -> void:
 				await _snap("replay_%d_%d" % [i - 1, at])
 	await _ticks(20)
 	quit()
+
+
+## Look at the cars between two races. False if the game was closed there.
+func _change_car() -> bool:
+	await _press(KEY_RIGHT)
+	await _press(KEY_SPACE)
+	await _ticks(opts.change)
+	if opts.leave:
+		await _ticks(60)
+		_tell("LEFT")
+		quit()
+		return false
+	await _press(KEY_UP if game.menu.car else KEY_DOWN)
+	await _ticks(10)
+	_tell("CHOSE at stage %d of race %d, menu '%s', ready for %d" % [game.race.stage, game.race_id, game.menu.title if game.menu.visible else "", game.ready_for])
+	await _press(KEY_SPACE)
+	await _until(func() -> bool: return game.patience <= 0)
+	await _ticks(3)
+	return true
 
 
 func _tell_frames(what: String) -> void:

@@ -8,6 +8,7 @@ signal offline
 signal ready_to_race           # everything is chosen
 signal leave                   # quit the race
 signal restart
+signal car_changed             # after a race, or the player kept the one they had
 
 const LAPS := [1, 3, 5, 10]
 static var settings := "user://settings.cfg"   # tests use their own
@@ -185,6 +186,15 @@ func _choose_laps() -> void:
 
 func _choose_car() -> void:
 	_open_cars("Choose Your Car", ready_to_race.emit, _multi if looking else _choose_laps, "{space} Choose | {esc} Back")
+
+
+## From the choices after a race. Going back keeps the car they raced.
+func change_car() -> void:
+	var raced := car
+	var keep := func() -> void:
+		car = raced
+		car_changed.emit()
+	_open_cars("Choose Your Car", car_changed.emit, keep, "{space} Choose | {esc} Back")
 
 
 func _collection() -> void:

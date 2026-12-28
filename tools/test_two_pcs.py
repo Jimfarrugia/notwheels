@@ -5,6 +5,7 @@ each other, dropped connections and bad Wi-Fi are real. No GPU and no admin righ
 Usage: tools/test_two_pcs.py [scenario ...]    name one several times to repeat it
 "speed" measures a race of four on the graphics card, and "SHOTS=/existing/folder tools/test_two_pcs.py shots" saves stills of one
 Set LEVEL=Medium or LEVEL=Low to draw those two on that graphics level instead of this PC's own
+Set PLAYERS=2 for stills of a race between that many. Player 2 looks for another car afterwards
 Set ROOM=Roof to have those two on another level than the first, by its name in the menu
 Set APP=build/NotWheels/NotWheels to race the built app instead of the project
 """
@@ -130,13 +131,13 @@ def agree(*pcs, races=1):
     return *results, off
 
 
-def same_race(seen):
+def same_race(seen, models=None):
     """These results, one from each PC, all tell the same story."""
-    for what in ("level", "long", "times", "places", "out", "models", "cat", "uses", "slipped"):
+    for what in ("level", "long", "times", "places", "out", "models", "cat", "uses", "slipped", "crashes"):
         told = [x[what] for x in seen]
         assert all(t == told[0] for t in told), f"different {what}: {told}"
     assert len({x["me"] for x in seen}) == len(seen), "two think they're the same car"
-    assert seen[0]["models"] == [0] + [1] * (len(seen[0]["models"]) - 1), f"wrong cars: {seen[0]['models']}"
+    assert seen[0]["models"] == (models or [0] + [1] * (len(seen[0]["models"]) - 1)), f"wrong cars: {seen[0]['models']}"
     assert sum(x["won"] for x in seen) == 1 and all(x["won"] == (x["places"][x["me"]] == 1) for x in seen), "not one winner"
     gap = max(list(x["seen"].values())[-1][2] for x in seen)
     assert gap < 0.2, f"the race clocks ended {gap:.1f} s apart"
@@ -471,9 +472,53 @@ def land_on_the_roof():
     shown, true = ra[0]["landings"].get("1", []), rb[0]["landings"].get("1", [])
     assert len(true) == 1, f"the joiner landed {len(true)} times"
     assert len(shown) == 1 and abs(shown[0] - true[0]) < 3, f"landed at {true}, but the host saw {shown}"
-    assert ra[0]["blasts"] == rb[0]["blasts"] == 0, "something exploded"
+    assert ra[0]["blasts"] == rb[0]["blasts"] == 0 and ra[0]["crashes"] == [0, 0], "something exploded"
     assert off < 0.8 and ra[0]["hop"] < 1 and ra[0]["leap"] < 1, f"saw the other car {off:.2f} from its true place, hop {ra[0]['hop']:.2f}, or leap {ra[0]['leap']:.2f}"
     return f"{WIFI}: one flew off the ridge and landed at {true[0]:.0f}, the other saw it at {shown[0]:.0f}, and it leapt {ra[0]['leap'] * 10:.1f} cm at most"
+
+
+def crash_counts():
+    """On bad Wi-Fi, the joiner crashes, quits, comes back and crashes again. The next race counts from none."""
+    a, b = network(2, WIFI)
+    a.play(role="host", races=2, skip=150, full=1, limit=80)
+    b.play(role="join", crash=1, quit=80)
+    b.wait_for("QUIT")
+    a.wait_for("SCREEN Opponent is reconnecting")
+    b.game.wait(10)
+    b.play(role="join", crash=1, races=2, skip=150, full=1, limit=70)
+    b.wait_for("REJOINED")
+    ra, rb, _ = agree(a, b, races=2)
+    counts = [r["crashes"] for r in ra]
+    assert counts == [[0, 2], [0, 0]] and counts == [r["crashes"] for r in rb], f"crashes in the two races: {counts}"
+    return f"{WIFI}: crashed, quit, came back and crashed again, and both count 2, then none in the next race"
+
+
+def change_car():
+    """Between two races the host and one other change cars, one after the other, while the third is ready at once."""
+    pcs = network(3, WIFI)
+    join(pcs, races=2, skip=150, change=[120, 400, 0], limit=70)
+    pcs[2].wait_for("SAYS Player 1 and Player 2 are choosing a car")
+    pcs[0].wait_for("SAYS Player 2 is choosing a car")
+    results = [pc.results() for pc in pcs]
+    assert all(len(r) == 2 for r in results), f"finished {[len(r) for r in results]} races"
+    for pc in pcs[:2]:
+        chose = pc.wait_for("CHOSE")
+        assert "stage 3 of race 1, menu 'Choose Your Car', ready for 1" in chose, f"a race began without them: {chose}"
+    first, second = zip(*results)
+    same_race(first)
+    same_race(second, models=[1, 0, 1])
+    return f"{WIFI}: two changed cars after a race while the third waited, and all three saw the new ones"
+
+
+def leave_while_choosing():
+    pcs = network(3)
+    join(pcs, races=2, skip=150, leave=[0, 0, 1], stay=[2, 2, 0], limit=60)
+    pcs[0].wait_for("SAYS Player 3 is choosing a car")
+    pcs[2].wait_for("LEFT")
+    a, b = pcs[0].results(), pcs[1].results()
+    assert len(a) == len(b) == 2 and len(a[1]["times"]) == 2, "the other two didn't race on"
+    same_race([a[1], b[1]])
+    return "one closed the game while choosing a car, and the other two raced on"
 
 
 def random_level():
@@ -515,19 +560,19 @@ def fifth_player():
     return "a fifth player is told the race is full"
 
 
-def drawn(leaver=0, **how):
-    """Four players race, and the host's screen is drawn on the graphics card. Only runs when asked for by name."""
-    pcs = network(4)
-    pcs[0].play(role="host", players=4, limit=140, level=os.environ.get("ROOM", ""), **how)
+def drawn(leaver=0, count=4, change=0, **how):
+    """These players race, and the host's screen is drawn on the graphics card. Only runs when asked for by name."""
+    pcs = network(count)
+    pcs[0].play(role="host", players=count, limit=140, level=os.environ.get("ROOM", ""), **how)
     for i, pc in enumerate(pcs[1:]):   # these find the host whenever it gets its turn on the card
-        pc.play(role="join", players=4, limit=400, crash=1, care=0.85 - 0.1 * i, laps=how.get("laps", 1), quit=leaver if i == 2 else 0)
+        pc.play(role="join", players=count, limit=400, races=2 if change else 1, change=change if i == 0 else 0, stay=count - (1 if leaver and count > 3 else 0), crash=1, care=0.85 - 0.1 * i, laps=how.get("laps", 1), quit=leaver if i == 2 else 0)
     pcs[0].game.wait(500)
     time.sleep(0.2)
     for pc in pcs:
         pc.game.kill()
     seen = [line[2:] for line in pcs[0].lines if "FRAMES" in line]
     assert seen, "\n".join(pcs[0].lines[-8:])
-    return "\n      ".join(["four players", *seen])
+    return "\n      ".join([f"{count} players", *seen])
 
 
 def speed():
@@ -536,7 +581,7 @@ def speed():
 
 def shots():
     folder = os.path.abspath(os.environ["SHOTS"])
-    return drawn(leaver=300, shots=folder, laps=3, carry=2, boost=10, sticky=70, oil=130)
+    return drawn(leaver=300, count=int(os.environ.get("PLAYERS", 4)), change=600, shots=folder, laps=3, carry=2, boost=10, sticky=70, oil=130)
 
 
 def main():
@@ -550,7 +595,7 @@ def main():
     everything = {   # and how many PCs each needs
         fifth_player: 5, four_on_bad_wifi: 4, one_of_four_cut: 4, one_of_four_quits: 4, two_of_four_quit: 4, host_of_four_quits: 4, host_gone_for_good: 4,
         back_too_late: 3, late_arrival: 3, late_on_other_level: 3, three: 3, oil_for_all: 3, spider_web: 3, random_level: 3, two_cannot_hear_each_other: 3,
-        rematch: 2, land_on_the_roof: 2, other_level: 2, new_host_on_other_level: 2, different_versions: 2, quit_and_return: 2, wrong_button: 2, host_quits: 2, same_button: 4, pause: 2, abilities: 2, abilities_again: 2, bad_wifi: 2, cut: 2}
+        rematch: 2, land_on_the_roof: 2, change_car: 3, leave_while_choosing: 3, crash_counts: 2, other_level: 2, new_host_on_other_level: 2, different_versions: 2, quit_and_return: 2, wrong_button: 2, host_quits: 2, same_button: 4, pause: 2, abilities: 2, abilities_again: 2, bad_wifi: 2, cut: 2}
     scenarios = [s for name in wanted for s in [*everything, *by_name] if s.__name__ == name] or list(everything)
     everything |= by_name
     failed = []

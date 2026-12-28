@@ -47,6 +47,7 @@ func _initialize() -> void:
 		game.race.hold = 0
 		for car: Racer in game.racers:
 			car.rules.put_at(game.track.length * 3 - (2 if car == game.racer else 12))
+			car.rules.crashes = 2 if car == game.racer else 0
 		Input.action_press("ui_accept")
 		await _until(func() -> bool: return game.race.finished(0))
 		Input.action_release("ui_accept")
@@ -60,6 +61,9 @@ func _initialize() -> void:
 		await _still("%d_replay" % (5 + level))   # faint, while it's too early to choose
 		await _until(func() -> bool: return game.patience <= 0)
 		await _still("%d_choices" % (5 + level))
+		game._carry_out("Change Car")
+		await _still("%d_change_car" % (5 + level))
+		menu.car_changed.emit()
 		game._to_menu()
 	menu._collection()
 	menu._list.get_child(4).grab_focus()

@@ -86,6 +86,7 @@ func _ready() -> void:
 	menu.ready_to_race.connect(_line_up)
 	menu.leave.connect(_to_menu)
 	menu.restart.connect(_restart)
+	menu.car_changed.connect(_change_car)
 	hud.chosen.connect(_carry_out)
 	_to_menu()
 	if Graphics.builds_late():
@@ -367,7 +368,7 @@ func _lay_track(count: int) -> void:
 ## `again` if this is the same race, started over.
 func _start_race(again := false) -> void:
 	race.start()
-	patience = PATIENCE
+	patience = 0.0 if link else PATIENCE   # between PCs, space may say at once that you're ready
 	abilities = Menu.earned_abilities()   # one may have been won in the last race
 	if not link and racers.size() > 1:
 		robot = Autopilot.new(track, Autopilot.CARE[menu.difficulty])
@@ -393,16 +394,21 @@ func _restart() -> void:
 	_start_race(true)
 
 
-## What can be done after a race without other PCs.
+## What can be done after a race. Between PCs, there's nothing left to choose once you're ready, so no race can start while you look at cars.
 func _what_next() -> Array:
+	if link:
+		var may_race := link.paired() and lobby.size() > 1 and link.id in lobby and not _under_way()
+		return ["Race Again", "Change Car"] if may_race and ready_for < _next_race() else []
 	var next := Unlocks.after(level)
 	var won := racers.size() > 1 and race.winner == me and not menu.random and next >= 0 and Unlocks.is_open(Level.all[next])
-	return ["Next Level", "Race Again", "Main Menu"] if won else ["Race Again", "Main Menu"]
+	return (["Next Level"] if won else []) + ["Race Again", "Change Car", "Main Menu"]
 
 
 func _carry_out(what: String) -> void:
 	menu.blip("choose")
 	match what:
+		"Race Again" when link:
+			ready_for = _next_race()
 		"Race Again":
 			if menu.random:
 				menu.roll(menu.level)
@@ -410,8 +416,33 @@ func _carry_out(what: String) -> void:
 				_start_race()
 		"Next Level":
 			menu.level = Unlocks.after(level)
+		"Change Car":
+			ready_for = race_id
+			Explosion.clear_all(get_tree())
+			hud.offer([], false)   # so it starts from the first choice again afterwards
+			menu.change_car()
 		"Main Menu":
 			_to_menu()
+
+
+## Is the player looking for another car after a race?
+func _choosing() -> bool:
+	return racing and menu.visible and menu.showing_car
+
+
+## Back from the list of cars to the replay and the same choices, with the bot in another car if the player took its one.
+func _change_car() -> void:
+	menu.close()
+	patience = QUIET
+	_back_to_replay()
+	if not link and rival.rules.model == menu.car:
+		rival.wear(_robots_car())
+
+
+func _back_to_replay() -> void:
+	racer.wear(menu.car)
+	racer.appear()
+	cam.fov = 62
 
 
 ## Start race number `id` with these PCs.
@@ -450,6 +481,7 @@ func _rejoin(held: Dictionary, lane: int) -> void:
 		racers[i].wear(clampi(held.cars[i], 0, ToyCar.PAINTS.size() - 1))
 		racers[i].rules.dist = held.dists[i]
 		race.crossings[i] = _times_in(held, i)
+		racers[i].rules.crashes = held.crashes[i]
 		if i == me:
 			racers[i].rules.return_to_track()
 		racers[i].appear()
@@ -468,7 +500,7 @@ func _rejoin(held: Dictionary, lane: int) -> void:
 func _physics_process(delta: float) -> void:
 	if link:
 		link.exchange(_report())
-		if not racing or race.stage in [Race.Stage.READY, Race.Stage.FINISHED]:
+		if (not racing or race.stage in [Race.Stage.READY, Race.Stage.FINISHED]) and not _choosing():
 			if link.paired() and not link.hosting():
 				menu.level = link.said(link.leader).level   # everyone races where the host chose
 			_look_for_our_place()
@@ -498,8 +530,16 @@ func _physics_process(delta: float) -> void:
 			return
 	if link and (race.stage == Race.Stage.READY or replaying):
 		_wait_for_everyone()
+	if _choosing():
+		hud.hide()
+		_hear_cars(false)
+		_plain_view()
+		_show_car()
+		return
 	var held := _held(delta)
 	get_tree().paused = held
+	if link and race.stage >= Race.Stage.COUNTDOWN:
+		_learn_crashes()
 	hud.visible = not menu.visible
 	_hear_cars(not replaying)
 	if replaying and race.stage == Race.Stage.FINISHED:
@@ -521,9 +561,7 @@ func _show_prize() -> void:
 		patience = PATIENCE
 		prizes.pop_front()
 		if not prizes:   # on to the replay
-			racer.wear(menu.car)
-			racer.appear()
-			cam.fov = 62
+			_back_to_replay()
 			return
 	var t := Time.get_ticks_msec() / 1000.0
 	var model := ToyCar.PAINTS.keys().find(prizes[0])
@@ -581,6 +619,7 @@ func _report(busy := false) -> Dictionary:
 	var dists := PackedFloat64Array()
 	var homes := PackedStringArray()
 	var times := PackedFloat64Array()
+	var crashes := PackedInt32Array()
 	var missing := PackedInt64Array()
 	var out := PackedInt64Array()
 	var laps := race.laps if racing else menu.laps
@@ -588,6 +627,7 @@ func _report(busy := false) -> Dictionary:
 		cars.append(racers[lane].rules.model)
 		dists.append(racers[lane].rules.dist)
 		homes.append(link.home(grid[lane]))
+		crashes.append(racers[lane].rules.crashes)
 		for lap in laps:
 			times.append(race.crossings[lane][lap] if lap < race.crossings[lane].size() else 0.0)
 		if lane in race.out:
@@ -595,8 +635,8 @@ func _report(busy := false) -> Dictionary:
 		elif lane != me and not race.finished(lane) and not link.here(grid[lane]):
 			missing.append(grid[lane])
 	return {
-		"busy": busy, "lobby": lobby, "at_line": racing, "level": menu.level, "random": menu.random, "race": race_id, "ready": ready_for, "stage": race.stage, "clock": race.clock, "paused": menu.pausing,
-		"grid": grid, "laps": laps, "cars": cars, "dists": dists, "homes": homes, "times": times,
+		"busy": busy, "lobby": lobby, "at_line": racing and not _choosing(), "level": menu.level, "random": menu.random, "race": race_id, "ready": ready_for, "stage": race.stage, "clock": race.clock, "paused": menu.pausing,
+		"grid": grid, "laps": laps, "cars": cars, "dists": dists, "homes": homes, "times": times, "crashes": crashes,
 		"uses": race.uses, "slips": race.slips.slice(0, grid.size()),   # a host waiting alone has a second lane laid out
 		"missing": missing, "out": out,
 		"car": menu.car, "state": car.state, "dist": car.dist, "speed": car.speed, "strain": car.strain, "tip": car.tip,
@@ -622,7 +662,7 @@ func _wait_for_everyone() -> void:
 	var next := _next_race()
 	if lobby.size() < 2 or link.id not in lobby:
 		ready_for = race_id
-	elif Input.is_action_just_pressed("ui_accept") and not _under_way():
+	elif race.stage == Race.Stage.READY and Input.is_action_just_pressed("ui_accept") and not _under_way():   # after a race it's one of the choices
 		ready_for = next
 	if link.hosting():
 		if lobby.size() > 1 and ready_for >= next and _unready().is_empty():
@@ -794,6 +834,15 @@ func _follow_others() -> void:
 			cat.crossings = Array(them.cat)
 
 
+## Each PC knows for certain how often its own car has crashed. Still asked for during the replay, for one that crashed past the finish.
+func _learn_crashes() -> void:
+	for lane in racers.size():
+		var them := _from(lane) if lane != me else {}
+		for each in racers.size() if them else 0:
+			if each != me:
+				racers[each].rules.crashes = maxi(racers[each].rules.crashes, them.crashes[each])
+
+
 func _race(delta: float) -> void:
 	gas = race.can_drive(me) and (driver.call() if driver else Input.is_action_pressed("ui_accept"))
 	var before := racer.rules.state
@@ -914,18 +963,7 @@ func _behind_the_menu(delta: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	_plain_view()
 	if menu.showing_car:
-		if racer.rules.model != menu.shown:
-			racer.wear(menu.shown)
-			if menu.hides_car():
-				_keep_secret()
-		var spot: Vector3 = level.layout.SHOW_CAR
-		_put_on_show(Basis.IDENTITY)
-		rival.hide()
-		cam.fov = 40
-		cam.look_at_from_position(spot + Vector3(1.7 * cos(t * 0.3), 0.6, 1.7 * sin(t * 0.3)), spot + Vector3.UP * 0.1)
-		cam.reset_physics_interpolation()
-		cam.h_offset = -0.04   # between the cars' names and the abilities
-		_focus_on(1.6, 0.055)
+		_show_car()
 		return
 	if not rival.visible:   # back from looking at one car
 		racer.wear(menu.car)
@@ -936,6 +974,24 @@ func _behind_the_menu(delta: float) -> void:
 		car.drive(delta, robot.gas(car.rules))
 	cam.fov = 62
 	cam.transform = level.layout.menu_view(t)
+
+
+## The car lit up in the list, by itself.
+func _show_car() -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	if racer.rules.model != menu.shown:
+		racer.wear(menu.shown)
+		if menu.hides_car():
+			_keep_secret()
+	var spot: Vector3 = level.layout.SHOW_CAR
+	_put_on_show(Basis.IDENTITY)
+	for car in racers:
+		car.visible = car == racer
+	cam.fov = 40
+	cam.look_at_from_position(spot + Vector3(1.7 * cos(t * 0.3), 0.6, 1.7 * sin(t * 0.3)), spot + Vector3.UP * 0.1)
+	cam.reset_physics_interpolation()
+	cam.h_offset = -0.04   # between the cars' names and the abilities
+	_focus_on(1.6, 0.055)
 
 
 ## Show only the shape of the player's car, until it next changes.
@@ -992,12 +1048,9 @@ func _show_messages() -> void:
 				hud.say(text, "Go" if race.clock < 0.8 else "")
 		Race.Stage.FINISHED:
 			if race.clock > 1.5:
-				hud.show_results(race)
-				if link:
-					hud.say(_invitation("{space} Race Again") + " | {esc} Main Menu")
-				else:
-					hud.say("")
-					hud.offer(_what_next(), patience <= 0)
+				hud.show_results(race, link != null)
+				hud.say((_invitation("") + " | {esc} Main Menu").trim_prefix(" | ") if link else "")
+				hud.offer(_what_next(), patience <= 0)
 			else:
 				hud.say("Finished!" if solo else hud.verdict(race) + "!")
 
@@ -1042,6 +1095,10 @@ func _invitation(press: String) -> String:
 		return "This race is full" if lobby.size() == Link.MOST else "Joining..."
 	var unready := _unready()
 	var known := unready.all(func(who: int) -> bool: return who in grid)
+	if race.stage == Race.Stage.FINISHED and known:
+		var choosing := unready.filter(func(who: int) -> bool: return not link.said(who).get("at_line", true))
+		if choosing:
+			return _names(choosing.map(func(who: int) -> int: return grid.find(who)), "Your opponent") + (" is" if choosing.size() == 1 else " are") + " choosing a car"
 	if ready_for >= _next_race():
 		return "Waiting for %s to press {space}" % (_names(unready.map(func(who: int) -> int: return grid.find(who)), "your opponent") if known and unready else "everyone")
 	if race.stage == Race.Stage.FINISHED and not known:
