@@ -435,6 +435,20 @@ Made by Claude on 28 December 2026. Jim hasn't tried them yet.
 | "Restart race" keeps the song, and the level if it was a random one | It's the same race |
 | The Roof's first ridge stays as it was | It's a harder, lower jump and feels different |
 
+## Choices made while building the fourth round
+
+Made by Claude on 28 December 2026. Jim has seen stills of the menus and abilities, and hasn't played them yet.
+
+| Choice | Why |
+|---|---|
+| An ability's picture is at 25% when used up, 60% where it has filled, and full when it's ready | At 70% a nearly full one looks ready, and at 50% the glue is hard to tell from a used one |
+| While an ability works, its picture still drains from the top, and the filling shows underneath as the draining passes it | Nothing jumps |
+| The key under a picture stays faint until the ability is ready | A second sign, for Dad |
+| Only "a" and "the" stay lowercase in titles and choices | Follows Jim's examples |
+| "Looking for a race..." stays as it is | It says what's going on, like "Opponent has paused" |
+| A car already slipping on oil that is replaced finishes its 4 seconds | It did drive over it |
+| Low's jagged lawn shadows in the Back Yard stay | Nothing cheap helped |
+
 ## Proposed, not agreed or built
 
 Starting points for the build. None of this has been discussed with Jim.

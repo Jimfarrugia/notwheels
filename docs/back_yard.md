@@ -112,7 +112,5 @@ func path(lanes: int) -> Track:
 
 ## Still to do
 
-- **Low freezes once** in a first run, for 0.15 seconds, at an explosion. The last commit moved `BLASTS` to where cars really land, by the swings and on the patio. That hasn't been timed. Measure it two or three times with the "first run on Low" command in [project.md](project.md#commands) and `--level=back_yard --abilities --perf`.
-- **Time it** on Medium, on Dad's PC, on the laptop and with four cars, and how long it takes to load there.
-- **Look at effects at a speed of 34** on the slide. The Great Scoot's flames probably run out a little early there.
-- **Small flaws:** Low's lawn is flat with jagged shadows close up, and the dog's hind legs fold a little sharply as it lies down.
+- **Time it** on Dad's PC and the laptop, and how long it takes to load there. Its speeds on Jim's PC are in [project.md](project.md#performance-where-it-stands-and-what-we-learned).
+- **Small flaws:** Low's lawn is flat with jagged shadows close up (a shorter reach didn't help), and the dog's hind legs fold a little sharply as it lies down.
