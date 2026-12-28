@@ -1,6 +1,6 @@
 class_name Hud
 extends Control
-## Everything written on the screen: prompts, the countdown, who has joined, the race corner, the abilities and the results.
+## Everything written on the screen: prompts, the countdown, who has joined, the race corner, the abilities, what was won and the results.
 
 var me := 0
 var names := []   # of each car's driver
@@ -13,13 +13,14 @@ var _corner := RaceCorner.new()
 var _results := Results.new()
 var _abilities := Abilities.new()
 var _players := Players.new()
+var _prize := Prize.new()
 var _tags := Tags.new()
 
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	for part: Control in [_tags, _low, _side, _corner, _abilities, _results, _players, _count]:
+	for part: Control in [_tags, _low, _side, _corner, _abilities, _results, _players, _prize, _count]:
 		add_child(part)
 	_low.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
 	_low.offset_top = -430
@@ -34,6 +35,7 @@ func _ready() -> void:
 	_abilities.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
 	_results.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
 	_players.set_anchors_and_offsets_preset(PRESET_CENTER_LEFT)
+	_prize.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_show(null)
 
 
@@ -80,6 +82,12 @@ func show_race(race: Race) -> void:
 	_abilities.show_race(race, me)
 
 
+## Something the player has just won: a car, which the game shows, or an ability.
+func show_prize(prize: String) -> void:
+	_show(_prize)
+	_prize.fill(prize)
+
+
 func show_results(race: Race) -> void:
 	_show(_results)
 	_results.show_race(race, verdict(race), names)
@@ -107,7 +115,7 @@ func tag(racers: Array[Racer], mine_too: bool) -> void:
 
 ## Which part to show, if any.
 func _show(part: Control) -> void:
-	for each: Control in [_corner, _abilities, _results, _players]:
+	for each: Control in [_corner, _abilities, _results, _players, _prize]:
 		each.visible = each == part
 	_low.visible = part != _results
 	_side.visible = part in [_results, _players]
@@ -275,6 +283,32 @@ class Abilities extends Control:
 			var all := picture.get_size()
 			draw_texture_rect_region(picture, Rect2(at, Vector2(SIZE, SIZE * gone)), Rect2(Vector2.ZERO, all * Vector2(1, gone)), Color(1, 1, 1, GHOST))
 			draw_texture_rect_region(picture, Rect2(at + Vector2(0, SIZE * gone), Vector2(SIZE, SIZE * (1 - gone))), Rect2(all * Vector2(0, gone), all * Vector2(1, 1 - gone)))
+
+
+## "You won the Not Rod!", or an ability's picture with what it does.
+class Prize extends VBoxContainer:
+	const NO_THE := ["007", "Chomper"]   # cars with a name of their own
+	var _shown := ""
+
+	func fill(prize: String) -> void:
+		if prize == _shown:
+			return
+		_shown = prize
+		for old in get_children():
+			old.queue_free()
+		alignment = ALIGNMENT_END
+		offset_bottom = -Style.EDGE - 100   # above the prompt
+		var ability := prize in Menu.ABILITIES
+		if ability:
+			add_child(Style.picture(load("res://assets/abilities/%s.svg" % prize.to_snake_case()), 460, true))
+		_say("You won %s%s!" % ["" if ability or prize in NO_THE else "the ", prize], 92, 800)
+		if ability:
+			_say(Menu.ABILITIES[prize], 44, 600)
+
+	func _say(text: String, high: int, weight: int) -> void:
+		var line := Style.label(text, high, weight)
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		add_child(line)
 
 
 ## Who won, and every lap time.

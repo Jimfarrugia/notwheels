@@ -8,6 +8,7 @@ extends Node3D
 ## By where a key is, not what it types, so the number pad works with Num Lock off too.
 const ABILITY_KEYS := {KEY_1: RaceCar.Ability.BOOST, KEY_2: RaceCar.Ability.STICKY, KEY_3: RaceCar.Ability.OIL,
 	KEY_KP_1: RaceCar.Ability.BOOST, KEY_KP_2: RaceCar.Ability.STICKY, KEY_KP_3: RaceCar.Ability.OIL}
+const PATIENCE := 1.5     # seconds a prize shows before space can carry on
 const VOICES := [1.0, 0.93, 1.07, 0.87]   # so cars side by side don't sound like one
 
 var level: Level        # the one in use. menu.level is the one it should be
@@ -49,6 +50,8 @@ var cat_plan := []      # when it will cross, if this PC is the one to send it
 var shake := 0.0
 var gas := false
 var unseen := 0.0       # how long something has hidden a crashing car
+var prizes := []        # what this race has won, still to be shown before its replay
+var patience := 0.0     # seconds until space counts again, so someone still tapping it doesn't skip a prize
 var stalled := false    # rolled back down a loop with space still held
 var beeped := 0         # the last number of a countdown that beeped
 var warm := []          # the levels that Low has got ready
@@ -84,11 +87,39 @@ func _ready() -> void:
 	_to_menu()
 	if Graphics.builds_late():
 		await _warm_up()
+	else:
+		await _try_blasts()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shots="):
 			_shots(a.trim_prefix("--shots="))
 		elif a == "--perf":
 			_perf()
+
+
+## On High and Medium, the first blast with one of the die-cast cars and the first with one of Jim's froze for a third of a second each.
+## So blow up one of both, as they stand behind the menu, before the screen lights up. On a PC that has done it before, it takes a few frames.
+func _try_blasts() -> void:
+	var cover := _cover()
+	for car in racers:
+		add_child(Explosion.new(car, Vector3.ZERO))
+	for i in 8:
+		await get_tree().process_frame
+	for flash: Light3D in find_children("*", "OmniLight3D", true, false):
+		if flash.get_parent() is Explosion:   # everything looks different without it
+			flash.hide()
+	for i in 2:
+		await get_tree().process_frame
+	Explosion.clear_all(get_tree())
+	cover.queue_free()
+
+
+## A dark screen over everything.
+func _cover() -> ColorRect:
+	var cover := ColorRect.new()
+	cover.color = Style.FADE
+	add_child(cover)
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return cover
 
 
 ## On Low, Godot builds each shader when something first needs it, which froze the first race for up to 1.7 seconds at a time.
@@ -100,10 +131,7 @@ func _warm_up() -> void:
 	warm.append(level)
 	set_physics_process(false)
 	get_viewport().gui_disable_input = true
-	var cover := ColorRect.new()
-	cover.color = Style.FADE
-	add_child(cover)
-	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var cover := _cover()
 	var words := Style.label("Getting ready... This takes longest the first time", 60, 700, 1)
 	words.position = Vector2(Style.EDGE, 1080 - Style.EDGE - 80)
 	cover.add_child(words)
@@ -258,7 +286,9 @@ func _set_up(count: int, laps: int) -> void:
 		race.reported = range(count).filter(func(lane: int) -> bool: return lane != me)
 	racer.wear(menu.car)
 	if not link:
-		rival.wear((menu.car + 1) % ToyCar.PAINTS.size())
+		rival.wear(_robots_car())
+	prizes = []
+	patience = 0
 	for car in lanes:
 		car.rules.put_at(Race.START)
 		car.appear()
@@ -272,6 +302,14 @@ func _set_up(count: int, laps: int) -> void:
 	hud.names = range(count).map(func(lane: int) -> String:
 		return "You" if lane == me else "Robot" if not link else _names([lane], "Opponent"))
 	_jump_to_car()
+
+
+## Something that can be won on this level, so the player sees what they're racing for.
+## Behind the menu too: on High, the first of Jim's cars to be drawn takes up to 1.3 seconds to get ready on a new PC, and there it's
+## part of starting the game. It used to freeze the first race just after GO.
+func _robots_car() -> int:
+	var cars := Unlocks.cars_on(level).filter(func(car: int) -> bool: return car != menu.car)
+	return cars.pick_random() if cars else (menu.car + 1) % ToyCar.PAINTS.size()
 
 
 ## Bring out the track for this many cars, and everything that goes with it.
@@ -301,6 +339,7 @@ func _start_race() -> void:
 	for car in racers:
 		car.appear()
 	_jump_to_car()
+	music.start_race(ToyCar.PAINTS.keys()[menu.car] == Unlocks.SINGER, not driver and Unlocks.take_song())
 
 
 ## Start race number `id` with these PCs.
@@ -377,10 +416,15 @@ func _physics_process(delta: float) -> void:
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if menu.visible else Input.MOUSE_MODE_HIDDEN
 	var replaying := race.stage == Race.Stage.FINISHED and race.clock > 1.5   # after seeing the finish
+	if replaying:
+		patience = maxf(0, patience - delta)
+		if prizes:
+			_show_prize()
+			return
 	if race.stage == Race.Stage.READY or replaying:
 		if link:
 			_wait_for_everyone()
-		elif Input.is_action_just_pressed("ui_accept"):
+		elif Input.is_action_just_pressed("ui_accept") and patience <= 0:
 			_start_race()
 			replaying = false
 	var held := _held(delta)
@@ -397,6 +441,49 @@ func _physics_process(delta: float) -> void:
 			_race(delta)
 	_beep()
 	_show_messages()
+
+
+## One of the things just won, until space is pressed: a car turning on the spot, or an ability's picture over the room.
+func _show_prize() -> void:
+	_hear_cars(false)
+	if Input.is_action_just_pressed("ui_accept") and patience <= 0:
+		patience = PATIENCE
+		prizes.pop_front()
+		if not prizes:   # on to the replay
+			racer.wear(menu.car)
+			racer.appear()
+			cam.fov = 62
+			return
+	var t := Time.get_ticks_msec() / 1000.0
+	var model := ToyCar.PAINTS.keys().find(prizes[0])
+	_plain_view()
+	if model < 0:
+		cam.fov = 62
+		cam.transform = level.layout.menu_view(t)
+	else:
+		if racer.rules.model != model:
+			Explosion.clear_all(get_tree())
+			racer.wear(model)
+		_put_on_show(Basis(Vector3.UP, t * 0.8))
+		var spot: Vector3 = level.layout.SHOW_CAR
+		cam.fov = 34
+		cam.look_at_from_position(spot + Vector3(1.2, 0.6, 1.2), spot + Vector3.UP * 0.02)
+		_focus_on(1.6, 0.055)
+	cam.reset_physics_interpolation()
+	hud.tag([] as Array[Racer], false)
+	hud.show_prize(prizes[0])
+	hud.say("{space} Carry on")
+
+
+## Stand the player's car by itself, out in the open.
+func _put_on_show(turned: Basis) -> void:
+	var spot: Vector3 = level.layout.SHOW_CAR
+	if racer.position != spot:
+		racer.rules.put_at(Race.START)
+		racer.appear()
+		racer.position = spot
+		racer.reset_physics_interpolation()
+	racer.transform = Transform3D(turned, spot)
 
 
 ## Cars are only heard in a race, not in its replay or behind the menu. That goes for explosions too.
@@ -633,7 +720,11 @@ func _race(delta: float) -> void:
 	racer.drive(delta, gas)
 	if racers.size() > 1 and not link:
 		rival.drive(delta, race.can_drive(1) and robot.gas(rival.rules) and not _cat_ahead(rival.rules))
+	var won := race.winner
 	race.step(delta)
+	if won < 0 and race.winner == me and _counts():
+		prizes = Unlocks.win(level).duplicate()   # saved at once, in case the player leaves before seeing them
+		patience = PATIENCE
 	_run_cat(delta)
 	_show_abilities()
 	if race.stage >= Race.Stage.RACING:
@@ -648,6 +739,11 @@ func _race(delta: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	cam.h_offset = shake * shake * 0.22 * sin(t * 71)
 	cam.v_offset = shake * shake * 0.22 * sin(t * 83 + 1)
+
+
+## Can this race win anything? Only against the robot, over enough laps, and with nothing but the player's own hand on the wheel.
+func _counts() -> bool:
+	return not link and racers.size() > 1 and race.laps >= Unlocks.FEWEST_LAPS and not driver
 
 
 ## Show what every ability is doing at this moment of the race or its replay.
@@ -735,15 +831,12 @@ func _behind_the_menu(delta: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	_plain_view()
 	if menu.showing_car:
-		if racer.rules.model != menu.car:
-			racer.wear(menu.car)
-			rival.wear((menu.car + 1) % ToyCar.PAINTS.size())
+		if racer.rules.model != menu.shown:
+			racer.wear(menu.shown)
+			if menu.hides_car():
+				_keep_secret()
 		var spot: Vector3 = level.layout.SHOW_CAR
-		if racer.position != spot:
-			racer.rules.put_at(Race.START)
-			racer.appear()
-			racer.transform = Transform3D(Basis.IDENTITY, spot)
-			racer.reset_physics_interpolation()
+		_put_on_show(Basis.IDENTITY)
 		rival.hide()
 		cam.fov = 40
 		cam.look_at_from_position(spot + Vector3(1.7 * cos(t * 0.3), 0.6, 1.7 * sin(t * 0.3)), spot + Vector3.UP * 0.1)
@@ -752,12 +845,23 @@ func _behind_the_menu(delta: float) -> void:
 		_focus_on(1.6, 0.055)
 		return
 	if not rival.visible:   # back from looking at one car
+		racer.wear(menu.car)
 		racer.appear()
+		rival.wear(_robots_car())
 		rival.show()
 	for car in racers:
 		car.drive(delta, robot.gas(car.rules))
 	cam.fov = 62
 	cam.transform = level.layout.menu_view(t)
+
+
+## Show only the shape of the player's car, until it next changes.
+func _keep_secret() -> void:
+	var flat := StandardMaterial3D.new()
+	flat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flat.albedo_color = Style.SECRET
+	for part: MeshInstance3D in racer.car._model.get_children():
+		part.material_override = flat
 
 
 func _plain_view() -> void:
