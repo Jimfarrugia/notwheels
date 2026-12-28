@@ -165,6 +165,25 @@ func _warm_up() -> void:
 		for flash: Light3D in blast.find_children("*", "OmniLight3D", true, false):   # everything looks different without it
 			flash.hide()
 		await _drawn(1)
+	# Those views never show everything. So look down on the whole level at once, in every mix of what changes a shader:
+	# with and without the light of a flash, the room's reflection, and a scorch mark
+	var flash := OmniLight3D.new()
+	flash.omni_range = 600
+	add_child(flash)
+	var mark := _start_line()   # any will do
+	mark.size = Vector3.ONE * 600
+	add_child(mark)
+	var marks := find_children("*", "Decal", true, false)
+	cam.look_at_from_position(level.layout.WHOLE_ROOM_AT + Vector3.UP * 250, level.layout.WHOLE_ROOM_AT, Vector3.FORWARD)
+	cam.reset_physics_interpolation()
+	for i in 8:   # the last one leaves everything on again
+		flash.visible = bool(i & 1)
+		room.get_node("RoomReflection").visible = bool(i & 2)
+		for each: Decal in marks:
+			each.visible = bool(i & 4)
+		await _drawn(1)
+	flash.queue_free()
+	mark.queue_free()
 	hud.show_results(race)
 	await _drawn(1)
 	Explosion.clear_all(get_tree())
