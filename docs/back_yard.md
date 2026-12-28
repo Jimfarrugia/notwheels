@@ -1,6 +1,6 @@
-# The Back Yard: plan
+# The Back Yard
 
-Approved by Jim on 28 December 2026, from [this sketch](back_yard_sketch.jpg): "it looks good to me". Not built yet. How to plug it in: "Adding a level" in [project.md](project.md#adding-a-level). The coloured blocks in the sketch stand in for real models.
+**Built on 28 December 2026.** Jim approved the layout from [this sketch](back_yard_sketch.jpg), "it looks good to me", and then how it looks, from stills: "Looks great." He and Dad have raced it. The track is exactly as planned below. What was built differently is under "As built".
 
 ## The lap
 
@@ -101,12 +101,18 @@ func path(lanes: int) -> Track:
 
 `leafy_grass` looks brown and scruffy for a mown lawn, so make it greener.
 
-## Still to work out
+## As built
 
-- **Grass.** The hardest part on older cards. Claude suggests a mown lawn that is mostly texture, with blades only close to the track, and none on Low.
-- **The replay camera.** From the best single spot tried, 87% of the track was in plain sight, and the cars are small in a yard this size. The living room's sees 98%.
-- **Water** in Low's renderer.
-- **Things that move:** the swing, and maybe the noodles and lilo. They must follow the race clock, so the replay and other PCs show the same.
-- **Speed past 24 on the slide:** check the effects and the engine's sound there, as for Rocket Boost.
-- **Baked light and Low's sun and haze,** as in the Garage.
-- **Trails can vanish at the edges of the yard.** The Great Scoot's flames and 007's bubbles are only drawn while a box of 40 units each way from the middle of the room is in view (`custom_aabb` in `scripts/speed_effect.gd`). The yard reaches 76, so the box must grow.
+- The yard is 104 deep instead of 90, because the dog needs room to turn round by the front fence. Beyond the fences are hedges, trees and lawn.
+- **The dog** lies with its nose near the ball, barks, pushes it, gets up, steps over the track after it, and lies down on the other side. The ball comes about 3 seconds after the bark. Its paws always clear the track and cars pass underneath, so only the ball is in the way.
+- **The pool** is solid. Its shader works out the tiles you'd see through the water, so it's the same on Low. A car that lands in it explodes on the water.
+- **Not used:** `shrub_03` and `shrub_04` (single sprigs, one with 27,000 triangles), the football (it looked like a rock) and most of `compost_bags`. Bushes, tree and flowers are cards of leaves from `blender/back_yard.py`.
+- **The replay camera** sees 84% of the track, with cars about 11 pixels long. Jim: "The current replay is fine."
+- **The light** is baked for all four tracks, with a sky strength of 1.1. The fences have coarser light samples, or they'd be a quarter of the bake.
+
+## Still to do
+
+- **Low freezes once** in a first run, for 0.15 seconds, at an explosion. The last commit moved `BLASTS` to where cars really land, by the swings and on the patio. That hasn't been timed. Measure it two or three times with the "first run on Low" command in [project.md](project.md#commands) and `--level=back_yard --abilities --perf`.
+- **Time it** on Medium, on Dad's PC, on the laptop and with four cars, and how long it takes to load there.
+- **Look at effects at a speed of 34** on the slide. The Great Scoot's flames probably run out a little early there.
+- **Small flaws:** Low's lawn is flat with jagged shadows close up, and the dog's hind legs fold a little sharply as it lies down.

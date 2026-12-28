@@ -1,6 +1,6 @@
-# The Roof: plan
+# The Roof
 
-Approved by Jim on 28 December 2026, from [this sketch](roof_sketch.jpg): "Layout is good." Not built yet. How to plug it in: "Adding a level" in [project.md](project.md#adding-a-level). The coloured blocks in the sketch stand in for real models.
+**Built on 28 December 2026,** without baked light. Jim approved the layout from [this sketch](roof_sketch.jpg): "Layout is good." He and Dad have raced it. The track is exactly as planned below. What was built differently is under "As built".
 
 ## The lap
 
@@ -23,23 +23,37 @@ Decided by Jim:
 - If it lands cleanly on the track, it doesn't explode. It gets no help, so that should be rare and lucky.
 - Otherwise it falls in a way that makes sense, and explodes after the usual time: when it hits the ground, or 2.5 seconds after leaving the track (`Racer.LONGEST_FLIGHT`). So the tiles aren't in the group `floor`.
 
-This needs a new rule. Now, small humps never throw a car off (`RaceCar._drive`), and a car that leaves the track always explodes.
+How it works (the numbers are at the top of `scripts/race_car.gd` and `scripts/racer.gd`):
 
-- **By the sums, nothing holds a car down on the ridge above a speed of 17.3.** Holding space all the way up gets it there at 19.5, and the robot at 16.4.
-- The robot must know about it: `Autopilot` only thinks of bends. A careful driver would cross at 19.6 and fly.
-- **How hard a car is thrown needs tuning.** With today's `launch()` it always comes down 2 to 5 units from the middle of the track, so never on it. With about 0.3 of that throw, a car just above 17 comes down on the edge of its lane, and one at 20 misses. These sums ignore tumbling, so try it in the game.
-- "Cleanly" isn't defined yet: Claude suggests on its wheels, in its own lane, and pointing roughly along the track.
+- **Only the humps in `Track.ridges` throw cars,** and only this level has any. It can't be every hump: the lean at the start of bends would throw cars too.
+- **The first ridge throws a car above a speed of 17.3, the second, on the bridge, above 20.** Holding space reaches the first at about 19.5. The robot stays below both.
+- A boost doesn't hold a car down. Sticky Tyres do.
+- The throw is a little random: upwards by 13 to 27% of the speed, up to 3° to either side, and tumbling. The smallest upward throw matters most: at 8%, 12 to 32% of cars landed.
+- **A clean landing** is tilted by at most 25°, turned by at most 20°, and within 1.2 cm of the middle of its own lane. The car settles onto its wheels in about a quarter of a second.
+- `touch_down()` looks one tick ahead, because once the physics engine has bounced the car it's too late.
+
+How many land, from 50 to 100 flights each. **Jim: "Yes, keep it".**
+
+| Speed at the first ridge | One or two lanes | Three or four lanes |
+|---|---|---|
+| 18 | 23–33% | 40–48% |
+| 19 | 3–20% | 14–36% |
+| 19.5, space held | 6–8% | 6–18% |
+| 21 | 0–1% | 0–8% |
+| 24 and more | None | None |
+
+The outside right lane lands more often, because the track bends left after the ridge. The second ridge wasn't measured.
 
 ## Measured
 
-With the game's own `Track`, `RaceCar` and `Autopilot`, without the new rule, for one to four lanes:
+With the game's own `Track`, `RaceCar` and `Autopilot`, for one to four lanes:
 
 | | |
 |---|---|
 | Lap | 333 units (the Garage's is 276, the Back Yard's 383) |
 | Robot, 3 laps | about 58 seconds |
 | Lanes differ by | 0.08 with two, 0.13 with three, 0.15 with four |
-| Holding space all the way | Flies off in the back gutter's bend. With the new rule, at the ridge |
+| Holding space all the way | Flies off at the ridge |
 
 The track keeps clear of itself, and a car can get going again from anywhere. From one corner above, 99% of the track is in plain sight for the replay. Not checked: whether the real models leave room for the cars.
 
@@ -109,8 +123,17 @@ func path(lanes: int) -> Track:
 
 **Made in Blender:** the roof, the wide gutters, chimney, aerial, dish, skylights, solar panels, a frisbee, and trees. Poly Haven's trees have millions of triangles.
 
-## Still to work out
+## As built
 
-- **The gutters** are wider than real ones, to hold the track. Four lanes need 2.4.
-- **What's seen from up there:** the garden, trees and neighbours' houses, cheaply. Low can cut most of it.
-- **The boost** on the long climb will throw a car a very long way.
+- **The sky, hills, fields, trees and neighbours are drawn** by `tools/build_roof.gd` and `blender/roof.py`, with a pale haze. The garden panorama loomed over the house from up there. The camera sees 600 units far instead of 250, for the hills.
+- `roof_slates_03` has a strip of metal along its top. `blender/roof.py` uses only the 26 rows below it.
+- **The replay camera** hides nothing of the track, and about 97% of it is clear of the results of two cars. With four it wasn't checked.
+- **On Low,** shadows reach only 60 units, so there are few or none in the replay. Otherwise the rails had ragged shadows of themselves.
+
+## Still to do
+
+- **Bake the light.** Ask Jim first. The sky strength is set to 1.2, a guess, so bake two lanes and look at the shade before the others. Until then an even pale light fills the shade, which goes by itself once `roof.lmbake` exists.
+- **Low still freezes once** in a first run, for about 0.1 seconds, at an explosion in the garden. It was 0.35.
+- **Time the final version** on High, on Medium, on Dad's PC, on the laptop and with four cars.
+- **Listen to a landing.** It makes a knock.
+- **Small flaws:** the slates are a little soft close up, and some leaves show as dark spikes edge-on.

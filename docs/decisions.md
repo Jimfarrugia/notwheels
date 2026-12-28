@@ -94,6 +94,10 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The art for the Back Yard (71 MB) and the Roof (27 MB) may be downloaded from Poly Haven | Jim approved both lists from pictures |
 | The Laundry's layout, from a sketch: round a basket of washing, in at the washer's door, twice round the barrel, out through its back and along behind the machines | Jim: "I like the Laundry sketch." The plan is in [laundry.md](laundry.md) |
 | In the Laundry's replay, the washer may hide some of the track | Jim: "I don't mind". Claude had suggested hiding its casing |
+| The Back Yard's look, and its replay camera as it is, though the cars are small there | Jim: "Looks great." and "The current replay is fine." Claude had suggested a camera that follows the cars |
+| The dog barks as it gets up | Jim chose [Annie, a German Shepherd](https://freesound.org/people/_natiKatz/sounds/530604/), as Claude suggested |
+| On the Roof, a car lands back on the track and drives on about 1 time in 14 with space held all the way | Suggested by Claude, agreed by Jim: "Yes, keep it" |
+| Finishing the third round after playing it with Dad | Jim: "The game plays well" |
 
 ### Godot or Unreal
 
@@ -370,6 +374,35 @@ Made by Claude on 28 December 2026. Jim has played with them.
 | On oil, letting go slows a car 35% as much as usual | A robot that doesn't notice the oil flies off about two times in three |
 | Oil is taken away by the first car to cross it in its lane | A rival who is ahead meets it on their next lap |
 | No PC is in charge of oil. Each one decides whether its own car ran over it | Simpler than one PC deciding, as first proposed, and nobody waits for the network |
+
+## Choices made while building unlocking
+
+Made by Claude on 28 December 2026. Jim has won all four levels with it.
+
+| Choice | Why |
+|---|---|
+| Races over 3 laps or more count, and the menu says so while there is something to win | Jim said a 3-lap race. A longer one is harder |
+| Solo races on a locked level are locked too | Jim agreed to "locked in single player" |
+| A locked car is a grey shape with a question mark and the map to win it on. It can't be chosen | As locked abilities already looked |
+| Locked levels keep their name, with a padlock | You can see what's next |
+| A prize shows for at least 1.5 seconds | Someone still tapping space shouldn't skip it |
+| A win is saved as the player crosses the line | Quitting before the prize shows loses nothing |
+| Where a level gives two cars, the robot drives either at random | You see both what you're racing for |
+
+## Choices made while building the Back Yard and the Roof
+
+Made by Claude on 28 December 2026. Jim approved the Back Yard from stills ("Looks great.") and has raced both with Dad.
+
+| Choice | Why |
+|---|---|
+| The ball comes about 3 seconds after the dog barks, and the robot lets go for it from 30 units away | Time to react on a long, fast straight |
+| Only the ball can knock a car off, not the dog's paws | Its paws are wider than a lane, so they always clear the track |
+| A car that lands in the pool explodes on the water, and its pieces float | It can't sink out of sight |
+| Beyond the yard's fences are modelled hedges, trees and lawn | The sky's picture showed a giant garden |
+| A clean landing on the Roof is tilted by at most 25°, turned by at most 20°, and within 1.2 cm of the middle of the car's own lane | Tried with hundreds of flights. Jim was told and didn't object |
+| Both of the Roof's ridges throw cars, the second above a speed of 20 | So they behave alike. Jim was told and didn't object |
+| Sticky Tyres hold a car down over the ridge, a boost doesn't | Sticky means it can't come off. A boost there is a real risk |
+| The Roof's sky, hills and neighbours are drawn, not the garden panorama | From up there, a thatched hut loomed over the house |
 
 ## Proposed, not agreed or built
 

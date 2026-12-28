@@ -2,39 +2,46 @@
 
 In suggested order. Tick items off here, and record any choices in [decisions.md](decisions.md).
 
-## Start here: the new levels
+## Start here: Jim's feedback
 
-Everything Jim listed for the base game is built. **Races for one and two players are the main focus** (Jim, 28 December 2026). Section 5 has the levels he has planned and section 6 the rest. On 28 December 2026 he said that's basically everything he has planned.
+From playing with Dad on 28 December 2026: "The game plays well". In his words, slightly shortened:
 
-- Claude suggests the order of the progression: the Garage with Rocket Boost, then the Back Yard with Chomper, and so on. Each step then gives the players something new to win.
-- **Don't lock the cars of levels that don't exist yet**, or nobody can win them back.
-- Claude suggests building a new level's track for one and two lanes first, and three and four later.
-- Jim says Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
+- [ ] **Car menu on High:** when joining a multiplayer game that someone else is hosting, the car in the car menu rotates strangely. In his screencast the floor and shadow stay still while the car twitches left and right by up to about 30°. On Medium it doesn't.
+- [ ] **Oil stays** on the track for the rest of the race once it's dropped. Replaces "Oil is taken away by the first car to cross it".
+- [ ] **"Next Level":** after winning in single player, an option to race the next level with the same car, laps and so on.
+- [ ] **A new ability works at once:** after unlocking one, it should be there in the next race when you choose to race again.
+- [ ] **Restart the race** from the pause menu in single player, solo races too.
+- [ ] **"Random"** as the first choice of level. "Race again" then picks a random one again, not the same one.
+- [ ] **"Bot" instead of "robot"** everywhere in the game.
+- [ ] **"Bot Difficulty"** in Settings: Easy, Normal and Hard. Normal is as now. On Easy the bot crashes once or twice in each race. Hard is up to Claude, but beatable without abilities.
+- [ ] **The Roof's launch ramp:** the part of the track that goes up to the top of the roof at a right angle (on the bridge) should be less steep. Jim expected that to be the launch ramp, but it's almost impossible to get any air there without Rocket Boost. It seems steeper than the roof, which he thinks is the cause. Landing cleanly should mainly be for this part.
+- [ ] **Later, once all the tracks are finished:** perhaps lessen how much slopes speed cars up and slow them down. Jim finds it fine for now, but maybe slightly too strong. He'll decide then.
 
-All PCs need the same version. **Jim wants all three updated after the next round** (28 December 2026). Ask him before touching Dad's PC or the laptop. **The apps on all three are behind the project:** they lack the abilities in the Collection, the car centred there, the choice of level, the Garage, the abilities, the five new cars with their effects, the car sounds and the font (28 December 2026). Until all three are updated, they can still race each other, but not a PC with the new version.
+Built so far: the base game, the living room, the Garage, the Back Yard and the Roof, with unlocking. Four levels are left in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
-### What can be done at the same time
+All PCs need the same version. **Jim's PC and Dad's have the app built from the third round** (28 December 2026), one commit short of the final one: only where Low practises explosions in the Back Yard differs. The version before it is kept in a folder ending in `.old` beside each. **The laptop still has the version from before the second round** and can't race the others. Ask Jim before touching Dad's PC or the laptop.
 
-The first round is done: room for more than one level, and the five new cars (28 December 2026).
+### What can be done next
 
-The second round is done too (28 December 2026): the Garage, the three abilities, the car effects and the car sounds.
+Suggested by Claude, not agreed with Jim. His feedback comes first.
 
-**The third round is under way,** agreed with Jim on 28 December 2026: three sessions side by side. Meanwhile the orchestrator sketched the Laundry's track, and Jim approved it:
+- **Bake the Roof's light.** Needs his OK. See [roof.md](roof.md#still-to-do).
+- **Build the Laundry,** from [laundry.md](laundry.md). Needs an art list for him to approve.
+- **Time the two new levels** on Medium, on Dad's PC and on the laptop. On 28 December 2026 Dad's PC was set to High, which is too much for his card even indoors, and Jim's to Medium.
+- **Low's freezes** at the first explosion on both new levels.
+- **Sketch the Attic's track** with Jim.
 
-| Session | Its files |
-|---|---|
-| **Unlocking,** section 6 | `scripts/menu.gd`, `scripts/music.gd`, `game.gd`. Also High's freeze after GO, in section 1 |
-| **The Back Yard,** from [back_yard.md](back_yard.md) | New ones of its own, the box in `scripts/speed_effect.gd` that trails are drawn in |
-| **The Roof,** from [roof.md](roof.md) | New ones of its own, plus `scripts/race_car.gd`, `racer.gd` and `autopilot.gd` for flying off the ridge |
+### Three rounds so far
 
-Both levels also add a line to `scripts/level.gd`. Their art is already downloaded and in `tools/fetch_assets.py`.
+All on 28 December 2026. First: room for more than one level, and five new cars. Second: the Garage, abilities, car effects and car sounds. Third: unlocking, the Back Yard and the Roof, while the Laundry's track was sketched.
 
 **Rules for tasks running together:**
 
 - Only one may use the graphics card at a time. `tools/offscreen.sh` and `tools/bake.sh` queue by themselves. Ask Jim before every bake.
 - Only one may run `tools/test_two_pcs.py` at a time.
 - **Branches that merge without a conflict can still break each other.** In the second round one session changed how a flame is set up, and another used the old way. Merge in a scratch checkout and run the tests there first.
-- A new checkout lacks what git ignores: `.godot`, `environments/living_room.scn`, `environments/garage.scn`, `assets/models/cat/` and Jim's photos in `docs/images/`. Copy them from the main checkout.
+- A new checkout lacks what git ignores: `.godot`, every `environments/*.scn`, `assets/models/cat/`, `assets/models/dog/` and Jim's photos in `docs/images/`. Copy them from the main checkout.
+- **Mind the memory.** At 19:01 on 28 December 2026 the PC ran out and the Claude app was closed, with three sessions, four Blender renders and copies of the project in `/tmp` at once. `/tmp` is in memory here: put copies in `build/`, and run no more than two renders side by side.
 - Commit the main checkout first, or new ones start from old code.
 
 ## 1. Base game
@@ -42,10 +49,11 @@ Both levels also add a line to `scripts/level.gd`. Their art is already download
 - [ ] **Three and four players: try it for real.** Jim can't do this any time soon. Robots have raced three real PCs against each other, the laptop on Wi-Fi: same times, places and cat on each, and cars shown within about 4 cm. Still to judge then: the results table covering the left of the track with four players, which Jim doesn't expect to be a problem.
 - [ ] **Time four cars on Dad's PC and the laptop.** Timed so far on the RX 580 only.
 - [ ] **Low's first race on the laptop still hitches** two or three times, for up to 0.3 seconds, once per PC. It was 1.7. Probably not worth more work.
-- [ ] **High freezes once just after GO in its very first race,** for 0.45 to 0.9 seconds with some cars (the Great Scoot worst, Green and Blue not at all). Seen with nothing cached. Probably older than the new effects. High has no warm-up as Low has, so that may be the cure.
+- [x] **High froze just after GO in its very first race,** for up to 1.3 seconds, and again at the first explosion (28 December 2026). Now 0.1 at worst. See "High and Medium set off two explosions" in [project.md](project.md#performance-where-it-stands-and-what-we-learned).
+- [ ] **On Low, the Garage's first replay hitches once** for about 0.13 seconds, in the very first run. It was 0.09 before unlocking came in.
 
 - [ ] **On oily tyres above a speed of about 19,** the Not Rod and Batmobile don't spit flames or backfire as the driver lets go. `SpeedEffect` doesn't know about oil. The engine's sound does.
-- [ ] **The app grew** from 572 to 835 MB when the Garage came in, before its baked light. How much of that is needed hasn't been looked at.
+- [ ] **The app has grown** from 572 MB to 1.27 GB with four levels (810 MB packed). How much of that is needed hasn't been looked at. The light files of each level and unused art are the first suspects.
 
 ## 2. The cat
 
@@ -70,17 +78,9 @@ Jim: "The cat is fine". If it ever needs tuning: how often it crosses (`think_ah
 Jim's plans, 28 December 2026. They replace the garage workshop and backyard first noted here. "Medium" is between the living room's 188 units and the Back Yard.
 
 - [x] **Room for more than one level** (28 December 2026): the map chosen in the menu counts, and everyone in a race gets the host's. Checked with headless tests, including 23 races between PCs, and the living room looks, plays and runs as before. See "Adding a level" in [project.md](project.md#adding-a-level).
-- [ ] **Back Yard:** a long track with multiple long straights.
-  - One of the long straights is laid across the surface of a swimming pool.
-  - The track runs through a child's playset: swing, slide and monkey bars.
-  - A dog does what the cat does in the living room: it gets up and rolls a tennis ball across the track. A car that hits the ball flies off.
-  - **Jim has approved the layout:** see [back_yard.md](back_yard.md). The dog's model and the rest of its art are downloaded.
+- [x] **Back Yard** (28 December 2026): a long track past the swing, through the playset, along the monkey bars, down the slide and across the pool. A dog rolls its ball across the track. Jim: "Looks great." Checked with headless tests, races between simulated PCs, stills and speed on Jim's PC, then raced by Jim and Dad. What's left is in [back_yard.md](back_yard.md#still-to-do).
 - [x] **Garage** (28 December 2026): a medium-length track, between the living room and the Back Yard. It runs up to the messy workbench, with piles of tools and parts covering most of it, goes through the mess, comes down in a spiral and loops back around. Jim approved the look from stills. Checked with headless tests, races between simulated PCs, and speed on Jim's PC. What's left is in [garage.md](garage.md).
-- [ ] **Roof:** a medium-length track along the roof of a medium-sized family home.
-  - At some point it goes over the apex of the roof. A car going too fast flies straight off the track into the air.
-  - If that car manages to land cleanly on the track, it doesn't explode. Don't help it land: that should be quite rare and lucky. This needs a new rule, because a car that leaves the track now always explodes.
-  - At some point it runs through the gutter.
-  - **Jim has approved the layout:** see [roof.md](roof.md). Its art is downloaded.
+- [x] **Roof** (28 December 2026): along the gutter and twice over the top. A car going too fast flies off the ridge, and now and then one lands and drives on. Checked as the Back Yard was, and raced by Jim and Dad. The light isn't baked yet. What's left is in [roof.md](roof.md#still-to-do).
 - [ ] **Park:** a long track through a children's play area at a public park. Jim has left the layout open and wants it creative. Snaking through the monkey bars might be nice.
 - [ ] **Attic:** a medium-length track. In the first lap a spider crawls across the track and leaves some web across all lanes. It slows cars that cross it for a while.
 - [ ] **Laundry:** a short track round a washer and dryer. It goes into the front-loading washing machine and loops round the inside of the barrel twice before coming out.
@@ -100,12 +100,12 @@ Each can be used once per race, with 1 to 3. They work in every kind of race, an
 - [x] **Rocket Boost:** a short burst of super speed.
 - [x] **Sticky Tyres:** for a few seconds the car can't come off the track.
 - [x] **Oil Slick:** puts oil on the other player's track at this spot. For a few seconds they slow down much less when they let go.
-- Built on 28 December 2026, all three. Jim played with them: "they seem good to me". Checked with headless tests, races between simulated PCs and renders. Not tried on Dad's PC, the laptop or a real number pad. They stay locked in normal play until levels unlock them. To try them, start the game with `-- --abilities`.
+- Built on 28 December 2026, all three. Jim played with them: "they seem good to me". Checked with headless tests, races between simulated PCs and renders. Not tried on Dad's PC, the laptop or a real number pad. The Garage gives Rocket Boost, the Roof Oil Slick, and the Laundry will give Sticky Tyres. To try them all, start the game with `-- --abilities`.
 
 ### Collection
 
 - [x] **Abilities, apart from the cars** (28 December 2026), as Jim asked: a picture of each, with one sentence about it underneath. Those still locked are only a shape with a question mark. All three are locked for now, because nothing unlocks them yet. Checked with a headless test and renders. Not yet seen by Jim.
-- [ ] **Locked and unlocked cars,** with the progression.
+- [x] **Locked and unlocked cars** (28 December 2026), with the progression.
 
 ### Single-player progression
 
@@ -127,7 +127,7 @@ Win a 3-lap race against a level's robot to earn what it unlocks, and to open th
   - The robot may drive a car that is still locked, and drives one that can be won on that level.
   - A win counts if the player used abilities.
   - What was won shows before the replay: the car turning on the spot with "You won the Not Rod!", or the ability's picture and sentence. Space carries on.
-- [ ] Build it. What has been earned is kept on each PC: the Collection already reads abilities from `unlocked/abilities` in `user://settings.cfg`.
+- [x] Built on 28 December 2026. Checked with a headless test from an empty settings file, stills on High and Low, and races between simulated PCs. Jim has won all four levels. How it works: "Unlocking" in [project.md](project.md#unlocking).
 
 ### New cars
 
@@ -152,7 +152,7 @@ The older ones, and what's left for them:
 - [x] **Their own sounds** (28 December 2026): exhaust backfire for the Not Rod, a deeper one for the Batmobile, and sparks for the Great Scoot. Jim chose them by ear. Checked with a headless test. Every car still has the same engine.
 - [x] **Not Rod** (28 December 2026): a black hot rod with flames painted on the sides and 16 exhaust pipes, which are most of what you see from behind. Jim: "The Not Rod looks good."
 - [x] **Great Scoot** (28 December 2026): the Delorean from *Back to the Future*. Near top speed it leaves two trails of blue flame behind the wheels, with blue and white lightning round it. Approved by Jim from renders.
-  - [ ] Its song (Jim): "The Power Of Love" unlocks with the Great Scoot. It plays first in the next race after that, then joins the usual shuffle whenever that player is driving the Great Scoot. It never plays before then or with other cars. The file is already on both desktops, in `music/great_scoot/`, and `scripts/music.gd` ignores it for now.
+  - [x] Its song (28 December 2026, checked only with a stand-in file) (Jim): "The Power Of Love" unlocks with the Great Scoot. It plays first in the next race after that, then joins the usual shuffle whenever that player is driving the Great Scoot. It never plays before then or with other cars. The file is on both desktops, in `music/great_scoot/`.
 - [x] **Kind Man Van** (28 December 2026): a dirty white panel van with "Free Candy" crudely painted on both sides and a bloody handprint on the rear. Approved by Jim from renders.
 - [x] **Match Box** (28 December 2026): literally a box of matches, with toothpicks for axles and buttons for wheels. The match heads are at the rear and burn near top speed. Approved by Jim from renders.
 
