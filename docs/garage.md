@@ -67,9 +67,9 @@ t.finish(lanes, 10 if lanes < 3 else 20)
 - The shelves are squeezed to about half their depth, to leave room for the track.
 - **The replay camera** sees 86% of the track, the most a search of the room found. The tyres, the drum and the box hide the rest.
 - On Low it has slightly fewer triangles than the living room, but more separate objects in the menu's view (600 against 389).
+- **The light** is baked for all four tracks (28 December 2026), with a sky strength of 4.5. A first bake at 2 left the shade too dark. The inside of the cardboard box is still dark, because hardly any light gets in. If that bothers anyone, put a small lamp in the box: that needs no bake.
 
 ## Still to do
 
-- **Baked light.** The two-lane track is baked, with a sky strength of 4.5. A first bake at 2 left the shade too dark. The inside of the cardboard box is still dark, because hardly any light gets in. Each bake took about 45 seconds, reached 62°C and averaged 114 W, with a peak of 157 W. One, three and four lanes borrow the two-lane light until they have their own. **Ask Jim before each bake.**
 - **Try it on the laptop and Dad's PC,** and time how long it takes to load there. Other PCs wait 30 seconds for one that is loading a level (`Link.PATIENCE`).
 - **Time four cars here.**
