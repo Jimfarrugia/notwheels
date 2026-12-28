@@ -196,15 +196,17 @@ join("Tail", panel, lights, number)
 SHROUDS = [(0.030, 0.094), (0.085, 0.099)]
 for name, sign in (("PropsR", 1), ("PropsL", -1)):
     parts = [box((0.012 if sign > 0 else -0.104, TAIL - 0.001, 0.080), (0.104 if sign > 0 else -0.012, TAIL + 0.012, 0.117), black, 0.002)]
-    for x, z in SHROUDS:
+    for k, (x, z) in enumerate(SHROUDS):
         x *= sign
         duct = move(lathe([(-0.016, 0.0180), (-0.016, 0.0205), (0.012, 0.0215), (0.012, 0.0176)], white_plain, 32, "Y", closed=True), (x, TAIL - 0.010, z))
         back = move(lathe([(0.006, 0), (0.006, 0.0185)], black, 32, "Y"), (x, TAIL - 0.010, z))
         hub = move(lathe([(-0.014, 0), (-0.012, 0.003), (-0.004, 0.0048), (0.010, 0.0048)], brass, 16, "Y"), (x, TAIL - 0.010, z))
-        parts += [duct, back, hub]
-        for k in range(4):
+        parts += [duct, back]
+        blades = []
+        for quarter in range(4):
             blade = prism(rounded([(-0.0022, 0.003), (-0.0060, 0.0150), (0.0060, 0.0150), (0.0022, 0.003)], 0.0025, 3), "y", -0.0007, 0.0007, brass)
-            parts.append(move(move(blade, turn=(0, 0, 28)), (x, TAIL - 0.014, z), (0, 90 * k + 20, 0)))
+            blades.append(move(move(blade, turn=(0, 0, 28)), (x, TAIL - 0.014, z), (0, 90 * quarter + 20, 0)))
+        join(f"Screw{name[-1]}{k + 1}", hub, blades)      # apart from the housing, so the game can spin it
     join(name, parts)
 
 # --- fins ---

@@ -39,6 +39,7 @@ func _initialize() -> void:
 		_check(pieces.size() >= 8 and pieces.all(func(p: Array) -> bool: return p[0].get_surface_count() == 1), "%s blows up into %d pieces" % [names[i], pieces.size()])
 	car.free()
 	_replay()
+	_effects()
 	print("FAILED" if failed else "All car checks passed")
 	quit(1 if failed else 0)
 
@@ -51,6 +52,9 @@ func _replay() -> void:
 		racer.wear(i)
 		racer.rules.put_at(3)   # on the level
 		racer.appear()
+		if racer.car._effect is SpeedEffect.Wheelie:
+			_wheelie(racer)
+			continue
 		var lets_go: bool = racer.car._effect is SpeedEffect.Backfire
 		racer.rules.speed = 22
 		var before := racer.snapshot()
@@ -73,6 +77,93 @@ func _replay() -> void:
 			racer.show_snapshot([before[0], true, 1.0, before[3]], before)
 			_check(effect.strength == 0, "but not once it has left the track")
 	racer.free()
+
+
+## Snub Nose does its trick pulling away instead: from a standstill up to speed, then 12 and coasting, then thrown off while it's up again.
+func _wheelie(racer: Racer) -> void:
+	var effect := racer.car._effect
+	var before := racer.snapshot()
+	var best := 0.0
+	var lowest := INF
+	for tick in 260:
+		if tick == 150:
+			_check(effect.strength < 0.01, "Snub Nose has its nose down at speed %.0f" % racer.rules.speed)
+			racer.rules.speed = 12
+		elif tick == 210:
+			_check(effect.strength < 0.01, "and while it coasts")
+			racer.rules.speed = 0
+		racer.rules.step(1.0 / 60, tick < 150 or tick >= 210)
+		racer.rules.dist = 3   # still on the level
+		racer.transform = racer._on_track()
+		var now := racer.snapshot()
+		racer.show_snapshot(now, before)
+		before = now
+		if tick < 150 and effect.strength > best:
+			best = effect.strength
+			lowest = _lowest(racer.car)
+		elif tick == 230:
+			_check(effect.strength > 0.8, "and lifts it again")
+			racer.show_snapshot([before[0], true, 1.0, before[3]], before)
+			_check(effect.strength == 0, "but not once it has left the track")
+	_check(best > 0.85 and lowest > 0.003, "it lifts it %.0f%% of the way as it pulls away, with %.4f left under its tail" % [best * 100, lowest])
+	_check(racer.car._wheels.all(func(w: Node3D) -> bool: return absf(w.basis.y.y) < 0.9999), "and turns its wheels in a replay")
+
+
+## How far above the track the car's lowest point is, apart from its wheels.
+func _lowest(car: ToyCar) -> float:
+	var lowest := INF
+	for part: MeshInstance3D in car._model.get_children():
+		if not part.name.begins_with("Wheel"):
+			for v: Vector3 in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				lowest = minf(lowest, (car._model.transform * part.transform * v).y)
+	return lowest
+
+
+## What moves, moves as it should, also in a boost. Everything burns out, and settle() puts all of it back.
+func _effects() -> void:
+	var car := ToyCar.create()
+	root.add_child(car)
+	for i in ToyCar.PAINTS.size():
+		car.wear(i)
+		var effect := car._effect
+		if not effect:
+			continue
+		var who: String = ToyCar.PAINTS.keys()[i]
+		var parts := car._model.get_children().filter(func(p: Node) -> bool: return not p.name.begins_with("Wheel"))
+		var rest := parts.map(func(p: Node3D) -> Transform3D: return p.transform)
+		var moved := {}
+		var gape := 0.0
+		for tick in 60:   # let go for the last third of a second, for those that spit flames
+			car.position.z -= 36.0 / 60
+			car.roll(36.0 if tick < 40 else 36 - (tick - 40) / 3.0)
+			for p in parts.size():
+				if not parts[p].transform.is_equal_approx(rest[p]):
+					moved[str(parts[p].name)] = true
+			if effect is SpeedEffect.Jaws:
+				var jaw: Node3D = car._model.get_node("Jaw")
+				var teeth: Node3D = car._model.get_node("TeethBottom")
+				gape = maxf(gape, jaw.basis.get_euler().x * -1)
+				if not (jaw.transform.affine_inverse() * teeth.transform).is_equal_approx(rest[parts.find(jaw)].affine_inverse() * rest[parts.find(teeth)]):
+					moved["loose teeth"] = true
+		_check(effect.strength <= 1 and (effect.strength > 0.1 or effect is SpeedEffect.Wheelie), "%s's effect works in a boost" % who)
+		if effect is SpeedEffect.Jaws:
+			_check(moved.keys() == ["Jaw", "TeethBottom"] and gape > 0.2, "its jaw and teeth move together, and nothing else")
+		elif effect is SpeedEffect.Bubbles:
+			_check(moved.size() == 4 and moved.keys().all(func(p: String) -> bool: return p.begins_with("Screw")), "its four propellers spin, and nothing else")
+		else:
+			_check(moved.is_empty(), "none of its parts come loose")
+		if effect._lit:
+			_check(effect._idle < effect._lasts, "it leaves things behind it to burn out or pop")
+			for tick in 80:
+				car.roll(0)
+			_check(effect._idle == INF, "and puts them away once they have")
+			car.roll(20)
+			car.position.z -= 0.3
+			car.roll(20)
+		car.settle()
+		_check(effect.strength == 0 and effect._idle == INF and car._model.transform == Transform3D.IDENTITY and
+			range(parts.size()).all(func(p: int) -> bool: return parts[p].transform.is_equal_approx(rest[p])), "settle() puts %s back as it was" % who)
+	car.free()
 
 
 func _check(ok: bool, what: String) -> void:

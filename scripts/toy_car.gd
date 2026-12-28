@@ -117,12 +117,12 @@ func _wear_model(look: String) -> void:
 		if part.name.begins_with("Wheel"):
 			_wheels.append(part)
 	add_child(_model)
-	_effect = SpeedEffect.of(look)
+	_effect = SpeedEffect.of(look, _model)
 	if _effect:
 		add_child(_effect)
 
 
-## Turn the wheels, if they're separate, and show what the car does near top speed. Call once per physics tick.
+## Turn the wheels, if they're separate, and show the car's effect. Call once per physics tick.
 func roll(speed: float) -> void:
 	for wheel in _wheels:
 		wheel.rotate_x(-clampf(speed / wheel.position.y / Engine.physics_ticks_per_second, -_turn, _turn))
@@ -130,7 +130,7 @@ func roll(speed: float) -> void:
 		_effect.follow(speed, 1 - shadow.transparency)
 
 
-## Standing still, with nothing burning. For a car that has just been put somewhere.
+## Standing still, with nothing burning and every part in its place. For a car that has just been put somewhere.
 func settle() -> void:
 	if _effect:
 		_effect.stop()

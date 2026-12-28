@@ -265,9 +265,10 @@ copy(right, True).name = "TailL"
 under = [box((-0.066, -0.265, 0.120), (0.066, -0.060, 0.246), frame, 0.006), box((-0.052, -0.070, 0.128), (0.052, 0.120, 0.206), frame, 0.005), box((-0.046, 0.110, 0.135), (0.046, 0.215, 0.180), frame, 0.004)]
 for y in (REAR, FRONT):
     under += [tube([(-0.150, y, R, 0.0135), (0, y, R, 0.0135), (0.150, y, R, 0.0135)], frame, 14, 4), ball((0, y, R), 0.027, frame, (1.2, 1, 1), 18)]
+    low = y == FRONT        # the jaw drops onto these when it opens, so they mustn't stick up into the mouth
     for lean in (-1, 1):
-        under += both(tube([(0.074, y + lean * 0.006, R, 0.0062), (0.090, y + lean * 0.052, 0.212, 0.0062)], frame, 8, 3))
-    under += both(tube([(0.066, y, R + 0.010, 0.0105), (0.076, y, 0.165, 0.0105)], frame, 14, 3)) + both(tube([(0.074, y, 0.160, 0.0060), (0.082, y, 0.222, 0.0060)], silver, 10, 3))
+        under += both(tube([(0.074, y + lean * 0.006, R, 0.0062), (0.090, y + lean * (0.030 if low else 0.052), 0.186 if low else 0.212, 0.0062)], frame, 8, 3))
+    under += both(tube([(0.066, y, R + 0.010, 0.0105), (0.076, y, 0.165, 0.0105)], frame, 14, 3)) + both(tube([(0.074, y, 0.160, 0.0060), (0.082, y, 0.191 if low else 0.222, 0.0060)], silver, 10, 3))
 under += both(tube([(0.060, -0.255, 0.150, 0.0080), (0.076, -0.300, 0.154, 0.0085), (0.078, -0.322, 0.158, 0.0095)], silver, 16, 8, dark))
 join("Chassis", under)
 
