@@ -50,11 +50,13 @@ func _materials() -> void:
 	mats.leaves.albedo_texture = _sprig()
 	mats.leaves.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	mats.leaves.alpha_scissor_threshold = 0.4
+	mats.leaves.specular_mode = BaseMaterial3D.SPECULAR_DISABLED   # their backs, lit like their fronts, would shine white
+	mats.leaves.metallic_specular = 0.0
 	mats.leaves.backlight_enabled = true
 	mats.leaves.backlight = Color(0.16, 0.24, 0.04)
 
 
-## Faint specks, as in split stone.
+## Faint dark specks, as in split stone. See-through ones, because they flatten the slates' bumps by as much as they cover.
 func _grain() -> NoiseTexture2D:
 	var specks := NoiseTexture2D.new()
 	specks.seamless = true
@@ -62,7 +64,7 @@ func _grain() -> NoiseTexture2D:
 	specks.noise.frequency = 0.05
 	specks.noise.fractal_gain = 0.7
 	specks.color_ramp = Gradient.new()
-	specks.color_ramp.colors = [Color(0.72, 0.72, 0.72), Color.WHITE]
+	specks.color_ramp.colors = [Color(0, 0, 0, 0.28), Color(0, 0, 0, 0)]
 	return specks
 
 
