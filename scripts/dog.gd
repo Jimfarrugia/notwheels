@@ -332,10 +332,8 @@ func show_at(clock: float, watching: Vector3, delta := INF) -> void:
 		foot.origin.y += paws[i][1] * LIFT
 		var stand: Transform3D = _rest[paw.foot]
 		_put(paw.foot, Transform3D(foot.basis * Basis(Vector3.BACK, -0.8 * paws[i][1]) * stand.basis, foot.origin))
-		var on := pelvis * (_rest["ORG-spine.004"] as Transform3D).affine_inverse() if hind else chest * (_rest["ORG-spine.008"] as Transform3D).affine_inverse()
-		if hind:
-			on = loin * (_rest["ORG-spine.005"] as Transform3D).affine_inverse()
-		var hip: Vector3 = on * (_rest[paw.leg[0]] as Transform3D).origin
+		var hangs_on := loin * (_rest["ORG-spine.005"] as Transform3D).affine_inverse() if hind else chest * (_rest["ORG-spine.008"] as Transform3D).affine_inverse()
+		var hip: Vector3 = hangs_on * (_rest[paw.leg[0]] as Transform3D).origin
 		if hind:
 			var last: Transform3D = _rest[paw.leg[2]]
 			var tilt := lerpf(clampf((foot.origin.x - paw.at.x) * 0.22, -0.75, 0.25) - 0.45 * paws[i][1], 0.92, lie)   # the heel lifts as it pushes off

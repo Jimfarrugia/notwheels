@@ -30,6 +30,9 @@ void fragment() {
 	shade += stripe * 0.09 + (patches - 0.5) * 0.28;
 	vec3 green = mix(dark, light, clamp(shade, 0.0, 1.3));
 	ALBEDO = mix(green, green * vec3(1.35, 1.08, 0.8), smoothstep(0.62, 0.9, patches) * 0.5);   // a little dry in places
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	ALBEDO *= 0.6;   // Low washes it out
+#endif
 	NORMAL_MAP = texture(bumps, UV * 1.7).rgb;
 	NORMAL_MAP_DEPTH = 0.8;
 	ROUGHNESS = 1.0;
