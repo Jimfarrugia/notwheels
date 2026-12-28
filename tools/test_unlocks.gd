@@ -78,12 +78,12 @@ func _odd_files() -> void:
 func _nothing_won() -> void:
 	menu._single()
 	await _tap()   # Race the robot
-	_check(menu.title == "Choose a map" and _line("Garage").icon != null and _line("Living room").icon == null and _choices()[0] == "Random", "only the first level is open")
+	_check(menu.title == "Choose a Map" and _line("Garage").icon != null and _line("Living Room").icon == null and _choices()[0] == "Random", "only the first level is open")
 	_line("Garage").pressed.emit()
-	_check(menu.title == "Choose a map" and menu.level == 0, "choosing a locked one does nothing")
+	_check(menu.title == "Choose a Map" and menu.level == 0, "choosing a locked one does nothing")
 	menu.level = 1   # as after hosting a race there
 	menu._choose_map()
-	_check(root.gui_get_focus_owner().text == "Living room", "a locked level doesn't start lit up either")
+	_check(root.gui_get_focus_owner().text == "Living Room", "a locked level doesn't start lit up either")
 	menu.level = 0
 	menu._choose_rival(false)
 	_check(_line("Garage").icon != null, "it's locked for solo races too")
@@ -93,7 +93,7 @@ func _nothing_won() -> void:
 	menu._single()
 	menu._choose_rival(true)
 	await _tap()
-	_check(menu.title == "How many laps?" and _notes().any(func(text: String) -> bool: return "3 laps or more" in text), "the menu says how many laps it takes")
+	_check(menu.title == "How Many Laps?" and _notes().any(func(text: String) -> bool: return "3 laps or more" in text), "the menu says how many laps it takes")
 	await _tap()   # 3 laps
 	var lines := _choices()
 	var secrets := ToyCar.PAINTS.keys().filter(func(paint: String) -> bool: return not Unlocks.has_car(paint))
@@ -101,10 +101,10 @@ func _nothing_won() -> void:
 	for i in 2:
 		await _press(KEY_DOWN)
 	await _ticks(3)
-	_check(menu.shown == 2 and menu.car == 1 and menu.hides_car() and "Living room" in menu._secret.get_child(1).text, "moving to one says where to win it")
+	_check(menu.shown == 2 and menu.car == 1 and menu.hides_car() and "Living Room" in menu._secret.get_child(1).text, "moving to one says where to win it")
 	_check((game.racer.car._model.get_child(0) as MeshInstance3D).material_override is StandardMaterial3D, "and shows only its shape")
 	await _tap()
-	_check(menu.title == "Choose your car" and not game.racing, "it can't be chosen")
+	_check(menu.title == "Choose Your Car" and not game.racing, "it can't be chosen")
 	menu.car = 2
 	menu._choose_car()
 	_check(menu.car == 0 and not menu.hides_car(), "a locked car that was chosen somehow gives way to a free one")
@@ -133,8 +133,10 @@ func _living_room() -> void:
 	await _tap()
 	_check(game.race.stage == Race.Stage.FINISHED, "a second tap there doesn't start another race by accident")
 	await _ticks(100)
+	_check(root.gui_get_focus_owner().text == "Next Level", "Next Level starts lit up")
+	await _press(KEY_RIGHT)
 	await _tap()
-	_check(game.race.stage == Race.Stage.COUNTDOWN, "a later one does")
+	_check(game.race.stage == Race.Stage.COUNTDOWN and menu.level == 0, "a later one does")
 	await _race_and_win(true)
 	_check(game.prizes.is_empty(), "winning again earns nothing new")
 	game._to_menu()

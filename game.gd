@@ -364,20 +364,20 @@ func _restart() -> void:
 func _what_next() -> Array:
 	var next := Unlocks.after(level)
 	var won := racers.size() > 1 and race.winner == me and not menu.random and next >= 0 and Unlocks.is_open(Level.all[next])
-	return ["Race again", "Next Level", "Main menu"] if won else ["Race again", "Main menu"]
+	return ["Next Level", "Race Again", "Main Menu"] if won else ["Race Again", "Main Menu"]
 
 
 func _carry_out(what: String) -> void:
 	menu.blip("choose")
 	match what:
-		"Race again":
+		"Race Again":
 			if menu.random:
 				menu.roll(menu.level)
 			if level == Level.all[menu.level]:   # or _physics_process() brings out the other one, and starts there
 				_start_race()
 		"Next Level":
 			menu.level = Unlocks.after(level)
-		"Main menu":
+		"Main Menu":
 			_to_menu()
 
 
@@ -510,7 +510,7 @@ func _show_prize() -> void:
 	cam.reset_physics_interpolation()
 	hud.tag([] as Array[Racer], false)
 	hud.show_prize(prizes[0])
-	hud.say("{space} Carry on")
+	hud.say("{space} Continue")
 
 
 ## Stand the player's car by itself, out in the open.
@@ -927,7 +927,7 @@ func _show_messages() -> void:
 	match race.stage:
 		Race.Stage.READY:
 			hud.show_players(_players())
-			hud.say(_invitation("Press {space} to race") + " | {esc} Main menu")
+			hud.say(_invitation("Press {space} to race") + " | {esc} Main Menu")
 		Race.Stage.COUNTDOWN:
 			hud.show_race(race)
 			hud.say("Hold {space} to go", str(ceili(race.clock)))
@@ -955,7 +955,7 @@ func _show_messages() -> void:
 			if race.clock > 1.5:
 				hud.show_results(race)
 				if link:
-					hud.say(_invitation("{space} Race again") + " | {esc} Main menu")
+					hud.say(_invitation("{space} Race Again") + " | {esc} Main Menu")
 				else:
 					hud.say("")
 					hud.offer(_what_next(), patience <= 0)

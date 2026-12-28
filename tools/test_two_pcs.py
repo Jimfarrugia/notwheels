@@ -345,7 +345,7 @@ OTHER = {"levels": 1, "level": "Stand-in"}   # everyone has a second level, a st
 
 
 def on_the_right_level(results, where):
-    wanted = where.get("level", "Living room")
+    wanted = where.get("level", "Living Room")
     assert all(r["level"] == wanted for r in results), f"raced on {[r['level'] for r in results]}, not {wanted}"
 
 
