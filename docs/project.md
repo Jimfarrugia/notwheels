@@ -4,9 +4,10 @@ A 3D toy car racing game for Jim and his dad to play together, each on their own
 
 - What has been agreed, and why: [decisions.md](decisions.md)
 - What is left to do: [backlog.md](backlog.md)
-- The plans for the next levels: [garage.md](garage.md) and [back_yard.md](back_yard.md)
+- The Garage, built: [garage.md](garage.md)
+- The plans for the next levels: [back_yard.md](back_yard.md) and [roof.md](roof.md)
 
-**Status, 28 December 2026:** the game opens on a main menu. One player can race a robot or the clock, and two to four PCs can race each other over the home network, one lane each, with the space bar. There are eleven cars, nine of them chosen or designed by Jim. A ginger cat watches the race and now and then walks across the track. Cars lean, tip, fly off, explode and come back. After a race, it replays on a loop from up in the corner of the room, with lap times. There is sound, and each PC can play its own songs. Three graphics levels suit Jim's PC, Dad's PC and the laptop, and each PC picks its own the first time. Jim and Dad have played it together: "Plays well and the sound is good". That was before the cat, all the cars but the first two, races for three or four, and the graphics levels. The look on High is the one Jim approved in the look test ("very impressive", "quite satisfied with the look"). He hasn't judged Medium and Low yet.
+**Status, 28 December 2026:** the game opens on a main menu. One player can race a robot or the clock, and two to four PCs can race each other over the home network, one lane each, with the space bar. There are two levels, the living room and the Garage, and eleven cars, nine of them chosen or designed by Jim. Three special abilities work, but stay locked until levels unlock them. A ginger cat watches the race and now and then walks across the track. Cars lean, tip, fly off, explode and come back. After a race, it replays on a loop from up in the corner of the room, with lap times. There is sound, and each PC can play its own songs. Three graphics levels suit Jim's PC, Dad's PC and the laptop, and each PC picks its own the first time. Jim and Dad have played it together: "Plays well and the sound is good". That was before the cat, all the cars but the first two, races for three or four, and the graphics levels. The look on High is the one Jim approved in the look test ("very impressive", "quite satisfied with the look"). He hasn't judged Medium and Low yet.
 
 ## Why we're building it
 
@@ -54,7 +55,7 @@ At 02:18:31 on 28 December 2026, about three minutes into a high-quality light b
 | Engine | Godot 4.8 stable, Forward+ renderer on Vulkan, at `~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64` |
 | Language | GDScript |
 | Modelling | Blender 5.2.2, scripted in Python, at `~/.local/opt/blender-5.2.2-linux-x64/blender` |
-| Font | Adwaita Sans, based on [Inter](https://github.com/rsms/inter), SIL Open Font License. The licence sits beside it in `assets/fonts/` and must ship with the game |
+| Font | [Rubik](https://github.com/googlefonts/rubik), SIL Open Font License. The licence sits beside it in `assets/fonts/` and must ship with the game. The logo is drawn from Adwaita Sans, in `tools/logo_font/` |
 | Furniture, textures, sky | [Poly Haven](https://polyhaven.com), CC0 |
 | Explosions and crashes | [USC Optical Sound Effects Library](https://archive.org/details/Red_Library_Explosions), CC0: old film studio recordings |
 | Engine, tyre squeal, backfire, lightning and meow | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, [tyres](https://freesound.org/s/71739/) by audible-edge, a [car with antilag](https://freesound.org/s/797835/) by modusmogulus, [sparks](https://freesound.org/s/396470/) by kev_durr, and a [meow](https://freesound.org/s/156643/) by Yoyodaman234. Wheels and beeps are made by `tools/build_sounds.py` |
@@ -71,15 +72,15 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 
 | File | What it does |
 |---|---|
-| `game.gd`, `game.tscn` | The game, and the main scene: puts together the menu, the race, the other PCs, cameras and the replay, and has the `--shots` and `--perf` tools |
+| `game.gd`, `game.tscn` | The game, and the main scene: puts together the menu, the race, the other PCs, cameras and the replay, and has the `--shots` and `--perf` tools. `--abilities` after the `--` lends you all three abilities for that run. `--perf` then uses them |
 | `scripts/menu.gd` | The main menu, every choice before a race, and the screens over a paused one. Holds what was chosen |
 | `scripts/link.gd` | The other PCs: finds them on the home network and swaps reports with each of them. See "How two to four PCs race" below |
 | `scripts/race_car.gd` | **The racing rules for one car, with nothing drawn**, so tests can run it. Speed, grip, tipping, loops, wrecks and returns. All the driving numbers to tune are at the top |
-| `scripts/race.gd` | The race rules, also with nothing drawn: countdown, laps, pauses and their count-in, winner, rematch |
+| `scripts/race.gd` | The race rules, also with nothing drawn: countdown, laps, pauses and their count-in, winner, rematch, and in `marks` when each ability was used, where oil lies and who ran over it |
 | `scripts/replay.gd` | Records every car's position and speed 60 times a second during a race, and plays it back |
 | `scripts/graphics.gd` | The graphics levels: picks one on the first run, and changes the room to suit it |
 | `scripts/style.gd` | The look of everything written on the screen: font, colours, text, prompts with the drawn space bar, and the dark fades. **Build menus from it** |
-| `scripts/hud.gd` | What is written on the screen: prompts, countdown, who has joined, names over the cars, the race corner with the track map, and the results |
+| `scripts/hud.gd` | What is written on the screen: prompts, countdown, who has joined, names over the cars, the race corner with the track map, the row of abilities, and the results |
 | `scripts/racer.gd` | One car in the room. Shows what the rules decide, and hands the car to the physics engine (Jolt) when it leaves the track |
 | `scripts/cat.gd` | The cat: when it crosses, where every paw is, whether one is in a car's way, and how its body follows. All its numbers are at the top |
 | `effects/fur.gdshader` | One layer of its fur |
@@ -104,18 +105,21 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `tools/test_graphics.gd` | Headless test of which level a PC gets, and what the button in Settings does and saves |
 | `tools/test_sound.gd` | Headless test of what is heard and when. Can also record a sample race to a file |
 | `tools/build_sounds.py` | Makes everything in `assets/sounds/`. **Edit this, not the sounds** |
-| `tools/build_logo.gd` | Draws `assets/logo.svg` from the game's own typeface. **Edit this, not the `.svg`** |
+| `tools/build_logo.gd` | Draws `assets/logo.svg` from Adwaita Sans. **Edit this, not the `.svg`** |
 | `scripts/track.gd` | A closed track: an evenly sampled centre line, plus the plastic built around it. `pose(s, offset)` gives the position at any distance, `bend_at(s)` how sharply it curves. The racing rules use the same line |
 | `scripts/level.gd` | **The list of levels,** and what each one needs. `use_track(room, lanes)` shows one of a level's tracks. See "Adding a level" below |
 | `scripts/living_room_layout.gd` | The living room's track paths, `track(lanes)`, and where its cameras go. One and two lanes share a path, and so do three and four |
 | `scripts/toy_car.gd` | Builds the car and its contact shadow, turns its wheels, and hands an explosion its pieces. `PAINTS` lists the cars to choose from: paints for the die-cast car, or the name of a model. See "Adding a car" below |
 | `scripts/speed_effect.gd`, `effects/speed_flame.gdshader`, `effects/lightning.gdshader`, `effects/bubble.gdshader` | What eight of the cars do, each in a class of its own: flames, lightning, bubbles, a wheelie, snapping jaws. It follows from the car's speed and place alone. `settle()` puts everything back |
+| `scripts/ability_effect.gd` | What the abilities look like: the rocket's flame, glue or oil on the wheels and behind them, and the puddles |
+| `tools/test_abilities.gd`, `tools/ability_shots.gd` | Headless test of the abilities, and stills of them |
 | `blender/not_rod.py`, `great_scoot.py`, `kind_man_van.py`, `match_box.py`, `batmobile.py`, `double_o_seven.py`, `snub_nose.py`, `firebird.py`, `chomper.py` | Model Jim's cars into `assets/models/`. **Edit these, not the models** |
 | `blender/car_kit.py` | Shared by those: shapes, paint worked out for every texel, and baking on the processor |
 | `tools/test_cars.gd` | Headless test of every car: its size, its wheels, its colour on the map, its pieces and its effect |
 | `tools/car_shots.gd` | Saves stills of one car: from all round, from the chase camera, and blowing up |
 | `blender/living_room.py` | Models walls, windows, curtains, skirting and rug into `assets/room/room.glb` |
 | `tools/build_living_room.gd` | Places furniture, track, lights and collision shapes, and saves `environments/living_room.scn`. **Edit this, not the `.scn`: rebuilding overwrites it** |
+| `scripts/garage_layout.gd`, `tools/build_garage.gd`, `blender/garage.py` | The same three things for the Garage. Its build script extends the living room's |
 | `environments/living_room*.lmbake`, `.exr` | Baked bounce light: `living_room` for the dual track, and `living_room_1`, `_3` and `_4` for the others |
 | `addons/bake_cli/` | Presses the editor's bake button, because Godot has no command-line bake |
 | `look_test.gd`, `look_test.tscn` | The self-driving demo Jim approved, kept to compare against |
@@ -127,6 +131,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 - 60 times a second, each PC sends every other PC a report with everything it knows about the race (UDP port 47810). A lost report doesn't matter: the next one replaces it.
 - **No PC is in the middle.** The host only decides who is in the next race, which lane each gets, and when it starts. If the host drops out during a race, the others can finish it without them.
 - Each PC times its own laps from its own GO, so a slow network can't cost anyone time. The best total wins. Reports carry everyone's lap times, so all PCs end up with the same results even if one missed something.
+- **An ability is sent as the moment it was used,** not as a key press, so a lost report doesn't matter and nobody gets a second use by quitting and coming back. Each PC decides whether its own car ran over oil.
 - The other cars are drawn where they must be by now, worked out from the last report's position, speed and clock.
 - To find each other, each PC calls out to the whole network twice a second. Nobody types an address. This assumes the network's addresses only differ in the last number, as on nearly every home network.
 - Everyone races on the host's level. A PC goes quiet while it loads one, so it says it's busy first, and the others wait up to 30 seconds for it.
@@ -160,8 +165,8 @@ Cars differ in looks only. The rules and the collision box are the same for all.
 
 Everything about a level hangs on its id, such as `garage`.
 
-1. **Layout:** `scripts/garage_layout.gd`, `class_name GarageLayout`, with what the living room's has: `track(lanes)` for 1 to 4 lanes, `menu_view()`, `SHOW_CAR`, `WHOLE_ROOM_FROM`, `WHOLE_ROOM_AT`, `BLASTS` (two places where Low tries out explosions as it gets ready) and `STILLS` (views for `tools/track_shots.gd`).
-2. **Room:** `tools/build_garage.gd`, like `build_living_room.gd`, saving `environments/garage.scn`, which git ignores. It needs the parts in `Level.PARTS`, by those names. Whatever belongs to one track goes in a holder with `lanes` metadata. The plastic's shapes go on the `Racer.TRACK` layer and the rest on `Racer.ROOM`. What a flying car explodes on is in the group `floor`. It takes `--bake=N`: copy `_initialize()`.
+1. **Layout:** a `..._layout.gd` like `scripts/garage_layout.gd`, with what that one has: `track(lanes)` for 1 to 4 lanes, `menu_view()`, `SHOW_CAR`, `WHOLE_ROOM_FROM`, `WHOLE_ROOM_AT`, `BLASTS` (two places where Low tries out explosions as it gets ready) and `STILLS` (views for `tools/track_shots.gd`).
+2. **Room:** a script like `tools/build_garage.gd`, which extends `build_living_room.gd` and replaces only what differs. It saves `environments/<id>.scn`, which git ignores. It needs the parts in `Level.PARTS`, by those names. Whatever belongs to one track goes in a holder with `lanes` metadata. The plastic's shapes go on the `Racer.TRACK` layer and the rest on `Racer.ROOM`. What a flying car explodes on is in the group `floor`. It takes `--bake=N`: copy `_initialize()`.
 3. **Entry:** a line in `Level.all`. An animal is optional. The order is the menu's, and the network sends a level's place in it.
 4. Import, build the room and run the tests. They cover every level by themselves.
 5. Look at it, and time it, with `--level=garage` after the `--`. It works with `--perf` and with the stills of tracks, cars and the cat. `--shots` is made for the living room's loop, and would wait for ever on a track without one.
@@ -169,7 +174,8 @@ Everything about a level hangs on its id, such as `garage`.
 
 - **An animal** needs every function that `game.gd` calls on the cat: `create`, `place_on`, `think_ahead`, `use_track`, `decide`, `in_the_way`, `trips`, `show_at`, and `crossings`.
 - **Fewer than four lanes** isn't possible yet. It would take a limit on `Level`, used in `_gather()` and `_invitation()` in `game.gd`, the start line's "Room for" in `hud.gd`, `Level.PARTS`, and the track and driving tests.
-- **Low's sun and haze** in `Graphics._apply()` suit the living room. Another level may want its own.
+- **Low's sun:** a level says how strong it is there with the sun's `low` metadata. The haze in `Graphics._apply()` is still the living room's.
+- **The sky's strength in a bake** depends on how much of it the room lets in (`environment_custom_energy`).
 - Changing level freezes the picture for 1 to 2 seconds on Jim's PC while the room loads.
 
 ### The cat
@@ -277,7 +283,10 @@ tools/build_sounds.py
 # Redraw the logo. No GPU. Then import
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/build_logo.gd
 
-# Rebuild the room after changing the build script or track. No GPU, about 6 seconds
+# Test the abilities. No GPU, a few seconds
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_abilities.gd
+
+# Rebuild the room after changing the build script or track. No GPU, about 6 seconds. There's a script for each level
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/build_living_room.gd
 
 # Remodel the room shell. Then import and rebuild
@@ -335,6 +344,15 @@ At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4
 Jim's cars cost nothing noticeable: with the Great Scoot and Match Box racing, effects and all, a lap averages 60 FPS (slowest frame 21 ms), and so do crashes and the replay (slowest 17.7 ms). They're lighter than the die-cast car, which has the most detail of all. The five from his photos cost nothing noticeable either: the Batmobile against 007, and the Firebird against Chomper, average 60 FPS over a lap on High (slowest frame 22 ms), in crashes and in the replay (slowest 18 ms). With all eleven, a first run on Low is as before: slowest frame 36 ms in a lap and 51 in the replay. Not measured on Dad's card or the laptop.
 
 The five newer cars' effects cost little too: 60 FPS on High (slowest frame 26 ms). A first run on Low held 30 FPS with each of them (slowest frame 36 ms in a lap, 52 in crashes and the replay). The PC was busy with other work, so those are rough.
+
+With everything from 28 December 2026 in, abilities used and two crashes, on the RX 580:
+
+| | Average | Slowest frame in a lap | Slowest in crashes and replay |
+|---|---|---|---|
+| High, Garage, Batmobile and 007 | 60 FPS | 24.7 ms | 17.8 ms |
+| High, living room, Firebird and Chomper | 60 FPS | 17.2 ms | 19.3 ms |
+| Low, first run, Garage | 30 FPS (its cap) | 34.3 ms | 34.5 ms |
+| Low, first run, living room | 30 FPS (its cap) | 35.8 ms | 51.5 ms |
 
 The built app is as fast as the project version: 60 FPS throughout, slowest frame 24 ms in a lap, the same GPU load, and the same picture.
 

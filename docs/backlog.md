@@ -2,10 +2,6 @@
 
 In suggested order. Tick items off here, and record any choices in [decisions.md](decisions.md).
 
-## Questions for Jim
-
-- **The font:** Jim is "not so sure about" it. What would he like instead? Show him a few in the real menu and race screen. Any new one must be free to ship.
-
 ## Start here: the new levels
 
 Everything Jim listed for the base game is built. **Races for one and two players are the main focus** (Jim, 28 December 2026). Section 5 has the levels he has planned and section 6 the rest. On 28 December 2026 he said that's basically everything he has planned.
@@ -15,22 +11,15 @@ Everything Jim listed for the base game is built. **Races for one and two player
 - Claude suggests building a new level's track for one and two lanes first, and three and four later.
 - Jim says Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
-All PCs need the same version, so ask Jim, then update them together. **The apps on all three are behind the project:** they lack the abilities in the Collection, the car centred there, the choice of level and the five new cars (28 December 2026). Until all three are updated, they can still race each other, but not a PC with the new version.
+All PCs need the same version, so ask Jim, then update them together. **The apps on all three are behind the project:** they lack the abilities in the Collection, the car centred there, the choice of level, the Garage, the abilities, the five new cars with their effects, the car sounds and the font (28 December 2026). Until all three are updated, they can still race each other, but not a PC with the new version.
 
 ### What can be done at the same time
 
 The first round is done: room for more than one level, and the five new cars (28 December 2026).
 
-**The next round,** agreed with Jim on 28 December 2026: four sessions side by side, run by a new orchestrator, who plans the Back Yard with Jim meanwhile.
+The second round is done too (28 December 2026): the Garage, the three abilities, the car effects and the car sounds.
 
-| Session | Its files |
-|---|---|
-| **The Garage,** from [garage.md](garage.md) | New ones of its own, plus a line in `scripts/level.gd`, `tools/fetch_assets.py`, and Low's light in `scripts/graphics.gd` |
-| **The three abilities,** section 6 | `scripts/race_car.gd`, `game.gd`, `scripts/hud.gd`, the reports between PCs, the replay. The only one to run `tools/test_two_pcs.py` |
-| **Car effects,** section 6 | `scripts/speed_effect.gd`, `scripts/toy_car.gd`, `effects/`, and the 007 and maybe Chomper models |
-| **Car sounds,** section 6 | `scripts/car_sound.gd`, `tools/build_sounds.py`, `assets/sounds/` |
-
-**After it:** the progression, once the Garage is in, then the next levels.
+**Next:** the progression (section 6), now that the Garage and its abilities exist, and the next levels, [the Back Yard](back_yard.md) and [the Roof](roof.md). The Laundry's track still has to be sketched.
 
 **Rules for tasks running together:**
 
@@ -74,11 +63,12 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
   - The track runs through a child's playset: swing, slide and monkey bars.
   - A dog does what the cat does in the living room: it gets up and rolls a tennis ball across the track. A car that hits the ball flies off.
   - **Jim has approved the layout:** see [back_yard.md](back_yard.md). The dog's model is downloaded. The rest of its art still needs his OK.
-- [ ] **Garage:** a medium-length track, between the living room and the Back Yard. It runs up to the messy workbench, with piles of tools and parts covering most of it, goes through the mess, comes down in a spiral and loops back around. **Jim has approved the layout, and downloading its art:** see [garage.md](garage.md).
+- [x] **Garage** (28 December 2026): a medium-length track, between the living room and the Back Yard. It runs up to the messy workbench, with piles of tools and parts covering most of it, goes through the mess, comes down in a spiral and loops back around. Jim approved the look from stills. Checked with headless tests, races between simulated PCs, and speed on Jim's PC. What's left is in [garage.md](garage.md).
 - [ ] **Roof:** a medium-length track along the roof of a medium-sized family home.
   - At some point it goes over the apex of the roof. A car going too fast flies straight off the track into the air.
   - If that car manages to land cleanly on the track, it doesn't explode. Don't help it land: that should be quite rare and lucky. This needs a new rule, because a car that leaves the track now always explodes.
   - At some point it runs through the gutter.
+  - **Jim has approved the layout:** see [roof.md](roof.md). No art chosen yet.
 - [ ] **Park:** a long track through a children's play area at a public park. Jim has left the layout open and wants it creative. Snaking through the monkey bars might be nice.
 - [ ] **Attic:** a medium-length track. In the first lap a spider crawls across the track and leaves some web across all lanes. It slows cars that cross it for a while.
 - [ ] **Laundry:** a short track round a washer and dryer. It goes into the front-loading washing machine and loops round the inside of the barrel twice before coming out.
@@ -94,10 +84,10 @@ Jim's requests, 28 December 2026. Not started, apart from the cars.
 
 Each can be used once per race, with 1 to 3. They work in every kind of race, and each player can use the ones they have unlocked themselves, even if the others haven't. Both sets of keys must work: Dad will use the number pad, and Jim's keyboard doesn't have one, so he'll use the number row. Make the number pad work with Num Lock off too.
 
-- [ ] **Rocket Boost:** a short burst of super speed.
-- [ ] **Sticky Tyres:** for a few seconds the car can't come off the track.
-- [ ] **Oil Slick:** puts oil on the other player's track at this spot. For a few seconds they slow down much less when they let go.
-- Build all three before any level unlocks them. They stay locked in normal play until then, with a test switch so Jim can try them.
+- [x] **Rocket Boost:** a short burst of super speed.
+- [x] **Sticky Tyres:** for a few seconds the car can't come off the track.
+- [x] **Oil Slick:** puts oil on the other player's track at this spot. For a few seconds they slow down much less when they let go.
+- Built on 28 December 2026, all three. Jim played with them: "they seem good to me". Checked with headless tests, races between simulated PCs and renders. Not tried on Dad's PC, the laptop or a real number pad. They stay locked in normal play until levels unlock them. To try them, start the game with `-- --abilities`.
 
 ### Collection
 

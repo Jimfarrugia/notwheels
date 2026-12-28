@@ -79,6 +79,10 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | Ability pictures sit in a row in the bottom right corner, each with its key underneath. One that is used up turns very transparent but stays in the row | Jim's request |
 | The Not Rod's backfire is a modern car's antilag, and the Great Scoot's lightning is sparks from a high-voltage supply | Jim picked them by ear from three of each |
 | The Batmobile backfires too, with a deeper sound | Suggested by Claude, agreed by Jim. After hearing it: "Sounds right" |
+| The font is Rubik, and the logo keeps its own lettering | Jim picked it from four free ones, shown in the real menu and race screen. The others were Fredoka, Exo 2 and Saira |
+| Sticky and oily wheels leave green or black lines behind them, the row of abilities goes once you finish, and a sticky car stops dead at a cat's paw | Proposed by Claude. Jim played it: "they seem good to me" |
+| The Roof's layout, from a sketch: along the gutter, slanting up over the ridge, down the back, and over again on a bridge | Jim: "Layout is good". The plan is in [roof.md](roof.md) |
+| On the Roof, a car that misses the track falls in a way that makes sense, and explodes after the usual time | Jim's choice |
 | 007 trails bubbles whenever it moves, Snub Nose's wheelie stays small, and Chomper's jaws can only be seen from the front | Suggested by Claude, agreed by Jim from stills |
 | The next round is four sessions side by side: the Garage, the abilities, car effects and car sounds. The Back Yard is planned meanwhile | Proposed by Claude, with the effects as a session of their own added by Jim |
 
@@ -333,10 +337,21 @@ Made by Claude on 28 December 2026. Jim approved all five from renders.
 | Dots on the map: violet, lime, bronze, pink and teal | Black and white cars would disappear or look like others |
 | The list of cars in the menu shrinks to fit the screen | Eleven didn't fit |
 
+## Choices made while building the abilities
+
+Made by Claude on 28 December 2026. Jim has played with them.
+
+| Choice | Why |
+|---|---|
+| A boosted car grips twice as well | Without it, holding space through a boost crashed from 45 of 46 places on the lap |
+| A boost reaches a speed of 34, against 24 | A good driver gains about a second |
+| On oil, letting go slows a car 35% as much as usual | A robot that doesn't notice the oil flies off about two times in three |
+| Oil is taken away by the first car to cross it in its lane | A rival who is ahead meets it on their next lap |
+| No PC is in charge of oil. Each one decides whether its own car ran over it | Simpler than one PC deciding, as first proposed, and nobody waits for the network |
+
 ## Proposed, not agreed or built
 
 Starting points for the build. None of this has been discussed with Jim.
 
-- **Oil over the network:** one PC has to decide this, because every player sees the result. As with the cat, it should be whoever is in the first lane still racing.
 - **Typing an address** as a fallback, if the PCs ever fail to find each other.
 - **Race length:** a clean lap takes about 11 seconds, so 3 laps are over in 35 to 40. If that feels short, consider a longer or slower track.

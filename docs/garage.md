@@ -1,6 +1,6 @@
-# The Garage: plan
+# The Garage
 
-Approved by Jim on 28 December 2026, from [this sketch](garage_sketch.jpg): "I like it." Not built yet, but nothing is in its way any more. How to plug it in: "Adding a level" in [project.md](project.md#adding-a-level). The coloured blocks in the sketch stand in for real models.
+**Built on 28 December 2026.** Jim approved the layout from [this sketch](garage_sketch.jpg), "I like it", and then how it looks, from stills. Not raced on Dad's PC or the laptop yet.
 
 ## The lap
 
@@ -61,10 +61,15 @@ t.finish(lanes, 10 if lanes < 3 else 20)
 
 **Made in Blender:** the room, the open door, the workbench, the pegboard behind it and the cardboard box with its ends cut out.
 
-## Still to work out
+## As built
 
-- **The replay camera.** From one spot inside the room, 86% of the track was in plain sight. The living room's sees 98%.
-- **Baked light,** one bake for each number of lanes. Ask Jim before each.
-- **Speed on Low.** The living room has nothing to spare on the laptop, so count what is on the bench.
-- **Low's sun and haze,** in `Graphics._apply()`, are the living room's: sun strength 3.4.
-- **Loading over the network.** Other PCs wait 30 seconds for one that is loading a level (`Link.PATIENCE`). The very first start on Low took about 24 seconds on the laptop in the living room, so time the Garage's there before relying on it.
+- The bench is 1 unit deeper towards the room than planned, to fit loose tools in front of the track. The path is exactly as planned.
+- The shelves are squeezed to about half their depth, to leave room for the track.
+- **The replay camera** sees 86% of the track, the most a search of the room found. The tyres, the drum and the box hide the rest.
+- On Low it has slightly fewer triangles than the living room, but more separate objects in the menu's view (600 against 389).
+
+## Still to do
+
+- **Baked light.** The two-lane track was baked once on 28 December 2026, with a sky strength of 2: 45 seconds, 62°C at most, 114 W on average and 157 W at its peak. The shade is deep, and perhaps too dark on the bench and in the cardboard box, so Jim is to judge it first. A stronger sky needs another bake. Then one bake each for one, three and four lanes, which borrow the two-lane light until then. Ask Jim before each.
+- **Try it on the laptop and Dad's PC,** and time how long it takes to load there. Other PCs wait 30 seconds for one that is loading a level (`Link.PATIENCE`).
+- **Time four cars here.**
