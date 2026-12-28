@@ -6,13 +6,14 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 **Five rounds are finished, with six levels.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." Two levels are left, in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
-All PCs need the same version. **Jim's PC has the fifth round's version** (29 December 2026). **Dad's PC has the third round's,** so the two can't race each other until it's updated, and **the laptop has one from before the second round.** The older versions on Jim's PC were deleted on 29 December 2026, because Dad's will be updated before they next play. Ask Jim before touching Dad's PC or the laptop.
+All PCs need the same version. **All three have the fifth round's version, with the new rocket flame and backfires** (29 December 2026). Ask Jim before touching Dad's PC or the laptop.
 
 ### What comes next
 
 - [x] **Housekeeping** (29 December 2026): old working copies, branches and builds deleted, the look test and unused art removed from the repository, and test scripts no longer fill the memory. The docs every session loads are down from about 39,000 tokens to 3,000, and `CLAUDE.md` says which work goes to Sonnet and how to keep usage low.
 - [ ] **Jim's notes from playing the fourth round.** See the next section.
-- [ ] **Update Dad's PC and the laptop** with the fifth round's app. Jim will say when they're online and ready. Then time the new levels there, on Medium and Low.
+- [x] **Dad's PC and the laptop updated** to the fifth round's version (29 December 2026).
+- [ ] **Time the newer levels** on Dad's PC (Medium) and the laptop (Low), and a first run on Low with the Great Scoot.
 - [x] **Shrink the app** (29 December 2026): from 1.64 GB to 1.50, and the packed copy from 1.12 GB to 0.99. What else could go, and what Jim turned down, is in [decisions.md](decisions.md).
 - [ ] **The sixth round,** agreed with Jim on 29 December 2026. It starts after his usage resets, on 31 December at 20:00 UTC:
   - The Hard bot: see Jim's notes below. Opus.
@@ -22,6 +23,7 @@ All PCs need the same version. **Jim's PC has the fifth round's version** (29 De
     - "You win! Waiting for Player 3 and Player 4" is written over the lap count: section 1.
     - The sky through the living room's windows on Low, and the book under its climb: section 3.
     - In the results, "Total" nearly touches your own time when that is over a minute (about 3 pixels). `Results` in `scripts/hud.gd`.
+    - Make `land_on_the_roof` in `tools/test_two_pcs.py` land every time: see the rules for tasks running together.
     - In the Back Yard, the ground pokes slightly through the trowel near the house (Jim, 29 December 2026). It lies at a height of 0.45, set by hand in `tools/build_back_yard.gd` (line 114).
 - [ ] **Once all the tracks are finished:** perhaps lessen how much slopes speed cars up and slow them down. Jim finds it fine for now, but maybe slightly too strong. He'll decide then.
 
@@ -64,7 +66,7 @@ From playing the fourth round. **Still to do: the Hard bot.** Jim put it off unt
 
 - Only one may use the graphics card at a time. `tools/offscreen.sh` and `tools/bake.sh` queue by themselves. Ask Jim before every bake.
 - Only one may run `tools/test_two_pcs.py` at a time. Don't put it under a memory cap: it chooses how many copies to run from the PC's free memory, and at 8 GB it's killed without a word.
-- **A full run of `tools/test_two_pcs.py` crowds even an idle PC,** and then a scenario or two may fail that shouldn't. `land_on_the_roof` misses its landing in 1 to 3 of 12 crowded runs, before the fourth round too, and passes every time by itself. Repeat what failed by name, a few times.
+- **A full run of `tools/test_two_pcs.py` crowds even an idle PC,** and then a scenario or two may fail that shouldn't. Repeat what failed by name, a few times. **`land_on_the_roof` misses its landing by itself too,** in 2 of 9 runs, both before and after the newest change (29 December 2026). Probably because each take-off gets a random swerve, before the test straightens the car. It's the test, not the game. Making it steady is one of the small fixes above.
 - **Branches that merge without a conflict can still break each other.** In the second round one session changed how a flame is set up, and another used the old way. Merge in a scratch checkout and run the tests there first.
 - **`tools/offscreen.sh` and `tools/bake.sh` used to leave three or four KDE helpers running after every use.** By 28 December 2026 there were over 1,300 of them, holding about 8 GB, which probably helped the PC run out of memory. Both scripts stop them now.
 - A new checkout lacks what git ignores: `.godot`, every `environments/*.scn`, `assets/models/cat/`, `assets/models/dog/` and Jim's photos in `docs/images/`. Copy them from the main checkout.
