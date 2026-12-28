@@ -13,7 +13,8 @@ const EARTH := -58.0
 const SHOW_CAR := Vector3(22, EARTH + 0.305, 66)   # on the drive in front of the house, where the menu shows one car from all round
 const WHOLE_ROOM_FROM := Vector3(-20, 66, 75)   # from here nothing hides the track, and 97% of it is clear of the results of two cars
 const WHOLE_ROOM_AT := Vector3(-40, -6, 12)
-const BLASTS := [Vector3(-10, 3.2, 26), Vector3(8, 6.8, -17)]   # on both slopes, where Low tries out explosions as it gets ready
+const BLASTS := [Vector3(5, 2, 29), Vector3(22, 7.6, -15), Vector3(-29, 11.6, -5),   # by the gutter, the solar panels and the chimney...
+	Vector3(-24, EARTH, -46), Vector3(-88, EARTH, 20)]   # ...behind the house and under a tree: where Low tries out explosions as it gets ready
 const STILLS := {   # for tools/track_shots.gd, as in LivingRoomLayout
 	"whole_roof": [30.0, Vector3(40, 42, 52), Vector3(8, -6, 12), 62.0],
 	"replay": [30.0, WHOLE_ROOM_FROM, WHOLE_ROOM_AT, 62.0],

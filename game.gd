@@ -125,7 +125,7 @@ func _warm_up() -> void:
 			racer.abilities.follow(racer.rules, 1)
 		_jump_to_car()
 		await _drawn(1)
-		racer.position = level.layout.BLASTS[model % 2]   # look a different way each time
+		racer.position = level.layout.BLASTS[model % level.layout.BLASTS.size()]   # look a different way each time
 		cam.look_at_from_position(racer.position + Vector3(4, 1.6, 0).rotated(Vector3.UP, model * TAU / ToyCar.PAINTS.size()), racer.position + Vector3.UP * 0.4)
 		cam.reset_physics_interpolation()
 		var blast := Explosion.new(racer, Vector3.ZERO)

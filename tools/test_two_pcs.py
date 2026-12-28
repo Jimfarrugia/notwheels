@@ -5,6 +5,7 @@ each other, dropped connections and bad Wi-Fi are real. No GPU and no admin righ
 Usage: tools/test_two_pcs.py [scenario ...]    name one several times to repeat it
 "speed" measures a race of four on the graphics card, and "SHOTS=/existing/folder tools/test_two_pcs.py shots" saves stills of one
 Set LEVEL=Medium or LEVEL=Low to draw those two on that graphics level instead of this PC's own
+Set ROOM=Roof to have those two on another level than the first, by its name in the menu
 Set APP=build/NotWheels/NotWheels to race the built app instead of the project
 """
 import json, os, pathlib, re, shutil, subprocess, sys, tempfile, threading, time
@@ -455,7 +456,7 @@ def fifth_player():
 def drawn(leaver=0, **how):
     """Four players race, and the host's screen is drawn on the graphics card. Only runs when asked for by name."""
     pcs = network(4)
-    pcs[0].play(role="host", players=4, limit=140, **how)
+    pcs[0].play(role="host", players=4, limit=140, level=os.environ.get("ROOM", ""), **how)
     for i, pc in enumerate(pcs[1:]):   # these find the host whenever it gets its turn on the card
         pc.play(role="join", players=4, limit=400, crash=1, care=0.85 - 0.1 * i, laps=how.get("laps", 1), quit=leaver if i == 2 else 0)
     pcs[0].game.wait(500)

@@ -141,6 +141,14 @@ for side in (1, -1):
     gutter.sweep([(36.75, -0.75), (36.75, 0.16), (36.62, 0.24)], -LONG - 0.6, LONG + 0.6, side)   # outside
     for end in (-1, 1):
         gutter.box((end * (LONG + 0.65), -0.75, 35.2 * side), (0.12, 0.99, 3.1))
+    for i in range(9):                                                                            # a clip round each joint
+        x = -LONG + 12 * i
+        gutter.box((x, -0.82, 35.24 * side), (0.7, 0.1, 3.1))
+        gutter.box((x, -0.8, 36.78 * side), (0.7, 1.08, 0.12))
+    for i in range(32):                                                                           # and the brackets under it
+        x = -46.5 + 3 * i
+        trim.box((x, -1.25, 33.95 * side), (0.18, 0.5, 0.5))
+        trim.box((x, -0.9, 35.2 * side), (0.18, 0.15, 3.0))
     trim.box((0, -2.6, 33.3 * side), (2 * LONG + 0.4, 2.4, 0.8))                                  # the board behind the gutter
     trim.box((0, -2.8, 31.5 * side), (2 * LONG + 0.4, 0.25, 4))
     for end in (-1, 1):                                                                           # boards up the gables
@@ -291,6 +299,8 @@ road.box((22, EARTH, 66), (16, 0.3, 70))
 road.box((0, EARTH, -46), (70, 0.4, 28))
 road.done()
 
+edges = Shape("NeighbourTrim", "trim")
+chimneys = Shape("NeighbourChimneys", "brick")
 near, brick, roofs = Shape("NeighbourWalls", "render"), Shape("NeighbourPanes", "pane"), Shape("NeighbourRoofs", "tiles")
 for x, z, half, deep, high, turn in ((-150, -8, 40, 30, 50, 0), (152, 4, 42, 31, 54, 0), (-120, 190, 44, 30, 52, 0), (10, 196, 40, 32, 50, 0), (140, 188, 42, 30, 55, 0),
                                      (-90, -190, 44, 30, 52, 0), (36, -200, 42, 32, 50, 0), (165, -184, 40, 30, 54, 0),
@@ -306,9 +316,19 @@ for x, z, half, deep, high, turn in ((-150, -8, 40, 30, 50, 0), (152, 4, 42, 31,
         roofs.face(slope if s > 0 else slope[::-1], [(0, 0), (2 * half / 20, 0), (2 * half / 20, length / 20), (0, length / 20)][::1 if s > 0 else -1])
         for y in (8, 32):
             for wx in (-0.6, 0, 0.6):
-                brick.box((x + wx * half, ground + y, z + s * (deep + 0.05)), (10, 12, 0.3), only=[4 if s > 0 else 5])
-    near.box((x + half * 0.5, peak - 6, z), (6, 14, 6))
+                if y == 8 and wx == 0:
+                    brick.box((x, ground, z + s * (deep + 0.2)), (9, 19, 0.4), only=[4 if s > 0 else 5])
+                    edges.box((x, ground, z + s * (deep + 0.1)), (11, 20, 0.3), only=[4 if s > 0 else 5])
+                    continue
+                at = x + wx * half
+                edges.box((at, ground + y - 1, z + s * (deep + 0.05)), (12, 14, 0.4), only=[4 if s > 0 else 5])
+                for pane in (-2.7, 2.7):
+                    brick.box((at + pane, ground + y, z + s * (deep + 0.15)), (4.7, 12, 0.4), only=[4 if s > 0 else 5])
+        edges.box((x, eave - 2.2, z + s * (deep + 3.2)), (2 * half + 4, 1.2, 1.2), only=[2, 4 if s > 0 else 5])
+    chimneys.box((x + half * 0.5, peak - 6, z), (6, 14, 6), unit=0.09)
 near.done()
+edges.done()
+chimneys.done()
 brick.done()
 roofs.done()
 

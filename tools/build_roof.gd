@@ -212,6 +212,8 @@ func _lights() -> void:
 	sun.light_color = Color(1.0, 0.92, 0.80)
 	sun.light_energy = 3.9
 	sun.set_meta("low", 2.2)
+	sun.set_meta("low_reach", 60)
+	sun.set_meta("low_bias", 6.0)   # or the rails get ragged shadows of themselves, with the sun from the side
 	sun.directional_shadow_max_distance = 150
 	var gi: LightmapGI = room.get_node("LightmapGI")
 	gi.interior = false
