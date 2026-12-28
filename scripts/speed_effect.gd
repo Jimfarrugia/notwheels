@@ -1,6 +1,6 @@
 class_name SpeedEffect
 extends Node3D
-## What some of Jim's cars do near top speed, or when they slow down. It's worked out from the car's speed and place alone, so it also works for
+## What some of Jim's cars do near top speed, or when they slow down or pull away. It's worked out from the car's speed and place alone, so it also works for
 ## another PC's car and in the replay. Nothing moves unless follow() is called, so a pause stops it.
 
 const FROM := 18.0          # the speed it starts at...
@@ -9,19 +9,29 @@ const FULL := 21.0          # ...and is at its strongest
 var strength := 0.0
 var clock := 0.0            # goes round every 8 seconds, because the graphics card keeps it with few digits
 var _looks: Array[ShaderMaterial] = []
-var _light := OmniLight3D.new()
+var _light: OmniLight3D     # for those that glow
+var _lit: MultiMesh         # for those that leave things to burn out by themselves
+var _lasts := 0.0           # how long those take, in seconds...
+var _idle := INF            # ...and how long ago the last one was lit
+var _next := 0
 
 
-## The effect a car has, or null.
-static func of(look: String) -> SpeedEffect:
+## The effect a car has, or null. `model` holds the car's parts, for those that move them.
+static func of(look: String, model: Node3D) -> SpeedEffect:
 	match look:
 		"not_rod": return Backfire.new()
 		"great_scoot": return TimeTravel.new()
 		"match_box": return BurningMatches.new()
+		"batmobile": return Backfire.new(Backfire.NOZZLE, 1.5)
+		"double_o_seven": return Bubbles.new(model)
+		"snub_nose": return Wheelie.new(model)
+		"firebird": return JetFlame.new()
+		"chomper": return Jaws.new(model)
 	return null
 
 
-func _init(glow: Color, light_at: Vector3) -> void:
+func _shine(glow: Color, light_at: Vector3) -> void:
+	_light = OmniLight3D.new()
 	_light.light_color = glow
 	_light.omni_range = 1.6
 	_light.position = light_at
@@ -38,16 +48,43 @@ func follow(speed: float, grip: float) -> void:
 func _burn(how_strongly: float) -> void:
 	strength = how_strongly
 	clock = fposmod(clock + 1.0 / Engine.physics_ticks_per_second, 8.0)
-	_light.visible = strength > 0.01 and Graphics.effects_shine()
-	_light.light_energy = strength * randf_range(1.2, 2.6)
+	_idle += 1.0 / Engine.physics_ticks_per_second
+	if _idle > _lasts and _idle != INF:   # all burnt out. Put them away before the clock comes round again
+		_put_away()
+	if _light:
+		_light.visible = strength > 0.01 and Graphics.effects_shine()
+		_light.light_energy = strength * randf_range(1.2, 2.6)
 	for look in _looks:
 		look.set_shader_parameter("clock", clock)
 		look.set_shader_parameter("strength", strength)
 
 
-## Put everything out at once, for a car that is being moved or shown standing still.
+## Put everything out and back at once, for a car that is being moved or shown standing still.
 func stop() -> void:
+	_put_away()
 	follow(0, 0)
+
+
+## Leave one of a swarm to burn out by itself, in place of the oldest.
+func _leave(at: Transform3D, when: float, how: float) -> void:
+	_lit.set_instance_transform(_next, at)
+	_lit.set_instance_custom_data(_next, Color(fposmod(when, 8.0), how, randf()))
+	_lit.reset_instance_physics_interpolation(_next)
+	_next = (_next + 1) % _lit.instance_count
+	_idle = 0
+
+
+func _put_away() -> void:
+	_idle = INF
+	if _lit:
+		for i in _lit.instance_count:
+			_lit.set_instance_custom_data(i, Color(0, 0, 0, 0))
+
+
+## Let a swarm stay where it was lit, anywhere in the room, instead of moving with the car.
+func _stay(swarm: MultiMeshInstance3D) -> void:
+	swarm.top_level = true
+	swarm.custom_aabb = AABB(Vector3(-40, -5, -40), Vector3(80, 40, 80))
 
 
 ## A lot of quads drawn at once by one of the shaders in effects/.
@@ -84,17 +121,14 @@ class TimeTravel extends SpeedEffect:
 	const WHEELS := Vector3(0.1525, 0.0, 0.26)
 	const COUNT := 288      # enough for both wheels at top speed
 
-	var _trail: MultiMesh
-	var _next := 0
 	var _was: Transform3D   # where the car was last tick
-	var _idle := INF        # seconds since the last flame was lit
 
 	func _init() -> void:
-		super(Color(0.35, 0.6, 1.0), Vector3(0, 0.12, 0.3))
+		_shine(Color(0.35, 0.6, 1.0), Vector3(0, 0.12, 0.3))
 		var swarm := _swarm("speed_flame", COUNT, Vector2.ONE, {"lasts": LASTS, "core": Vector3(0.45, 1.7, 4.2), "edge": Vector3(0.0, 0.16, 1.7), "cover": 0.9})
-		swarm.top_level = true      # the flames stay where they were lit
-		swarm.custom_aabb = AABB(Vector3(-40, -5, -40), Vector3(80, 40, 80))    # anywhere in the room
-		_trail = swarm.multimesh
+		_stay(swarm)
+		_lit = swarm.multimesh
+		_lasts = LASTS
 		_swarm("lightning", 14, Vector2(0.42, 0.21), {})
 
 	func follow(speed: float, grip: float) -> void:
@@ -102,30 +136,18 @@ class TimeTravel extends SpeedEffect:
 		var tick := 1.0 / Engine.physics_ticks_per_second
 		var now := global_transform
 		var moved := _was.origin.distance_to(now.origin)
-		_idle += tick
+		var gap := GAP * maxf(1, speed / RaceCar.TOP_SPEED)     # or a boost would need more flames than there are
 		if strength > 0.01 and moved < 2:   # further is a jump, such as a return to the track
-			_idle = 0
-			for i in ceili(moved / GAP):
-				var t := i / (moved / GAP)
+			for i in ceili(moved / gap):
+				var t := i / (moved / gap)
 				for side in [-1, 1]:
 					_light_flame(_was.interpolate_with(now, t) * (WHEELS * Vector3(side, 1, 1)), now.basis, clock + t * tick)
-		elif _idle > LASTS and _idle != INF:    # all burnt out. Put them away before the clock comes round again
-			stop()
 		_was = now
-
-	func stop() -> void:
-		_idle = INF
-		for i in COUNT:
-			_trail.set_instance_custom_data(i, Color(0, 0, 0, 0))
-		super()
 
 	## Lit a tick from now, when the car on the screen gets there.
 	func _light_flame(at: Vector3, facing: Basis, when: float) -> void:
 		var size := Vector3(randf_range(0.12, 0.18), randf_range(0.11, 0.22), 1)
-		_trail.set_instance_transform(_next, Transform3D(facing.orthonormalized().scaled_local(size), at + facing.x * randf_range(-0.012, 0.012)))
-		_trail.set_instance_custom_data(_next, Color(fposmod(when, 8.0), strength, randf()))
-		_trail.reset_instance_physics_interpolation(_next)
-		_next = (_next + 1) % COUNT
+		_leave(Transform3D(facing.orthonormalized().scaled_local(size), at + facing.x * randf_range(-0.012, 0.012)), when, strength)
 
 
 ## Flames streaming back from the match heads.
@@ -133,7 +155,7 @@ class BurningMatches extends SpeedEffect:
 	const HEADS := AABB(Vector3(-0.11, 0.095, 0.365), Vector3(0.22, 0.08, 0.0))
 
 	func _init() -> void:
-		super(Color(1.0, 0.55, 0.18), Vector3(0, 0.2, 0.5))
+		_shine(Color(1.0, 0.55, 0.18), Vector3(0, 0.2, 0.5))
 		var again := 0.24
 		var fire := _swarm("speed_flame", 56, Vector2.ONE, {"lasts": again, "again": again, "drift": 0.34,
 			"core": Vector3(5.0, 3.0, 0.9), "edge": Vector3(2.6, 0.55, 0.04)}).multimesh
@@ -149,19 +171,24 @@ class Backfire extends SpeedEffect:
 	const LASTS := 0.16
 	const COUNT := 96       # more than can burn at once
 	const SLOWEST := 5.0    # no flames below this speed
-	const PIPES := [        # ends of the ones on the right, as in blender/not_rod.py, and how wide they are
+	const PIPES := [        # ends of the Not Rod's on the right, as in blender/not_rod.py, and how wide they are
 		[Vector3(0.035, 0.054, 0.375), 0.030], [Vector3(0.100, 0.054, 0.368), 0.030], [Vector3(0.053, 0.126, 0.376), 0.047], [Vector3(0.146, 0.104, 0.372), 0.030],
 		[Vector3(0.160, 0.044, 0.360), 0.024], [Vector3(0.138, 0.170, 0.350), 0.026], [Vector3(0.028, 0.202, 0.345), 0.026], [Vector3(0.084, 0.202, 0.340), 0.025]]
+	const NOZZLE := [       # the Batmobile's single big one, as in blender/batmobile.py: flames from all over its mouth make one big gout
+		[Vector3(0.0, 0.073, 0.378), 0.056], [Vector3(0.013, 0.082, 0.378), 0.044], [Vector3(0.012, 0.062, 0.378), 0.044]]
 
-	var _fire: MultiMesh
-	var _next := 0
+	var _pipes: Array
+	var _long: float        # how long its flames are, next to the Not Rod's
 	var _was := 0.0         # last tick's speed
 	var _eased := 0.0       # 1 is coasting, 0 is pulling. Eased, because another PC's reports come unevenly
 	var _spit := 0.0        # how hard it's spitting
 
-	func _init() -> void:
-		super(Color(1.0, 0.5, 0.16), Vector3(0, 0.12, 0.5))
-		_fire = _swarm("speed_flame", COUNT, Vector2.ONE, {"lasts": LASTS, "drift": 0.16, "core": Vector3(5.0, 3.0, 0.9), "edge": Vector3(2.6, 0.55, 0.04)}).multimesh
+	func _init(pipes := PIPES, long := 1.0) -> void:
+		_pipes = pipes
+		_long = long
+		_lasts = LASTS
+		_shine(Color(1.0, 0.5, 0.16), Vector3(0, 0.12, 0.5))
+		_lit = _swarm("speed_flame", COUNT, Vector2.ONE, {"lasts": LASTS, "drift": 0.16 * long, "core": Vector3(5.0, 3.0, 0.9), "edge": Vector3(2.6, 0.55, 0.04)}).multimesh
 
 	func follow(speed: float, grip: float) -> void:
 		var coasting := grip > 0.5 and speed > SLOWEST and CarSound.is_coasting(speed, _was, global_basis)
@@ -172,7 +199,7 @@ class Backfire extends SpeedEffect:
 			_spit = 1
 		_spit = maxf(_spit * 0.93, 0.12) * grip if _eased >= 0.5 else 0.0
 		_burn(_spit)
-		for pipe: Array in PIPES:
+		for pipe: Array in _pipes:
 			for side: int in [-1, 1]:
 				if randf() < _spit * 0.35:
 					_light_flame(pipe[0] * Vector3(side, 1, 1), pipe[1])
@@ -180,12 +207,121 @@ class Backfire extends SpeedEffect:
 	func stop() -> void:
 		_was = 0
 		_eased = 0
-		for i in COUNT:
-			_fire.set_instance_custom_data(i, Color(0, 0, 0, 0))
 		super()
 
 	func _light_flame(at: Vector3, wide: float) -> void:
 		var back := Basis(Quaternion(Vector3.UP, Vector3(randf_range(-0.15, 0.15), randf_range(-0.05, 0.25), 1).normalized()))
-		_fire.set_instance_transform(_next, Transform3D(back.scaled_local(Vector3(wide * randf_range(2.6, 3.8), randf_range(0.14, 0.3), 1)), at))
-		_fire.set_instance_custom_data(_next, Color(clock, randf_range(0.7, 1), randf()))
-		_next = (_next + 1) % COUNT
+		_leave(Transform3D(back.scaled_local(Vector3(wide * randf_range(2.6, 3.8), randf_range(0.14, 0.3) * _long, 1)), at), clock, randf_range(0.7, 1))
+
+
+## A steady flame out of the Firebird's jet pipe: orange, with a short blue-white one inside it.
+class JetFlame extends SpeedEffect:
+	const MOUTH := Vector3(0, 0.061, 0.355)     # as in blender/firebird.py
+	const AGAIN := 0.2
+
+	func _init() -> void:
+		_shine(Color(1.0, 0.6, 0.3), Vector3(0, 0.12, 0.55))
+		_stream(56, 0.22, 0.15, 0.32, {"core": Vector3(5.0, 2.6, 0.7), "edge": Vector3(2.8, 0.55, 0.04), "cover": 0.75})
+		_stream(24, 0.04, 0.12, 0.24, {"core": Vector3(2.4, 3.4, 5.0), "edge": Vector3(0.2, 0.7, 3.2), "cover": 0.9})
+
+	func _stream(count: int, drift: float, wide: float, tall: float, colors: Dictionary) -> void:
+		var fire := _swarm("speed_flame", count, Vector2.ONE, colors.merged({"lasts": AGAIN, "again": AGAIN, "drift": drift})).multimesh
+		for i in count:
+			var back := Basis(Quaternion(Vector3.UP, Vector3(randf_range(-0.05, 0.05), randf_range(-0.03, 0.08), 1).normalized()))
+			var at := MOUTH + Vector3(randf_range(-0.016, 0.016), randf_range(-0.016, 0.016), 0)
+			fire.set_instance_transform(i, Transform3D(back.scaled_local(Vector3(wide, tall, 1) * randf_range(0.75, 1.15)), at))
+			fire.set_instance_custom_data(i, Color(0, randf_range(0.6, 1), randf()))
+
+
+## 007's propellers, spinning as it moves, and the bubbles they leave hanging over the track. More of them the faster it goes.
+class Bubbles extends SpeedEffect:
+	const SLOWEST := 3.0    # no bubbles below this speed...
+	const MOST := 18.0      # ...and no more of them above this one
+	const SPIN := 0.35      # most the propellers turn in a tick. They look the same every quarter turn, so faster would seem slower
+	const LASTS := 1.1
+	const COUNT := 160      # more than are left before they pop
+
+	var _screws: Array[Node]
+	var _bubbles: ShaderMaterial
+	var _was: Transform3D   # where the car was last tick
+	var _followed := 0      # the last tick it moved in
+
+	func _init(model: Node3D) -> void:
+		_screws = model.find_children("Screw*", "", true, false)
+		var swarm := _swarm("bubble", COUNT, Vector2.ONE, {"lasts": LASTS})
+		_stay(swarm)
+		_lit = swarm.multimesh
+		_lasts = LASTS
+		_bubbles = _looks[0]
+
+	func follow(speed: float, grip: float) -> void:
+		_burn(smoothstep(SLOWEST, MOST, speed) * grip)
+		var tick := 1.0 / Engine.physics_ticks_per_second
+		var now := global_transform
+		var moved := now.origin - _was.origin
+		for screw: Node3D in _screws:
+			screw.rotate_z(-SPIN * clampf(speed / 10, -1, 1))
+			if randf() < strength * 0.6 and moved.length() < 2:   # further is a jump, such as a return to the track
+				var t := randf()
+				var stray := Vector3(randf_range(-1, 1), randf_range(-0.3, 1), randf_range(-1, 1)) * 0.9
+				var at := _was.interpolate_with(now, t) * (screw.position + Vector3(0, 0, 0.03))
+				_leave(Transform3D(Vector3.RIGHT, Vector3.UP, moved / tick + stray, at), clock + t * tick, randf_range(0.016, 0.042))
+		_was = now
+		_followed = Engine.get_physics_frames()
+
+	## Fresh bubbles move as fast as the car, so they need the clock between ticks too, or they'd shake against it.
+	func _process(_delta: float) -> void:
+		var part := Engine.get_physics_interpolation_fraction() if _followed == Engine.get_physics_frames() else 1.0
+		_bubbles.set_shader_parameter("clock", clock + part / Engine.physics_ticks_per_second)
+
+	func stop() -> void:
+		super()
+		for screw: Node3D in _screws:
+			screw.rotation = Vector3.ZERO
+
+
+## Snub Nose lifts its nose while it's pulling hard from a standstill or a crawl.
+class Wheelie extends SpeedEffect:
+	const AXLE := Vector3(0, 0.084, 0)          # as in blender/snub_nose.py
+	const HIGHEST := deg_to_rad(18)             # any more and its floor is in the track
+
+	var _model: Node3D
+	var _was := 0.0         # last tick's speed
+	var _up := 0.0
+
+	func _init(model: Node3D) -> void:
+		_model = model
+
+	func follow(speed: float, grip: float) -> void:
+		var pulling := speed > 0.5 and not CarSound.is_coasting(speed, _was, global_basis)
+		_was = speed
+		_up = lerpf(_up, 1 - smoothstep(8, 17, speed) if pulling else 0.0, 0.15)
+		_burn(_up * grip)
+		var turn := Basis(Vector3.RIGHT, HIGHEST * strength)
+		_model.transform = Transform3D(turn, AXLE - turn * AXLE)
+
+	func stop() -> void:
+		_was = 0
+		_up = 0
+		super()
+
+
+## Chomper's lower jaw drops open and snaps shut, again and again.
+class Jaws extends SpeedEffect:
+	const HINGE := Vector3(0, 0.291, -0.028)    # as in blender/chomper.py
+	const WIDEST := deg_to_rad(12)
+	const BITE := 0.4       # seconds from one to the next. It must go into 8, where the clock comes round
+
+	var _parts := {}        # the jaw and its teeth, and where they belong
+
+	func _init(model: Node3D) -> void:
+		for part in ["Jaw", "TeethBottom"]:
+			var one: Node3D = model.find_child(part, true, false)
+			_parts[one] = one.position
+
+	func follow(speed: float, grip: float) -> void:
+		super(speed, grip)
+		var t := fmod(clock, BITE) / BITE
+		var turn := Basis(Vector3.RIGHT, -WIDEST * strength * smoothstep(0, 0.6, t) * (1 - smoothstep(0.7, 0.9, t)))
+		for part: Node3D in _parts:
+			part.transform = Transform3D(turn, HINGE + turn * (_parts[part] - HINGE))
