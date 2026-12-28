@@ -108,17 +108,16 @@ func _try_blasts() -> void:
 		add_child(Explosion.new(car, Vector3.ZERO))
 	var puddle := AbilityEffect.puddle(track, Race.START, racer.rules.offset)
 	add_child(puddle)
+	var rules := RaceCar.new(track, 0)   # only to show things with, so that no car really gets any of it
+	rules.oily = true
+	rules.webbed = true
 	for i in 8:
 		for lane in racers.size():   # and glue, oil, the rocket and the web on a car. The first of each froze the race too
-			var rules := racers[lane].rules
 			rules.sticky = (i + lane) % 2 == 0   # glue covers oil
-			rules.oily = true
 			rules.boosted = i < 4   # it tears the web
-			rules.webbed = true
 			racers[lane].abilities.follow(rules, 1)
 		await get_tree().process_frame
 	puddle.queue_free()
-	race.apply_abilities(0)
 	for car in racers:
 		car.abilities.stop()
 	for flash: Light3D in find_children("*", "OmniLight3D", true, false):
