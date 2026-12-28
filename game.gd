@@ -87,11 +87,39 @@ func _ready() -> void:
 	_to_menu()
 	if Graphics.builds_late():
 		await _warm_up()
+	else:
+		await _try_blasts()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shots="):
 			_shots(a.trim_prefix("--shots="))
 		elif a == "--perf":
 			_perf()
+
+
+## On High and Medium, the first blast with one of the die-cast cars and the first with one of Jim's froze for a third of a second each.
+## So blow up one of both, as they stand behind the menu, before the screen lights up. On a PC that has done it before, it takes a few frames.
+func _try_blasts() -> void:
+	var cover := _cover()
+	for car in racers:
+		add_child(Explosion.new(car, Vector3.ZERO))
+	for i in 8:
+		await get_tree().process_frame
+	for flash: Light3D in find_children("*", "OmniLight3D", true, false):
+		if flash.get_parent() is Explosion:   # everything looks different without it
+			flash.hide()
+	for i in 2:
+		await get_tree().process_frame
+	Explosion.clear_all(get_tree())
+	cover.queue_free()
+
+
+## A dark screen over everything.
+func _cover() -> ColorRect:
+	var cover := ColorRect.new()
+	cover.color = Style.FADE
+	add_child(cover)
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return cover
 
 
 ## On Low, Godot builds each shader when something first needs it, which froze the first race for up to 1.7 seconds at a time.
@@ -103,10 +131,7 @@ func _warm_up() -> void:
 	warm.append(level)
 	set_physics_process(false)
 	get_viewport().gui_disable_input = true
-	var cover := ColorRect.new()
-	cover.color = Style.FADE
-	add_child(cover)
-	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var cover := _cover()
 	var words := Style.label("Getting ready... This takes longest the first time", 60, 700, 1)
 	words.position = Vector2(Style.EDGE, 1080 - Style.EDGE - 80)
 	cover.add_child(words)
