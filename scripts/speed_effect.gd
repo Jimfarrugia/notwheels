@@ -214,18 +214,20 @@ class Backfire extends SpeedEffect:
 		_leave(Transform3D(back.scaled_local(Vector3(wide * randf_range(2.6, 3.8), randf_range(0.14, 0.3) * _long, 1)), at), clock, randf_range(0.7, 1))
 
 
-## A steady flame out of the Firebird's jet pipe: orange, with a short blue-white one inside it.
+## A steady flame out of the Firebird's jet pipe: blue, with a short, nearly white one inside it.
 class JetFlame extends SpeedEffect:
 	const MOUTH := Vector3(0, 0.061, 0.355)     # as in blender/firebird.py
 	const AGAIN := 0.2
 
 	func _init() -> void:
-		_shine(Color(1.0, 0.6, 0.3), Vector3(0, 0.12, 0.55))
-		_stream(56, 0.22, 0.15, 0.32, {"core": Vector3(5.0, 2.6, 0.7), "edge": Vector3(2.8, 0.55, 0.04), "cover": 0.75})
-		_stream(24, 0.04, 0.12, 0.24, {"core": Vector3(2.4, 3.4, 5.0), "edge": Vector3(0.2, 0.7, 3.2), "cover": 0.9})
+		_shine(Color(0.35, 0.6, 1.0), Vector3(0, 0.12, 0.55))
+		_stream(56, 0.26, 0.085, 0.4, {"core": Vector3(0.4, 1.9, 4.6), "edge": Vector3(0.0, 0.3, 2.4)})
+		_stream(24, 0.09, 0.048, 0.28, {"core": Vector3(4.6, 5.2, 5.8), "edge": Vector3(0.9, 2.2, 4.8)})
+		_looks[1].render_priority = 1   # or the blue hides the pale core
 
 	func _stream(count: int, drift: float, wide: float, tall: float, colors: Dictionary) -> void:
-		var fire := _swarm("speed_flame", count, Vector2.ONE, colors.merged({"lasts": AGAIN, "again": AGAIN, "drift": drift})).multimesh
+		# thin blue over the orange track looks pink unless it hides more
+		var fire := _swarm("speed_flame", count, Vector2.ONE, colors.merged({"lasts": AGAIN, "again": AGAIN, "drift": drift, "cover": 1.5, "jet": true})).multimesh
 		for i in count:
 			var back := Basis(Quaternion(Vector3.UP, Vector3(randf_range(-0.05, 0.05), randf_range(-0.03, 0.08), 1).normalized()))
 			var at := MOUTH + Vector3(randf_range(-0.016, 0.016), randf_range(-0.016, 0.016), 0)
