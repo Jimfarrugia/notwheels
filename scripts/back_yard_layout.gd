@@ -13,7 +13,7 @@ const FENCES := Rect2(-58, -50, 138, 104)   # the house is along the right side
 const SHOW_CAR := Vector3(63.6, 0.035, 12)   # on the patio, where the menu shows one car from all round
 const WHOLE_ROOM_FROM := Vector3(24, 46, 46)   # from here 84% of the track is in view: about the most there is. The rest is behind the swings, the kennel and the picnic table
 const WHOLE_ROOM_AT := Vector3(23, 0, 3)
-const BLASTS := [Vector3(-14, 0, 38), Vector3(50, 0, -13)]   # by the first bend and by the pool, where Low tries out explosions as it gets ready
+const BLASTS := [Vector3(-25, 0, 19), Vector3(71.5, 0, -19)]   # where cars land that never let go: by the swings, and on the patio by the house. Low tries out explosions there as it gets ready
 const STILLS := {   # for tools/track_shots.gd, as in LivingRoomLayout
 	"whole_room": [12.0, WHOLE_ROOM_FROM, WHOLE_ROOM_AT, 62.0],
 	"sketch": [12.0, Vector3(14, 58, 74), Vector3(9, 0, -6), 52.0],
