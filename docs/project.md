@@ -57,7 +57,7 @@ At 02:18:31 on 28 December 2026, about three minutes into a high-quality light b
 | Font | Adwaita Sans, based on [Inter](https://github.com/rsms/inter), SIL Open Font License. The licence sits beside it in `assets/fonts/` and must ship with the game |
 | Furniture, textures, sky | [Poly Haven](https://polyhaven.com), CC0 |
 | Explosions and crashes | [USC Optical Sound Effects Library](https://archive.org/details/Red_Library_Explosions), CC0: old film studio recordings |
-| Engine, tyre squeal and meow | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, [tyres](https://freesound.org/s/71739/) by audible-edge, and a [meow](https://freesound.org/s/156643/) by Yoyodaman234. Wheels and beeps are made by `tools/build_sounds.py` |
+| Engine, tyre squeal, backfire, lightning and meow | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, [tyres](https://freesound.org/s/71739/) by audible-edge, a [car with antilag](https://freesound.org/s/797835/) by modusmogulus, [sparks](https://freesound.org/s/396470/) by kev_durr, and a [meow](https://freesound.org/s/156643/) by Yoyodaman234. Wheels and beeps are made by `tools/build_sounds.py` |
 | Cat | "Ginger Cat (rigged with IK)" by Paweł Wałasiewicz, from [Blendkit](https://www.blendkit.com), royalty-free. **Not in the repository:** the licence doesn't allow sharing the model |
 | Toy car | [Khronos ToyCar](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ToyCar), CC0, by Guido Odendahl and Eric Chadwick. The blue car is a recoloured copy |
 
@@ -85,7 +85,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `effects/fur.gdshader` | One layer of its fur |
 | `blender/cat.py` | Turns the downloaded cat into `assets/models/cat/cat.glb`. See "The cat" below |
 | `scripts/explosion.gd`, `effects/puff.gdshader` | The explosion. One shader draws both fire and smoke |
-| `scripts/car_sound.gd` | What one car sounds like: engine with gears, wheels, tyre squeal, and knocks in a crash. Worked out from its `RaceCar`, so it needs nothing extra from the other PC |
+| `scripts/car_sound.gd` | What one car sounds like: engine with gears, wheels, tyre squeal, and knocks in a crash, plus backfire or lightning if its `SpeedEffect` shows any. Worked out from its `RaceCar`, so it needs nothing extra from the other PC |
 | `scripts/music.gd` | Plays the players' own songs from a folder on each PC. See "Sound and music" below |
 | `default_bus_layout.tres` | The mixer: "Cars" goes into "Sound", beside "Music". `game.gd` mutes "Cars" whenever there's no race going on |
 | `scripts/autopilot.gd` | A robot driver: the rival in Single Player, the cars behind the main menu, and the driver in tests and speed measurements |
@@ -109,10 +109,10 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/level.gd` | **The list of levels,** and what each one needs. `use_track(room, lanes)` shows one of a level's tracks. See "Adding a level" below |
 | `scripts/living_room_layout.gd` | The living room's track paths, `track(lanes)`, and where its cameras go. One and two lanes share a path, and so do three and four |
 | `scripts/toy_car.gd` | Builds the car and its contact shadow, turns its wheels, and hands an explosion its pieces. `PAINTS` lists the cars to choose from: paints for the die-cast car, or the name of a model. See "Adding a car" below |
-| `scripts/speed_effect.gd`, `effects/speed_flame.gdshader`, `effects/lightning.gdshader` | What some cars do near top speed: blue flame trails and lightning, or burning match heads. Also the flames from the Not Rod's exhaust when it slows down |
+| `scripts/speed_effect.gd`, `effects/speed_flame.gdshader`, `effects/lightning.gdshader`, `effects/bubble.gdshader` | What eight of the cars do, each in a class of its own: flames, lightning, bubbles, a wheelie, snapping jaws. It follows from the car's speed and place alone. `settle()` puts everything back |
 | `blender/not_rod.py`, `great_scoot.py`, `kind_man_van.py`, `match_box.py`, `batmobile.py`, `double_o_seven.py`, `snub_nose.py`, `firebird.py`, `chomper.py` | Model Jim's cars into `assets/models/`. **Edit these, not the models** |
 | `blender/car_kit.py` | Shared by those: shapes, paint worked out for every texel, and baking on the processor |
-| `tools/test_cars.gd` | Headless test of every car: its size, its wheels, its colour on the map and its pieces |
+| `tools/test_cars.gd` | Headless test of every car: its size, its wheels, its colour on the map, its pieces and its effect |
 | `tools/car_shots.gd` | Saves stills of one car: from all round, from the chase camera, and blowing up |
 | `blender/living_room.py` | Models walls, windows, curtains, skirting and rug into `assets/room/room.glb` |
 | `tools/build_living_room.gd` | Places furniture, track, lights and collision shapes, and saves `environments/living_room.scn`. **Edit this, not the `.scn`: rebuilding overwrites it** |
@@ -152,7 +152,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 2. Each object it exports is a piece of its explosion. The ones called `Wheel...` turn. All share one set of textures: `_color`, `_orm` and `_normal`.
 3. Import, then in the new `.import` files set the model's `root_scale` to 1 and `light_baking` to 0, and make the textures VRAM-compressed in high quality with mipmaps. Copy the values from `assets/models/not_rod/`. Import again, and delete the `.glb.unwrap_cache` that the first import left.
 4. Add it to `PAINTS` in `scripts/toy_car.gd`, and its dot on the map to `CARS` in `scripts/style.gd`. Both PCs need the same list, because the network sends a car's place in it.
-5. If it does something near top speed or when slowing down, add it to `SpeedEffect.of()`.
+5. If it does something near top speed, when slowing down or when pulling away, add it to `SpeedEffect.of()`. Parts that move by themselves must be separate, and not be called `Wheel...`.
 
 Cars differ in looks only. The rules and the collision box are the same for all. `tools/car_shots.gd` stands every car about 1 cm above the floor, so they seem to float in its first four stills.
 
@@ -262,7 +262,7 @@ SHOTS=/absolute/existing/folder tools/test_two_pcs.py shots
 # The same on another graphics level
 LEVEL=Low tools/test_two_pcs.py speed
 
-# Test the sound. No GPU, silent, about 40 seconds. Add "-- --record=/absolute/file.wav" to save a sample race instead
+# Test the sound. No GPU, silent, about 40 seconds. Add "-- --record=/absolute/file.wav" to save a sample race instead, and "--car=2" for another car
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_sound.gd
 
 # Test the menus. No GPU, about 2 seconds
@@ -271,7 +271,7 @@ LEVEL=Low tools/test_two_pcs.py speed
 # Test the graphics levels. No GPU, about 2 seconds
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_graphics.gd
 
-# Make the sounds again. No GPU. Downloads its recordings (7 MB) the first time. Then import
+# Make the sounds again. No GPU. Downloads its recordings (8 MB) the first time. Then import
 tools/build_sounds.py
 
 # Redraw the logo. No GPU. Then import
@@ -333,6 +333,8 @@ A bake is needed after changing baked objects, the track shape or the sun. Baked
 At 1080p on the RX 580, a full lap holds a steady 60 FPS. Frames take 8.5–10.4 ms when uncapped. Real GPU load was a steady 48% in Jim's own window. In the game with two cars, a lap averages 60 FPS (slowest single frame 20.5 ms). So do crashes with both cars exploding, and the replay (slowest 17.2 ms). The main menu averages 60 FPS too. How much is left over during an explosion hasn't been measured. A lap of the four-lane track with four cars also holds 60 FPS (slowest 16.7 ms), without explosions or the race screen. A whole race of four over the network, with every car crashing once and the race screen showing, averages 60 FPS (slowest 18.5 ms), and so does its replay (slowest 21.4 ms).
 
 Jim's cars cost nothing noticeable: with the Great Scoot and Match Box racing, effects and all, a lap averages 60 FPS (slowest frame 21 ms), and so do crashes and the replay (slowest 17.7 ms). They're lighter than the die-cast car, which has the most detail of all. The five from his photos cost nothing noticeable either: the Batmobile against 007, and the Firebird against Chomper, average 60 FPS over a lap on High (slowest frame 22 ms), in crashes and in the replay (slowest 18 ms). With all eleven, a first run on Low is as before: slowest frame 36 ms in a lap and 51 in the replay. Not measured on Dad's card or the laptop.
+
+The five newer cars' effects cost little too: 60 FPS on High (slowest frame 26 ms). A first run on Low held 30 FPS with each of them (slowest frame 36 ms in a lap, 52 in crashes and the replay). The PC was busy with other work, so those are rough.
 
 The built app is as fast as the project version: 60 FPS throughout, slowest frame 24 ms in a lap, the same GPU load, and the same picture.
 

@@ -45,6 +45,8 @@ The first round is done: room for more than one level, and the five new cars (28
 - [ ] **Time four cars on Dad's PC and the laptop.** Timed so far on the RX 580 only.
 - [ ] **Low's first race on the laptop still hitches** two or three times, for up to 0.3 seconds, once per PC. It was 1.7. Probably not worth more work.
 
+- [ ] **High freezes once just after GO in its very first race,** for 0.45 to 0.9 seconds with some cars (the Great Scoot worst, Green and Blue not at all). Seen with nothing cached. Probably older than the new effects. High has no warm-up as Low has, so that may be the cure.
+
 ## 2. The cat
 
 Jim: "The cat is fine". If it ever needs tuning: how often it crosses (`think_ahead`), how long the warning is (`NOTICE`) and how fast it walks (`SPEED`).
@@ -129,17 +131,17 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
 - [x] **Firebird** (28 December 2026): the Firebird I, General Motors' jet car from the 1950s.
 - [x] **Chomper** (28 December 2026): a blue shark on monster truck wheels, twice as tall as the others.
 
-- [ ] **Effects** (Jim, 28 December 2026):
+- [x] **Effects** (28 December 2026), approved by Jim from stills. Checked with a headless test and renders on High and Low. Not yet tried between two real PCs, on Dad's PC or on the laptop:
   - **Batmobile:** spits flames when it slows down, like the Not Rod, but suited to its own exhaust.
-  - **007:** a trail of bubbles, with its propellers spinning. Each side's two propellers are one part with their housings, so the model has to be split first.
-  - **Snub Nose:** a wheelie when it pulls away.
+  - **007:** a trail of bubbles whenever it moves, more the faster it goes, with its propellers spinning.
+  - **Snub Nose:** a wheelie when it pulls away. Hard to notice from behind, and any higher would put its floor in the track. Jim is fine with that.
   - **Firebird:** a jet flame out of the back near top speed.
-  - **Chomper:** jaws that snap near top speed. `Jaw` and `TeethBottom` are separate parts and must move together, round `HINGE` in `blender/chomper.py`.
+  - **Chomper:** jaws that snap near top speed. Its own driver only sees them in the replay. Jim is fine with that.
 - [ ] **Where the shared collision box shows:** Chomper's top can sink up to 2.5 cm into furniture as it tumbles, and a raised cat paw can pass through its roof. Snub Nose can bounce about 2 cm before it touches, and its nose is about 2 cm short of the line when it wins.
 
 The older ones, and what's left for them:
 
-- [ ] **Their own sounds** (Jim): exhaust backfire for the Not Rod, to go with the flames it now spits, sparks and lightning for the Great Scoot. Every car has the same engine for now.
+- [x] **Their own sounds** (28 December 2026): exhaust backfire for the Not Rod, a deeper one for the Batmobile, and sparks for the Great Scoot. Jim chose them by ear. Checked with a headless test. Every car still has the same engine.
 - [x] **Not Rod** (28 December 2026): a black hot rod with flames painted on the sides and 16 exhaust pipes, which are most of what you see from behind. Jim: "The Not Rod looks good."
 - [x] **Great Scoot** (28 December 2026): the Delorean from *Back to the Future*. Near top speed it leaves two trails of blue flame behind the wheels, with blue and white lightning round it. Approved by Jim from renders.
   - [ ] Its song (Jim): "The Power Of Love" unlocks with the Great Scoot. It plays first in the next race after that, then joins the usual shuffle whenever that player is driving the Great Scoot. It never plays before then or with other cars. The file is already on both desktops, in `music/great_scoot/`, and `scripts/music.gd` ignores it for now.

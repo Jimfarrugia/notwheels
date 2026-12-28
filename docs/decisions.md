@@ -78,7 +78,8 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | Rocket Boost lasts 2 seconds, Sticky Tyres 5, and oil 4 after driving over it | Suggested by Claude, agreed by Jim |
 | Ability pictures sit in a row in the bottom right corner, each with its key underneath. One that is used up turns very transparent but stays in the row | Jim's request |
 | The Not Rod's backfire is a modern car's antilag, and the Great Scoot's lightning is sparks from a high-voltage supply | Jim picked them by ear from three of each |
-| The Batmobile backfires too, with a deeper sound | Suggested by Claude, agreed by Jim |
+| The Batmobile backfires too, with a deeper sound | Suggested by Claude, agreed by Jim. After hearing it: "Sounds right" |
+| 007 trails bubbles whenever it moves, Snub Nose's wheelie stays small, and Chomper's jaws can only be seen from the front | Suggested by Claude, agreed by Jim from stills |
 | The next round is four sessions side by side: the Garage, the abilities, car effects and car sounds. The Back Yard is planned meanwhile | Proposed by Claude, with the effects as a session of their own added by Jim |
 
 ### Godot or Unreal
