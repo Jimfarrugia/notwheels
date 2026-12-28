@@ -20,7 +20,7 @@ var _next := 0
 static func of(look: String, model: Node3D) -> SpeedEffect:
 	match look:
 		"not_rod": return Backfire.new()
-		"great_scoot": return TimeTravel.new()
+		"great_scoot": return TimeTravel.new(model)
 		"match_box": return BurningMatches.new()
 		"batmobile": return Backfire.new(Backfire.NOZZLE, 1.5)
 		"double_o_seven": return Bubbles.new(model)
@@ -114,25 +114,60 @@ func _swarm(shader: String, count: int, size: Vector2, settings: Dictionary) -> 
 	return swarm
 
 
-## Two lines of blue flame left burning on the track behind the back wheels, and lightning round the car.
+## Two lines of fire left burning on the track behind the back wheels, blue at the foot and yellow at the tips, lightning round the car, and
+## cables that glow.
 class TimeTravel extends SpeedEffect:
 	const LASTS := 0.42
 	const GAP := 0.075      # between flames
 	const WHEELS := Vector3(0.1525, 0.0, 0.26)
 	const COUNT := 288      # enough for both wheels at top speed
+	const BLINKS := [       # when the cables dip in the clock's 8 seconds, and for how long: uneven, and often two or three together
+		Vector2(0.45, 0.05), Vector2(0.56, 0.08), Vector2(1.70, 0.05), Vector2(2.35, 0.07), Vector2(2.47, 0.04), Vector2(2.58, 0.10), Vector2(3.80, 0.04),
+		Vector2(4.75, 0.08), Vector2(4.88, 0.05), Vector2(5.60, 0.05), Vector2(6.42, 0.05), Vector2(6.52, 0.05), Vector2(6.64, 0.08), Vector2(7.40, 0.06)]
 
 	var _was: Transform3D   # where the car was last tick
+	var _cables: ShaderMaterial
+	var _halo: ShaderMaterial
 
-	func _init() -> void:
+	func _init(model: Node3D) -> void:
 		_shine(Color(0.35, 0.6, 1.0), Vector3(0, 0.12, 0.3))
-		var swarm := _swarm("speed_flame", COUNT, Vector2.ONE, {"lasts": LASTS, "core": Vector3(0.45, 1.7, 4.2), "edge": Vector3(0.0, 0.16, 1.7), "cover": 0.9})
+		var swarm := _swarm("speed_flame", COUNT, Vector2.ONE, {"lasts": LASTS, "shape": Vector2(1.2, 0.6), "calm": 1.0,
+			"core": Vector3(0.3, 0.24, 2.4), "edge": Vector3(0.2, 0.12, 1.9), "cover": 1.0})
+		# The same flames again, drawn over their own blue feet
+		var fire: ShaderMaterial = _looks[0].duplicate()
+		fire.render_priority = 1
+		fire.set_shader_parameter("shape", Vector2(1.15, 1.2))
+		fire.set_shader_parameter("shift", Vector2(0.32, 0.2))     # as in the film, with the blue beside them on the left
+		fire.set_shader_parameter("calm", 0.0)
+		fire.set_shader_parameter("core", Vector3(5.0, 4.2, 2.6))
+		fire.set_shader_parameter("edge", Vector3(3.0, 1.1, 0.06))
+		_looks[0].next_pass = fire
+		_looks.append(fire)
 		_stay(swarm)
 		_lit = swarm.multimesh
 		_lasts = LASTS
 		_swarm("lightning", 14, Vector2(0.42, 0.21), {})
+		_cables = _glow({"core": Vector3(3.2, 5.0, 6.5), "edge": Vector3(0.3, 1.6, 4.5)})
+		_halo = _glow({"grow": 0.016, "cover": 0.0, "core": Vector3(0.12, 0.5, 1.1), "edge": Vector3(0.0, 0.1, 0.4)})
+		_cables.next_pass = _halo
+		for part in ["WiresL", "WiresR", "Coils"]:
+			(model.find_child(part, true, false) as MeshInstance3D).material_overlay = _cables   # on this car only: its paint is shared
+		clock = randf() * 8     # or two of these cars would blink together
+
+	func _glow(settings: Dictionary) -> ShaderMaterial:
+		var look := ShaderMaterial.new()
+		look.shader = load("res://effects/glowing_cable.gdshader")
+		for setting: String in settings:
+			look.set_shader_parameter(setting, settings[setting])
+		return look
 
 	func follow(speed: float, grip: float) -> void:
 		super(speed, grip)
+		var lit := strength
+		if strength > 0.85 and BLINKS.any(func(b: Vector2) -> bool: return clock >= b.x and clock < b.x + b.y):
+			lit *= 0.2
+		_cables.set_shader_parameter("lit", lit)
+		_halo.set_shader_parameter("lit", lit)
 		var tick := 1.0 / Engine.physics_ticks_per_second
 		var now := global_transform
 		var moved := _was.origin.distance_to(now.origin)
@@ -214,18 +249,24 @@ class Backfire extends SpeedEffect:
 		_leave(Transform3D(back.scaled_local(Vector3(wide * randf_range(2.6, 3.8), randf_range(0.14, 0.3) * _long, 1)), at), clock, randf_range(0.7, 1))
 
 
-## A steady flame out of the Firebird's jet pipe: orange, with a short blue-white one inside it.
+## A steady flame out of the Firebird's jet pipe: blue, with a short, nearly white one inside it.
 class JetFlame extends SpeedEffect:
 	const MOUTH := Vector3(0, 0.061, 0.355)     # as in blender/firebird.py
 	const AGAIN := 0.2
 
 	func _init() -> void:
-		_shine(Color(1.0, 0.6, 0.3), Vector3(0, 0.12, 0.55))
-		_stream(56, 0.22, 0.15, 0.32, {"core": Vector3(5.0, 2.6, 0.7), "edge": Vector3(2.8, 0.55, 0.04), "cover": 0.75})
-		_stream(24, 0.04, 0.12, 0.24, {"core": Vector3(2.4, 3.4, 5.0), "edge": Vector3(0.2, 0.7, 3.2), "cover": 0.9})
+		_shine(Color(0.35, 0.6, 1.0), Vector3(0, 0.12, 0.55))
+		# Low's renderer shows the deep blue darker and heavier, so there it's lighter, and shorter round the same pale core
+		var simple := RenderingServer.get_current_rendering_method() == Graphics.SIMPLE
+		var long := 0.7 if simple else 1.0
+		var deep := Vector3(0.0, 0.9, 3.0) if simple else Vector3(0.0, 0.3, 2.4)
+		_stream(56, 0.26 * long, 0.085, 0.4 * long, {"core": Vector3(0.4, 1.9, 4.6), "edge": deep})
+		_stream(24, 0.09, 0.048, 0.28, {"core": Vector3(4.6, 5.2, 5.8), "edge": Vector3(0.9, 2.2, 4.8)})
+		_looks[1].render_priority = 1   # or the blue hides the pale core
 
 	func _stream(count: int, drift: float, wide: float, tall: float, colors: Dictionary) -> void:
-		var fire := _swarm("speed_flame", count, Vector2.ONE, colors.merged({"lasts": AGAIN, "again": AGAIN, "drift": drift})).multimesh
+		# thin blue over the orange track looks pink unless it hides more
+		var fire := _swarm("speed_flame", count, Vector2.ONE, colors.merged({"lasts": AGAIN, "again": AGAIN, "drift": drift, "cover": 1.5, "jet": true})).multimesh
 		for i in count:
 			var back := Basis(Quaternion(Vector3.UP, Vector3(randf_range(-0.05, 0.05), randf_range(-0.03, 0.08), 1).normalized()))
 			var at := MOUTH + Vector3(randf_range(-0.016, 0.016), randf_range(-0.016, 0.016), 0)

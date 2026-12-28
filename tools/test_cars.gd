@@ -40,6 +40,7 @@ func _initialize() -> void:
 	car.free()
 	_replay()
 	_effects()
+	_cables()
 	print("FAILED" if failed else "All car checks passed")
 	quit(1 if failed else 0)
 
@@ -164,6 +165,33 @@ func _effects() -> void:
 		_check(effect.strength == 0 and effect._idle == INF and car._model.transform == Transform3D.IDENTITY and
 			range(parts.size()).all(func(p: int) -> bool: return parts[p].transform.is_equal_approx(rest[p])), "settle() puts %s back as it was" % who)
 	car.free()
+
+
+## Each Great Scoot's cables light up by themselves, flicker near full speed, and go out when it's put somewhere.
+func _cables() -> void:
+	var cars := [ToyCar.create(), ToyCar.create()]
+	for car: ToyCar in cars:
+		root.add_child(car)
+		car.wear(ToyCar.PAINTS.keys().find("Great Scoot"))
+	var glow := func(car: ToyCar) -> float: return (car._model.get_node("Coils").material_overlay as ShaderMaterial).get_shader_parameter("lit")
+	var seen := []
+	for tick in 480:
+		cars[0].roll(36)
+		cars[1].roll(0)
+		seen.append(glow.call(cars[0]))
+	_check(glow.call(cars[1]) == 0 and seen.max() == 1, "one Great Scoot's cables glow and another's don't")
+	var dips := seen.filter(func(lit: float) -> bool: return lit < 0.5).size()
+	_check(dips > 20 and dips < 96, "they flicker, but are mostly on (%d of 480 ticks dark)" % dips)
+	seen.clear()
+	for tick in 480:
+		cars[0].roll(19.5)
+		seen.append(glow.call(cars[0]))
+	_check(seen.min() == seen.max() and seen[0] > 0.3 and seen[0] < 0.7, "and glow steadily and fainter below that")
+	cars[0].roll(36)
+	cars[0].settle()
+	_check(glow.call(cars[0]) == 0, "settle() puts them out")
+	for car: ToyCar in cars:
+		car.free()
 
 
 func _check(ok: bool, what: String) -> void:
