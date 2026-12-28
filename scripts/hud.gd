@@ -278,13 +278,16 @@ class RaceCorner extends Control:
 			draw_string(_place_font, at + Vector2(-10, 6), str(car + 1), HORIZONTAL_ALIGNMENT_CENTER, 20, 17, Style.INK)
 
 
-## A picture of each ability this player has earned, with its key underneath. It drains while it works, and stays as a ghost once used.
+## A picture of each ability this player has earned, with its key underneath. It drains while it works, down to a ghost, which fills up
+## from the bottom until it can be used again.
 class Abilities extends Control:
 	const SIZE := 130.0
 	const GAP := 26.0
-	const GHOST := 0.16
+	const GHOST := 0.25
+	const FILLING := 0.6
 	var _slots := []   # for each, which ability it is, its picture and its key
-	var _left := {}    # by ability, how much there is still to use, from 1 to 0
+	var _left := {}    # by ability, how much of the picture is at full strength, from the bottom...
+	var _filled := {}  # ...and up to where it has filled
 
 	func fill(names_of: Array) -> void:
 		for slot: Array in _slots:
@@ -306,20 +309,25 @@ class Abilities extends Control:
 
 	func show_race(race: Race, me: int) -> void:
 		for slot: Array in _slots:
-			var since: float = race.marks[me][slot[0]]
-			var works: bool = slot[0] != RaceCar.Ability.OIL   # oil is out of this player's hands at once
-			_left[slot[0]] = 1.0 if since == INF else Race.left_of(since, slot[0], race.clock) if works else 0.0
-			slot[2].modulate.a = 1.0 if since == INF else GHOST
+			var ability: RaceCar.Ability = slot[0]
+			var works := ability != RaceCar.Ability.OIL   # oil is out of this player's hands at once
+			_filled[ability] = race.charge(me, ability)
+			var ready: bool = _filled[ability] == 1
+			_left[ability] = 1.0 if ready else Race.left_of(race.last_use(me, ability), ability, race.clock) if works else 0.0
+			slot[2].modulate.a = 1.0 if ready else GHOST
 		queue_redraw()
 
 	func _draw() -> void:
 		for slot: Array in _slots:
 			var picture: Texture2D = slot[1]
 			var at := Vector2(slot[2].position.x, slot[2].position.y - SIZE - 10)
-			var gone: float = 1 - _left.get(slot[0], 1.0)
-			var all := picture.get_size()
-			draw_texture_rect_region(picture, Rect2(at, Vector2(SIZE, SIZE * gone)), Rect2(Vector2.ZERO, all * Vector2(1, gone)), Color(1, 1, 1, GHOST))
-			draw_texture_rect_region(picture, Rect2(at + Vector2(0, SIZE * gone), Vector2(SIZE, SIZE * (1 - gone))), Rect2(all * Vector2(0, gone), all * Vector2(1, 1 - gone)))
+			var left: float = _left.get(slot[0], 1.0)
+			var filled := maxf(left, _filled.get(slot[0], 1.0))
+			for band: Array in [[0.0, left, 1.0], [left, filled, FILLING], [filled, 1.0, GHOST]]:   # from the bottom up
+				var part := Rect2(0, 1 - band[1], 1, band[1] - band[0])
+				if part.has_area():
+					var all := picture.get_size()
+					draw_texture_rect_region(picture, Rect2(at + part.position * SIZE, part.size * SIZE), Rect2(part.position * all, part.size * all), Color(1, 1, 1, band[2]))
 
 
 ## "You won the Not Rod!", or an ability's picture with what it does.

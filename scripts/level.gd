@@ -11,7 +11,7 @@ extends RefCounted
 const PARTS := ["Environment", "Sun", "Dust", "LightmapGI", "RoomReflection", "Track1", "Track2", "Track3", "Track4"]
 
 static var all: Array[Level] = [
-	Level.new("living_room", "Living room", LivingRoomLayout, Cat),
+	Level.new("living_room", "Living Room", LivingRoomLayout, Cat),
 	Level.new("garage", "Garage", GarageLayout),
 	Level.new("back_yard", "Back Yard", BackYardLayout, Dog),
 	Level.new("roof", "Roof", RoofLayout),

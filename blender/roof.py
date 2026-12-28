@@ -347,7 +347,9 @@ def leafy(shape, middle, size, count, big):
         w = out.cross(u)
         s = big * random.uniform(0.7, 1.15)
         light = (way + Vector((0, 0.35, 0))).normalized()
-        shape.face([at - u * s - w * s, at + u * s - w * s, at + u * s + w * s, at - u * s + w * s], [(0, 0), (1, 0), (1, 1), (0, 1)], light)
+        card, uvs = [at - u * s - w * s, at + u * s - w * s, at + u * s + w * s, at - u * s + w * s], [(0, 0), (1, 0), (1, 1), (0, 1)]
+        shape.face(card, uvs, light)
+        shape.face(card[::-1], uvs[::-1], light)     # its back. A card without one is lit from the wrong side when seen from behind
 
 
 for i, (x, z, r, top) in enumerate([(-78, 12, 25, 6), (-70, -52, 28, 14), (4, -84, 27, 4), (74, -44, 26, 9), (80, 30, 22, -4), (-58, 84, 20, -14), (62, 92, 19, -16), (-104, -110, 30, 10), (100, -120, 30, 12)]):

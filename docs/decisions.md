@@ -106,6 +106,7 @@ Everything here was decided on 28 December 2026. Add new entries with a date and
 | The Roof's straight climb is a launch ramp, less steep than the roof, and clean landings are mainly for it | Jim's request after playing |
 | How strongly slopes speed cars up and slow them down stays as it is until every track is finished | Jim: fine for now, but maybe slightly too strong |
 | An ability can be used again 30 seconds after it was used. **Replaces** once per race. While it waits, its picture fills from the bottom up at 50 to 70% opacity over a used-up one at about 25%. Those two and a ready one at full must be easy to tell apart | Jim's request |
+| Using Oil Slick again moves that player's oil: the new patch replaces their old one | Jim's choice, over adding a second patch |
 | Menu titles, menu choices, and the names of levels and cars are Capitalized: "Choose a Map", "Restart Race", "Full Screen", "Join a Race" | Jim's request |
 | The choice of laps always starts on 3 | Jim's request |
 | After a race: "Next Level", "Race Again", "Main Menu", from left to right, with "Next Level" selected if it's there | Jim's request |
@@ -433,6 +434,20 @@ Made by Claude on 28 December 2026. Jim hasn't tried them yet.
 | The choices after a race are faint for 1.5 seconds and need 0.6 without a tap | Someone still tapping space shouldn't choose by accident |
 | "Restart race" keeps the song, and the level if it was a random one | It's the same race |
 | The Roof's first ridge stays as it was | It's a harder, lower jump and feels different |
+
+## Choices made while building the fourth round
+
+Made by Claude on 28 December 2026. Jim has seen stills of the menus and abilities, and hasn't played them yet.
+
+| Choice | Why |
+|---|---|
+| An ability's picture is at 25% when used up, 60% where it has filled, and full when it's ready | At 70% a nearly full one looks ready, and at 50% the glue is hard to tell from a used one |
+| While an ability works, its picture still drains from the top, and the filling shows underneath as the draining passes it | Nothing jumps |
+| The key under a picture stays faint until the ability is ready | A second sign, for Dad |
+| Only "a" and "the" stay lowercase in titles and choices | Follows Jim's examples |
+| "Looking for a race..." stays as it is | It says what's going on, like "Opponent has paused" |
+| A car already slipping on oil that is replaced finishes its 4 seconds | It did drive over it |
+| Low's jagged lawn shadows in the Back Yard stay | Nothing cheap helped |
 
 ## Proposed, not agreed or built
 

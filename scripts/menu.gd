@@ -93,19 +93,19 @@ func main() -> void:
 
 ## Over a paused race. The race carries on when this closes.
 func pause() -> void:
-	_open("Paused", [["Carry on", close], ["Quit race", leave.emit]] if multiplayer_race
-		else [["Carry on", close], ["Restart race", restart.emit], ["Quit race", leave.emit]], close)
+	_open("Paused", [["Continue", close], ["Quit Race", leave.emit]] if multiplayer_race
+		else [["Continue", close], ["Restart Race", restart.emit], ["Quit Race", leave.emit]], close)
 	pausing = true
 
 
 ## Over a race that is waiting for another PC. Someone tapping space to drive mustn't quit by accident.
 ## If the race could go on without someone, `missing` names them.
 func wait(why: String, missing := "", carry_on := Callable()) -> void:
-	var choices := [["Quit race", leave.emit]]
+	var choices := [["Quit Race", leave.emit]]
 	if missing:
-		choices.push_front(["Carry on without " + missing, carry_on])
+		choices.push_front(["Continue Without " + missing, carry_on])
 	if title != why or not visible or _list.get_child_count() != choices.size() + 1:
-		_open(why, choices, leave.emit, -1, "{esc} Quit race")
+		_open(why, choices, leave.emit, -1, "{esc} Quit Race")
 
 
 func close() -> void:
@@ -115,7 +115,7 @@ func close() -> void:
 
 func _single() -> void:
 	multiplayer_race = false
-	_open("Single Player", [["Race the bot", _choose_rival.bind(true)], ["Race solo", _choose_rival.bind(false)]], main, 0 if robot else 1)
+	_open("Single Player", [["Race the Bot", _choose_rival.bind(true)], ["Race Solo", _choose_rival.bind(false)]], main, 0 if robot else 1)
 
 
 func _choose_rival(with_robot: bool) -> void:
@@ -126,7 +126,7 @@ func _choose_rival(with_robot: bool) -> void:
 func _multi() -> void:
 	offline.emit()
 	multiplayer_race = true
-	_open("Multiplayer", [["Host a race", _host], ["Join a race", _join]], main)
+	_open("Multiplayer", [["Host a Race", _host], ["Join a Race", _join]], main)
 
 
 func _host() -> void:
@@ -152,7 +152,7 @@ func _choose_map() -> void:
 		random = true
 		roll()
 		_choose_laps()])
-	_open("Choose a map", choices, _multi if multiplayer_race else _single, 0 if random else 1 + (level if level in open else 0))
+	_open("Choose a Map", choices, _multi if multiplayer_race else _single, 0 if random else 1 + (level if level in open else 0))
 	for i in Level.all.size():
 		if i not in open:
 			_lock(1 + i)
@@ -175,16 +175,16 @@ func roll(but_not := -1) -> void:
 
 func _choose_laps() -> void:
 	var choices := LAPS.map(func(n: int) -> Array:
-		return ["%d lap%s" % [n, "" if n == 1 else "s"], func() -> void:
+		return ["%d Lap%s" % [n, "" if n == 1 else "s"], func() -> void:
 			laps = n
 			_choose_car()])
-	_open("How many laps?", choices, _choose_map, LAPS.find(laps))
+	_open("How Many Laps?", choices, _choose_map, LAPS.find(3))   # not what was chosen last
 	if robot and not multiplayer_race and Level.all[level].id not in Unlocks.won():
 		_note("Win over %d laps or more to earn something new" % Unlocks.FEWEST_LAPS)
 
 
 func _choose_car() -> void:
-	_open_cars("Choose your car", ready_to_race.emit, _multi if looking else _choose_laps, "{space} Choose | {esc} Back")
+	_open_cars("Choose Your Car", ready_to_race.emit, _multi if looking else _choose_laps, "{space} Choose | {esc} Back")
 
 
 func _collection() -> void:
@@ -278,12 +278,12 @@ func _note(text: String) -> void:
 
 
 func _settings(at := 0) -> void:
-	var choices := [["Full screen: %s" % ("On" if _is_full() else "Off"), _switch_full_screen],
+	var choices := [["Full Screen: %s" % ("On" if _is_full() else "Off"), _switch_full_screen],
 		["Sound: " + _volume_name("Sound"), _turn_down.bind("Sound", 1)], ["Music: " + _volume_name("Music"), _turn_down.bind("Music", 2)],
 		["Bot Difficulty: " + difficulty, _switch_difficulty],
-		["Graphics: " + Graphics.chosen + (" after a restart" if Graphics.needs_restart() else ""), _switch_graphics]]
+		["Graphics: " + Graphics.chosen + (" After a Restart" if Graphics.needs_restart() else ""), _switch_graphics]]
 	if Graphics.needs_restart():
-		choices.append(["Restart now", Graphics.restart])
+		choices.append(["Restart Now", Graphics.restart])
 	_open("Settings", choices, main, at)
 
 
