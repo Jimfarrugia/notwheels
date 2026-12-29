@@ -4,7 +4,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Start here
 
-**Five rounds are finished, with six levels.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." Two levels are left, in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
+**Five rounds are finished, with six levels.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." Four levels are left, in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
 All PCs need the same version. **All three have the fifth round's version, with the new rocket flame and backfires** (29 December 2026). Ask Jim before touching Dad's PC or the laptop.
 
@@ -16,15 +16,20 @@ All PCs need the same version. **All three have the fifth round's version, with 
 - [ ] **Time the newer levels** on Dad's PC, on Medium. The laptop is done: see [performance.md](performance.md). A first run on Low with the Great Scoot isn't timed yet.
 - [x] **Shrink the app** (29 December 2026): from 1.64 GB to 1.50, and the packed copy from 1.12 GB to 0.99. What else could go, and what Jim turned down, is in [decisions.md](decisions.md).
 - [ ] **The sixth round,** agreed with Jim on 29 December 2026. It starts after his usage resets, on 31 December at 20:00 UTC:
+  - **First, the Sticky Tyres bug,** before the Hard bot, which will use abilities the same way. Sonnet: the cause and the fix are written below.
   - The Hard bot: see Jim's notes below. Opus.
   - Jim's notes from playing the fifth round, also below. **The laptop's speed comes before the new levels** (agreed with Jim), because it decides how much detail they can afford.
-  - **The last two levels,** Baggage Claim and the Park, each from a sketch first: see section 5. Opus.
+  - **The next two levels,** Baggage Claim and the Park, each from a sketch first: see section 5. Opus.
   - A batch of small fixes, on Sonnet:
+    - From Jim's notes of the evening of 29 December, below: the reward screen's shadow, the pause menu's Settings and Next Song, Now Playing, and choosing the Difficulty before a race.
     - "You win! Waiting for Player 3 and Player 4" is written over the lap count: section 1.
     - The sky through the living room's windows on Low, and the book under its climb: section 3.
     - In the results, "Total" nearly touches your own time when that is over a minute (about 3 pixels). `Results` in `scripts/hud.gd`.
     - Make `land_on_the_roof` in `tools/test_two_pcs.py` land every time: see the rules for tasks running together.
     - In the Back Yard, the ground pokes slightly through the trowel near the house (Jim, 29 December 2026). It lies at a height of 0.45, set by hand in `tools/build_back_yard.gd` (line 114).
+- [ ] **After the sixth round** (order suggested by Claude, 29 December 2026):
+  - **The seventh: the Developer menu, then the trophies,** see Jim's notes of the evening of 29 December, and the Kind Man Van's door, see section 6.
+  - **The eighth: the Recording Studio and the Tour Bus. The ninth: the Theme Park and the Clown Car.** See sections 5 and 6. Each level from a sketch first. Opus.
 - [ ] **Once all the tracks are finished:** perhaps lessen how much slopes speed cars up and slow them down. Jim finds it fine for now, but maybe slightly too strong. He'll decide then.
 
 ### Jim's notes of 29 December 2026
@@ -65,6 +70,49 @@ From playing the fourth round. **Still to do: the Hard bot.** Jim put it off unt
   - It makes the track gaps above flicker more, so cure those first or together.
   - Mind the heat: the processor reached 80°C in runs of a minute and a half. Needs the laptop online, and Jim's yes.
   - Best done before the two new levels, because it decides how much they may cost.
+
+### Jim's notes of the evening of 29 December 2026
+
+Nothing here is built yet. Jim left the choice of round to Claude: everything is in the sixth, except the Developer menu and the trophies.
+
+- [ ] **Bug: a car can fly off the track with Sticky Tyres on.** It has happened to Jim four times where the track first crosses the Roof's ridge, each time with Rocket Boost on too and the car accelerating. Perhaps once or twice on other levels, but he isn't sure. The fourth is in `docs/images/sticky-tyres-fail.webp` (10 seconds, only on Jim's PC). Once this is fixed the new test takes its place, and the recording can go.
+  - **Cause: an ability starts one tick (1/60 second) late.** `Race.use()` only notes that it was used. `_race()` in `game.gd` then moves the car first, and turns the ability on afterwards, in `_show_abilities()`. If the car takes off in that one tick, the ability counts as used, but the tyres weren't sticky yet.
+  - The recording fits: Rocket Boost is used about 4.10 seconds in, Sticky Tyres one frame later with the car still on the track, and in the frame after that the car is in the air with green wheels.
+  - Repeated on 29 December 2026 in a headless simulation of that ridge, with the game's own order of steps: both abilities used on the very tick of the take-off, and the car flies. Used 1 to 5 ticks earlier, it holds. With the abilities turned on before the car moves, it holds every time.
+  - **Rocket Boost isn't needed for it.** Any place where a car comes off can do the same, so other levels too. The ridge is probably the worst because a car takes off there in a single tick, and it's where one saves the tyres for.
+  - **Using abilities after leaving the track isn't allowed** (Jim), and already isn't: `Race.use()` refuses unless the car is driving.
+  - **Fix, not tried in the game:** turn the ability on as soon as it's used, before the car next moves. `tools/test_abilities.gd` misses this because it sets `sticky` on the car itself. Add a test that goes through `Race.use()` on the last tick before the take-off.
+- [ ] **A drop shadow on the reward screen's text,** to make it easier to read. It's `Prize` in `scripts/hud.gd`: "You won the Not Rod!", and an ability's sentence. The countdown, `_count` in the same file, already has a soft one.
+- [ ] **"Settings" in the pause menu,** with Full Screen, Sound, Music and Back. Back goes to the pause menu. Graphics stays in the main menu's Settings only.
+  - The pause menu is `pause()` in `scripts/menu.gd`, and there's one list for single player and one for races between PCs. The three settings are in `_settings()`, but each one opens the full Settings again when it's changed.
+  - `_open()` sets `pausing` to false, and `_held()` in `game.gd` then closes the menu. So the new menu must set it to true again, as `pause()` does.
+- [ ] **"Next Song" in the pause menu** skips to the next song. `_next()` in `scripts/music.gd` does that already, and leaves out the Great Scoot's song when another car is driven.
+- [ ] **"Now Playing" in the top right corner while the game is paused,** such as "Now Playing: Fuel - Metallica".
+  - Behind it a subtle gradient from dark to transparent, like the pause menu's, but only as large as the text needs. `Style.fade()` makes those.
+  - Without an artist, only the title: "Now Playing: Fuel". With neither, the file's name without its extension, tidied up if needed.
+  - Godot 4.8 reads the title and artist of OGG and WAV files (`tags` on the stream, checked with one of Jim's songs), but has no `tags` for MP3. All of Jim's songs are OGG. All eleven have both since 29 December 2026, on Jim's PC only. Dad's PC and the laptop get the corrected files together with the new songs Jim wants to add later.
+  - **When one player pauses a race between PCs, it shows on the other screens too** (Jim). Each PC plays its own songs, so each shows its own. The others see `wait()` in `scripts/menu.gd`, not `pause()`.
+  - Jim hasn't said what happens with no title but an artist, or with no songs at all.
+- [ ] **Choose the difficulty before the race, not in Settings.** After "Single Player" and "Race the Bot", the first choice is a menu called "Difficulty": Easy, Normal or Hard. "Choose a Map" follows. "Bot Difficulty" goes from Settings.
+  - In `scripts/menu.gd`, `_choose_rival()` goes straight to `_choose_map()` now, and Back in there goes to `_single`. With the bot it should go back to "Difficulty". "Race Solo" and Multiplayer don't change.
+  - Start on the difficulty chosen last, which is saved already. Graphics moves up a line in Settings, and `_switch_graphics()` names its line by number.
+  - `tools/test_bot.gd` calls `_switch_difficulty()`, and `tools/test_menu.gd` checks the way back from every menu.
+- [ ] **Trophies for beating the bot on every level: Bronze on Easy, Silver on Normal, Gold on Hard.** Settled with Jim on 29 December 2026.
+  - **Each level keeps the best cup won on it.** A small one beside each level's name in "Choose a Map" shows it, so it's clear what's left to beat. A win on Hard gives Silver and Bronze as well, and one on Normal gives Bronze.
+  - **A trophy is won once every level then in the game has that cup or a better one. It's saved by itself and never taken away.** A new level only adds an empty cup. So trophies can be won at any time, however many levels are added.
+  - **In the Collection,** the car stands on a turntable of bronze, silver or gold, for the best trophy won, with the trophies in the background. **The turntable turns the car, and the camera stands still.** What the scene is gets decided when we come to it: Jim isn't attached to the living room's floor.
+    - Now the camera circles a car that stands still, on the floor of whichever level is loaded (`SHOW_CAR` in each layout), with what's behind it out of focus: `_show_car()` in `game.gd`. Choosing a car for a race uses the same view.
+    - Before the first trophy the turntable is plain black plastic.
+  - **Wins from before the trophies don't count.** Jim prefers a fresh start, to try the game as a new player would, and thinks Dad would too, with a clear way up that starts out easy. When the trophies arrive, the cars, abilities and levels already won are locked again too (Jim). **Ask before clearing it on each PC.**
+  - The game doesn't remember which difficulty a level was won on, only that it was won (`levels`, see `scripts/unlocks.gd`). `Unlocks.win()` returns early for a level that was won before, so save the cup ahead of that.
+  - Everything there is to win now still comes with a win on any difficulty: see [decisions.md](decisions.md).
+  - **Perhaps later, once the trophies are in** (tentative): a small plaque at the foot of each trophy with a subtle engraving, such as "Defeated 6/7 vs Hard".
+
+- [ ] **Developer options in the game,** for things like resetting progress (Jim, 29 December 2026). He wants no separate build and no launch option to remember. Agreed with Jim:
+  - Typing a word on the main menu (**Jim still has to pick it**) adds "Developer" to Settings on that PC. It's saved in `user://settings.cfg`, so it's typed once, and a line in there hides it again.
+  - To begin with it holds only "Reset Progress", which asks first, and "Unlock Everything", which gives every car, ability and level but no cups or trophies.
+  - Progress is the `unlocked` section of that file: see "Unlocking" in [code.md](code.md#unlocking). Resetting mustn't touch the volumes, the graphics level or the songs.
+  - Build it in the seventh round, just before the trophies, which need it for testing and for the fresh start.
 
 ### Rules for tasks running together
 
@@ -126,6 +174,11 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
 - [x] **Laundry** (29 December 2026): a short track round a washer and dryer. It goes into the front-loading washing machine and loops round the inside of the barrel twice before coming out. Checked as the Attic was. What's left is in [laundry.md](laundry.md#still-to-do).
 - [ ] **Baggage Claim:** a long track through the baggage claim area of an airport. At some point it runs along the conveyor belt, including the covered part.
 
+Jim's two newer ones, 29 December 2026. Neither has a sketch yet. They open after the Park, the Recording Studio first (Jim):
+
+- [ ] **Recording Studio:** a medium-length track through a rock band's studio, with instruments and gear set up in the room. It runs through and around the drum kit. At least one straight passes a row of guitar pedals, in the style of Boss's. A loop has a guitar or bass amplifier behind it, which can be seen while racing. Unlocks the Tour Bus.
+- [ ] **Theme Park:** a long track like a roller coaster, with several loops and several places where it bridges over itself. A merry-go-round and carnival games in the background. Unlocks the Clown Car.
+
 Grass and plants are the hardest on older cards.
 
 ## 6. Jim's ideas for after the base game
@@ -160,6 +213,8 @@ Win a 3-lap race against a level's robot to earn what it unlocks, and to open th
 | 6 | Attic | Batmobile |
 | 7 | Baggage Claim | Firebird |
 | 8 | Park | Nothing planned yet |
+| 9 | Recording Studio | Tour Bus |
+| 10 | Theme Park | Clown Car |
 
 - **Agreed with Jim on 28 December 2026:**
   - The Not Rod, Kind Man Van and Great Scoot are locked at once, and so is the Garage in single player. The cars of levels that don't exist yet stay free.
@@ -184,6 +239,8 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
   - **Snub Nose:** a wheelie when it pulls away. Hard to notice from behind, and any higher would put its floor in the track. Jim is fine with that.
   - **Firebird:** a jet flame out of the back near top speed.
   - **Chomper:** jaws that snap near top speed. Its own driver only sees them in the replay. Jim is fine with that.
+- [ ] **Clown Car** (Jim, 29 December 2026): confetti shoots out of the back near top speed. Won in the Theme Park. Ask Jim for a picture or a description.
+- [ ] **Tour Bus** (Jim, 29 December 2026): won in the Recording Studio. No effect named yet. Ask Jim for a picture or a description.
 - [ ] **Where the shared collision box shows:** Chomper's top can sink up to 2.5 cm into furniture as it tumbles, and a raised cat paw can pass through its roof. Snub Nose can bounce about 2 cm before it touches, and its nose is about 2 cm short of the line when it wins.
 
 The older ones, and what's left for them:
@@ -193,4 +250,5 @@ The older ones, and what's left for them:
 - [x] **Great Scoot** (28 December 2026): the Delorean from *Back to the Future*. Near top speed it leaves two trails of fire behind the wheels, with blue and white lightning round it and glowing cables. Approved by Jim from renders.
   - [x] Its song (28 December 2026, checked only with a stand-in file) (Jim): "The Power Of Love" unlocks with the Great Scoot. It plays first in the next race after that, then joins the usual shuffle whenever that player is driving the Great Scoot. It never plays before then or with other cars. The file is on both desktops, in `music/great_scoot/`.
 - [x] **Kind Man Van** (28 December 2026): a dirty white panel van with "Free Candy" crudely painted on both sides and a bloody handprint on the rear. Approved by Jim from renders.
+  - [ ] **Its left rear door swings open near top speed** (Jim, 29 December 2026): the one without the handprint. The van has no effect yet. Both doors are only lines painted on the body in `blender/kind_man_van.py`, so the left one has to be cut out as a part of its own, with its hinges, window and an inside to see. Chomper's jaw turns on a hinge in the same way: `Jaws` in `scripts/speed_effect.gd`.
 - [x] **Match Box** (28 December 2026): literally a box of matches, with toothpicks for axles and buttons for wheels. The match heads are at the rear and burn near top speed. Approved by Jim from renders.

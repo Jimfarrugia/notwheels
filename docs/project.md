@@ -31,7 +31,7 @@ Jim wants something he and his dad can enjoy together. His dad is a PC gamer but
 - Running out of speed is never a crash in itself. A car that stalls rolls back and can try again.
 - Physics should look and feel somewhat realistic.
 - The art style is realistic, and ambitious for the hardware.
-- Several environments: living room first, then seven more that Jim has planned. In single player, beating the robot on a level unlocks cars and abilities. The plans are in the backlog.
+- Several environments: living room first, then nine more that Jim has planned. In single player, beating the robot on a level unlocks cars and abilities. The plans are in the backlog.
 
 ## Constraints
 

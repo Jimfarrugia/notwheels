@@ -62,7 +62,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | In the Collection, the car stands out in the open, not on the track | Jim's request, so it's easy to see from all round |
 | The Not Rod spits flames out of its exhaust when it slows down | Jim's request |
 | The app menu on Jim's PC and Dad's starts the built app, not the project | Jim's request |
-| Single player is a series of eight levels. Winning a 3-lap race against a level's robot opens the next one, and unlocks cars, abilities or a song | Jim's plan. The table is in section 6 of the backlog. The Park is last, with nothing to unlock yet |
+| Single player is a series of eight levels (**more since,** see the end of this table). Winning a 3-lap race against a level's robot opens the next one, and unlocks cars, abilities or a song | Jim's plan. The table is in section 6 of the backlog. The Park is last, with nothing to unlock yet |
 | In races against each other, players can pick any level from the start | Jim's choice |
 | 007 hovers very low over the track, Snub Nose behaves like any other car on its two wheels, and Chomper stands taller than the rest | Jim's answers. 007 mustn't look like it's flying |
 | Five more cars: Batmobile, 007, Snub Nose, Firebird and Chomper | Jim's choice, from photos. Dad likes the Snub Nose |
@@ -102,7 +102,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | After a win in single player: "Next Level", with the same car and laps. "Restart race" in the pause menu. An ability just won works in the next race | Jim's requests after playing |
 | "Random" is the first choice of level. "Race again" then picks another one | Jim's request |
 | The robot is called the bot | Jim's request |
-| Bot Difficulty in Settings. Normal is as before, Easy crashes once or twice a race, and ~~Hard must be beatable without abilities~~ (**replaced** on 29 December 2026, see the end of this table) | Jim's request |
+| Bot Difficulty in Settings (**to be replaced:** a choice before each race, see the end of this table). Normal is as before, Easy crashes once or twice a race, and ~~Hard must be beatable without abilities~~ (**replaced** on 29 December 2026, see the end of this table) | Jim's request |
 | The Roof's straight climb is a launch ramp, less steep than the roof, and clean landings are mainly for it | Jim's request after playing |
 | How strongly slopes speed cars up and slow them down stays as it is until every track is finished | Jim: fine for now, but maybe slightly too strong |
 | An ability can be used again 30 seconds after it was used. **Replaces** once per race. While it waits, its picture fills from the bottom up at 50 to 70% opacity over a used-up one at about 25%. Those two and a ready one at full must be easy to tell apart | Jim's request |
@@ -137,6 +137,15 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | **Low keeps its edge smoothing (MSAA).** To reach 60 FPS on the laptop, give up reflections and lighting first | Jim, 29 December 2026, after watching the laptop run without it: "I don't like the jagged edges" |
 | On Low, 58% resolution without the room's shine and fine surface detail, rather than 50% with them. Not built yet | Jim, 29 December 2026, from the laptop's own pictures. What stood out most to him was the patchy shadows on the sides of the track |
 | Low may look worse if that brings the laptop near 60 FPS. Not built yet | Jim, 29 December 2026: the 30 FPS cap is what he notices most, and Low looks "much better than I would expect" |
+| The pause menu gets "Settings", with only Full Screen, Sound, Music and Back, and "Next Song". While paused, the top right corner shows "Now Playing: Fuel - Metallica": without the artist if that's unknown, and the file's name if the title is too. When one player pauses a race between PCs, it shows on the other screens too. Not built yet: see the backlog | Jim's request, 29 December 2026 |
+| Beating the bot on every level gives a trophy: Bronze on Easy, Silver on Normal, Gold on Hard. A win on Hard gives the other two cups as well. A small cup beside each level in "Choose a Map" shows the best one won there. A trophy takes that cup or better on every level then in the game, and is never taken away when levels are added. Not built yet: see the backlog | Jim, 29 December 2026. The trophies are his idea, and the rest was suggested by Claude, agreed by Jim |
+| In the Collection, a turntable of bronze, silver or gold turns the car, the camera stands still, and the trophies are in the background. Before the first trophy the turntable is plain black plastic. **Replaces** the camera going round the car. The scene needn't be the living room's floor. Not built yet | The turntable was suggested by Claude. Jim, 29 December 2026: "I still want the trophies to be visible in the background" |
+| When the trophies arrive, everyone starts afresh: no earlier win counts, and cars, abilities and levels are locked again | Jim, 29 December 2026: he wants to try the game as a new player would, and Dad would probably like a clear way up that starts out easy |
+| Typing a word on the main menu adds a hidden "Developer" menu to Settings on that PC, with "Reset Progress" and "Unlock Everything", which gives no trophies. No separate build, and no launch option to remember. Not built yet | Jim asked for developer options, 29 December 2026, and thought of cheats. How it works was suggested by Claude, agreed by Jim |
+| "Difficulty" is the first choice after "Single Player" and "Race the Bot". **Replaces** Bot Difficulty in Settings. Not built yet | Jim's request, 29 December 2026 |
+| The game won't stop at eight levels. The Recording Studio and then the Theme Park open after the Park, with the Tour Bus and the Clown Car, and Jim will probably add others over time. Trophies must allow for that, and still be possible to win at any time | Jim, 29 December 2026 |
+| The Sticky Tyres fix, the pause menu, Now Playing and the reward screen's shadow go into the sixth round, and the trophies into a seventh | Jim left it to Claude. The sixth is large already |
+| Abilities can't be used once the car has left the track | Jim, 29 December 2026. It was built that way already |
 | The look test, its stills and nine unused pieces of art are deleted | Jim, 29 December 2026: remove files we won't need any more |
 
 ### Godot or Unreal
