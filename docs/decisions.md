@@ -135,6 +135,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | Medium looks and runs fine | Jim, 29 December 2026, after playing every level with it on his PC, and the new ones on Dad's |
 | Holding space in the Collection shows the selected car's effect, with its sounds. Not built yet | Jim's request, 29 December 2026, because effects are hard to see in a race. The sounds were suggested by Claude |
 | **Low keeps its edge smoothing (MSAA).** To reach 60 FPS on the laptop, give up reflections and lighting first | Jim, 29 December 2026, after watching the laptop run without it: "I don't like the jagged edges" |
+| On Low, 58% resolution without the room's shine and fine surface detail, rather than 50% with them. Not built yet | Jim, 29 December 2026, from the laptop's own pictures. What stood out most to him was the patchy shadows on the sides of the track |
 | Low may look worse if that brings the laptop near 60 FPS. Not built yet | Jim, 29 December 2026: the 30 FPS cap is what he notices most, and Low looks "much better than I would expect" |
 | The look test, its stills and nine unused pieces of art are deleted | Jim, 29 December 2026: remove files we won't need any more |
 
