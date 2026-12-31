@@ -58,6 +58,8 @@ func use_track(in_room: Node3D, lanes: int) -> void:
 		if part.has_meta("lanes"):   # which track it belongs to, set by the build script
 			part.visible = part.get_meta("lanes") == lanes
 			part.process_mode = Node.PROCESS_MODE_INHERIT if part.visible else Node.PROCESS_MODE_DISABLED   # also takes its shapes out of the physics
+			if part.visible:
+				Graphics.simplify_track(part)
 	var gi: LightmapGI = in_room.get_node("LightmapGI")
 	var light := light_data(lanes)
 	if not ResourceLoader.exists(light):

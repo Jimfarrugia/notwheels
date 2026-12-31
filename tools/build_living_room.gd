@@ -251,6 +251,9 @@ func _track(lanes: int) -> void:
 		_mesh(m, Transform3D.IDENTITY, holder, "Piece", lit, mats.orange)
 	for m in track.joints(lanes):
 		_mesh(m, Transform3D.IDENTITY, holder, "Clip", false, mats.clip)
+	var shade := _mesh(track.shade(lanes), Transform3D.IDENTITY, holder, "Shade", false)
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	shade.hide()   # only for Low
 
 
 func _supports(lanes: int) -> void:
@@ -303,7 +306,7 @@ func _collisions() -> void:
 		var skip := false
 		for word in ["Blocker", "RugFringe", "leaves"]:
 			skip = skip or String(mi.name).contains(word)
-		if skip:
+		if skip or mi.name == "Shade":
 			continue
 		mi.create_trimesh_collision()
 		var body: StaticBody3D = mi.get_child(-1)
@@ -326,6 +329,8 @@ func _lights() -> void:
 	sun.shadow_normal_bias = 2.2
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_max_distance = 80
+	if level.id == "living_room":   # the other levels start from this sun too, and in the Attic less lets the light through
+		sun.set_meta("low_reach", 60)
 	sun.directional_shadow_split_1 = 0.07
 	sun.directional_shadow_split_2 = 0.18
 	sun.directional_shadow_split_3 = 0.42
