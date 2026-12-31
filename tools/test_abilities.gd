@@ -18,6 +18,7 @@ func _initialize() -> void:
 		for lanes in [1, 2, 3, 4]:
 			_sticky(level.track(lanes), lanes)
 		_oil(level.track())
+		_last_moment(level.track())
 	_uses()
 	_oil_in_a_race()
 	await _in_the_game()
@@ -64,6 +65,29 @@ func _sticky(track: Track, lanes: int) -> void:
 	var car := _car(track, 10, 20)
 	car.sticky = true
 	_check(not car.trip() and car.state == RaceCar.State.DRIVING and car.speed == 0, "it stops at a paw instead of flying off")
+
+
+## Sticky Tyres used on the very last tick before a take-off still hold, though the car moves before anything else happens.
+func _last_moment(track: Track) -> void:
+	if track.ridges.is_empty():
+		return
+	for boosted: bool in [false, true]:
+		var speed := RaceCar.BOOST_SPEED if boosted else RaceCar.TOP_SPEED
+		var scout := _car(track, track.ridges[0].from, speed)
+		var ticks := 0
+		while scout.state == RaceCar.State.DRIVING and scout.dist < track.ridges[0].to:
+			scout.step(DT, true)
+			ticks += 1
+		var car := _car(track, track.ridges[0].from, speed)
+		var race := Race.new([car] as Array[RaceCar])
+		race.stage = Race.Stage.RACING
+		if boosted:
+			race.use(0, BOOST)
+		for i in ticks - 1:
+			car.step(DT, true)
+		var used := race.use(0, STICKY)
+		car.step(DT, true)
+		_check(scout.flew and used and car.state == RaceCar.State.DRIVING, "Sticky Tyres used just before a take-off hold the car%s" % (", with a boost" if boosted else ""))
 
 
 func _oil(track: Track) -> void:

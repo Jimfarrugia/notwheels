@@ -59,6 +59,7 @@ func use(car: int, ability: RaceCar.Ability) -> bool:
 	if not can_drive(car) or cars[car].state != RaceCar.State.DRIVING or charge(car, ability) < 1:
 		return false
 	uses.append(Vector4(car, ability, clock, fposmod(cars[car].dist, cars[car].track.length)))
+	apply_abilities(clock)   # now, not after the car has moved again
 	return true
 
 
