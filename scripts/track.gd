@@ -5,6 +5,7 @@ extends RefCounted
 
 const STEP := 0.1
 const PIECE := 6.0        # length of one plastic section
+const GAP := 0.004         # left open at each end of a section
 const LANE := 0.52        # inner width of one lane
 const RAIL := 0.05
 const RAIL_H := 0.13
@@ -250,7 +251,43 @@ func pieces(lanes: int) -> Array[ArrayMesh]:
 	var out: Array[ArrayMesh] = []
 	var n := roundi(length / PIECE)
 	for i in n:
-		out.append(extrude(_profile(lanes), length * i / n + 0.004, length * (i + 1) / n - 0.004))
+		var from := length * i / n + GAP
+		var to := length * (i + 1) / n - GAP
+		out.append(extrude(_profile(lanes), from, to))
+		out[-1].set_meta("ends", [pose(from), pose(to)])   # for close_gap()
+	return out
+
+
+## The same piece, but reaching its neighbours. For Low, where the gaps are thinner than a pixel and flicker.
+static func close_gap(piece: ArrayMesh) -> ArrayMesh:
+	var ends: Array = piece.get_meta("ends")
+	var arrays := piece.surface_get_arrays(0)
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for end in 2:
+		var pose: Transform3D = ends[end]
+		var reach := GAP + 0.001   # they overlap a little, or single dots still show through
+		var out := pose.basis.z * (reach if end == 0 else -reach)
+		var local: PackedVector3Array = pose.affine_inverse() * verts
+		for i in local.size():
+			if absf(local[i].z) < 0.002 and local[i].length_squared() < 4:
+				verts[i] += out
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	var closed := ArrayMesh.new()
+	closed.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return closed
+
+
+## A plain strip inside the plastic, all the way round. On Low it throws the track's shadow: the rails are thinner than a
+## dot of its shadow map, so their own came out as saw teeth.
+func shade(lanes: int) -> ArrayMesh:
+	var w := half_width(lanes)
+	var solid := extrude(PackedVector2Array([Vector2(w, -0.03), Vector2(-w, -0.03), Vector2(-w, -0.01), Vector2(w, -0.01)]), 0, length, 0.3)
+	var arrays := solid.surface_get_arrays(0)
+	for kind in Mesh.ARRAY_MAX:   # a shadow needs nothing but the shape
+		if kind not in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_INDEX]:
+			arrays[kind] = null
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return out
 
 

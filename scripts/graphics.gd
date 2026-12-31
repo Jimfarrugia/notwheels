@@ -7,6 +7,7 @@ extends RefCounted
 
 const LEVELS := ["High", "Medium", "Low"]   # in the order the button goes through them
 const SIMPLE := "gl_compatibility"
+const LOW_FPS := 30   # an even 30 looks smoother than a rate that wobbles. 60 is next, once the laptop has shown it can hold it
 
 static var chosen := "High"   # in Settings. Low, or leaving it, waits for a restart
 static var _room: Node3D
@@ -111,7 +112,38 @@ static func _apply() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL   # split shadows lose whatever is far from the camera here
 	var screen := _room.get_viewport()
 	screen.msaa_3d = Viewport.MSAA_2X   # TAA needs the other renderer
-	screen.scaling_3d_scale = 0.67      # the writing stays sharp
+	screen.scaling_3d_scale = 0.58      # the writing stays sharp
 	screen.mesh_lod_threshold = 4       # simpler shapes for what's small on the screen
+	RenderingServer.directional_shadow_atlas_set_size(2048, true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW)
-	Engine.max_fps = 30                 # the laptop manages little more in the menu, and an even 30 looks smoother
+	Engine.max_fps = LOW_FPS
+	_dull()
+
+
+## Call for whichever track is shown. On Low, close the gaps between its pieces, and let a plain strip throw its shadow.
+static func simplify_track(part: Node3D) -> void:
+	var shade: Node3D = part.get_node_or_null("Shade")   # there's none under the pillars or grass
+	if not _is_simple() or not shade or shade.visible:
+		return
+	shade.show()
+	for piece: MeshInstance3D in part.find_children("Piece*", "MeshInstance3D", true, false):
+		piece.mesh = Track.close_gap(piece.mesh)
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		piece.material_override.albedo_color = Color(0.98, 0.34, 0.12)   # without the sky's reflection, sunlit track turned yellow
+
+
+## No shine or fine surface detail on the room and track, which cost a third of a frame on the laptop. Cars keep theirs, or their paint turns black.
+static func _dull() -> void:
+	_room.get_node("RoomReflection").reflection_mask = ToyCar.VISUAL_LAYER
+	for part: GeometryInstance3D in _room.find_children("*", "GeometryInstance3D", true, false):
+		var looks: Array[Material] = [part.material_override, part.material_overlay]
+		var mesh: Mesh = part.mesh if part is MeshInstance3D else part.multimesh.mesh if part is MultiMeshInstance3D else null
+		for i in mesh.get_surface_count() if mesh else 0:
+			looks.append(part.get_active_material(i) if part is MeshInstance3D else mesh.surface_get_material(i))
+		for look in looks:
+			if look is BaseMaterial3D:
+				look.specular_mode = BaseMaterial3D.SPECULAR_DISABLED   # the sun's
+				look.metallic_specular = 0   # and the sky's. Turning that off in the environment would take it from the cars too
+				look.clearcoat_enabled = false
+				look.normal_enabled = false
+				look.metallic = 0   # bare metal shows nothing but reflections, so it would be black

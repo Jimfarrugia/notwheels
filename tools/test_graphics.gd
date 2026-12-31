@@ -14,6 +14,21 @@ func _initialize() -> void:
 
 	_check(String(ProjectSettings.get_setting("rendering/driver/depth_prepass/disable_for_vendors")).contains("Intel"), "Intel graphics skip the depth pass that made white flashes")
 
+	var track: Track = Level.all[0].track(2)
+	var open := track.pieces(2)
+	var apart := 0.0      # the widest gap left, and the most that two pieces overlap
+	var overlap := 0.0
+	for i in open.size():
+		var joint := track.pose(track.length * (i + 1) / open.size()).affine_inverse()
+		var behind := joint * (Track.close_gap(open[i]).surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+		var end := INF
+		for v in behind:
+			if v.length_squared() < 4:
+				end = minf(end, v.z)   # forward is -Z
+		apart = maxf(apart, end)
+		overlap = maxf(overlap, -end)
+	_check(apart <= 0 and overlap < 0.003, "on Low, the track's pieces meet (from %.4f apart to %.4f over)" % [apart, overlap])
+
 	var game: Node = (load("res://game.tscn") as PackedScene).instantiate()
 	root.add_child(game)
 	await process_frame
