@@ -15,9 +15,9 @@ const GLOWS := {
 	"Silver": [Color(0.62, 0.80, 1.0), 0.16, Vector3(0.20, 0.29, 0.41), 0.6, 1.5, 0.46],
 	"Gold": [Color(1.0, 0.66, 0.26), 0.75, Vector3(0.72, 0.39, 0.10), 0.6, 1.9, 0.62],
 }
-## Where the gold one sparkles, on its front and its back alike: wing tips, flag poles, rim, car, medal and the corners of its plinth.
-const SPARKLES := [Vector3(0.34, 0.86, 0.03), Vector3(-0.34, 0.86, 0.03), Vector3(0.39, 0.74, 0.05), Vector3(-0.39, 0.74, 0.05), Vector3(0.10, 1.01, 0.06), Vector3(-0.10, 1.01, 0.06),
-	Vector3(0.10, 0.71, 0.165), Vector3(-0.12, 0.71, 0.15), Vector3(0.03, 0.94, 0.03), Vector3(-0.04, 0.60, 0.17), Vector3(0.158, 0.20, 0.158), Vector3(-0.158, 0.20, 0.158)]
+## Where the gold one sparkles, on its front and its back alike: wing tips, flag poles (behind the car, so only there), rim, car, medal and the corners of its plinth.
+const SPARKLES := [Vector3(0.34, 0.86, 0.03), Vector3(-0.34, 0.86, 0.03), Vector3(0.39, 0.74, 0.05), Vector3(-0.39, 0.74, 0.05), Vector3(0.10, 1.01, -0.118), Vector3(-0.10, 1.01, -0.118),
+	Vector3(0.10, 0.71, 0.165), Vector3(-0.12, 0.71, 0.15), Vector3(0.03, 0.92, 0.02), Vector3(-0.04, 0.60, 0.17), Vector3(0.158, 0.20, 0.158), Vector3(-0.158, 0.20, 0.158)]
 const SPECKS := 16    # of light that drift up round it
 
 static var _looks := {}
@@ -130,7 +130,7 @@ static func _sparkle() -> MultiMeshInstance3D:
 			at = Vector3(randf_range(0.22, 0.42), randf_range(0.15, 0.7), 0).rotated(Vector3.UP, randf() * TAU)
 			how = Color(randf(), randf_range(0.2, 0.4), randf_range(0.012, 0.024))
 		elif i >= SPARKLES.size():
-			at.z *= -1
+			at.z = -absf(at.z)
 		many.set_instance_transform(i, Transform3D(Basis.IDENTITY, at))
 		many.set_instance_custom_data(i, how)
 	var glints := MultiMeshInstance3D.new()
