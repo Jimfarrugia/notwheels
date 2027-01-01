@@ -40,6 +40,8 @@ func _initialize() -> void:
 	var game: Node = (load("res://game.tscn") as PackedScene).instantiate()
 	root.add_child(game)
 	await process_frame
+	while not game.is_physics_processing():   # Low gets the first level ready first
+		await process_frame
 	game.menu.level = Level.all.size() - 1
 
 
