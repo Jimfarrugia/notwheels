@@ -208,10 +208,24 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | While Jim is away, work goes on without a limit on handovers until he says he's back. Then he gets a breakdown: what was done, what needs him, what's next. Before he leaves he's warned if bakes are likely | Jim, 1 January 2027. Any wording counts, for leaving, coming back and pausing. See [away.md](away.md) |
 | The look of the Clown Car and the Tour Bus | Jim, from stills, 2 January 2027 |
 | The load on the Tour Bus's roof is a jumble, and similar things needn't be together | Jim, 2 January 2027: the first was too well organised and symmetrical |
-| The Clown Car's effect sounds like a party blower. If he doesn't like it, perhaps the cartoon slip on a banana peel, which was his first idea | Jim, 2 January 2027 |
+| The Clown Car's effect sounds like the recording of a party horn that he picked, not the three party blowers that were made | Jim, 2 January 2027, after hearing them |
+| The effects of the Clown Car, Tour Bus and KITT, from stills, and the Tour Bus's neon buzz | Jim, 2 January 2027: "The new cars look good from the pictures", "The neon sound is fine" |
+| KITT beeps like a heartless robot reading out data: flat tones without pauses, warbles or slides, at the speed called "Slower" | Jim, 2 January 2027, by ear, after several versions. Warbles and slides were "too cute" |
+| The suds look too much like snow. How they drive is fine | Jim, 2 January 2027, later than "All tested and good" below |
 | In the Server Room the track runs through the patch cabinets, with cables all round. Neither may get in the way of the track and cars during the race. In the replay that's fine | Jim, 2 January 2027 |
 | In the Server Room the person who types ideally sits in front of the monitor with the code on its screen. Claude had suggested a small desk of their own, as they might hide the track | Jim, 2 January 2027 |
 | On Uluru the track may touch the rock. Claude had suggested supports in front of it, as the Anangu ask people not to climb the real one | Jim, 2 January 2027: "It's fine for the track to touch the rock in our game" |
+| The Recording Studio's look, from stills. On Low, the barrier that can't be seen under the drums waits for the light bake | Jim, 2 January 2027: "The sheet looks good" |
+| The crash cymbal is counted in by four kicks of the bass drum in two beats, and then crashes. **Replaces** four clicks of the sticks in four beats. The crash itself is unchanged | Jim, 2 January 2027, by ear |
+| The crash cymbal comes in half of the laps, and the front of the Recording Studio has a door, a sofa and flight cases | Jim, 2 January 2027: "keep it", "yes" |
+| The Server Room's door is one rack further along than in the sketch, as a car couldn't stop before it | Jim, 2 January 2027: "I agree" |
+| Uluru unlocks the Ute, a dusty white pickup with an aerial on a spring. It may come later. **Replaces** Claude's idea of a car with a magpie | Jim, 2 January 2027. His description is under "New cars" in the backlog |
+| Jim gives a clip to start from for every new sound effect. Claude cuts and fits it, and doesn't make new ones from scratch | Jim, 2 January 2027: "You're no good with the sound effects" |
+| The slam after a jump uses Jim's own clip, which he made with AI and owns. The rest of the landing stays as it was in the Jump Test | Jim, 2 January 2027: "Jump Test looks great but needs the slam sound replaced" |
+| The suds' new look, like wet foam. **Replaces** "too much like snow" above | Jim, 2 January 2027, from stills |
+| The looks of the Server Room, Uluru and the Theme Park, from stills | Jim, 2 January 2027: "All of the stills look good" |
+| Cars that explode on Uluru leave a scorch mark on the rock. Claude had left it out | Jim, 2 January 2027: "They should leave a scorch mark" |
+| Uluru's magpie swoops right at the bend round the oak, a bit further along than in the sketch, as no car can stop before that spot | Jim, 2 January 2027 |
 | The suds, spanner, football and their sounds are right as they are | Jim, 2 January 2027, after playing them: "All tested and good" |
 | The flat blue plate on the floor under the living room's loop stays as it is | Jim, 2 January 2027: "Leave it" |
 | The medal times in the Garage and on the Roof get no extra time for the spanner and football, at least for now | Jim, 2 January 2027 |

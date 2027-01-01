@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, clatter, thud, spin,
-chimes and beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
-The recordings (8 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game."""
+"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, clatter, thud, spin, crash cymbal,
+chimes, neon, KITT's chatter and beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
+The recordings (8 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game.
+The Clown Car's party horn is a recording Jim picked, put in .sounds/ by hand. Without it, that sound is skipped."""
 import array, hashlib, itertools, math, multiprocessing, operator, random, struct, subprocess, urllib.parse, urllib.request
 from pathlib import Path
 
@@ -9,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "sounds"
 CACHE = ROOT / ".sounds"
 RATE = 44100
+HORN = CACHE / "party_horn_from_jim.mp3"    # licence unknown, so neither it nor the sound made from it is in git
 ARCHIVE = "https://archive.org/download/"      # USC Optical Sound Effects Library, CC0
 FREESOUND = "https://cdn.freesound.org/previews/"   # each is CC0. The page is freesound.org/s/ and the first number
 RECORDINGS = {
@@ -140,6 +142,11 @@ def engine(name, start, revs, wanted, length):
     out = even(out, 0.25)
     fade = len(out) - whole   # the cycles line up, so what follows the loop melts into its start
     return [out[i] * i / fade + out[whole + i] * (1 - i / fade) for i in range(fade)] + out[fade:whole]
+
+
+def party_horn():
+    return array.array("f", subprocess.run(["ffmpeg", "-v", "error", "-i", HORN, "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"],
+                                           check=True, capture_output=True).stdout)
 
 
 def squash(sound, drive):
@@ -284,6 +291,36 @@ def spin():
     return [math.tanh(1.5 * x) * min(1, i / (0.05 * RATE)) * min(1, (n - i) / (0.4 * RATE)) for i, x in enumerate(loud(sound, 1))]
 
 
+def crash_cymbal():
+    """Four kicks of a bass drum, two to a beat, and a crash cymbal: hundreds of clashing tones, the high ones spreading a moment after the
+    blow and dying first. The times are those in scripts/crash_cymbal.gd."""
+    rng = random.Random(21)
+    for _ in range(8):   # the crash Jim liked began this far into the row of numbers
+        rng.random()
+    beat, crash, long = 0.45, 0.9, 5.6
+    knock = loud(click([(1100, 1), (2800, 0.6)], 0.05), 1)   # the beater, which small speakers can play too
+    kick = loud(mix((loud(beep(125, 0.22, 0.36), 1), 1, 0), (knock, 0.4, 0)), 1.1)
+    out = [0.0] * round(long * RATE)
+    for k in range(4):
+        for i, x in enumerate(kick, int(k * beat / 2 * RATE)):
+            out[i] += x
+    n = len(out) - int(crash * RATE)
+    hiss = [rng.uniform(-1, 1) for _ in range(n)]
+    bands = ((330, 1.5, 0.35, 0.002, 1.5), (720, 1.2, 0.5, 0.004, 1.3), (1700, 1, 0.7, 0.01, 1.0), (3600, 0.9, 0.9, 0.025, 0.75), (7200, 0.8, 1, 0.04, 0.5), (11500, 0.9, 0.7, 0.03, 0.3))
+    for freq, sharp, level, rises, lasts in bands:   # the wash
+        for i, x in enumerate(loud(band(hiss, freq, sharp, loop=False), 1)):
+            t = i / RATE
+            out[int(crash * RATE) + i] += 0.5 * level * x * (1 - math.exp(-t / rises)) * (0.35 * math.exp(-t / 0.09) + 0.65 * math.exp(-t / lasts))
+    for _ in range(46):   # and tones in it that never quite agree
+        freq = 280 * 28 ** rng.random()
+        turn, lasts, level, start = math.tau * freq / RATE, 1.5 / (1 + freq / 2500), rng.uniform(0.03, 0.09), rng.uniform(0, math.tau)
+        for i in range(min(n, int(4 * lasts * RATE))):
+            out[int(crash * RATE) + i] += level * math.exp(-i / (lasts * RATE)) * math.sin(start + turn * i)
+    for i in range(int(0.05 * RATE)):   # the stick itself
+        out[int(crash * RATE) + i] += 0.8 * rng.uniform(-1, 1) * math.exp(-i / (0.004 * RATE))
+    return [x * min(1, (len(out) - i) / (0.6 * RATE)) for i, x in enumerate(out)]
+
+
 NOTES = {"B4": 71, "C#5": 73, "D5": 74, "D#5": 75, "E5": 76, "F#5": 78, "G5": 79, "A5": 81, "B5": 83, "C#6": 85, "D6": 86}
 # "Greensleeves", the traditional tune: notes and how many quavers each lasts, a bar of six to each part. The last note of some bars leads into the next
 VERSE = ("G5 2 A5 1 B5 1.5 C#6 .5 B5 1", "A5 2 F#5 1 D5 1.5 E5 .5 F#5 1", "G5 2 E5 1 E5 1.5 D#5 .5 E5 1", "F#5 2 D#5 1 B4 2 E5 1",
@@ -325,6 +362,40 @@ def chimes():
     return [math.tanh(1.7 * s) for s in loud(horn, 1)]
 
 
+def neon():
+    """A neon sign's transformer: a hum at twice the mains' 50 Hz, and a thin, uneven fizz in time with it. Two seconds are whole turns of all of it."""
+    rng = random.Random(21)
+    n = 2 * RATE
+    hum = [sum(level * math.sin(math.tau * f * i / RATE + f) for f, level in ((100, 1), (200, 0.7), (300, 0.5), (500, 0.35), (700, 0.25), (1100, 0.15))) for i in range(n)]
+    fizz = [rng.uniform(-1, 1) * abs(math.sin(math.tau * 50 * i / RATE)) ** 6 * (0.7 + 0.3 * math.sin(math.tau * 3.5 * i / RATE)) for i in range(n)]
+    return mix((loud(hum, 1), 0.6, 0), (loud(band(fizz, 3300, 0.9), 1), 0.5, 0))
+
+
+def chatter():
+    """A heartless robot, for KITT: two quick chirps, a run of flat beeps like data being read out, and a pip, with no pauses. Jim chose every part
+    of it by ear. Each tone starts and ends at nothing, so it loops without a click."""
+    out = []
+
+    def tone(length, freq, to=None):
+        """With `to`, a chirp."""
+        phase = 0.0
+        for i in range(round(length * RATE)):
+            t = i / RATE
+            now = freq * (to / freq) ** (t / length) if to else freq
+            phase += math.tau * now / RATE
+            # The first few odd harmonics: most of a square wave's cold buzz, without its edge
+            wave = sum(math.sin(k * phase) * level for k, level in ((1, 1), (3, 0.28), (5, 0.12)) if k * now < 6000)
+            out.append(wave * min(1, t / 0.003, (length - t) / 0.003))
+
+    tone(0.107, 700, 1500)
+    tone(0.107, 700, 1500)
+    for freq in (1200, 800, 1200, 1200, 600, 800) * 2:
+        tone(0.14, freq)
+    tone(0.107, 1500, 600)
+    tone(0.14, 2200)
+    return out
+
+
 def boom(recorded, crunch_at):
     """A recorded blast with a deep thud under it and the car's metal tearing on top."""
     thud = beep(85, 0.9, 0.35)
@@ -340,6 +411,7 @@ LOOPS = {
     "engine_1000": (engine, "maserati", 2.0, 850, 1000, 1.6), "engine_3300": (engine, "supra", 14.0, 3330, 3300, 1.2),
     "engine_5000": (engine, "supra", 20.3, 4150, 5000, 1.2), "engine_7200": (engine, "supra", 23.75, 7000, 7200, 0.8),
     "squeal": (squeal,), "lightning": (lightning,), "wheels": (wheels,),
+    "neon": (neon,), "chatter": (chatter,),
 }
 ONCE = {
     "crash_1": lambda: crash(0.68, 7.98), "crash_2": lambda: crash(1.24, 16.64), "crash_3": lambda: crash(1.80, 17.52),
@@ -352,6 +424,7 @@ ONCE = {
     "buzzer": buzzer,
     "thud": thud,
     "clatter": clatter,
+    "crash_cymbal": crash_cymbal,
     "chimes": chimes,       # goes round and round, but as a WAV it would be ten times the size. Its .import says loop=true
     "spin": spin,
     "rustle": rustle, "creak_1": lambda: creak(5, 0.5, 0.8), "creak_2": lambda: creak(6, 1.8, 1.05),   # away from the track, and towards it
@@ -359,6 +432,9 @@ ONCE = {
     "choose": lambda: [s * 0.25 for s in loud(click([(950, 1), (2100, 0.6)], 0.08, 0.6), 1)],
     "count": lambda: [s * 0.22 for s in beep(587, 0.22)], "go": lambda: [s * 0.22 for s in beep(1175, 0.7)],
 }
+
+if HORN.exists():
+    ONCE["party_horn"] = party_horn
 
 
 def write(name):

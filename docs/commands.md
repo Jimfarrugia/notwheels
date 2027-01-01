@@ -35,6 +35,9 @@ tools/offscreen.sh -s tools/cat_shots.gd -- 2 /absolute/existing/folder
 # Test the Park's swing. No GPU
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_swing.gd
 
+# Test the Recording Studio's crash cymbal. No GPU
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_crash_cymbal.gd
+
 # Test the Garage's spanner, the Roof's football and the Laundry's suds. No GPU
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_spanner.gd
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_football.gd

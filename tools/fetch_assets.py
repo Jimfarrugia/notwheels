@@ -36,10 +36,12 @@ TEXTURES_2K = ("herringbone_parquet poly_wool_herringbone "
                "roof_slates_03 red_brick "
                "floor_tiles_06 "   # the laundry
                "wood_planks old_planks_02 "   # the attic
-               "terrazzo_tiles").split()   # the baggage claim
+               "terrazzo_tiles "   # the baggage claim
+               "wood_floor").split()   # the recording studio
 TEXTURES_1K = ("terry_cloth waffle_pique_cotton gingham_check denim_fabric rough_wood "   # the laundry's washing, and the attic
                "rubber_tiles "   # the baggage claim's belts
                "playground_sand rubberized_track gravel_concrete_03 granular_concrete "   # the park
+               "fabric_leather_01 "   # the recording studio's amplifiers
                "red_sand worn_rock_natural_01").split()   # Uluru
 HDRIS = {"suburban_garden": "2k"}
 TOY_CAR = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/ToyCar/glTF-Binary/ToyCar.glb"
