@@ -69,6 +69,7 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 2 January 2027, on his PC. All built: see [history.md](history.md#jims-notes-from-playing-the-eighth-round). Seen in stills on High and Low. Still open:
 
 - [ ] **Jim has to play the new version:** above all the bag going back onto the belt in motion, the harder medal times on the other levels, how the quieter rivals and the engine winding down sound, and the Roof's turntable on the chimney.
+- [ ] **Jim tries gold at 90% of the grip,** on every level (2 January 2027). He resets his progress first. His 47.40 in the Garage, from before that, was 1 second under the new gold there. If some levels feel easier than others, they may need their own share.
 - [ ] Not timed: the timer, the ghost's dot and the larger cups, on the laptop or Dad's PC.
 
 ### Rules for tasks running together

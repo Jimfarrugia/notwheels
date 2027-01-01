@@ -7,16 +7,16 @@ const LAPS := 3
 ## Each level's times in seconds for its medals, in the order of Unlocks.CUPS. A new level or a changed track needs new ones, and
 ## tools/test_medals.gd says when. They come from simulated drivers who don't crash, and use a share of the grip in bends.
 ## Jim's own pace in the Living Room is that of 0.88, and a crash costs about 3 seconds.
-## Gold: 0.8 (Jim's choice), up to a tenth. Silver: 0.7, up to a half second. Bronze: 0.55, up to a half second, which leaves Jim one crash.
+## Gold: 0.9 (Jim's choice), up to a tenth, which is nearly perfect. Silver: 0.7, up to a half second. Bronze: 0.55, up to a half second, which leaves Jim one crash.
 const TIMES := {
-	"living_room": [37.0, 35.0, 33.6],
-	"garage": [56.5, 52.5, 50.2],
-	"back_yard": [60.5, 58.0, 56.3],
-	"roof": [56.0, 53.0, 51.2],
-	"laundry": [26.0, 24.5, 23.4],
-	"attic": [45.0, 42.5, 40.9],
-	"baggage_claim": [69.5, 65.5, 63.6],   # 1.5 more than that, as the bag comes in every race
-	"park": [73.0, 68.5, 66.1],
+	"living_room": [37.0, 35.0, 32.6],
+	"garage": [56.5, 52.5, 48.4],
+	"back_yard": [60.5, 58.0, 55.3],
+	"roof": [56.0, 53.0, 50.0],
+	"laundry": [26.0, 24.5, 22.7],
+	"attic": [45.0, 42.5, 39.9],
+	"baggage_claim": [69.5, 65.5, 62.0],   # 1.5 more than that, as the bag comes in every race
+	"park": [73.0, 68.5, 64.3],
 }
 
 
