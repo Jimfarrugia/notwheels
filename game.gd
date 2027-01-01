@@ -362,6 +362,7 @@ func _set_up(count: int, laps: int) -> void:
 	for car in lanes:
 		car.rules.put_at(Race.START)
 		car.sound.home = "Cars" if car == racer else "Rivals"
+		car.sound.finished = false
 		car.appear()
 		if car not in racers:
 			car.hide()
@@ -966,6 +967,8 @@ func _race(delta: float) -> void:
 		rival.drive(delta, race.can_drive(1) and robot.gas(rival.rules) and not _cat_ahead(rival.rules))
 	var won := race.winner
 	race.step(delta)
+	for lane in racers.size():
+		racers[lane].sound.finished = race.finished(lane)
 	if won < 0 and race.winner == me and _counts():
 		prizes.append_array(Unlocks.win(level, menu.difficulty))   # saved at once, in case the player leaves before seeing them
 	_run_cat(delta)

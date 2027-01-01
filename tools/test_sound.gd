@@ -121,11 +121,38 @@ func _race() -> void:
 	rival.mirror(copy, 0)
 	_check(rival.sound.squeal > 0.9, "a car driven on the other PC squeals too")
 
+	await _past_the_finish(me)
 	await game._to_replay()
 	await create_timer(0.3).timeout
 	_check(await _loudest(1.5) < SILENT, "the replay is silent")
 	game._to_menu()
 	_check(await _loudest(0.5) < SILENT, "and so is the menu afterwards")
+
+
+## An engine that nobody drives idles, even if the car rolls back down a hill.
+func _past_the_finish(me: Racer) -> void:
+	await _until(func() -> bool: return me.rules.state == RaceCar.State.DRIVING)
+	for i in 40:
+		me.rules.speed = -12
+		await physics_frame
+	_check(me.sound.revs < 1500, "a car that rolls back doesn't rev (%.0f)" % me.sound.revs)
+	for lane in 2:   # the other car too
+		game.race.crossings[lane].clear()
+		var car: Racer = game.racers[lane]
+		car.rules.put_at(40)
+		for i in 30:
+			car.rules.dist = 40
+			car.rules.speed = 18
+			await physics_frame
+		var racing: float = car.sound.revs
+		game.race.crossings[lane].append_array(range(game.race.laps).map(func(lap: int) -> float: return 10.0 * (lap + 1)))
+		for i in 30:
+			car.rules.dist = 40
+			car.rules.speed = 18
+			await physics_frame
+		_check(racing > 5000 and car.sound.revs < racing * 0.5, "past the finish car %d's engine winds down, however fast it still rolls (%.0f, then %.0f)" % [lane + 1, racing, car.sound.revs])
+		if lane == 0:
+			_check(game.race.stage == Race.Stage.RACING, "while the other one races on")
 
 
 ## The backfire and the lightning, for the car driven here and one driven on another PC. And the engine during a boost.
