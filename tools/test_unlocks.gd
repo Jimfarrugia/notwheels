@@ -161,6 +161,7 @@ func _living_room() -> void:
 	_check(root.gui_get_focus_owner().text == "Next Level", "Next Level starts lit up")
 	await _press(KEY_RIGHT)
 	await _tap()
+	await _tap()   # the same difficulty
 	_check(game.race.stage == Race.Stage.COUNTDOWN and menu.level == 0, "a later one does")
 	await _race_and_win(true)
 	_check(game.prizes.is_empty(), "winning again earns nothing new")

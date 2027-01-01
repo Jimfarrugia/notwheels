@@ -40,6 +40,7 @@ func _random_with_one_level() -> void:
 	await _finish()
 	_check(_offered() == ["Race Again", "Change Car", "Watch Replay", "Main Menu"], "after a random race there's no next level")
 	await _tap()
+	await _tap()   # the same difficulty
 	_check(game.level == Level.all[0] and game.race.stage == Race.Stage.COUNTDOWN, "again is the same one, for want of another")
 	game._to_menu()
 	menu.random = false
@@ -133,6 +134,7 @@ func _an_ability_at_once() -> void:
 	_check("Rocket Boost" not in game.abilities, "nor just after winning it")
 	await _press(KEY_RIGHT)   # Race Again
 	await _tap()
+	await _tap()   # the same difficulty
 	game.race.clock = 0
 	await _ticks(5)
 	await _press(KEY_1)
@@ -153,6 +155,7 @@ func _random() -> void:
 	for i in 6:
 		await _finish()
 		await _tap()
+		await _tap()   # the same difficulty
 		await _ticks(3)
 		been.append(menu.level)
 		_check(game.race.stage == Race.Stage.COUNTDOWN and game.level == Level.all[menu.level], "racing again starts on %s" % game.level.title)
@@ -238,6 +241,21 @@ func _change_car() -> void:
 		await _press(KEY_RIGHT)
 	await _tap()
 	await _ticks(3)
+	_check(menu.visible and menu.title == "Difficulty" and root.gui_get_focus_owner().text == "Normal" and not game.hud.visible and game.race.stage == Race.Stage.FINISHED,
+		"Race Again asks how hard, with the last one lit up")
+	await _press(KEY_ESCAPE)
+	await _ticks(3)
+	_check(game.racing and not menu.visible and _offered().has("Race Again"), "Escape goes back to the results")
+	await _until(func() -> bool: return game.patience <= 0)
+	await _ticks(3)
+	while root.gui_get_focus_owner().text != "Race Again":
+		await _press(KEY_RIGHT)
+	await _tap()
+	await _ticks(3)
+	await _press(KEY_DOWN)
+	await _tap()
+	await _ticks(3)
+	_check(menu.difficulty == "Hard" and not menu.visible and game.cup_won == "" and game.robot.limit[0] > Autopilot.new(game.track, Autopilot.CARE["Normal"]).limit[0], "another one counts at once, and the last race's cup is forgotten")
 	_check(game.race.stage == Race.Stage.COUNTDOWN and game.racer.rules.model == 0 and game.rival.visible, "Race Again has the new car too")
 	game._to_menu()
 

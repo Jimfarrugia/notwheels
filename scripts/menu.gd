@@ -178,14 +178,19 @@ func _choose_mode(chosen: Mode) -> void:
 
 
 func _choose_difficulty() -> void:
+	ask_difficulty(_choose_map, _single)
+
+
+## The last one starts lit up. Also before racing again, over the replay.
+func ask_difficulty(then: Callable, back: Callable) -> void:
 	var all := Autopilot.CARE.keys()
-	_open("Difficulty", all.map(func(name: String) -> Array: return [name, _pick_difficulty.bind(name)]), _single, all.find(difficulty))
+	_open("Difficulty", all.map(func(name: String) -> Array: return [name, _pick_difficulty.bind(name, then)]), back, all.find(difficulty))
 
 
-func _pick_difficulty(chosen: String) -> void:
+func _pick_difficulty(chosen: String, then := _choose_map) -> void:
 	difficulty = chosen
 	_save("bot", "difficulty", difficulty)
-	_choose_map()
+	then.call()
 
 
 func _multi() -> void:

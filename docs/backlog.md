@@ -77,7 +77,8 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 - [x] The choices after a race come sooner, and tapping space no longer holds them up for ever.
 - [ ] **The Roof's turntable on top of the chimney,** instead of on the drive. The new place is in `scripts/roof_layout.gd`, not committed: Jim wants to see stills first. Check the light there, as it may need a new bake.
 - [x] "You win!" over the results, and the cup just won beside them, with what it was for. A trophy's screen says why as well.
-- [ ] Look at the hint, the cup beside the results, the cups in the list of maps (their pictures are larger files now), a car just won and the crash at the bag on High and Low.
+- [x] "Race Again" asks for the difficulty.
+- [ ] Look at the hint, the difficulty over the replay, the cup beside the results, the cups in the list of maps (their pictures are larger files now), a car just won and the crash at the bag on High and Low.
 
 ### Rules for tasks running together
 
@@ -305,6 +306,7 @@ For the twelfth round, after the trophies, and after the Garage, Roof and Laundr
 - [ ] **General ones:** unlock every car, unlock every level, and beat every level without using an ability, with one each for Easy, Normal and Hard.
   - **The one on Hard is meant to be the hardest in the game,** because the new Hard bot is nearly unbeatable without abilities. If it turns out to be impossible, it goes (Jim). **Simulated on 1 January 2027:** a careful player with abilities who uses none loses every race, by 0.9 seconds at the least (Roof, with Rocket Boost only) and 5.6 at the most (Roof, with all three). A faster or luckier player wasn't tried, so whether it's possible isn't known yet.
   - Landing back on the track after leaving it. Only possible on the Roof now, about 1 time in 14 with space held, but Jim plans jumps on later levels. It needn't be hidden or rare (Jim). A jump that is meant to land, as in the Theme Park, shouldn't count.
+  - Lapping a rival: a whole lap ahead of the bot on any difficulty, or of another player (Jim, 2 January 2027).
 - [ ] **Hidden ones,** for rare things not worth chasing, such as staying at top speed for 5 seconds, or as long as can be done. Measure what each level allows.
 - [ ] **A clip of the moment it was earned,** to watch again from the achievements. Saved as places of the cars, not as video: `Run` in `scripts/run.gd` can already hold any part of a race for one car, but not its soft shadow, oil or web. Jim says "maybe".
 - [x] **Tabs in the Collection** (1 January 2027): "Vehicles" and "Abilities", changed with left and right. Achievements still need theirs: `TABS` in `scripts/menu.gd`.

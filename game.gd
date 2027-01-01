@@ -359,7 +359,6 @@ func _set_up(count: int, laps: int) -> void:
 	if not link:
 		rival.wear(_robots_car())
 	prizes = []
-	cup_won = ""
 	robot.blunders = []
 	for car in lanes:
 		car.rules.put_at(Race.START)
@@ -409,6 +408,7 @@ func _lay_track(count: int, wide: int) -> void:
 ## `again` if this is the same race, started over.
 func _start_race(again := false) -> void:
 	race.start()
+	cup_won = ""
 	waited = 0
 	patience = 0.0 if link else PATIENCE   # between PCs, space may say at once that you're ready
 	abilities = [] if _in_trial() else Menu.earned_abilities()   # one may have been won in the last race
@@ -501,11 +501,13 @@ func _carry_out(what: String) -> void:
 	match what:
 		"Race Again" when link:
 			ready_for = _next_race()
+		"Race Again" when racers.size() > 1:
+			hud.offer([], false)   # as for "Change Car"
+			menu.ask_difficulty(_race_again, func() -> void:
+				menu.close()
+				patience = QUIET)
 		"Race Again":
-			if menu.random:
-				menu.roll(menu.level)
-			if level == Level.all[menu.level]:   # or _physics_process() brings out the other one, and starts there
-				_start_race()
+			_race_again()
 		"Next Level":
 			menu.level = Unlocks.after(level)
 		"Change Car":
@@ -519,6 +521,19 @@ func _carry_out(what: String) -> void:
 			patience = QUIET   # or a second tap would bring it all straight back
 		"Main Menu":
 			_to_menu()
+
+
+func _race_again() -> void:
+	menu.close()
+	if menu.random:
+		menu.roll(menu.level)
+	if level == Level.all[menu.level]:   # or _physics_process() brings out the other one, and starts there
+		_start_race()
+
+
+## Is the player choosing how hard the next race is, over the replay of the last one?
+func _asking() -> bool:
+	return racing and menu.visible and menu.title == "Difficulty"
 
 
 ## Everything back after watching the replay, with no choosing by a tap too many.
@@ -899,7 +914,7 @@ func _step_out() -> void:
 ## Is the race paused, or counting back in after a pause?
 func _held(delta: float) -> bool:
 	if race.stage not in [Race.Stage.COUNTDOWN, Race.Stage.RACING]:
-		if menu.visible:
+		if menu.visible and not _asking():
 			menu.close()
 		return false
 	if not menu.pausing:
