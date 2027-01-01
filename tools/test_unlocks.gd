@@ -78,6 +78,7 @@ func _odd_files() -> void:
 func _nothing_won() -> void:
 	menu._single()
 	await _tap()   # Race the robot
+	await _tap()   # Normal
 	_check(menu.title == "Choose a Map" and _line("Garage").icon != null and _line("Living Room").icon == null and _choices()[0] == "Random", "only the first level is open")
 	_line("Garage").pressed.emit()
 	_check(menu.title == "Choose a Map" and menu.level == 0, "choosing a locked one does nothing")
@@ -92,6 +93,7 @@ func _nothing_won() -> void:
 	_check(_line("Garage").icon == null, "but not for races against each other")
 	menu._single()
 	menu._choose_rival(true)
+	menu._choose_map()   # past "Difficulty"
 	await _tap()
 	_check(menu.title == "How Many Laps?" and _notes().any(func(text: String) -> bool: return "3 laps or more" in text), "the menu says how many laps it takes")
 	await _tap()   # 3 laps
@@ -141,6 +143,7 @@ func _living_room() -> void:
 	_check(game.prizes.is_empty(), "winning again earns nothing new")
 	game._to_menu()
 	menu._choose_rival(true)
+	menu._choose_map()   # past "Difficulty"
 	_check(_line("Garage").icon == null and "Not Rod" not in _choices(), "the Garage is open")
 	menu._collection()
 	_check("Not Rod" in _choices() and "Kind Man Van" in _choices() and _choices().count("?") == ToyCar.PAINTS.keys().filter(func(paint: String) -> bool: return not Unlocks.has_car(paint)).size(), "and both cars are in the Collection")

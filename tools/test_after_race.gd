@@ -29,6 +29,7 @@ func _initialize() -> void:
 func _random_with_one_level() -> void:
 	menu.laps = 1   # too short to open the next level
 	menu._choose_rival(true)
+	menu._choose_map()   # past "Difficulty"
 	await _press(KEY_UP)
 	await _tap()
 	_check(menu.random and menu.level == 0 and menu.title == "How Many Laps?", "with only one level open, Random is that one")
@@ -100,7 +101,7 @@ func _restart() -> void:
 		game._use(RaceCar.Ability.BOOST)
 		var song: String = game.music._now
 		await _press(KEY_ESCAPE)
-		_check(_choices() == ["Continue", "Restart Race", "Quit Race"], "the pause menu %s has Restart" % ("of a solo race" if solo else "against the bot"))
+		_check(_choices() == ["Continue", "Restart Race", "Next Song", "Settings", "Quit Race"], "the pause menu %s has Restart" % ("of a solo race" if solo else "against the bot"))
 		await _press(KEY_DOWN)
 		await _tap()
 		await _ticks(3)
@@ -109,7 +110,7 @@ func _restart() -> void:
 		_check(game.replay.frames.is_empty() and game.music._now == song, "with a new replay and the same song")
 	menu.multiplayer_race = true
 	menu.pause()
-	_check(_choices() == ["Continue", "Quit Race"], "between PCs there's no Restart")
+	_check(_choices() == ["Continue", "Next Song", "Settings", "Quit Race"], "between PCs there's no Restart")
 	menu.multiplayer_race = false
 	menu.robot = true
 	game._to_menu()
@@ -132,6 +133,7 @@ func _an_ability_at_once() -> void:
 
 func _random() -> void:
 	menu._choose_rival(true)
+	menu._choose_map()   # past "Difficulty"
 	await _press(KEY_UP)   # from the second level, which was the last
 	await _press(KEY_UP)
 	_check(root.gui_get_focus_owner().text == "Random", "Random is above the levels")

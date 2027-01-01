@@ -81,6 +81,7 @@ func _ready() -> void:
 		car.exploded.connect(func() -> void:
 			if car == racer:
 				shake = 1.0)
+	menu.music = music
 	menu.online.connect(_go_online)
 	menu.offline.connect(_go_offline)
 	menu.ready_to_race.connect(_line_up)
