@@ -68,8 +68,8 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 
 2 January 2027, on his PC. All built: see [history.md](history.md#jims-notes-from-playing-the-eighth-round). Seen in stills on High and Low. Still open:
 
-- [ ] **Jim has to play the new version.** Tested on 2 January 2027 and good: the sounds, the bag and rolling into it slowly, the race results, the timer, the ghost's dot, the medal times on the results, and the Attic's map. Left: the medal times on the other levels.
-- [ ] **Jim tries gold at 90% of the grip,** on every level (2 January 2027). The Living Room "felt excellent", all three medals. The others are left.
+- [x] **Jim has played the new version** (2 January 2027): the sounds, the bag, the race results, the timer, the ghost's dot, the medal times on the results, the Attic's map and bronze's glow are all good.
+- **Gold at 90% of the grip** "felt excellent" in the Living Room. On the other levels it counts as fine but untested: Jim won't try them one by one, and says so if one ever feels off (2 January 2027).
 - **If Silver feels too easy on a longer level:** simulated at gold's pace, one crash still gives silver in the Garage, Baggage Claim and the Park, and often in the Back Yard, Roof and Attic. In the Laundry, one crash at 80% of the grip mostly gives nothing. Only the times may change for this: crashes never rule out a medal (Jim, 2 January 2027).
 - [ ] Not timed: the timer, the ghost's dot and the larger cups, on the laptop or Dad's PC.
 
@@ -281,7 +281,6 @@ Jim's notes, 1 January 2027, some of them starting from ChatGPT's suggestions.
 
 Built in the eighth round: see [history.md](history.md#the-eighth-round). Still open:
 
-- [ ] **Try the harder medal times** (Jim). Made harder on 2 January 2027, after his 35.08 in the Living Room with a crash, which was gold. The other levels' come from simulated drivers only. Waiting for an animal can cost a medal. His gold from the old times stays until a "Reset Progress". `TIMES` in `scripts/medals.gd`.
 - [x] **Watch a Free Ride past 10 laps** (2 January 2027). The cat crossed 3 times in the first 10 laps, and again in lap 13. In the Attic, the old web goes in the middle of lap 11, and the spider lays a new one near the end of it. Jim saw the second part.
 - [ ] **Time the ghost on the laptop and Dad's PC.** On Jim's PC it costs next to nothing.
 - [ ] **Racing against friends' times** (Jim likes it, but isn't sure how). Claude suggests: PCs that meet on the home network swap their best runs, and then Dad's ghost can be chosen as well. It needs no internet, which the game does without so far.
