@@ -27,7 +27,11 @@ All PCs need the same version. **Dad's PC and the laptop have the fifth round's 
     - **The tenth,** once Jim has approved the sketches: those four levels, and the three cars' effects.
     - **The eleventh:** the achievements, then all the light bakes together, with Jim there.
     - **No round yet:** racing against friends' times, Challenge Mode and shared challenges (section 7), and the levels in "Only ideas so far" (section 5).
-  - [ ] **Make the way of working a policy** (Jim, 2 January 2027): once these rounds have shown what uses the least, put it in `CLAUDE.md` for all new features, levels and cars.
+  - [ ] **Make the way of working a policy** (Jim, 2 January 2027): once these rounds have shown what uses the least, for all new features, levels and cars. The steps, agreed with him:
+    1. In the ninth and tenth, note for each piece: the model, what it cost, whether it was redone, and how often it needed Jim. `build/orchestrator/usage.py` gives the cost (only on his PC).
+    2. After the ninth, draft the policy. The tenth follows the draft, which tries it on whole levels.
+    3. After the tenth, keep what worked. Count the cost of a finished piece, with its fixes. Say how many sessions to run at once in a normal week, without double usage. Jim approves the wording.
+    4. A few firm rules go in `CLAUDE.md`, in place of "Which model does what" and "Keeping usage low". The recipes for a level, a car and a feature go on a page of their own.
 - [ ] **Once all the tracks are finished:** perhaps lessen how much slopes speed cars up and slow them down. Jim finds it fine for now, but maybe slightly too strong. He'll decide then.
 
 ### Jim's notes of 29 December 2026
