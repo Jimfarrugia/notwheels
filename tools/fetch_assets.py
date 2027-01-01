@@ -28,7 +28,9 @@ MODELS_1K = ("side_table_01 book_encyclopedia_set_01 potted_plant_01 potted_plan
              # The baggage claim
              "security_camera_01 korean_fire_extinguisher_01 "
              # The park
-             "painted_wooden_bench metal_trash_can street_lamp_02 wooden_bucket_01").split()
+             "painted_wooden_bench metal_trash_can street_lamp_02 wooden_bucket_01 "
+             # The theme park
+             "horse_statue_01").split()
 TEXTURES_2K = ("herringbone_parquet poly_wool_herringbone "
                "painted_plaster_wall rough_linen "
                "garage_floor concrete_block_wall wooden_garage_door plywood "
@@ -40,7 +42,7 @@ TEXTURES_2K = ("herringbone_parquet poly_wool_herringbone "
 TEXTURES_1K = ("terry_cloth waffle_pique_cotton gingham_check denim_fabric rough_wood "   # the laundry's washing, and the attic
                "rubber_tiles "   # the baggage claim's belts
                "playground_sand rubberized_track gravel_concrete_03 granular_concrete").split()   # the park
-HDRIS = {"suburban_garden": "2k"}
+HDRIS = {"suburban_garden": "2k", "belfast_sunset_puresky": "2k"}
 TOY_CAR = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/ToyCar/glTF-Binary/ToyCar.glb"
 
 

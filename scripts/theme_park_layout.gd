@@ -13,13 +13,37 @@ const FRONT_Z := 28.0
 const BACK_Z := -20.0
 const START_Z := 9.0                   # the line, past the drop tower
 const UP_TO := 1.3                     # how much higher the track is between the first gap and the loop
-const MERRY := Vector2(15, 0)          # x/z of the merry-go-round's pole
-const TOWER := Vector2(-20, 5.6)       # and of the drop tower's
+const MERRY := Vector2(15, -0.6)       # x/z of the merry-go-round's pole
+const MERRY_R := 8.2                   # how far its roof reaches
+const TOWER := Vector2(-20, 5.6)       # x/z of the drop tower, as in blender/theme_park.py
+const SHOW_CAR := Vector3(8, 0.005, 18.5)   # on the tarmac, where the menu shows one car
+const SHOW_FROM := -20.0   # degrees: the side it's seen from. The merry-go-round behind it
+const WHOLE_ROOM_FROM := Vector3(4, 47, 82)
+const WHOLE_ROOM_AT := Vector3(5, 2, -6)
+const BLASTS := [Vector3(-46, 0, 20), Vector3(4, 0, 20)]   # where cars land: beyond the first bend, and inside the front straight. Low tries out explosions there as it gets ready
+const STILLS := {   # for tools/track_shots.gd, as in LivingRoomLayout
+	"whole_room": [22.0, WHOLE_ROOM_FROM, WHOLE_ROOM_AT, 62.0],
+	"sketch": [22.0, Vector3(6, 47, 101), Vector3(5, 4, -8), 75.0],
+	"gap_1": [91.0, Vector3(-9.5, 3.3, 34), Vector3(-6.5, 1.2, 26.5), 66.0],
+	"gap_2": [136.0, Vector3(23, 3.0, 35), Vector3(28, 1.2, 28), 62.0],
+	"tower": [20.0, Vector3(-32, 7, 24), Vector3(-19, 6, 5), 62.0],
+	"merry": [520.0, Vector3(4, 7, 25), Vector3(15, 6, 0), 62.0],
+	"games": [310.0, Vector3(-2, 9, -14), Vector3(0, 7, -46), 70.0],
+	"start": [3.0], "at_gap_1": [84.0], "at_loop": [106.0], "at_gap_2": [131.0], "climb": [205.0], "back": [262.0], "under": [395.0], "spiral": [480.0],
+}
+
+
+## A slow drift from side to side of the park, with the track right of centre so the menu can sit on the left.
+static func menu_view(seconds: float) -> Transform3D:
+	var sway := sin(seconds * 0.11)
+	var eye := Vector3(4 + 20 * sway, 27 - 5 * absf(sway), 62)
+	var view := Transform3D(Basis.IDENTITY, eye).looking_at(Vector3(4 + 9 * sway, 5, -12))
+	return view.translated_local(Vector3(-11, 0, 0))
 
 
 static func track(lanes := 2) -> Track:
 	var t := Track.new()
-	var near := 1.8 if lanes < 3 else 2.8    # how far sideways the front loop comes out of its way in...
+	var near: float = [1.8, 1.8, 2.8, 2.85][lanes - 1]   # how far sideways the front loop comes out of its way in...
 	var far := 2.0 if lanes < 3 else 3.2     # ...and the back ones
 	var slant := asin(near / (FRONT.y - FRONT.x))   # the front straight runs askew by so much, so that its loop ends in line with the next bend
 	var way := atan2(21, 12)                 # of the straight out of the spiral
@@ -33,7 +57,7 @@ static func track(lanes := 2) -> Track:
 	var z := FRONT_Z - 8 * (tan(slant) + 1 / cos(slant))
 	_go(t, -40, 17, -40, z)
 	_turn(t, -32, z, 8, 180, bend)
-	_front(t, near, slant)
+	_front(t, near, slant, 2.3 if lanes < 4 else 2.4)
 	z = FRONT_Z + 9 * (tan(slant) - 1 / cos(slant))
 	_turn(t, 49, z, 9, bend, bend * 0.8)
 	var a := t._p.size()
@@ -77,7 +101,7 @@ static func track(lanes := 2) -> Track:
 
 
 ## The stretch Jim asked for: a ramp, a gap, a loop, another ramp and another gap.
-static func _front(t: Track, shift: float, slant: float) -> void:
+static func _front(t: Track, shift: float, slant: float, r: float) -> void:
 	var ahead := Vector3(cos(slant), 0, -sin(slant))
 	var right := ahead.cross(Vector3.UP)
 	var long := (FRONT.y - FRONT.x) * cos(slant) - 8 * tan((PI / 2 + slant) / 2) - 9 * tan((PI / 2 - slant) / 2)
@@ -89,7 +113,7 @@ static func _front(t: Track, shift: float, slant: float) -> void:
 	t.line(at, ramp)
 	t.jump(ramp, up, 5, 1.3, 3.5)      # it lands higher up, which ends the flight sooner, so the loop can be close
 	t.line(up, into)
-	t.loop(into, 2.3, shift, UP_TO, ahead)
+	t.loop(into, r, shift, UP_TO, ahead)
 	t.line(out, out + ahead * 7.5)
 	t.jump(out + ahead * 7.5, out + ahead * 28, 5, 1.2, 3.5)
 	t.line(out + ahead * 28, out + ahead * (long - 43))
