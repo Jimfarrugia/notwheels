@@ -18,7 +18,11 @@ const AT := Vector2(LaundryLayout.WASHER.x, LaundryLayout.FRONT)   # the middle 
 const FROM_Z := 0.18       # the washer's front
 const PAST := 1.2          # how far they go beyond the track
 
+const SIT := 9.0           # the longest a big bubble sits in the foam...
+const FLOAT := 3.0         # ...or floats
+
 static var _look: ShaderMaterial
+static var _clear: Array[ShaderMaterial] = []   # the bubbles that sit, and those that float
 
 var crossings: Array = []      # race clock each time it began. Set these before showing it
 var lanes := 2
@@ -58,6 +62,9 @@ func use_track(track: Track, lane_count: int) -> void:
 	var box := _foam.mesh.get_aabb()
 	box.size.y = 3   # it gets its light from the middle of this box. Any lower, and it's nearly black in the shade
 	_foam.custom_aabb = box
+	for old in _foam.get_children():
+		old.free()
+	_add_bubbles(_foam)
 
 
 ## How far round the track they lie.
@@ -138,6 +145,8 @@ func show_at(clock: float, _watching: Vector3, _delta := INF) -> void:
 	# Before they spill they are there too, but nothing of them is drawn, so that Low builds their shader before the race and not in it
 	look().set_shader_parameter("laid", _laid(p.since))
 	look().set_shader_parameter("gone", smoothstep(FIZZES, GONE, p.since))
+	for clear in _clear:
+		clear.set_shader_parameter("clock", minf(p.since, 50))   # by then all have popped
 	var hard := smoothstep(0, 2, p.since) * (1 - smoothstep(SHAKES - 1.2, SHAKES, p.since)) if p.number else 0.0
 	if is_inside_tree() and (hard > 0 or _shaking):
 		var foot := Transform3D(Basis.IDENTITY, position)
@@ -155,23 +164,96 @@ static func _rock(since: float, hard: float) -> Transform3D:
 
 static func look() -> ShaderMaterial:
 	if not _look:
-		var cells := FastNoiseLite.new()
-		cells.noise_type = FastNoiseLite.TYPE_CELLULAR
-		cells.cellular_return_type = FastNoiseLite.RETURN_DISTANCE
-		cells.frequency = 0.055
-		cells.fractal_type = FastNoiseLite.FRACTAL_NONE
-		var high := cells.get_seamless_image(256, 256, true)   # inverted, so each bubble is highest in its middle
-		high.convert(Image.FORMAT_RGBA8)
-		var facing := high.duplicate() as Image
-		facing.bump_map_to_normal_map(8)
-		for y in 256:
-			for x in 256:
-				facing.set_pixel(x, y, Color(facing.get_pixel(x, y), high.get_pixel(x, y).r))
-		facing.generate_mipmaps()
 		_look = ShaderMaterial.new()
 		_look.shader = load("res://effects/suds.gdshader")
-		_look.set_shader_parameter("bubbles", ImageTexture.create_from_image(facing))
+		_look.render_priority = -1   # before the big bubbles, smoke and flames
+		_look.set_shader_parameter("bubbles", ImageTexture.create_from_image(froth()))
 	return _look
+
+
+## Round bubbles of all sizes, side by side, that repeat without a seam. Red and green are which way each point leans, blue is a
+## number for each bubble, and alpha is how high it is.
+static func froth() -> Image:
+	const SIZE := 256
+	const BIGGEST := 22.0
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 1
+	var high := PackedFloat32Array()
+	high.resize(SIZE * SIZE)
+	var texels := PackedByteArray()
+	texels.resize(SIZE * SIZE * 4)
+	texels.fill(128)   # level in the gaps...
+	for i in SIZE * SIZE:
+		texels[i * 4 + 3] = 0   # ...and low
+	for sort: Array in [[14, 15.0, BIGGEST], [90, 8.0, 12.0], [500, 4.5, 7.0], [3000, 2.5, 4.0]]:   # how many, and their radius
+		for n: int in sort[0]:
+			var x := dice.randi_range(0, SIZE - 1)
+			var y := dice.randi_range(0, SIZE - 1)
+			var radius := dice.randf_range(sort[1], sort[2])
+			var number := dice.randi_range(0, 255)
+			var reach := int(radius)
+			for dy in range(-reach, reach + 1):
+				for dx in range(-reach, reach + 1):
+					var up := radius * radius - dx * dx - dy * dy
+					var i := posmod(y + dy, SIZE) * SIZE + posmod(x + dx, SIZE)
+					if up > high[i]:   # where two meet, a wall stands between them
+						high[i] = up
+						texels[i * 4] = roundi(127.5 + 127.5 * dx / radius)
+						texels[i * 4 + 1] = roundi(127.5 + 127.5 * dy / radius)
+						texels[i * 4 + 2] = number
+						texels[i * 4 + 3] = roundi(255 * sqrt(up) / BIGGEST)
+	var image := Image.create_from_data(SIZE, SIZE, false, Image.FORMAT_RGBA8, texels)
+	image.generate_mipmaps()
+	return image
+
+
+## Put the big clear bubbles on some foam: those that sit in it, and a few that float up.
+static func _add_bubbles(foam: MeshInstance3D) -> void:
+	if not _clear:
+		Explosion.prepare()
+		for floats: bool in [false, true]:
+			var clear := ShaderMaterial.new()
+			clear.shader = load("res://effects/bubble.gdshader")
+			clear.set_shader_parameter("noise", Explosion.clouds)
+			clear.set_shader_parameter("wraps", 100.0)
+			clear.set_shader_parameter("rises", 0.45 if floats else 0.0)
+			clear.set_shader_parameter("lasts", FLOAT if floats else SIT)
+			_clear.append(clear)
+	var mesh := foam.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = mesh[Mesh.ARRAY_VERTEX]
+	var foams: PackedVector2Array = mesh[Mesh.ARRAY_TEX_UV2]
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 1
+	for floats: bool in [false, true]:
+		var swarm := MultiMesh.new()
+		swarm.transform_format = MultiMesh.TRANSFORM_3D
+		swarm.use_custom_data = true
+		swarm.mesh = QuadMesh.new()
+		swarm.instance_count = 24 if floats else 120
+		var n := 0
+		while n < swarm.instance_count:
+			var i := dice.randi_range(0, points.size() - 1)
+			if foams[i].x < 0.5:
+				continue
+			var low := foams[i].y < 0.1   # in a lane, where they mustn't hide a car
+			var radius := dice.randf_range(0.04, 0.09) if floats else dice.randf_range(0.03, 0.06) if low else dice.randf_range(0.07, 0.19)
+			var at := points[i] + Vector3.UP * (foams[i].y * smoothstep(0, 0.75, foams[i].x) + radius * 0.3)
+			var comes := SPILLS + (at.z + 1.3 - FROM_Z) / FLOW + dice.randf_range(0, 0.5)
+			var how := dice.randf()   # how long it lasts, from 0.55 to all of the most
+			if floats:
+				comes = dice.randf_range(comes, FIZZES)
+			else:
+				how = clampf(inverse_lerp(0.55, 1, (dice.randf_range(8.5, 10.8) - comes) / SIT), 0, 1)
+			var drift := Vector3(dice.randf_range(-1, 1), 0, dice.randf_range(-1, 1)) if floats else Vector3.ZERO
+			swarm.set_instance_transform(n, Transform3D(Vector3.RIGHT, Vector3.UP, drift, at))
+			swarm.set_instance_custom_data(n, Color(comes, radius, how))
+			n += 1
+		var shown := MultiMeshInstance3D.new()
+		shown.multimesh = swarm
+		shown.material_override = _clear[int(floats)]
+		shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		shown.custom_aabb = foam.mesh.get_aabb().grow(1.5)   # with room to rise
+		foam.add_child(shown)
 
 
 ## The suds at their most, over the floor and a track this high: a heap under the washer's door, a low sheet, and a bed of foam in
@@ -215,6 +297,8 @@ static func heap(lane_count: int, track_y: float) -> ArrayMesh:
 	var points := PackedVector3Array()
 	var tops := PackedVector3Array()
 	var foams := PackedVector2Array()
+	var along := []   # how far each row is from the first over the ground and the foam, so that no bubbles are drawn out into ribs
+	var before := Vector2.ZERO   # the last row's z and height
 	for row: Array in rows:
 		z = row[0]
 		var on_track := absf(z - AT.y) < half
@@ -223,7 +307,7 @@ static func heap(lane_count: int, track_y: float) -> ArrayMesh:
 			var x := lerpf(-wide, wide, float(i) / across)
 			var foam := 1.15 - 1.15 * (absf(x) / reach) ** 2 + patchy.get_noise_2d(x, z) * 0.8 - 1.9 * smoothstep(AT.y + half + 0.2, end, z)
 			var lump := 1 - clampf(lumps.get_noise_2d(x, z) + 1, 0, 1) ** 2
-			var high := 0.06 + 0.30 * lump
+			var high := 0.08 + 0.20 * lump
 			if on_track:   # low and thin enough to see the lanes, and the cars in them
 				var on_rail: bool = row[1] > track_y
 				foam -= 0.55 if on_rail else 0.1
@@ -234,6 +318,12 @@ static func heap(lane_count: int, track_y: float) -> ArrayMesh:
 			points.append(Vector3(AT.x + x, row[1], z))
 			tops.append(Vector3(AT.x + x, high * smoothstep(0, 0.75, foam), z))   # without the ground's own steps, or the rails' sides show zigzags
 			foams.append(Vector2(foam, high))
+		var level: float = row[1]
+		for i in range(-across - 1, 0):
+			if absf(tops[i].x - AT.x) < 1:   # where the foam is thickest
+				level += tops[i].y / (2 / (2 * wide / across))
+		along.append(along[-1] + Vector2(z - before.x, level - before.y).length() if along else z)
+		before = Vector2(z, level)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n := across + 1
@@ -242,8 +332,9 @@ static func heap(lane_count: int, track_y: float) -> ArrayMesh:
 			var right := tops[j * n + mini(i + 1, across)] - tops[j * n + maxi(i - 1, 0)]
 			var ahead := tops[mini(j + 1, rows.size() - 1) * n + i] - tops[maxi(j - 1, 0) * n + i]
 			var p := points[j * n + i]
-			st.set_normal(ahead.cross(right).normalized())
-			st.set_uv(Vector2(p.x, p.z + p.y))
+			# Flat on the track, or the steps beside each rail show as ribs
+			st.set_normal(Vector3.UP if absf(p.z - AT.y) < half + 0.01 else ahead.cross(right).normalized())
+			st.set_uv(Vector2(p.x, along[j]))
 			st.set_uv2(foams[j * n + i])
 			st.add_vertex(p)
 	for j in rows.size() - 1:
@@ -262,4 +353,5 @@ static func sample(at: Vector3) -> MeshInstance3D:
 	foam.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 	foam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	foam.position = at - Vector3(AT.x, 0, AT.y)
+	_add_bubbles(foam)
 	return foam

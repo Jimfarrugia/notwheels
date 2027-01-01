@@ -2,6 +2,10 @@
 
 Moved here from the [backlog](backlog.md) to keep that short. Newest round first.
 
+## The tenth round
+
+- [x] **The Recording Studio** (2 January 2027): through and round a rock band's drum kit, with a crash cymbal that rocks down onto the track. Jim approved the look. The light isn't baked. Not tried on the laptop or Dad's PC. See [recording_studio.md](recording_studio.md).
+
 ## The ninth round
 
 2 January 2027. Jim hasn't played it, and none of it is on Dad's PC or the laptop. Not tried between two real PCs.
