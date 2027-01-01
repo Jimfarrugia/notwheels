@@ -75,6 +75,12 @@ LEVEL=Low tools/test_two_pcs.py speed
 # Test the menus. No GPU, about 2 seconds
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_menu.gd
 
+# Test holding space in the Collection. No GPU, about 3 seconds
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --fixed-fps 60 --path . -s tools/test_collection.gd
+
+# Stills of each car's effect there, and its longest frames, on a hidden display (under a minute)
+LIMIT=110 tools/offscreen.sh -s tools/collection_shots.gd -- /absolute/existing/folder
+
 # Test unlocking, from an empty settings file. No GPU, about 40 seconds
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_unlocks.gd
 

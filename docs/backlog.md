@@ -46,10 +46,7 @@ From playing the fourth round. The crashes, "Change Car", the Firebird's flame a
 29 December 2026, on his PC, with every level on Medium and Low. **Medium: "Everything seemed fine."** The Rocket Boost's flame and the backfires are done: see [history.md](history.md#the-fifth-round). The rest is for the sixth round.
 
 - [x] **The spider's sound stays as it is.** Jim listened to three skitterings on 1 January 2027 and liked none of them.
-- [ ] **See a car's effect in the Collection** by holding space with the car selected, because "it's hard to see some of the effects" in a race.
-  - Space does nothing there now. The view is `_show_car()` in `game.gd`, and the list is `_open_cars()` in `scripts/menu.gd`.
-  - Effects follow the speed given to `follow()`, and the car on show stands still. So the Great Scoot's trails, which are left behind on the track, need something of their own. The Not Rod and Batmobile spit flames on letting go, and the Snub Nose lifts as it pulls away.
-  - Green and Blue have no effect, and a car still to be won must stay secret. Cars are muted behind the menu, but **here the car's sounds should play too** (Jim).
+- [x] **See a car's effect in the Collection** by holding space (1 January 2027): see [history.md](history.md#the-sixth-round). Nobody has heard it in the game yet.
 - [x] **The flickering gaps, and 60 FPS on the laptop** (1 January 2027): see [history.md](history.md#the-sixth-round). If the menu or replay ever needs more, a shadow map of 1024 saves about 1.3 ms on the Roof, and less haze 1 to 3.
 - [x] **The blue supports that poked through the Garage's track** (1 January 2027): see [history.md](history.md#the-sixth-round).
 
