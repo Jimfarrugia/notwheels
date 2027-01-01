@@ -238,8 +238,14 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
   - **Snub Nose:** a wheelie when it pulls away. Hard to notice from behind, and any higher would put its floor in the track. Jim is fine with that.
   - **Firebird:** a jet flame out of the back near top speed.
   - **Chomper:** jaws that snap near top speed. Its own driver only sees them in the replay. Jim is fine with that.
-- [ ] **Clown Car** (Jim, 29 December 2026): confetti shoots out of the back near top speed. Won in the Theme Park. Ask Jim for a picture or a description.
-- [ ] **Tour Bus** (Jim, 29 December 2026): won in the Recording Studio. No effect named yet. Ask Jim for a picture or a description.
+- [ ] **Clown Car** (Jim, 29 December 2026, and his notes of 1 January 2027): won in the Theme Park.
+  - **Something unique,** inspired by `clown-car-inspiration-1` to `-5` in `docs/images/`, not a copy of any of them.
+  - **High speed effect:** confetti shoots out of the back, with a sound like the classic cartoon one for slipping on a banana peel.
+  - Clowns poking out of the car are up to Claude. If there are any, their heads wobble during the effect.
+- [ ] **Tour Bus** (Jim, 29 December 2026, and his notes of 1 January 2027): won in the Recording Studio.
+  - **Something unique,** inspired by `tour-bus-inspiration-1` and `-2` in `docs/images/`, not a copy of either. A 70s vibe, and a size between the VW van and the bus in those pictures.
+  - Guitar and bass amps and guitar cases are tied down to the roof.
+  - **High speed effect:** a neon sign on the back says "When this van's a rockin'" in cursive. It's unlit until the effect begins, and then flickers on. As the effect ends, it does the reverse. So it stays lit for as long as the player holds high speed, and someone who doesn't hold it for long only sees it flicker.
 - [x] **Ice Cream Van** (1 January 2027), approved by Jim from stills: see [history.md](history.md#the-seventh-round). Won in the Park.
   - Jim hasn't tried it in a race. The chimes come in snatches on the Living Room, Garage and Laundry, where a car is near top speed for only a quarter of the lap. If that bothers him, start the tune at a lower speed: `_ring()` in `scripts/car_sound.gd`.
 - [ ] **KITT** (Jim, 1 January 2027): the black car from *Knight Rider*. His pictures are in `docs/images/KITT/`, only on his PC. Won in the Server Room, and built together with that level.
