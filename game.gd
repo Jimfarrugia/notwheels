@@ -974,7 +974,7 @@ func _behind_the_menu(delta: float) -> void:
 		_show_car()
 		_rev(delta)
 		return
-	if not rival.visible:   # back from looking at one car
+	if not rival.visible or racer.rules.model != menu.car:   # back from looking at one car, or a reset locked it
 		racer.rules.speed = 0
 		racer.wear(menu.car)
 		racer.appear()

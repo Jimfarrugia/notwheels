@@ -10,7 +10,8 @@ signal leave                   # quit the race
 signal restart
 signal car_changed             # after a race, or the player kept the one they had
 
-const LAPS := [1, 3, 5, 10]
+const LAPS := [1, 3, 5, 10]   # 1 is only offered with the developer options on
+const WORD := "GARAGE"   # typed on the main menu, it switches them on
 static var settings := "user://settings.cfg"   # tests use their own
 const VOLUMES := [100, 75, 50, 25, 0]
 const LINES := 10   # of maps at a time. More of them scroll
@@ -38,6 +39,7 @@ var music: Music            # for "Next Song" and "Now Playing"
 var _playing := Control.new()   # "Now Playing", top right
 var _song := Style.label("", 36, 600)
 var _back := Callable()
+var _typed := 0   # how much of WORD
 var _menu := VBoxContainer.new()   # the heading, the lines and what is under them
 var _scroll := ScrollContainer.new()
 var _list := VBoxContainer.new()   # the lines
@@ -229,13 +231,14 @@ func roll(but_not := -1) -> void:
 
 
 func _choose_laps() -> void:
-	var choices := LAPS.map(func(n: int) -> Array:
+	var offered := LAPS if developer() else LAPS.slice(1)
+	var choices := offered.map(func(n: int) -> Array:
 		return ["%d Lap%s" % [n, "" if n == 1 else "s"], func() -> void:
 			laps = n
 			_choose_car()])
-	_open("How Many Laps?", choices, _choose_map, LAPS.find(3))   # not what was chosen last
+	_open("How Many Laps?", choices, _choose_map, offered.find(3))   # not what was chosen last
 	if robot and not multiplayer_race and Level.all[level].id not in Unlocks.won():
-		_note("Win over %d laps or more to earn something new" % Unlocks.FEWEST_LAPS)
+		_note("Win over %d laps or more to earn something new" % Unlocks.FEWEST_LAPS if 1 in offered else "Win to earn something new")
 
 
 func _choose_car() -> void:
@@ -347,7 +350,8 @@ func _note(text: String) -> void:
 	_place()
 
 
-## From the pause menu there's no Graphics, Back goes there, and the race stays paused.
+## From the pause menu there's no Graphics or Developer, Back goes there, and the race stays paused.
+## An `at` of -1 lights "Developer", which is last.
 func _settings(at := 0) -> void:
 	var paused := pausing
 	var choices := [["Full Screen: %s" % ("On" if _is_full() else "Off"), _switch_full_screen],
@@ -356,8 +360,57 @@ func _settings(at := 0) -> void:
 		choices.append(["Graphics: " + Graphics.chosen + (" After a Restart" if Graphics.needs_restart() else ""), _switch_graphics])
 		if Graphics.needs_restart():
 			choices.append(["Restart Now", Graphics.restart])
-	_open("Settings", choices, pause if paused else main, at)
+		if developer():
+			choices.append(["Developer", _developer])
+	_open("Settings", choices, pause if paused else main, at if at >= 0 else choices.size() - 1)
 	pausing = paused
+
+
+## Have the developer options been switched on, on this PC?
+static func developer() -> bool:
+	var saved := ConfigFile.new()
+	saved.load(settings)
+	return str(saved.get_value("developer", "on", false)) == "true"
+
+
+func _developer(at := 0, done := "") -> void:
+	_open("Developer", [["Reset Progress", _ask_reset], ["Unlock Everything", _unlock_all], ["Hide This Menu", _hide_developer]], _settings.bind(-1), at)
+	if done:
+		_note(done)
+
+
+func _ask_reset() -> void:
+	_open("Reset Progress?", [["No", _developer], ["Yes", _reset]], _developer)
+	_note("Every car, ability and map you won is locked again")
+
+
+## Nothing that is now locked stays picked.
+func _reset() -> void:
+	Unlocks.reset()
+	if not Unlocks.has_car(ToyCar.PAINTS.keys()[car]):
+		car = 0
+	if not Unlocks.is_open(Level.all[level]):
+		level = 0
+	_developer(0, "Progress reset")
+
+
+func _unlock_all() -> void:
+	Unlocks.unlock_all()
+	_developer(1, "Everything unlocked")
+
+
+func _hide_developer() -> void:
+	_save("developer", "on", false)
+	_settings()
+
+
+## A letter on the main menu. The whole word switches the developer options on. Nothing on screen says so.
+func _type(key: Key) -> void:
+	_typed = _typed + 1 if key == WORD.unicode_at(_typed) else int(key == WORD.unicode_at(0))
+	if _typed == WORD.length():
+		_save("developer", "on", true)
+		blip("choose")
+		_settings(-1)
 
 
 func _switch_graphics() -> void:
@@ -421,6 +474,7 @@ func _full_screen(full: bool) -> void:
 func _open(heading: String, choices: Array, back: Callable, at := 0, keys := "{space} Choose | {esc} Back") -> void:
 	title = heading
 	_back = back
+	_typed = 0
 	showing_car = false
 	looking = false
 	pausing = false
@@ -495,3 +549,5 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		blip("choose")
 		_back.call()
+	elif visible and title == "" and e is InputEventKey and e.pressed and not e.echo and e.keycode >= KEY_A and e.keycode <= KEY_Z:
+		_type(e.keycode)

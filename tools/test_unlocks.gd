@@ -19,6 +19,7 @@ func _initialize() -> void:
 		DirAccess.copy_absolute("res://assets/sounds/wheels.wav", Music.folder + file)
 	_table()
 	_odd_files()
+	_for_developers()
 	game = (load("res://game.tscn") as PackedScene).instantiate()
 	root.add_child(game)
 	await _ticks(5)
@@ -75,6 +76,21 @@ func _odd_files() -> void:
 	DirAccess.remove_absolute(Menu.settings)
 
 
+## What the Developer menu does to the file.
+func _for_developers() -> void:
+	Unlocks.reset()   # with no file at all
+	Menu._save("volume", "Music", 75)
+	Unlocks.reset()   # and with nothing won
+	Unlocks.unlock_all()
+	_check(Unlocks.won() == Level.all.map(func(level: Level) -> String: return level.id) and Unlocks.abilities() == Menu.ABILITIES.keys() and not Unlocks.take_song(),
+		"unlocking everything wins every map and earns every ability")
+	Unlocks.reset()
+	var file := ConfigFile.new()
+	file.load(Menu.settings)
+	_check(not file.has_section("unlocked") and file.get_value("volume", "Music") == 75, "a reset forgets that and nothing else")
+	DirAccess.remove_absolute(Menu.settings)
+
+
 func _nothing_won() -> void:
 	menu._single()
 	await _tap()   # Race the robot
@@ -95,7 +111,7 @@ func _nothing_won() -> void:
 	menu._choose_rival(true)
 	menu._choose_map()   # past "Difficulty"
 	await _tap()
-	_check(menu.title == "How Many Laps?" and _notes().any(func(text: String) -> bool: return "3 laps or more" in text), "the menu says how many laps it takes")
+	_check(menu.title == "How Many Laps?" and _notes().any(func(text: String) -> bool: return "Win to earn" in text), "the menu says to win")
 	await _tap()   # 3 laps
 	var lines := _choices()
 	var secrets := ToyCar.PAINTS.keys().filter(func(paint: String) -> bool: return not Unlocks.has_car(paint))

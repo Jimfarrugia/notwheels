@@ -54,11 +54,16 @@ func _play() -> void:
 			await _press(KEY_DOWN)
 		if opts.random:
 			await _press(KEY_UP)                 # above the first level
+		var real := Menu.settings                # the line with 1 lap needs the developer options, but not in the player's own file
+		Menu.settings = "user://two_pcs_player.cfg"
+		Menu._save("developer", "on", true)
 		await _press(KEY_SPACE)                  # the map
 		await _press(KEY_UP)
 		for i in Menu.LAPS.find(opts.laps):      # from a single lap
 			await _press(KEY_DOWN)
 		await _press(KEY_SPACE)
+		DirAccess.remove_absolute(Menu.settings)
+		Menu.settings = real
 	if opts.shots:
 		await _ticks(30)
 		await _snap("looking")
