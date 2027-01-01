@@ -29,7 +29,7 @@ Jim wants something he and his dad can enjoy together. His dad is a PC gamer but
 - **Races:** each player has their own lane, with a barrier between them. Two lanes now, up to four planned.
 - **Solo:** Time Trial, 3 laps against the ghost of your best run, or an endless Free Ride on a single-lane track.
 - A car that leaves the track tumbles, **explodes violently when it lands on the floor**, and returns to the track about 2 seconds later from a standstill (3 at first, until Jim tried 2).
-- Running out of speed is never a crash in itself. A car that stalls rolls back and can try again. The only exception will be the Theme Park's jumps, which aren't built yet.
+- Running out of speed is never a crash in itself. A car that stalls rolls back and can try again. The only exception is a jump's gap, for the Theme Park to come: too slow, and the car falls in.
 - Physics should look and feel somewhat realistic.
 - The art style is realistic, and ambitious for the hardware.
 - Several environments: living room first, then nine more that Jim has planned. In single player, beating the robot on a level unlocks cars and abilities. The plans are in the backlog.
