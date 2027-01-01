@@ -29,6 +29,7 @@ const OPENS := 7.1
 const OPENED := 8.3
 const SHUTS := 9.4
 const SHUT := 10.5
+const CLICKS := 0.54       # seconds into its sound that the door clicks shut
 const LEAVES := 10.9
 const CLEAR := 10.3         # it's off the track
 
@@ -169,9 +170,9 @@ func trips(clock: float, car: Transform3D) -> bool:
 func show_at(clock: float, _watching: Vector3, _delta := INF) -> void:
 	var now := _progress(clock)
 	var since: float = now.since
-	var sounds := int(since >= LATCH) + int(since >= SHUT - 0.05) if now.number else 0
+	var sounds := int(since >= LATCH) + int(since >= SHUT - CLICKS) if now.number else 0
 	var heard := Vector2i(now.number, sounds)
-	if sounds and heard != _heard and since - [LATCH, SHUT][sounds - 1] < 0.8:   # the other PC may hear of it a little late
+	if sounds and heard != _heard and since - [LATCH, SHUT - CLICKS][sounds - 1] < 0.8:   # the other PC may hear of it a little late
 		_voice.stream = load(SOUNDS[sounds - 1])
 		_voice.play()
 	_heard = heard
