@@ -155,7 +155,7 @@ func _in_the_game() -> void:
 	var pilot := Autopilot.new(level.track(2), 0.5)
 	game.driver = func() -> bool: return pilot.gas(game.racer.rules) and not game._cat_ahead(game.racer.rules)
 	game.menu.level = Level.all.find(level)
-	game.menu.robot = true
+	game.menu.mode = Menu.Mode.RACE
 	game.menu.laps = 2
 	game._line_up()
 	game.race.clock = 0

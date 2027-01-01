@@ -1,5 +1,5 @@
 extends Node3D
-## The game: the menus, and races on any of the levels against a robot, up to three other PCs or the clock.
+## The game: the menus, and races on any of the levels against a robot, up to three other PCs, the ghost of your best run or nobody.
 ## Hold space to go, let go to coast. Escape pauses.
 ## Dev flags after "--": --shots=<dir> saves stills of racing and crashing (made for the living room's loop and bends);
 ## --perf times the menu, a lap and crashes; --level=<id> starts on that level instead of the first;
@@ -19,11 +19,11 @@ var track: Track        # the one in use
 var room: Node3D
 var line := _start_line()
 var lanes: Array[Racer] = []   # every car there can be...
-var racers: Array[Racer] = []  # ...and those in this race, by lane: only one when racing solo
+var racers: Array[Racer] = []  # ...and those in this race, by lane: only one in Time Trial and a Free Ride
 var me := 0             # which of them is driven from this PC
 var racer: Racer:
 	get: return lanes[me]
-var rival: Racer:       # the robot. Hidden in a solo race
+var rival: Racer:       # the robot. Hidden when there is none
 	get: return lanes[1]
 var race: Race
 var robot: Autopilot
@@ -46,6 +46,10 @@ var menu := Menu.new()
 var showcase := Showcase.new()   # where one car is looked at
 var music := Music.new()
 var replay: Replay
+var run: Run            # in Time Trial, what the player is driving now...
+var best: Run           # ...the best there was before, if any...
+var ghost: Ghost        # ...which drives it again in the other lane. Not one of the racers, so no animal looks at it
+var trial := {}         # what came of the run. See _judge_run()
 var cat: Node3D         # or whatever animal the level has. Null if it has none, or on a PC without its model
 var cat_clock := 0.0    # the race clock, carrying on after the finish
 var cat_place := 0.0    # how far round the track it crosses
@@ -171,6 +175,12 @@ func _warm_up() -> void:
 	hud.show()
 	hud.show_race(race)
 	hud.say("Hold {space} to go", "3")
+	racer.rules.put_at(Race.START)
+	racer.appear()
+	var standing := Run.new(level, racer)
+	standing.record(racer)
+	var see_through := Ghost.new(standing, track, Track.lane_offset(2, 1))   # any car will do
+	add_child(see_through)
 	for model in ToyCar.PAINTS.size():
 		racer.wear(model)
 		racer.rules.put_at(Race.START + model * track.length / ToyCar.PAINTS.size())   # look round the whole room too
@@ -211,7 +221,10 @@ func _warm_up() -> void:
 		await _drawn(1)
 	flash.queue_free()
 	mark.queue_free()
+	see_through.queue_free()
 	showcase.hide()
+	hud.show_prize("Gold" + Unlocks.MEDAL)   # its glow
+	await _drawn(1)
 	hud.show_results(race)
 	await _drawn(1)
 	Explosion.clear_all(get_tree())
@@ -292,7 +305,7 @@ func _to_menu() -> void:
 func _line_up() -> void:
 	me = 0
 	grid = []
-	_set_up(2 if link or menu.robot else 1, menu.laps)
+	_set_up(2 if menu.mode == Menu.Mode.RACE else 1, menu.laps)
 	racing = true
 	beeped = 0
 	music.set_racing(true)
@@ -327,8 +340,11 @@ func _set_up(count: int, laps: int) -> void:
 	if level != Level.all[menu.level]:
 		_open_level()
 		Graphics.use(room)
-	if racers.size() != count:
-		_lay_track(count)
+	var wide := 2 if _in_trial() else count   # the ghost has a lane of its own
+	if racers.size() != count or track != tracks.get(wide):
+		_lay_track(count, wide)
+	_see_off_ghost()
+	best = null
 	var cars: Array[RaceCar] = []
 	for car in racers:
 		cars.append(car.rules)
@@ -349,7 +365,7 @@ func _set_up(count: int, laps: int) -> void:
 			car.hide()
 			car.collision_layer = 0
 	if cat:
-		cat.use_track(track, count)
+		cat.use_track(track, wide)
 		cat.crossings = []
 	hud.me = me
 	hud.names = range(count).map(func(lane: int) -> String:
@@ -365,18 +381,22 @@ func _robots_car() -> int:
 	return cars.pick_random() if cars else (menu.car + 1) % ToyCar.PAINTS.size()
 
 
-## Bring out the track for this many cars, and everything that goes with it.
-func _lay_track(count: int) -> void:
-	if not tracks.has(count):
-		tracks[count] = level.track(count)
-	track = tracks[count]
+func _in_trial() -> bool:
+	return menu.mode == Menu.Mode.TIME_TRIAL
+
+
+## Bring out the track with this many lanes, for this many cars, and everything that goes with it.
+func _lay_track(count: int, wide: int) -> void:
+	if not tracks.has(wide):
+		tracks[wide] = level.track(wide)
+	track = tracks[wide]
 	racers = lanes.slice(0, count)
 	for lane in count:
 		racers[lane].rules.track = track
-		racers[lane].rules.offset = Track.lane_offset(count, lane)
-	level.use_track(room, count)
+		racers[lane].rules.offset = Track.lane_offset(wide, lane)
+	level.use_track(room, wide)
 	cat_place = level.animal.place_on(track) if level.animal else 0.0
-	line.size = Vector3(count * 0.57 + 0.16, 0.4, 0.32)
+	line.size = Vector3(wide * 0.57 + 0.16, 0.4, 0.32)
 	line.transform = track.pose(Race.LINE + (ToyCar.LENGTH + 0.32) / 2)
 	hud.show_track(track)
 
@@ -385,7 +405,7 @@ func _lay_track(count: int) -> void:
 func _start_race(again := false) -> void:
 	race.start()
 	patience = 0.0 if link else PATIENCE   # between PCs, space may say at once that you're ready
-	abilities = Menu.earned_abilities()   # one may have been won in the last race
+	abilities = [] if _in_trial() else Menu.earned_abilities()   # one may have been won in the last race
 	if not link and racers.size() > 1:
 		var hard := menu.difficulty == "Hard"
 		robot = Autopilot.new(track, Autopilot.ARMED if hard and abilities else Autopilot.CARE[menu.difficulty])
@@ -395,6 +415,7 @@ func _start_race(again := false) -> void:
 		if menu.difficulty == "Easy":
 			robot.plan_blunders(track, rival.rules.offset, race.laps)
 	replay = Replay.new()
+	_bring_ghost()
 	_mop_up()
 	cat_plan = level.animal.think_ahead(track, race.laps if race.laps else RIDE_PLAN) if level.animal else []
 	planned = 1
@@ -406,6 +427,50 @@ func _start_race(again := false) -> void:
 	_jump_to_car()
 	if not again:
 		music.start_race(ToyCar.PAINTS.keys()[menu.car] == Unlocks.SINGER, not driver and Unlocks.take_song())
+
+
+## In Time Trial, the best run on this level drives along in the other lane, once there is one.
+func _bring_ghost() -> void:
+	run = null
+	trial = {}
+	if not _in_trial():
+		return
+	run = Run.new(level, racer)
+	if not best:
+		best = Run.read(Unlocks.best_run(level), level, track)
+		if best and best.crossings.size() != race.laps:   # not a whole race
+			best = null
+	if ghost and ghost.run != best:
+		_see_off_ghost()
+	if best and not ghost:
+		ghost = Ghost.new(best, track, Track.lane_offset(2, 1))
+		add_child(ghost)
+
+
+func _see_off_ghost() -> void:
+	if ghost:
+		ghost.free()
+		ghost = null
+
+
+## Time Trial is over: keep the run if it's the best, and its medal if that's better than the last. Saved at once, in case the
+## player leaves before seeing them. A robot's run counts for nothing.
+func _judge_run() -> void:
+	run.crossings = PackedFloat64Array(race.crossings[me])
+	var total := race.total_time(me)
+	var before := best.crossings[-1] if best else INF
+	trial = {"new": not driver and (not best or Medals.shown(total) < Medals.shown(before)), "before": before, "medal": "" if driver else Medals.best(level, total)}
+	trial.best = total if trial.new else before
+	if trial.new:
+		var went := run.save(Unlocks.best_run(level))
+		if went != OK:
+			push_warning("The best run wasn't saved: " + error_string(went))
+		best = run   # the ghost of the next race. This one's stays for the replay
+	if not driver:
+		prizes.append_array(Unlocks.win_medal(level, total))
+	var next := Unlocks.CUPS.find(Unlocks.medal(level)) + 1
+	trial.next = Unlocks.CUPS[next] if next < Unlocks.CUPS.size() else ""
+	trial.needs = Medals.TIMES[level.id][next] if trial.next and level.id in Medals.TIMES else INF
 
 
 ## From the pause menu.
@@ -592,7 +657,7 @@ func _physics_process(delta: float) -> void:
 	_show_messages()
 
 
-## One of the things just won, until space is pressed: a car or a trophy on the turntable, or an ability's picture over the room.
+## One of the things just won, until space is pressed: a car or a trophy on the turntable, or the picture of an ability or a medal over the room.
 func _show_prize() -> void:
 	_hear_cars(false)
 	if Input.is_action_just_pressed("ui_accept") and patience <= 0:
@@ -603,7 +668,7 @@ func _show_prize() -> void:
 			return
 	var model := ToyCar.PAINTS.keys().find(prizes[0])
 	_plain_view()
-	if prizes[0] in Menu.ABILITIES:
+	if prizes[0] in Menu.ABILITIES or prizes[0].ends_with(Unlocks.MEDAL):
 		showcase.hide()
 		cam.fov = 62
 		cam.transform = level.layout.menu_view(Time.get_ticks_msec() / 1000.0)
@@ -626,6 +691,8 @@ func _put_on_show(trophy := "") -> void:
 		racer.appear()
 	if elsewhere or showcase.on_table != trophy:   # without the trophies that are still to be shown
 		showcase.set_out(level, Unlocks.trophies().filter(func(metal: String) -> bool: return metal + Unlocks.TROPHY not in prizes.slice(1)), trophy)
+	if ghost:
+		ghost.hide()   # until the replay moves it again
 	racer.visible = not trophy
 	racer.transform = showcase.turn()
 	if elsewhere:   # last, or it's drawn on its way from how it stood on the track
@@ -899,6 +966,12 @@ func _race(delta: float) -> void:
 	_show_abilities()
 	if race.laps and race.stage >= Race.Stage.RACING:
 		replay.record(racers, cat_clock)
+		if run and not trial:
+			run.record(racer)
+			if race.stage == Race.Stage.FINISHED:
+				_judge_run()
+	if ghost:
+		ghost.show_at(float(replay.frames.size() - 1) / Engine.physics_ticks_per_second)   # not race.clock, which starts again at the finish
 	if racer.rules.state != RaceCar.State.DRIVING:
 		_watch_crash(delta)
 	elif before == RaceCar.State.WRECKED:
@@ -1005,6 +1078,8 @@ func _cat_ahead(car: RaceCar) -> bool:
 func _replay() -> void:
 	_show_cat(replay.clocks[replay.at], 1.0 / Engine.physics_ticks_per_second)
 	_show_abilities()
+	if ghost:
+		ghost.show_at(float(replay.at) / Engine.physics_ticks_per_second)
 	replay.play(racers)
 	cam.look_at_from_position(level.layout.WHOLE_ROOM_FROM, level.layout.WHOLE_ROOM_AT)
 	cam.reset_physics_interpolation()
@@ -1124,11 +1199,11 @@ func _show_messages() -> void:
 			if watching:
 				hud.watch((_invitation("") + " | {space} Show Results").trim_prefix(" | "))
 			elif race.clock > 1.5:
-				hud.show_results(race, link != null)
+				hud.show_results(race, link != null, trial)
 				hud.say((_invitation("") + " | {esc} Main Menu").trim_prefix(" | ") if link else "")
 				hud.offer(_what_next(), patience <= 0)
 			else:
-				hud.say("Finished!" if solo else hud.verdict(race) + "!")
+				hud.say(("New best time!" if trial.get("new") else "Finished!") if solo else hud.verdict(race) + "!")
 
 
 ## Cars by the name of whoever drives them. With only two players, the other one is simply the opponent.

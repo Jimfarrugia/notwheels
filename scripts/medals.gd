@@ -2,6 +2,8 @@ class_name Medals
 extends RefCounted
 ## The times to beat in Time Trial: 3 laps on the two-lane track, without abilities, from a standing start.
 
+const LAPS := 3
+
 ## Each level's times in seconds for its medals, in the order of Unlocks.CUPS. A new level or a changed track needs new ones, and
 ## tools/test_medals.gd says when. They come from simulated drivers, who use a share of the grip in bends and react 6 ticks late.
 ## Gold: the careful one (0.65) plus 1%, up to a tenth. Silver: a slower one (0.5) plus 1%, up to a half second.
@@ -22,6 +24,11 @@ const TIMES := {
 static func best(level: Level, time: float) -> String:
 	var times: Array = TIMES.get(level.id, [])
 	for i in range(times.size() - 1, -1, -1):
-		if time <= times[i]:
+		if shown(time) <= shown(times[i]):
 			return Unlocks.CUPS[i]
 	return ""
+
+
+## A time as the player sees it, in hundredths of a second. Compare these, so that equal times on the screen count as equal.
+static func shown(time: float) -> int:
+	return roundi(time * 100)

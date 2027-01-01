@@ -17,7 +17,7 @@ func _initialize() -> void:
 	await process_frame
 	await _until(func() -> bool: return game.is_physics_processing())   # Low gets ready first
 	var menu: Menu = game.menu
-	menu.robot = true
+	menu.mode = Menu.Mode.RACE
 	menu._settings(3)
 	await _still("0_settings")
 	menu._single()

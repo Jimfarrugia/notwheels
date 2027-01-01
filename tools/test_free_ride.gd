@@ -16,7 +16,7 @@ func _initialize() -> void:
 	await process_frame
 	for i in Level.all.size():
 		game.menu.level = i
-		game.menu.robot = false
+		game.menu.mode = Menu.Mode.FREE_RIDE
 		game.menu.laps = 0
 		game._line_up()
 		game.race.clock = 0

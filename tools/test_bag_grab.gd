@@ -166,7 +166,7 @@ func _in_the_game() -> void:
 	AudioServer.set_bus_mute(0, true)
 	await _ticks(2)
 	game.menu.level = Level.all.find(level)
-	game.menu.robot = false
+	game.menu.mode = Menu.Mode.FREE_RIDE
 	game.menu.laps = 1
 	game._line_up()
 	game._start_race()

@@ -68,7 +68,7 @@ func _race() -> void:
 	_check(await _loudest(0.7) < SILENT, "the cars behind the menu are silent")
 	game.menu._choose_car()
 	_check(await _loudest(0.5) < SILENT, "so is the car being chosen")
-	game.menu.robot = false
+	game.menu.mode = Menu.Mode.FREE_RIDE
 	game.menu.laps = 0
 	game._line_up()
 	await create_timer(0.3).timeout
@@ -76,7 +76,7 @@ func _race() -> void:
 	game._to_menu()
 	game.menu.laps = 3
 
-	game.menu.robot = true
+	game.menu.mode = Menu.Mode.RACE
 	game._line_up()
 	await create_timer(0.4).timeout
 	_check(await _loudest(0.5) > -40, "engines idle on the start line")
@@ -127,7 +127,7 @@ func _effects() -> void:
 	var me: Racer = game.racer
 	var rival: Racer = game.rival
 	game.menu.car = cars.find("Not Rod")
-	game.menu.robot = true
+	game.menu.mode = Menu.Mode.RACE
 	game._line_up()
 	game.race.clock = 0
 	game.driver = func() -> bool: return true
@@ -255,7 +255,7 @@ func _record(path: String) -> void:
 	var me: Racer = game.racer
 	var pilot := Autopilot.new(game.track)
 	game.driver = func() -> bool: return pilot.gas(me.rules)
-	game.menu.robot = true
+	game.menu.mode = Menu.Mode.RACE
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--car="):
 			game.menu.car = int(arg.trim_prefix("--car="))

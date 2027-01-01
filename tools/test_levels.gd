@@ -18,7 +18,7 @@ func _initialize() -> void:
 	_check(game.level == Level.all[0] and is_equal_approx(home, Level.all[0].track().length), "the game opens on the first level")
 	for solo: bool in [false, true]:
 		var kind := "Free Ride" if solo else "against the robot"
-		game.menu._choose_rival(not solo)
+		game.menu._choose_mode(Menu.Mode.FREE_RIDE if solo else Menu.Mode.RACE)
 		game.menu._choose_map()   # past "Difficulty"
 		_check(_choices() == ["Random"] + Level.all.map(func(level: Level) -> String: return level.title) + ["Back"], "the menu lists every level")
 		var old: Node = game.room

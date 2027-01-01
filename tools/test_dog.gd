@@ -153,7 +153,7 @@ func _race() -> void:
 	seed(2)
 	game.menu.level = Level.all.find(level)
 	game.menu.laps = 1
-	game.menu.robot = false
+	game.menu.mode = Menu.Mode.FREE_RIDE
 	game._line_up()
 	await _ticks(2)
 	if not game.cat._ball:
@@ -181,7 +181,7 @@ func _race() -> void:
 				break
 	_check(off >= 3 and off < 15, "holding space past the ball ends badly some of the time (%d of 20)" % off)
 
-	game.menu.robot = true
+	game.menu.mode = Menu.Mode.RACE
 	game._line_up()
 	var crashed := 0
 	var passed := 0

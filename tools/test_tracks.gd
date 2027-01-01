@@ -51,7 +51,7 @@ func _in_the_game() -> void:
 	for i in Level.all.size():
 		game.menu.level = i
 		for solo: bool in [true, false, true]:
-			game.menu.robot = not solo
+			game.menu.mode = Menu.Mode.FREE_RIDE if solo else Menu.Mode.RACE
 			game.menu.laps = 0 if solo else 3
 			game._line_up()
 			await physics_frame

@@ -11,10 +11,14 @@ signal restart
 signal car_changed             # after a race, or the player kept the one they had
 
 const LAPS := [1, 3, 5, 10]   # 1 is only offered with the developer options on
+enum Mode { RACE, TIME_TRIAL, FREE_RIDE }   # what "Single Player" offers, in the order of MODES. Between PCs it's always a race
+const MODES := ["Race", "Time Trial", "Free Ride"]
 const WORD := "GARAGE"   # typed on the main menu, it switches them on
 static var settings := "user://settings.cfg"   # tests use their own
 const VOLUMES := [100, 75, 50, 25, 0]
 const TABS := ["Vehicles", "Abilities"]   # of the Collection
+const ICON := 44    # how wide the picture in front of a line is...
+const MEDAL := 60   # ...and a medal, which is round and has more to make out
 const LINES := 10   # of maps at a time. More of them scroll
 ## Every ability, and what it does. Unlocks says where each is won. In the order of RaceCar.Ability. Their pictures are in assets/abilities/.
 const ABILITIES := {"Rocket Boost": "A short burst of super speed.", "Sticky Tyres": "For a few seconds, nothing can throw you off the track.",
@@ -22,7 +26,7 @@ const ABILITIES := {"Rocket Boost": "A short burst of super speed.", "Sticky Tyr
 
 # What has been chosen
 var multiplayer_race := false
-var robot := true
+var mode := Mode.RACE
 var level := 0              # its place in Level.all. The host's, if we joined
 var random := false         # each race is on another level, picked by chance
 var laps := 3               # 0 in a Free Ride
@@ -161,14 +165,15 @@ func close() -> void:
 
 func _single() -> void:
 	multiplayer_race = false
-	_open("Single Player", [["Race", _choose_rival.bind(true)], ["Free Ride", _choose_rival.bind(false)]], main, 0 if robot else 1)
+	_open("Single Player", MODES.map(func(named: String) -> Array: return [named, _choose_mode.bind(MODES.find(named))]), main, mode)
 
 
-func _choose_rival(with_robot: bool) -> void:
-	robot = with_robot
-	if robot:
+func _choose_mode(chosen: Mode) -> void:
+	mode = chosen
+	if mode == Mode.RACE:
 		_choose_difficulty()
 	else:
+		laps = Medals.LAPS if mode == Mode.TIME_TRIAL else 0
 		_choose_map()
 
 
@@ -186,6 +191,7 @@ func _pick_difficulty(chosen: String) -> void:
 func _multi() -> void:
 	offline.emit()
 	multiplayer_race = true
+	mode = Mode.RACE
 	laps = laps if laps else 3   # not left over from a Free Ride
 	_open("Multiplayer", [["Host a Race", _host], ["Join a Race", _join]], main)
 
@@ -213,23 +219,25 @@ func _choose_map() -> void:
 		random = true
 		roll()
 		_after_map()])
-	_open("Choose a Map", choices, _multi if multiplayer_race else _choose_difficulty if robot else _single, 0 if random else 1 + (level if level in open else 0))
-	if not multiplayer_race:   # the best cup won on each
+	_open("Choose a Map", choices, _multi if multiplayer_race else _choose_difficulty if mode == Mode.RACE else _single, 0 if random else 1 + (level if level in open else 0))
+	if not multiplayer_race:   # the best cup won on each, or the best medal
 		for i in Level.all.size():
-			_mark(1 + i, load("res://assets/cup_%s.svg" % (Unlocks.cup(Level.all[i]).to_lower() if Unlocks.cup(Level.all[i]) else "none")))
+			var won := Unlocks.medal(Level.all[i]) if mode == Mode.TIME_TRIAL else Unlocks.cup(Level.all[i])
+			_mark(1 + i, load("res://assets/%s_%s.svg" % ["medal" if mode == Mode.TIME_TRIAL else "cup", won.to_lower() if won else "none"]), MEDAL if mode == Mode.TIME_TRIAL else ICON)
 	for i in Level.all.size():
 		if i not in open:
 			_lock(1 + i)   # under Random
+			if mode == Mode.TIME_TRIAL:   # its name stays in line with those after a medal
+				_list.get_child(1 + i).add_theme_constant_override("h_separation", 24 + MEDAL - ICON)
 	if open.size() < Level.all.size():
 		_note("Beat the bot on a map to open the next one")
 
 
-## A Free Ride has no laps to choose.
+## Only a race has laps to choose.
 func _after_map() -> void:
-	if robot or multiplayer_race:
+	if mode == Mode.RACE:
 		_choose_laps()
 	else:
-		laps = 0
 		_choose_car()
 
 
@@ -253,12 +261,12 @@ func _choose_laps() -> void:
 			laps = n
 			_choose_car()])
 	_open("How Many Laps?", choices, _choose_map, offered.find(3))   # not what was chosen last
-	if robot and not multiplayer_race and Level.all[level].id not in Unlocks.won():
+	if not multiplayer_race and Level.all[level].id not in Unlocks.won():
 		_note("Win over %d laps or more to earn something new" % Unlocks.FEWEST_LAPS if 1 in offered else "Win to earn something new")
 
 
 func _choose_car() -> void:
-	_open_cars("Choose Your Car", ready_to_race.emit, _multi if looking else _choose_laps if laps else _choose_map, "{space} Choose | {esc} Back")
+	_open_cars("Choose Your Car", ready_to_race.emit, _multi if looking else _choose_laps if mode == Mode.RACE else _choose_map, "{space} Choose | {esc} Back")
 
 
 ## From the choices after a race. Going back keeps the car they raced.
@@ -367,9 +375,11 @@ func _lock(at: int) -> void:
 
 
 ## Put a small picture in front of a line of the list.
-func _mark(at: int, picture: Texture2D) -> void:
+func _mark(at: int, picture: Texture2D, wide := ICON) -> void:
 	var line: Button = _list.get_child(at)
 	line.icon = picture
+	line.add_theme_constant_override("icon_max_width", wide)   # the medals are drawn large, for the results as well
+	line.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	line.add_theme_constant_override("h_separation", 24)
 
 
@@ -410,7 +420,7 @@ func _developer(at := 0, done := "") -> void:
 
 func _ask_reset() -> void:
 	_open("Reset Progress?", [["No", _developer], ["Yes", _reset]], _developer)
-	_note("This takes away every cup, trophy, car, ability and map you won")
+	_note("This takes away everything you won, and your best times")
 
 
 ## Nothing that is now locked stays picked.

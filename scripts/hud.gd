@@ -107,10 +107,12 @@ func show_prize(prize: String) -> void:
 	_prize.fill(prize)
 
 
-## `talking` leaves room for what say() writes under the choices.
-func show_results(race: Race, talking := false) -> void:
+## `talking` leaves room for what say() writes under the choices. `trial` is what came of a Time Trial: see _judge_run() in game.gd.
+func show_results(race: Race, talking := false, trial := {}) -> void:
 	_show(_results)
-	_results.show_race(race, verdict(race), names, TALK if talking else 0)
+	if trial:
+		_side.offset_right = 1920   # the medal is further to the right
+	_results.show_race(race, "New Best Time!" if trial.get("new") else verdict(race), names, TALK if talking else 0, trial)
 	_offer.position.y = 1080 - Style.EDGE - 78 - (TALK if talking else 0)
 
 
@@ -378,12 +380,43 @@ class Abilities extends Control:
 					draw_texture_rect_region(picture, Rect2(at + part.position * SIZE, part.size * SIZE), Rect2(part.position * all, part.size * all), Color(1, 1, 1, band[2]))
 
 
-## "You won the Not Rod!", or an ability's picture with what it does.
+## A large medal, by its name in Unlocks.CUPS, or "" for its empty place. Silver and gold glow as their trophies do.
+class MedalPicture extends TextureRect:
+	const GLOWS := {"Silver": Color(0.42, 0.56, 0.74), "Gold": Color(1.0, 0.62, 0.2)}
+	const WIDE := 2.3   # how many times the medal's own width the glow is
+	var _glow := ColorRect.new()
+
+	func _init() -> void:
+		expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		show_behind_parent = true   # or the glow would lie over the words round it
+		_glow.show_behind_parent = true
+		_glow.material = ShaderMaterial.new()
+		_glow.material.shader = preload("res://effects/medal_glow.gdshader")
+		add_child(_glow)
+		resized.connect(_spread)
+
+	func _ready() -> void:   # a size given before this isn't announced
+		_spread()
+
+	func fill(metal: String) -> void:
+		texture = load("res://assets/medal_%s.svg" % (metal.to_lower() if metal else "none"))
+		_glow.visible = metal in GLOWS
+		if _glow.visible:
+			_glow.material.set_shader_parameter("shine", GLOWS[metal])
+
+	func _spread() -> void:
+		_glow.size = Vector2.ONE * minf(size.x, size.y) * WIDE
+		_glow.position = (size - _glow.size) / 2
+
+
+## "You won the Not Rod!", an ability's picture with what it does, or a medal's.
 class Prize extends VBoxContainer:
 	const NO_THE := ["007", "Chomper"]   # cars with a name of their own
 	var _shown := ""
 
 	func fill(prize: String) -> void:
+		var medal := prize.ends_with(Unlocks.MEDAL)
 		if prize == _shown:
 			return
 		_shown = prize
@@ -394,6 +427,11 @@ class Prize extends VBoxContainer:
 		var ability := prize in Menu.ABILITIES
 		if ability:
 			add_child(Style.picture(load("res://assets/abilities/%s.svg" % prize.to_snake_case()), 460, true))
+		elif medal:
+			var picture := MedalPicture.new()
+			picture.custom_minimum_size.y = 460
+			add_child(picture)
+			picture.fill(prize.trim_suffix(Unlocks.MEDAL))
 		_say("You won %s%s!" % ["" if ability or prize in NO_THE else "the ", prize], 92, 800)
 		if ability:
 			_say(Menu.ABILITIES[prize], 44, 600)
@@ -406,11 +444,15 @@ class Prize extends VBoxContainer:
 		add_child(line)
 
 
-## Who won, and every lap time.
+## Who won, and every lap time. After a Time Trial, the best time and the medals too.
 class Results extends Control:
 	const COLUMNS := [400.0, 650.0, 900.0, 1150.0]   # right-hand edge of each car's times
 	const PLACE := 50.0                              # height of the line with everyone's place, if there are more than two
+	const SAYS := 560.0                              # after a Time Trial, where what is said about a time starts...
+	const MEDAL := Rect2(995, -735, 260, 260)         # ...and the medal
+	var _medal := MedalPicture.new()
 	var _race: Race
+	var _trial := {}
 	var _verdict := ""
 	var _names := []
 	var _under := 0.0   # room to leave at the bottom, besides that for the choices
@@ -418,14 +460,26 @@ class Results extends Control:
 	var _plain := Style.font(500)
 	var _total := Style.font(800, 1)
 
-	func show_race(race: Race, verdict: String, names: Array, under: float) -> void:
+	func _init() -> void:
+		_medal.position = MEDAL.position
+		_medal.size = MEDAL.size
+		add_child(_medal)
+
+	func show_race(race: Race, verdict: String, names: Array, under: float, trial: Dictionary) -> void:
 		_race = race
+		_trial = trial
+		_medal.visible = not trial.is_empty()
+		if trial:
+			_medal.fill(trial.medal)
 		_verdict = verdict
 		_names = names
 		_under = under + (PLACE if names.size() > 2 else 0.0)
 		queue_redraw()
 
 	func _draw() -> void:
+		if _trial:
+			_draw_trial()
+			return
 		var left := float(Style.EDGE)
 		var row := minf(76, (440 - _under) / _race.laps)   # up to 10 laps fit
 		var size := mini(40, int(row * 0.8))
@@ -451,6 +505,39 @@ class Results extends Control:
 		draw_line(Vector2(left, total - 76), Vector2(COLUMNS[_names.size() - 1], total - 76), Color(1, 1, 1, 0.3), 3)
 		draw_string(_plain, Vector2(left, total), "Total", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Style.QUIET)
 		draw_string(_plain, Vector2(left, total + 54), "Crashes", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Style.QUIET)
+
+	## Fewer and larger things than after a race: the laps, the total, the best, and what it earned.
+	func _draw_trial() -> void:
+		var left := float(Style.EDGE)
+		var edge := SAYS - 30
+		draw_string(_title, Vector2(left - 5, -760), _verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, 116, Style.TEXT)
+		var laps := range(_race.laps).map(func(lap: int) -> float: return _race.lap_time(0, lap))
+		for lap: int in _race.laps:
+			var y := -630.0 + lap * 76
+			draw_string(_plain, Vector2(left, y), "Lap %d" % (lap + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 48, Style.QUIET)
+			_right(_plain, _clock(laps[lap]), edge, y, 48, Style.TEXT)
+			if lap == laps.find(laps.min()):
+				_say("Fastest lap", Vector2(SAYS, y))
+		draw_line(Vector2(left, -435), Vector2(edge, -435), Color(1, 1, 1, 0.3), 3)
+		draw_string(_plain, Vector2(left, -355), "Total", HORIZONTAL_ALIGNMENT_LEFT, -1, 48, Style.QUIET)
+		_right(_total, _clock(_race.total_time(0)), edge, -355, 64, Style.TEXT)
+		if _trial.new and _trial.before < INF:
+			_say("%.2f faster" % ((Medals.shown(_trial.before) - Medals.shown(_race.total_time(0))) / 100.0), Vector2(SAYS, -355))
+		if _trial.best < INF:
+			draw_string(_plain, Vector2(left, -265), "Best Time", HORIZONTAL_ALIGNMENT_LEFT, -1, 48, Style.QUIET)
+			_right(_plain, _clock(_trial.best), edge, -265, 48, Style.TEXT)
+		_under_medal(_trial.medal + " Medal" if _trial.medal else "No Medal This Time", -385, 52, 800)
+		if _trial.needs < INF:
+			_under_medal("%s Medal: %s or less" % [_trial.next, _clock(_trial.needs)], -320, 40, 500)
+
+	func _say(text: String, at: Vector2) -> void:   # it can be over the track, which is just as orange
+		draw_string_outline(_total, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, 12, Color(Style.FADE, 0.8))
+		draw_string(_total, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Style.TRACK)
+
+	func _under_medal(text: String, y: float, size: int, weight: int) -> void:
+		var at := Vector2(MEDAL.get_center().x - 350, y)
+		draw_string_outline(Style.font(weight), at, text, HORIZONTAL_ALIGNMENT_CENTER, 700, size, 12, Color(Style.FADE, 0.6))
+		draw_string(Style.font(weight), at, text, HORIZONTAL_ALIGNMENT_CENTER, 700, size, Style.TEXT)
 
 	func _right(with: Font, text: String, edge: float, y: float, size: int, color: Color) -> float:
 		var wide := with.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x

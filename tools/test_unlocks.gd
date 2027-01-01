@@ -103,13 +103,13 @@ func _nothing_won() -> void:
 	menu._choose_map()
 	_check(root.gui_get_focus_owner().text == "Living Room", "a locked level doesn't start lit up either")
 	menu.level = 0
-	menu._choose_rival(false)
+	menu._choose_mode(Menu.Mode.FREE_RIDE)
 	_check(_locked("Garage"), "it's locked for a Free Ride too")
 	menu.multiplayer_race = true
 	menu._choose_map()
 	_check(not _locked("Garage"), "but not for races against each other")
 	menu._single()
-	menu._choose_rival(true)
+	menu._choose_mode(Menu.Mode.RACE)
 	menu._choose_map()   # past "Difficulty"
 	await _tap()
 	_check(menu.title == "How Many Laps?" and _notes().any(func(text: String) -> bool: return "Win to earn" in text), "the menu says to win")
@@ -159,7 +159,7 @@ func _living_room() -> void:
 	await _race_and_win(true)
 	_check(game.prizes.is_empty(), "winning again earns nothing new")
 	game._to_menu()
-	menu._choose_rival(true)
+	menu._choose_mode(Menu.Mode.RACE)
 	menu._choose_map()   # past "Difficulty"
 	_check(not _locked("Garage") and "Not Rod" not in _choices(), "the Garage is open")
 	menu._collection()
@@ -171,9 +171,9 @@ func _living_room() -> void:
 
 func _what_does_not_count() -> void:
 	menu.level = 1
-	for what: String in ["one lap", "a race against nobody", "a race the robot wins", "a race that a robot drives", "a race between PCs"]:
+	for what: String in ["one lap", "a Time Trial", "a race the robot wins", "a race that a robot drives", "a race between PCs"]:
 		menu.laps = 1 if what == "one lap" else 3
-		menu.robot = what != "a race against nobody"
+		menu.mode = Menu.Mode.TIME_TRIAL if what == "a Time Trial" else Menu.Mode.RACE
 		game._line_up()
 		game.race.clock = 0
 		match what:
@@ -192,13 +192,13 @@ func _what_does_not_count() -> void:
 				continue
 			_:
 				await _race_and_win(true)
-		_check(game.race.finished(0) and Unlocks.won() == ["living_room"] and game.prizes.is_empty(), what + " earns nothing")
+		_check(game.race.finished(0) and Unlocks.won() == ["living_room"] and game.prizes.all(func(prize: String) -> bool: return prize.ends_with(Unlocks.MEDAL)), what + " opens no level and wins no car")
 	game._to_menu()
 
 
 func _garage() -> void:
 	menu.level = 1
-	menu.robot = true
+	menu.mode = Menu.Mode.RACE
 	menu.laps = 3
 	menu.car = 0
 	game._line_up()

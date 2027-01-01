@@ -19,6 +19,7 @@ const PRIZES := {
 ## With the same one or better on every level there is, its trophy is won for good, whatever levels come later.
 const CUPS := ["Bronze", "Silver", "Gold"]
 const TROPHY := " Trophy"    # after the cup's name, what it's called as a prize
+const MEDAL := " Medal"      # the same for a medal from Time Trial
 const FEWEST_LAPS := 3       # a shorter race wins nothing
 const SINGER := "Great Scoot"   # comes with a song. See Music
 
@@ -36,8 +37,12 @@ static func abilities() -> Array:
 
 ## The best cup won on a level, or "" if there is none. Levels won before there were cups have none.
 static func cup(level: Level) -> String:
-	var saved: Variant = _cups().get(level.id)
-	return saved if saved in CUPS else ""
+	return _metal("cups", level)
+
+
+## The best medal won on a level in Time Trial, or "".
+static func medal(level: Level) -> String:
+	return _metal("medals", level)
 
 
 ## The trophies won, in the order of CUPS.
@@ -106,10 +111,7 @@ static func win(level: Level, difficulty: String) -> Array:
 
 ## Keep the better of this cup and the one won there before. Gives back the trophies it completes.
 static func _win_cup(level: Level, metal: String) -> Array:
-	if CUPS.find(metal) > CUPS.find(cup(level)):
-		var cups := _cups()
-		cups[level.id] = metal
-		Menu._save("unlocked", "cups", cups)
+	_win_metal("cups", level, metal)
 	var had := trophies()
 	var new := CUPS.filter(func(each: String) -> bool:
 		return each not in had and Level.all.all(func(other: Level) -> bool: return CUPS.find(cup(other)) >= CUPS.find(each)))
@@ -118,16 +120,41 @@ static func _win_cup(level: Level, metal: String) -> Array:
 	return new.map(func(each: String) -> String: return each + TROPHY)
 
 
-## Lock everything that was won again. The other settings stay.
+## Save the medal for this total time on a level, if it's better than the one won there before. Gives back its name then.
+static func win_medal(level: Level, time: float) -> Array:
+	var metal := Medals.best(level, time)
+	return [metal + MEDAL] if _win_metal("medals", level, metal) else []
+
+
+## Keep the better of this one and the one won there before. Was this one better?
+static func _win_metal(kind: String, level: Level, metal: String) -> bool:
+	if CUPS.find(metal) <= CUPS.find(_metal(kind, level)):
+		return false
+	var all := _metals(kind)
+	all[level.id] = metal
+	Menu._save("unlocked", kind, all)
+	return true
+
+
+## Where the best run on a level is kept: user://best/, or beside the settings of a test, so that none of them touches the player's.
+static func best_run(level: Level) -> String:
+	return "%s/%s.run" % [Menu.settings.get_basename().replace("settings", "best"), level.id]
+
+
+## Lock everything that was won again, and forget the best runs. The other settings stay.
 static func reset() -> void:
 	var file := ConfigFile.new()
 	file.load(Menu.settings)
 	if file.has_section("unlocked"):
 		file.erase_section("unlocked")
 		file.save(Menu.settings)
+	for level in Level.all:
+		for path: String in [best_run(level), best_run(level) + ".new"]:   # one that was never finished
+			if FileAccess.file_exists(path):
+				DirAccess.remove_absolute(path)
 
 
-## For developers: every level there is counts as won, and every ability as earned. Cups and trophies stay as they are.
+## For developers: every level there is counts as won, and every ability as earned. Cups, trophies and medals stay as they are.
 static func unlock_all() -> void:
 	var file := ConfigFile.new()
 	file.load(Menu.settings)   # or the other settings would be lost
@@ -150,9 +177,15 @@ static func _list(key: String) -> Array:
 	return saved if saved is Array else []
 
 
-static func _cups() -> Dictionary:
-	var saved: Variant = _saved("cups")
+## The cups or the medals, by level.
+static func _metals(kind: String) -> Dictionary:
+	var saved: Variant = _saved(kind)
 	return saved if saved is Dictionary else {}
+
+
+static func _metal(kind: String, level: Level) -> String:
+	var saved: Variant = _metals(kind).get(level.id)
+	return saved if saved in CUPS else ""
 
 
 static func _saved(key: String) -> Variant:
