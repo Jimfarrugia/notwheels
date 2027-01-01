@@ -9,10 +9,10 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 **Next is one batch for Jim to judge,** and he hasn't played the ninth round yet. If `build/NotWheels` is older than the round's merges, build it first (`tools/build_app.sh`).
 
 1. **The sketches** of the Server Room, Recording Studio, Uluru and Theme Park, with their questions: `build/orchestrator/round_9/sketches/`, and `build/orchestrator/notes/round_9_sketches.md`.
-2. **KITT's look,** from stills (`build/orchestrator/notes/round_9_kitt.md`).
+2. [x] **KITT's look:** approved by Jim on 2 January 2027.
 3. **The draft list of achievements,** with five questions (`build/orchestrator/notes/round_9_achievements.md`).
 4. **To try:** the spanner's clatter and the football's thud by ear. The suds, which are mild and look a bit like snow: is that all right? Whether the plain blue plate on the floor under the living room's loop is fine. The jumps, on their test track (`tools/drive_jumps.gd`).
-5. **Medal times:** whether the Garage's and Roof's should allow for the spanner and football.
+5. [x] **Medal times** stay as they are for now, without extra time for the spanner and football (Jim, 2 January 2027). Stopping costs about 0.5 and 2.4 seconds.
 
 Then the tenth round. The costs table and the draft policy are also still to be written: see "Make the way of working a policy" below. All of `build/orchestrator/` is only on Jim's PC.
 
@@ -180,14 +180,14 @@ Jim's two levels of 1 January 2027. The Server Room opens after the Park (Jim). 
   - **The lap:** counter-clockwise round the room. Gain some speed, then up to the computer desk, round the back of the desktop PC, and back to the front between monitor and keyboard. Wires come out of the PC above the track, but aren't obstacles. Then down to the floor past a server rack full of patch cables and blinking lights, and across to the other side of the room, past a row of server racks on the right of the track.
   - **In the way:** a person opens the door of one rack in the row for a moment.
   - **The track runs through the patch cabinets,** with cables all round it. Neither may get in the way of the track and cars during the race. In the replay that's fine (Jim, 2 January 2027).
-  - **The person** only has to be seen while doing that, perhaps just from below the knee. Jim would like them to sit at a desktop PC and type the rest of the time, if it isn't too expensive. See Baggage Claim, which needs a person first.
+  - **The person** only has to be seen while doing that, perhaps just from below the knee. Jim would like them to sit at a desktop PC and type the rest of the time, if it isn't too expensive. See Baggage Claim, which needs a person first. Ideally they sit in front of the monitor with the code on its screen, as in the sketch (Jim, 2 January 2027).
   - **Mind the lanes:** they're only the same length if the track turns left as much as right. Counter-clockwise all the way round doesn't do that, so it has to cross itself once or circle something the other way, as the Garage does.
 - [ ] **Uluru:** a long track.
   - **The lap:** it starts on top of the rock, runs over a smaller rock, into a loop, then through four or five hard S-bends in a row ("SSSS"), and downhill to the ground at the foot.
   - **In the way:** perhaps a kangaroo, or a magpie or kookaburra, which Jim thinks may make more sense. Claude suggests a magpie that swoops across the track, with its call as the warning.
   - **To settle:** how the track gets back up to the start, since it's a closed lap. And how fast cars get on such a long way down: see the note on slopes under "What comes next".
   - **What it could unlock:** a toy car with a magpie riding on the roof, which spreads its wings and flaps near top speed. Suggested by Claude. Jim finds it really interesting and wants to come back to it for this level. Then the animal in the way might be better as another one.
-  - **It's the real Uluru** (Jim): as an Australian it's sacred to him too, and the level is there to celebrate it. So make it recognisable, and treat it with care.
+  - **It's the real Uluru** (Jim): as an Australian it's sacred to him too, and the level is there to celebrate it. So make it recognisable, and treat it with care. The track may touch the rock (Jim, 2 January 2027).
 
 **Only ideas so far** (Jim, 1 January 2027). They need fleshing out with him before anyone sketches them:
 
@@ -272,7 +272,7 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
 - [x] **Ice Cream Van** (1 January 2027), approved by Jim from stills: see [history.md](history.md#the-seventh-round). Won in the Park.
   - Jim hasn't tried it in a race. The chimes come in snatches on the Living Room, Garage and Laundry, where a car is near top speed for only a quarter of the lap. If that bothers him, start the tune at a lower speed: `_ring()` in `scripts/car_sound.gd`.
 - [ ] **KITT** (Jim, 1 January 2027): the black car from *Knight Rider*. His pictures are in `docs/images/KITT/`, only on his PC. Won in the Server Room, and built together with that level.
-  - **Modelled, and waits for Jim to approve the look.** Not merged: branch `worktree-agent-a189a537f0eed8745`. Effect, sound and prize come in the tenth round.
+  - **Modelled,** and approved by Jim on 2 January 2027. Not merged: branch `worktree-agent-a189a537f0eed8745`. Effect, sound and prize come in the tenth round.
   - **Near top speed, its rear window shows graphics like those in `dash.png`:** the red voice bars, and lit panels such as "AUTO CRUISE" and "PURSUIT". They must move and change, not be one picture that pops in and out. The player sees this one from behind.
   - **The red light bar on its nose sweeps smoothly from side to side.** Like Chomper's jaws, its own driver only sees that in the replay and the Collection.
   - As with every effect, it has to follow from the car's speed and place alone, so the replay and other PCs show it too: `scripts/speed_effect.gd`. The window has to be a part of its own in the model.
