@@ -55,14 +55,14 @@ func _materials() -> void:
 	mats.shell_dark = _lacquer(Color(0.010, 0.12, 0.15))
 	mats.head = _flat(Color(0.86, 0.84, 0.79), 0.55)
 	# Amplifiers and instruments
-	mats.tolex = _pbr("fabric_leather_01", 2.6, 0.8, Color(0.055, 0.055, 0.06), 1.0)
+	mats.tolex = _pbr("fabric_leather_01", 2.6, 0.8, Color(0.10, 0.10, 0.108), 1.0)
 	mats.tolex.albedo_texture = null
 	mats.gold = _metal(Color(0.80, 0.60, 0.27), 0.35)
-	mats.cone = _flat(Color(0.045, 0.045, 0.05), 0.7)
+	mats.cone = _flat(Color(0.075, 0.075, 0.08), 0.7)
 	mats.maple = _flat(Color(0.74, 0.50, 0.25), 0.35)
 	mats.rosewood = _flat(Color(0.10, 0.05, 0.03), 0.6)
-	mats.black = _flat(Color(0.022, 0.022, 0.025), 0.42)
-	mats.rubber = _flat(Color(0.025, 0.025, 0.027), 0.8)
+	mats.black = _flat(Color(0.06, 0.06, 0.066), 0.42)
+	mats.rubber = _flat(Color(0.05, 0.05, 0.054), 0.8)
 	mats.white = _flat(Color(0.88, 0.87, 0.82), 0.4)
 	for paint: Array in [["orange_paint", Color(0.85, 0.24, 0.02)], ["green", Color(0.03, 0.30, 0.13)], ["white_paint", Color(0.86, 0.83, 0.74)], ["blue", Color(0.04, 0.16, 0.48)],
 			["sunburst", Color(0.62, 0.20, 0.03)], ["cream", Color(0.85, 0.74, 0.50)], ["red", Color(0.62, 0.03, 0.03)], ["navy", Color(0.05, 0.08, 0.17)], ["orange", Color(0.9, 0.35, 0.03)]]:
@@ -109,7 +109,7 @@ func _shell(_model := "") -> void:
 			part.mesh = part.mesh.duplicate()
 			part.mesh.lightmap_unwrap(Transform3D.IDENTITY, COARSE[named])
 		if COARSE.has(named) or ["Slats", "Skirting", "Hung", "RugFringe", "Control", "Foam", "Posters", "Door"].any(func(word: String) -> bool: return named.begins_with(word)):
-			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # the lamps' light comes from beyond these, so those at the front threw their shadows on the other walls
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # the lamps' light comes from beyond these
 		if named.begins_with("Crash"):   # scripts/crash_cymbal.gd moves it
 			part.set_meta("still", part.transform)
 			part.add_to_group("moves", true)
@@ -144,6 +144,7 @@ func _lights() -> void:
 	sun.light_color = Color(1.0, 0.88, 0.73)
 	sun.light_energy = 2.6
 	sun.directional_shadow_max_distance = 110
+	sun.shadow_contact_shadows_allow = false   # they're drawn from the picture, so the sails and lamps threw them on the walls although they cast none
 	sun.set_meta("low", 1.9)
 	sun.set_meta("low_reach", 100.0)
 	(room.get_node("LightmapGI") as LightmapGI).environment_custom_energy = 1.0   # no sky gets in
