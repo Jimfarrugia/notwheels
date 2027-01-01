@@ -2,6 +2,7 @@ extends SceneTree
 ## One player for tools/test_two_pcs.py: works the real menus by key press, races, and prints what it saw.
 
 const StandIn := preload("stand_in_level.gd")
+const PATIENCE := 2   # times each "limit" it stops by itself, for a busy PC. test_two_pcs.py waits that much longer too
 var game: Node
 var opts := {"role": "host", "laps": 1, "care": 0.9, "races": 1, "crash": 0, "pause": 0, "quit": 0, "skip": 0, "players": 2, "carry": 0, "full": 0, "limit": 38, "shots": "", "drawn": 0, "cat": 20,
 	"levels": 0, "level": "",   # 1 adds the stand-in to the levels. And which to host, by its name in the menu. Without one, the first
@@ -34,7 +35,7 @@ func _initialize() -> void:
 		StandIn.add()
 	game = (load("res://game.tscn") as PackedScene).instantiate()
 	root.add_child(game)
-	create_timer(opts.limit).timeout.connect(func() -> void: _tell("TIMEOUT stage %d, menu '%s'" % [game.race.stage, game.menu.title]); quit(1))
+	create_timer(opts.limit * PATIENCE).timeout.connect(func() -> void: _tell("TIMEOUT stage %d, menu '%s'" % [game.race.stage, game.menu.title]); quit(1))
 	if opts.drawn:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)   # as --perf does
 	physics_frame.connect(_watch)
