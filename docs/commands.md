@@ -26,6 +26,9 @@ For a second checkout on the same PC, copying `.godot` and `environments/living_
 # Stills of the cat on the track with 1 to 4 lanes, on a hidden display (about 25 seconds). Of the dog with --level=back_yard at the end
 tools/offscreen.sh -s tools/cat_shots.gd -- 2 /absolute/existing/folder
 
+# Test the Park's swing. No GPU
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_swing.gd
+
 # Test the spider and its web. No GPU, about 30 seconds
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_spider.gd
 

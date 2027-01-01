@@ -4,7 +4,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Start here
 
-**Five rounds are finished, with six levels.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." Four levels are left, in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
+**Five rounds are finished. There are seven levels, the newest the Park.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
 All PCs need the same version. **All three have the fifth round's version, with the new rocket flame and backfires** (29 December 2026). Ask Jim before touching Dad's PC or the laptop.
 
@@ -18,7 +18,7 @@ All PCs need the same version. **All three have the fifth round's version, with 
 - [ ] **The sixth round,** agreed with Jim on 29 December 2026. Begun on 1 January 2027:
   - **Finished and in `master`:** the Sticky Tyres bug, the laptop's speed, the gaps in the track on Low, the Hard bot, the new menus and the small fixes. Jim played this version on 1 January 2027: "The game plays well." The Hard bot "felt perfect". Dad's PC and the laptop don't have it: see [history.md](history.md#the-sixth-round).
   - The rest of Jim's notes from playing the fifth round, also below.
-  - **The next two levels,** Baggage Claim and the Park. Both layouts are approved, and next comes building them: see section 5. Opus.
+  - **The next two levels:** the Park is built. Baggage Claim is being built: see section 5. Opus.
 - [ ] **After the sixth round** (order suggested by Claude, 29 December 2026):
   - **The seventh: the Developer menu, then the trophies,** see Jim's notes of the evening of 29 December, and the Kind Man Van's door, see section 6.
   - **The eighth: Race, Time Trial and Free Ride,** with best times, medals and the ghost: see section 7. Opus. Jim swapped it with the Recording Studio on 1 January 2027.
@@ -140,9 +140,9 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
 - [x] **Back Yard** (28 December 2026): a long track past the swing, through the playset, along the monkey bars, down the slide and across the pool. A dog rolls its ball across the track. Jim: "Looks great." Checked with headless tests, races between simulated PCs, stills and speed on Jim's PC, then raced by Jim and Dad. What's left is in [back_yard.md](back_yard.md#still-to-do).
 - [x] **Garage** (28 December 2026): a medium-length track, between the living room and the Back Yard. It runs up to the messy workbench, with piles of tools and parts covering most of it, goes through the mess, comes down in a spiral and loops back around. Jim approved the look from stills. Checked with headless tests, races between simulated PCs, and speed on Jim's PC. What's left is in [garage.md](garage.md).
 - [x] **Roof** (28 December 2026): along the gutter and twice over the top. A car going too fast flies off the ridge, and now and then one lands and drives on. Checked as the Back Yard was, and raced by Jim and Dad. The light isn't baked yet. What's left is in [roof.md](roof.md#still-to-do).
-- [ ] **Park:** a long track through a children's play area at a public park. Jim has left the layout open and wants it creative. Snaking through the monkey bars might be nice.
-  - **Layout approved by Jim** (1 January 2027): "they're great". The plan is in [park.md](park.md).
-  - **In the way: a swing** sweeps across the track (suggested by Claude, chosen by Jim, 1 January 2027). Its chains creak first, and its rhythm can be learnt.
+- [x] **Park** (1 January 2027): a long track through a children's play area at a public park. Jim has left the layout open and wants it creative. Snaking through the monkey bars might be nice.
+  - **Layout approved by Jim** (1 January 2027): "they're great", and then the look: "Yes, looks good". What's left is in [park.md](park.md#still-to-do).
+  - **In the way: a swing** sweeps across the track (suggested by Claude, chosen by Jim, 1 January 2027). Its chains creak first, and its rhythm can be learnt. How often it comes still needs Jim's yes.
 - [x] **Attic** (29 December 2026): a medium-length track. In the first lap a spider crawls across the track and leaves some web across all lanes. It slows cars that cross it for a while. Checked with headless tests, races between simulated PCs, stills and speed on Jim's PC. What's left is in [attic.md](attic.md#still-to-do).
 - [x] **Laundry** (29 December 2026): a short track round a washer and dryer. It goes into the front-loading washing machine and loops round the inside of the barrel twice before coming out. Checked as the Attic was. What's left is in [laundry.md](laundry.md#still-to-do).
 - [ ] **Baggage Claim:** a long track through the baggage claim area of an airport. At some point it runs along the conveyor belt, including the covered part.

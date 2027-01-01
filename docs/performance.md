@@ -41,6 +41,9 @@ The Laundry and the Attic, the same way, on 29 December 2026, with their baked l
 | High, first run, Attic | 60 FPS | 17.6 ms | 17.7 ms |
 | Medium, Attic (before the bake) | 60 FPS | 20.2 ms | 17.8 ms |
 | Low, first run, Attic | 30 FPS (its cap) | 34.6 ms | 34.5 ms |
+| High, Park (1 January 2027) | 60 FPS | 37.9 ms, once | 17.6 ms |
+| Medium, Park | 60 FPS | 17.3 ms | 17.8 ms |
+| Low, first run, Park | 60 FPS | 18.0 ms | 17.7 ms |
 
 The built app is as fast as the project version: 60 FPS throughout, slowest frame 24 ms in a lap, the same GPU load, and the same picture.
 

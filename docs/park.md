@@ -1,6 +1,6 @@
 # The Park
 
-**Planned on 1 January 2027, not built yet.** Jim approved the layout from [this sketch](park_sketch.jpg): "they're great", of this one and Baggage Claim's. Id `park`, eighth in the list. It will unlock the Ice Cream Van, and nothing until that car is built.
+**Built on 1 January 2027.** Jim approved the layout from [this sketch](park_sketch.jpg): "they're great", of this one and Baggage Claim's, and then the look from stills: "Yes, looks good". Id `park`, last in the list. Baggage Claim goes before it. It will unlock the Ice Cream Van, and nothing until that car is built.
 
 ## The lap
 
@@ -17,11 +17,20 @@ The turns cancel out: 450 degrees right round the pyramid against 630 left on th
 
 ## The swing
 
-Suggested by Claude, chosen by Jim, 1 January 2027: a swing sweeps across the track. Its chains creak first, and its rhythm can be learnt.
+A swing sweeps across the track (suggested by Claude, chosen by Jim, 1 January 2027). `scripts/swing.gd`, with its numbers at the top. **How it behaves is Claude's choice. Jim hasn't said yet whether it's right.**
 
-- **The track runs 6 units to one side of where the swing hangs,** at the height its seat reaches on a big swing. So it hangs clear at rest, and only crosses the track on big swings, once out and once back.
-- The top bar is at (y 24, z 20), the chains are 19 long and the track passes at z 26, 5.4 high. The seat is above it at 19 degrees.
-- It follows from the race clock and `crossings`, the same for all lanes. Claude suggests: now and then it swings up, crosses a few times, and dies down. A car it hits flies off.
+| | |
+|---|---|
+| When | About once in a three-lap race, when a car is 50 to 85 units away. Never in the first lap, because the start line is only 40 before it, so a race of one lap never has it |
+| What it does | Creaks, swings back, and is over the track 2.5 seconds after the first creak. Three sweeps, 4.3 seconds apart, then it dies down. It creaks at every turning point, so its rhythm can be heard |
+| A car it hits | Flies off. One slower than 4 is only stopped, as with the other animals |
+| Bots | Work out whether they'd arrive under the seat (`catches()`), and go between two sweeps. 4 hits in 720 tries |
+| A driver who never looks | Is hit about 1 time in 5 |
+
+- **The track runs 6 units to one side of where the swing hangs,** so it hangs clear at rest and only crosses on big swings.
+- **The straight past it leans 18 degrees.** The seat moves in a circle, so over a flat track it would pass above the cars in the outer lanes. Now it clears the rails by 0.04 on all four tracks.
+- That lean is set straight into `t._u`. **`Track.finish()` makes wide tracks lean less than asked:** 18 degrees gave about 9 with four lanes. Every baked level depends on that, so it was left alone. Mind it in new layouts.
+- It follows from the race clock and `crossings`, the same for all lanes.
 
 ## Measured
 
@@ -37,66 +46,20 @@ With the game's own `Track`, `RaceCar` and `Autopilot`, for one to four lanes:
 | Holding space all the way | Flies off before the monkey bars |
 | The replay | 74% of the track in plain sight from (0, 39, 66) |
 
-The track keeps clear of itself, a car that stops anywhere stays on, and it can get going again from anywhere. **Not checked:** whether real models leave room for the cars, speed on any PC, and the light.
+The track keeps clear of itself, a car that stops anywhere stays on, and it can get going again from anywhere.
 
-**Mind the laptop:** grass, trees and sun shadows cost the most on Low, and it has nothing to spare. Jim: Low "could be quite worse and still be fine", so outdoor levels can cut much more there. See [performance.md](performance.md).
+## The room
+
+- **The slide is made in `tools/build_park.gd`,** once for each track, because the track's tilt differs with its lanes. So are the slings under the monkey bars and the braces to the rope pyramid.
+- From Poly Haven (CC0, 1K, about 22 MB): `painted_wooden_bench`, `metal_trash_can`, `street_lamp_02`, `wooden_bucket_01`, `playground_sand`, `rubberized_track`, `gravel_concrete_03` and `granular_concrete`.
+- The sky's picture has houses in it, seen low down, as in the Back Yard.
+
+## Still to do
+
+- **The light for four lanes isn't baked:** the graphics card crashed during it on 1 January 2027, see [project.md](project.md#protect-jims-graphics-card). They borrow the two-lane light, and only the slide looks slightly darker, so it can wait.
+- Not tried: the laptop, Dad's PC and four cars at once. Timings on Jim's PC are in [performance.md](performance.md).
+- One slow frame of 38 ms in a lap on High, once the light was baked. Cause not looked into.
 
 ## The path
 
-`t` is the `Track`, `LO` is 0.1 and `LEAN` is 20. Finish with `t.finish(lanes, 10 if lanes < 3 else 20)`.
-
-```gdscript
-func now() -> int: return t._p.size()
-## Height from one index to another, easing 15% at each end.
-func lift(a: int, b: int, y0: float, y1: float) -> void:
-	var e := 0.15
-	for i in range(a, b):
-		var f := float(i - a) / (b - a)
-		var y := f * f / (2 * e) if f < e else (f - e / 2 if f < 1 - e else 1 - e - (1 - f) * (1 - f) / (2 * e))
-		t._p[i].y = lerpf(y0, y1, y / (1 - e))
-func go(x0: float, z0: float, x1: float, z1: float) -> void: t.line(Vector3(x0, LO, z0), Vector3(x1, LO, z1))
-func turn(x: float, z: float, r: float, a0: float, a1: float, lean := LEAN) -> void: t.arc(x, z, r, a0, a1, LO, LO, lean * signf(a1 - a0))
-
-func park() -> void:
-	var high := 13
-	var seat := 5.4
-	go(34, 26, 24, 26)
-	var a := now()
-	go(24, 26, 6, 26)
-	var b := now()
-	go(6, 26, -14, 26)
-	var c := now()
-	go(-14, 26, -32, 26)
-	var d := now()
-	var turns := deg_to_rad(450)                                   # right, up the rope pyramid
-	var r0 := 15.0; var r1 := 8
-	var n := roundi(turns * (r0 + r1) / 2 / Track.STEP)
-	for i in n:
-		var f := float(i) / n
-		var ang := PI / 2 + turns * f
-		var r := lerpf(r0, r1, f)
-		t._add(Vector3(-32 + cos(ang) * r, LO, 11 + sin(ang) * r), Vector3.UP, deg_to_rad(LEAN))
-	var e := now()
-	go(-32 - r1, 11, -32 - r1, -16)
-	turn(-24 - r1, -16, 8, 180, 270)
-	var x0 := -24 - r1
-	var x1 := 18.0
-	var weave := 2.0
-	var waves := 2
-	var m := roundi((x1 - x0) / Track.STEP)
-	for i in m:                                                    # snaking under the monkey bars
-		var x := lerpf(x0, x1, float(i) / m)
-		var w := clampf((x + 30) / 46, 0, 1)
-		var fade := smoothstep(0, 0.2, w) * smoothstep(0, 0.2, 1 - w)
-		t._add(Vector3(x, LO, -24 + sin(w * TAU * waves) * weave * fade), Vector3.UP, 0)
-	var g := now()
-	var rs := 7
-	turn(18, -24 - rs, rs, 90, -540, 25)             # left, down the spiral slide
-	var h := now()
-	go(18 - rs, -24 - rs, 18 - rs, 0)
-	turn(26 - rs, 0, 8, 180, 90)
-	go(26 - rs, 8, 34, 8)
-	turn(34, 17, 9, -90, 90)
-	lift(a, b, LO, seat); lift(b, c, seat, seat); lift(c, d, seat, 1.0); lift(d, e, 1.0, high); lift(e, g, high, high)
-	lift(g, h, high, 1.5); lift(h, h + 200, 1.5, LO)
-```
+It's in `scripts/park_layout.gd`.
