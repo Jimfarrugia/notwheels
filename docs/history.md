@@ -17,6 +17,7 @@ Begun on 1 January 2027, not finished yet.
 - [x] **Small fixes** (1 January 2027): a shadow on the reward screen's text, no line over the lap count, more room beside "Total", the living room's sky on Low, the book under its climb, and the Back Yard's trowel. `land_on_the_roof` in `tools/test_two_pcs.py` now lands every time: it took the car's own heading, which the ridge's random spin had already turned.
 - [x] **The Garage's blue supports no longer poke through the track** (1 January 2027). Their slanted tops reached up to 1 mm above the plastic, most at 43% and 46% of the lap. `tools/test_tracks.gd` now allows only 0.5 mm. Checked in stills on High.
 - [x] **A car's effect in the Collection** (1 January 2027): hold space to see and hear it. The car stays put and its trail slides away behind it, as on a treadmill (`SpeedEffect.slide()`). Checked with a headless test, stills on High, Medium and Low, and no frame over 18 ms while space is held. Jim tried it: "Collection looks great". Not tried on Dad's PC or the laptop.
+- [x] **The list of maps scrolls** (1 January 2027) from the ninth level on. Ten lines show at a time, at today's size. In `scripts/menu.gd`, `_menu` holds the heading, the scrolling part and the note, and `_list` only the lines. Checked with a headless test and stills of a pretend list of fourteen. Not tried with a real mouse or the laptop's touchpad, whose small steps may be rounded away.
 
 ## The fifth round
 

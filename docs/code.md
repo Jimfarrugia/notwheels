@@ -41,7 +41,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `tools/app/` | Goes into the app's folder as it is: the menu entry script and the icon |
 | `tools/run_app.sh` | Runs the built app in place of Godot, for the hidden display |
 | `assets/abilities/` | A picture of each ability, drawn by hand as SVG. Edit these directly, then import |
-| `tools/test_menu.gd` | Headless test of the way back from every menu, of the list of cars fitting the screen, of the abilities in the Collection, and of capitals in every title and name |
+| `tools/test_menu.gd` | Headless test of the way back from every menu, of the list of cars fitting the screen, of a long list of maps scrolling, of the abilities in the Collection, and of capitals in every title and name |
 | `tools/test_collection.gd`, `tools/collection_shots.gd` | Headless test of holding space in the Collection, and stills of each car's effect there with its longest frames |
 | `tools/test_unlocks.gd`, `tools/unlock_shots.gd` | Headless test of Single Player from an empty settings file, and stills of what is locked and of each prize |
 | `tools/test_after_race.gd` | Headless test of Race Again, Next Level, Change Car, Restart, Random, the crash counts, and an ability that was just won |

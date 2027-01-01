@@ -93,7 +93,7 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 - [x] **High froze just after GO in its very first race,** for up to 1.3 seconds, and again at the first explosion (28 December 2026). Now 0.1 at worst. See "High and Medium set off two explosions" in [performance.md](performance.md).
 - [ ] **On Low, the Garage's first replay hitches once** for about 0.13 seconds, in the very first run. It was 0.09 before unlocking came in.
 
-- [ ] **The list of maps scrolls** instead of shrinking (Jim, 1 January 2027: "going to need to scroll as we add more levels"). Eight fit. From then on `_place()` in `scripts/menu.gd` makes every line smaller, as it does for the cars. Title, hint and keys stay where they are, and the chosen line stays in sight. Needed before the ninth level, the Server Room.
+- [x] **The list of maps scrolls** instead of shrinking (1 January 2027): see [history.md](history.md#the-sixth-round).
 - [ ] **`tools/build_sounds.py` stops on a fresh clone** (found 1 January 2027): the engine recording 496171 on Freesound no longer matches its checksum. Jim's PC still has the old one in `.sounds/`, so nothing is lost. The finished sounds are in git.
 - [ ] **The game crashed once on Dad's PC,** on 29 December 2026 at 10:32, as the Laundry opened for a race against the bot, on Medium. It was his first time in the Laundry, and about a minute after starting the new version. It didn't happen the second time.
   - **It crashed inside the graphics driver** (`libvulkan_radeon.so`, segmentation fault), in one of 12 of Godot's worker threads that were all building pipelines (`vkCreate...Pipelines`, judging by the pattern) at that moment. No script of ours was at fault as far as the report shows. The card itself reported nothing.
