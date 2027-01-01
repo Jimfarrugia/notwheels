@@ -1,6 +1,7 @@
 extends SceneTree
 ## Wins cups and trophies by key press, from a file with one old win, in a game with only the first levels: a cup for each difficulty, never a
 ## lesser one, a trophy once every level has its cup, and what the map list, the prizes, the Collection's tabs and the Developer menu show of it.
+## And that each trophy is larger than the last, that only the best one glows, and that the turntable is always the same wooden one.
 ## No GPU, about 20 seconds.
 ## Run: godot --headless --path . -s tools/test_trophies.gd
 
@@ -23,7 +24,9 @@ func _initialize() -> void:
 	menu = game.menu
 
 	_check(Unlocks.cup(Level.all[0]) == "" and Unlocks.trophies().is_empty(), "a win from before the cups gives none")
-	await _collection("Plastic", [])
+	_sizes()
+	_glows()
+	await _collection([], "")
 	await _race("Easy", "Living Room")
 	_check(_cups() == ["Bronze", ""] and Unlocks.trophies().is_empty() and game.prizes.is_empty(), "winning that level again on Easy gives its Bronze cup, without a screen for it")
 	await _race("Hard", "Garage")
@@ -32,9 +35,9 @@ func _initialize() -> void:
 	await _until(func() -> bool: return game.hud._prize.visible)
 	_check(not game.showcase.visible, "an ability has no turntable")
 	await _next_prize()
-	_check(game.racer.visible and game.showcase.visible and _shown() == [] and _metal() == "Plastic", "the car stands on the plain turntable, and doesn't give away the trophy")
+	_check(game.racer.visible and game.showcase.visible and _shown() == [] and _glow() == "", "the car stands on the turntable, and doesn't give away the trophy")
 	await _next_prize()
-	_check("You won the Bronze Trophy!" in _words() and _shown() == ["Bronze"] and _metal() == "Bronze" and not game.racer.visible and game.showcase._trophies["Bronze"].position.y > 0, "then the trophy stands there itself")
+	_check("You won the Bronze Trophy!" in _words() and _shown() == ["Bronze"] and _glow() == "" and not game.racer.visible and game.showcase._trophies["Bronze"].position.y > 0, "then the trophy stands there itself")
 	var facing: float = game.showcase._trophies["Bronze"].rotation.y
 	var eye: Transform3D = game.cam.transform
 	await _ticks(20)
@@ -55,7 +58,7 @@ func _initialize() -> void:
 	_check(_icons() == ["cup_gold", "cup_gold", "cup_none"], "a level added later has an empty cup")
 	_check((menu._list.get_child(0) as Button).icon == null, "and Random has none at all")
 	await _press(KEY_ESCAPE, 3)
-	await _collection("Gold", Unlocks.CUPS)
+	await _collection(Unlocks.CUPS, "Gold")
 	await _race("Easy", "Back Yard")
 	_check(_cups() == ["Gold", "Gold", "Bronze"] and Unlocks.trophies() == Unlocks.CUPS and "Trophy" not in " ".join(game.prizes), "the trophies stay, and none is won twice")
 	await _press(KEY_ESCAPE)
@@ -76,7 +79,7 @@ func _initialize() -> void:
 	await _developer("Unlock Everything")
 	_check(_cups() == ["", "", ""] and Unlocks.trophies().is_empty() and Unlocks.won().size() == 3, "Unlock Everything gives no cups or trophies")
 	await _press(KEY_ESCAPE, 2)
-	await _collection("Plastic", [])
+	await _collection([], "")
 	Level.all.assign(Level.all.slice(0, 2))
 	await _race("Hard", "Living Room")
 	await _race("Hard", "Garage")
@@ -84,7 +87,9 @@ func _initialize() -> void:
 	await _until(func() -> bool: return game.hud._prize.visible)
 	_check(_shown() == ["Bronze"], "which come one by one")
 	await _next_prize()
-	_check(_shown() == ["Bronze", "Silver"] and game.showcase._trophies["Bronze"].position.y == 0, "each with the last one behind it")
+	_check(_shown() == ["Bronze", "Silver"] and game.showcase._trophies["Bronze"].position.y == 0 and _glow() == "Silver", "each with the last one behind it. Silver glows while gold is still to come")
+	await _next_prize()
+	_check(_shown() == Unlocks.CUPS and _glow() == "Gold", "and then only gold does")
 	await _press(KEY_ESCAPE)
 	await _developer("Unlock Everything")
 	_check(_cups() == ["Gold", "Gold"] and Unlocks.trophies() == Unlocks.CUPS, "Unlock Everything takes none away either")
@@ -126,17 +131,49 @@ func _tabs() -> void:
 
 
 ## What stands in the Collection.
-func _collection(metal: String, trophies: Array) -> void:
+func _collection(trophies: Array, glow: String) -> void:
 	await _choose("Collection")
 	await _ticks(3)
-	_check(game.showcase.visible and _metal() == metal and _shown() == trophies and game.racer.visible, "the car stands on a turntable of %s, with %d trophies" % [metal, trophies.size()])
+	_check(game.showcase.visible and _shown() == trophies and _glow() == glow and game.racer.visible, "the car stands on the turntable, with %d trophies and %s glowing" % [trophies.size(), glow if glow else "none"])
 	await _press(KEY_ESCAPE)
 	await _ticks(3)
 	_check(not game.showcase.visible, "which goes away with the Collection")
 
 
-func _metal() -> String:
-	return Showcase._looks.find_key(game.showcase._table.get_surface_override_material(0 if game.showcase._table.mesh.surface_get_material(0).resource_name == "Metal" else 1))
+## How large each trophy is, and the turntable.
+func _sizes() -> void:
+	var boxes := Unlocks.CUPS.map(func(metal: String) -> Array:
+		return game.showcase._trophies[metal].get_children().filter(func(part: Node) -> bool: return part is MeshInstance3D and part != game.showcase._glints).map(func(part: MeshInstance3D) -> AABB: return part.mesh.get_aabb()))
+	for i in 2:
+		var bigger := true
+		for part in 2:   # the plinth and the cup
+			bigger = bigger and boxes[i + 1][part].size.x > boxes[i][part].size.x * 1.1
+		_check(bigger and boxes[i + 1][1].end.y > boxes[i][1].end.y * 1.15, "%s is clearly larger than %s, and so is its plinth" % [Unlocks.CUPS[i + 1], Unlocks.CUPS[i]])
+	var wide: float = game.showcase._table.mesh.get_aabb().size.x
+	_check(wide > 1.05 and wide <= 2.0 and Showcase.EDGE * 2 < wide, "the turntable is wider than the first one, 1.0, and no more than twice that")
+
+
+## Which one glows with any of them won, and that it's always the same turntable.
+func _glows() -> void:
+	var looks := func() -> Array: return range(game.showcase._table.mesh.get_surface_count()).map(game.showcase._table.get_active_material)
+	var wood: Array = looks.call()
+	_check(wood.any(func(look: StandardMaterial3D) -> bool: return look.albedo_texture != null), "the turntable is made of wood")
+	for want: Array in [[[], ""], [["Bronze"], ""], [["Silver"], "Silver"], [["Bronze", "Silver"], "Silver"], [["Gold"], "Gold"], [Unlocks.CUPS, "Gold"]]:
+		for on_it: String in [""] + want[0]:
+			game.showcase.set_out(game.level, want[0], on_it)
+			_check(_glow() == want[1] and _shown() == want[0] and looks.call() == wood, "with %s won%s, %s glows, on the same turntable" % [want[0], ", and %s on it" % on_it if on_it else "", want[1] if want[1] else "none"])
+	game.showcase.hide()
+
+
+## The trophy that glows, if the light, the halo and the sparkles agree.
+func _glow() -> String:
+	var show: Showcase = game.showcase
+	var lit := show.glowing != ""
+	if show.light.visible != lit or show._halo.visible != lit or show._glints.visible != (show.glowing == "Gold"):
+		return "something else"
+	if lit and Vector2(show._halo.position.x, show._halo.position.z) != Vector2(show._trophies[show.glowing].position.x, show._trophies[show.glowing].position.z):
+		return "the wrong place"
+	return show.glowing
 
 
 func _shown() -> Array:

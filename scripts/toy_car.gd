@@ -123,13 +123,12 @@ func _wear_model(look: String) -> void:
 		add_child(_effect)
 
 
-## Turn the wheels, if they're separate, and show the car's effect. Call once per physics tick. A car on show does it on the spot.
+## Turn the wheels, if they're separate, and show the car's effect. Call once per physics tick. A car on show does it on the turntable.
 func roll(speed: float, on_show := false) -> void:
 	for wheel in _wheels:
 		wheel.rotate_x(-clampf(speed / wheel.position.y / Engine.physics_ticks_per_second, -_turn, _turn))
 	if _effect:
-		if on_show:
-			_effect.slide(global_basis.z * speed * SpeedEffect.TRAIL / Engine.physics_ticks_per_second)
+		_effect.stand(Showcase.EDGE if on_show else 0.0, speed)
 		_effect.follow(speed, 1 - shadow.transparency)
 
 

@@ -628,8 +628,8 @@ func _put_on_show(trophy := "") -> void:
 	if elsewhere:   # last, or it's drawn on its way from how it stood on the track
 		racer.reset_physics_interpolation()
 	cam.fov = 38
-	var eye := Vector3(0, 0.85, 2.5) if trophy else Vector3(0, 0.72, 2.1)   # the gold one is tall
-	cam.look_at_from_position(showcase.to_global(eye), showcase.to_global(Vector3(0, 0.36 if trophy else 0.25, 0)))
+	var eye := Vector3(0, 0.95, 2.7 if trophy else 2.5)   # the gold one is tall
+	cam.look_at_from_position(showcase.to_global(eye), showcase.to_global(Vector3(0, 0.33 if trophy else 0.25, 0)))
 	cam.reset_physics_interpolation()
 	_focus_on(eye.length(), 0.055)
 

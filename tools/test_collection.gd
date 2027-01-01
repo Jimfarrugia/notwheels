@@ -47,6 +47,7 @@ func _initialize() -> void:
 	await _ticks(2)
 	_check(me.rules.speed < 2 and me.car._effect.strength < 0.01 and not me.sound._lightning.volume_linear > 0.01, "it all stops on leaving")
 	_check(me.sound.get_children().all(func(p: Node) -> bool: return p.bus == "Cars"), "and the cars behind the menu are silent again")
+	_check(me.car._effect._trail.top_level and me.car._effect._looks.all(func(look: ShaderMaterial) -> bool: return look.get_shader_parameter("platform") in [null, Vector4.ZERO]), "and on the track a trail stays where it was left, and is never clipped")
 
 	menu._choose_car()
 	menu._list.get_child(cars.find("Great Scoot")).grab_focus()
@@ -74,6 +75,9 @@ func _one_car(i: int) -> void:
 		_check(effect.strength == 0 if lets_go else effect.strength > 0.9, "its flames wait until space is let go" if lets_go else "and shows its effect")
 	if effect is SpeedEffect.TimeTravel or effect is SpeedEffect.Bubbles:
 		_check(effect._idle < 0.1 and effect._trail.position.length() > 5, "and its trail slides away behind it")
+		await _turns_along(effect)
+	if effect:
+		_within_edge(effect)
 	if effect is SpeedEffect.TimeTravel:
 		_check(me.sound._lightning.playing, "and crackles")
 	if effect is SpeedEffect.SpinningCone:
@@ -89,6 +93,26 @@ func _one_car(i: int) -> void:
 		_check(most > 0.5 and banged, "then they come with a bang")
 	await _ticks(160)
 	_check(me.rules.speed == 0 and not _heard(me) and (not effect or effect.strength < 0.01 and effect._idle == INF), "letting go stops everything")
+
+
+## Something just lit, as the car sees it: as the platform turns, it only moves straight back.
+func _turns_along(effect: SpeedEffect) -> void:
+	var table: MeshInstance3D = game.showcase._table
+	var i := posmod(effect._next - 1, effect._lit.instance_count)
+	var seen := func() -> Vector3: return table.global_transform.affine_inverse() * (effect._trail.global_transform * effect._lit.get_instance_transform(i).origin)
+	var at: Vector3 = seen.call()
+	var facing := table.global_rotation.y
+	await _ticks(8)
+	var now: Vector3 = seen.call()
+	_check(absf(angle_difference(facing, table.global_rotation.y)) > 0.05 and absf(now.x - at.x) < 0.001 and absf(now.y - at.y) < 0.001 and now.z > at.z + 0.05, "and turns with the platform")
+
+
+## All it burns or blows is clipped at the platform's edge.
+func _within_edge(effect: SpeedEffect) -> void:
+	var table: MeshInstance3D = game.showcase._table
+	var edge := Vector4(table.global_position.x, table.global_position.y + Showcase.HIGH, table.global_position.z, Showcase.EDGE)
+	_check(Showcase.EDGE <= table.mesh.get_aabb().size.x / 2 and effect._looks.all(func(look: ShaderMaterial) -> bool:
+		return look.shader.code.contains("uniform vec4 platform") and edge.is_equal_approx(look.get_shader_parameter("platform"))), "and nothing of it reaches past the platform's edge")
 
 
 func _heard(car: Racer) -> bool:

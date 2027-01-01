@@ -5,7 +5,7 @@ extends Node3D
 
 const FROM := 18.0          # the speed it starts at...
 const FULL := 21.0          # ...and is at its strongest
-const TRAIL := 0.25         # how fast a trail slides away behind a car on show, next to the car's speed. Any faster and it's too long to see at once
+const TRAIL := 0.15         # how fast a trail slides away behind a car on show, next to the car's speed
 
 var shows_at := RaceCar.TOP_SPEED   # the speed that shows it best
 var strength := 0.0
@@ -17,6 +17,7 @@ var _lasts := 0.0           # how long those take, in seconds...
 var _idle := INF            # ...and how long ago the last one was lit
 var _next := 0
 var _trail: MultiMeshInstance3D   # what is left behind in the room, if anything
+var _edge := 0.0            # for a car on a platform: how far it reaches. 0 on the track
 
 
 ## The effect a car has, or null. `model` holds the car's parts, for those that move them.
@@ -68,13 +69,30 @@ func _burn(how_strongly: float) -> void:
 func stop() -> void:
 	_put_away()
 	if _trail:
-		slide(-_trail.position)
+		_slide(-_trail.position)
 		_trail.reset_physics_interpolation()
 	follow(0, 0)
 
 
-## For a car shown on the spot: move what it has left behind, instead of the car. Call before follow().
-func slide(by: Vector3) -> void:
+## For a car on a platform that turns with it: move what it has left behind, instead of the car. That lies on the platform too, and all it
+## burns or blows is clipped at the edge. Call before follow(), or with 0 back on the track.
+func stand(edge: float, speed := 0.0) -> void:
+	if edge != _edge:
+		_put_away()
+		_edge = edge
+		if _trail:
+			_trail.top_level = edge == 0
+			_trail.transform = Transform3D.IDENTITY
+		for look in _looks:
+			look.set_shader_parameter("platform", Vector4.ZERO)
+		stop()
+	if edge > 0:
+		for look in _looks:   # every tick, as the platform isn't in the same place on every level
+			look.set_shader_parameter("platform", Vector4(global_position.x, global_position.y, global_position.z, edge))
+		_slide(Vector3(0, 0, speed * TRAIL / Engine.physics_ticks_per_second))
+
+
+func _slide(by: Vector3) -> void:
 	if _trail:
 		_trail.position += by
 		_trail.custom_aabb.position -= by   # still round the room
@@ -82,7 +100,7 @@ func slide(by: Vector3) -> void:
 
 ## Where the car is, as its trail sees it.
 func _from_trail() -> Transform3D:
-	return Transform3D(global_basis, global_position - _trail.position)
+	return Transform3D(global_basis, global_position - _trail.position) if _trail.top_level else Transform3D(Basis.IDENTITY, -_trail.position)
 
 
 ## Leave one of a swarm to burn out by itself, in place of the oldest.

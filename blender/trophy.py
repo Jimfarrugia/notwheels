@@ -2,16 +2,16 @@
 Run: blender -b --factory-startup -P blender/trophy.py
 Sizes are the game's: 1 unit = 10 cm. Every part stands on the floor in the middle, and the trophy's front is towards -Y, +Z in the game.
 Parts: a Plinth and a Cup (which stands on it) for Bronze, Silver and Gold, each larger and richer than the last, and the Turntable.
-Three materials, Metal, Dark and Enamel: scripts/showcase.gd says how they look."""
+Four materials, Metal, Dark, Enamel and Wood: scripts/showcase.gd says how they look."""
 import bmesh, bpy, math, os
 from mathutils import Matrix, Vector
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "models", "trophy")
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
-METAL, DARK, ENAMEL = 0, 1, 2
-LOOKS = [bpy.data.materials.new(name) for name in ("Metal", "Dark", "Enamel")]
-CHECKS = 32            # round the bronze cup. The table has twice as many
+METAL, DARK, ENAMEL, WOOD = 0, 1, 2, 3
+LOOKS = [bpy.data.materials.new(name) for name in ("Metal", "Dark", "Enamel", "Wood")]
+CHECKS = 32            # round the bronze cup
 
 
 def turned(bm, outline, around, looks={}, lobes={}):
@@ -129,6 +129,16 @@ def wreath(bm, r, leaves, long):
     return made
 
 
+def garland(bm, outline, z, r, gap, count, long):
+    """Pairs of laurel leaves round the cup, with a gap for what's on the front and the back."""
+    for turn in (0, math.pi):
+        for side in (-1, 1):
+            for k in range(count):
+                u = gap + (math.pi / 2 * r - gap) * (k + 0.5) / count
+                for lean in (-28, 28):
+                    put_on(blade(bm, (side * (u - long * 0.45), 0), lean if side > 0 else 180 - lean, long, long * 0.42, long * 0.13), outline, z, turn, 0.002)
+
+
 def put_on(made, outline, z, turn, lift=0.0):
     """Bend something that lies flat round the cup with this outline, with its middle at height z. `turn` is 0 for the front, pi for the back."""
     def wide(h):
@@ -238,6 +248,7 @@ for turn in (0, math.pi):
     top = bmesh.ops.poke(bm, faces=[f for f in {f for v in star for f in v.link_faces} if len(f.verts) == 10 and all(v.co.z > 0 for v in f.verts)])["verts"]
     top[0].co.z = 0.008
     put_on(star + top, outline, STAND + 0.284, turn, 0.001)
+garland(bm, outline, STAND + 0.289, 0.138, 0.058, 6, 0.030)
 ear = curve([(0.118, 0.198), (0.160, 0.186), (0.206, 0.212), (0.232, 0.268), (0.226, 0.326), (0.192, 0.362), (0.148, 0.354)], 5)
 for side in (-1, 1):
     tube(bm, [Vector((p.x * side, 0, p.z + STAND)) for p in ear], 0.0105)
@@ -282,6 +293,9 @@ for turn in (0, math.pi):
     one = slab(bm, [(-0.018, -0.030), (0.018, -0.030), (0.018, -0.021), (0.0075, -0.021), (0.0075, 0.031), (-0.002, 0.031), (-0.019, 0.019), (-0.014, 0.011), (-0.0055, 0.017), (-0.0055, -0.021), (-0.018, -0.021)], 0.006)
     put_on(one, outline, at, turn, 0.0085)
 
+garland(bm, outline, STAND + 0.327, 0.157, 0.094, 5, 0.036)
+
+
 def wing(rows):
     """Feathers on both sides of the cup, in layers of (how many, how long, how wide, how far from the middle)."""
     for side in (-1, 1):
@@ -316,15 +330,26 @@ for side in (-1, 1):     # the flags, crossed behind the car
 racer(bm, (0, -0.015, STAND + 0.561), 0.345, True)
 finish(bm, "CupGold")
 
-# --- the turntable: a dark foot, a milled edge, and a chequered ring round the top ---
+# --- the turntable: a wooden lazy Susan on a dark foot, glued from five boards and turned to a rounded edge with two grooves ---
+BOARD, TILE = 0.29, 1.8    # how wide a board is, and how much one picture of the grain covers
 bm = bmesh.new()
-turned(bm, [(0, 0), (0.46, 0), (0.46, 0.014), (0.485, 0.014)], 64, {0: DARK, 1: DARK, 2: DARK})
-around = CHECKS * 6
-outline = [(0.485, 0.014), (0.500, 0.020), (0.500, 0.056), (0.492, 0.064), (0.486, 0.066), (0.468, 0.066), (0.450, 0.066), (0.446, 0.063), (0.440, 0.063), (0.436, 0.066), (0, 0.066)]
-turned(bm, outline, around, {4: lambda a: a // 3 % 2, 5: lambda a: 1 - a // 3 % 2, 7: DARK})
-for v in bm.verts:      # the milling
-    if v.co.xy.length > 0.498 and round(math.atan2(v.co.y, v.co.x) / math.tau * around) % 2:
-        v.co.xy *= 0.988
+turned(bm, [(0, 0), (0.59, 0), (0.59, 0.016), (0, 0.016)], 64, dict.fromkeys(range(3), DARK))
+turned(bm, [(0, 0.014), (0.635, 0.014), (0.672, 0.018), (0.693, 0.027), (0.700, 0.038), (0.695, 0.049), (0.682, 0.056), (0.672, 0.056), (0.669, 0.063), (0.662, 0.066),
+            (0.622, 0.066), (0.619, 0.0635), (0.612, 0.0635), (0.609, 0.066), (0, 0.066)], 128, dict.fromkeys(range(14), WOOD))
+for k in (-1.5, -0.5, 0.5, 1.5):
+    bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=(k * BOARD, 0, 0), plane_no=(1, 0, 0))
+grain = bm.loops.layers.uv.new("UVMap")
+for face in bm.faces:
+    middle = face.calc_center_median()
+    board = round(middle.x / BOARD)
+    for loop in face.loops:
+        x, y, z = loop.vert.co
+        if abs(face.normal.z) > 0.5 or face.calc_area() > 0.01:
+            loop[grain].uv = (y / TILE * (-1) ** board + board * 0.37, x / TILE + board * 0.21)
+        else:       # round the side
+            turn = math.atan2(y, x)
+            turn += math.tau * round((math.atan2(middle.y, middle.x) - turn) / math.tau)
+            loop[grain].uv = (turn * 0.70 / TILE, z / TILE)
 finish(bm, "Turntable", 30)
 
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "trophy.glb"), export_format="GLB", export_materials="EXPORT", export_animations=False)
