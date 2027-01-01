@@ -22,6 +22,7 @@ var crossings := []        # for each car, the time it crossed the line at the e
 var uses := PackedVector4Array()       # every use of an ability: the car, which one, the clock then, and how far round the track the car was
 var slips := PackedFloat64Array()      # for each car, the clock when it last ran over oil. -INF if it hasn't
 var webs := PackedFloat64Array()       # the same for the spider's web. Not sent: each PC sees where every car is, and only its own driver's PC slows it
+var suds := PackedFloat64Array()       # the same for the washer's suds
 
 
 func _init(racing: Array[RaceCar], lap_count := 3) -> void:
@@ -51,6 +52,8 @@ func _clear_abilities() -> void:
 	slips.fill(-INF)
 	webs.resize(cars.size())
 	webs.fill(-INF)
+	suds.resize(cars.size())
+	suds.fill(-INF)
 	apply_abilities(0)
 
 
@@ -86,7 +89,8 @@ func apply_abilities(now: float) -> void:
 	for i in cars.size():
 		cars[i].boosted = false
 		cars[i].sticky = false
-		cars[i].oily = left_of(slips[i], RaceCar.Ability.OIL, now) > 0
+		cars[i].sudsy = now >= suds[i] and now < suds[i] + RaceCar.SUDS_LAST
+		cars[i].oily = cars[i].sudsy or left_of(slips[i], RaceCar.Ability.OIL, now) > 0
 		cars[i].webbed = now >= webs[i] and now < webs[i] + RaceCar.WEB_LASTS
 	for each in uses:   # all of them, for the replay
 		if left_of(each.z, int(each.y), now) > 0:
@@ -128,6 +132,12 @@ func _look_for_oil() -> void:
 func catch(car: int) -> void:
 	if not finished(car) and cars[car].state == RaceCar.State.DRIVING:
 		webs[car] = clock
+
+
+## This car is running through suds.
+func lather(car: int) -> void:
+	if not finished(car) and cars[car].state == RaceCar.State.DRIVING:
+		suds[car] = clock
 
 
 ## Take in what another PC knows. Nothing that has happened is ever undone, so any use that's new here is added.
