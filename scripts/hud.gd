@@ -385,7 +385,7 @@ class Prize extends VBoxContainer:
 
 ## Who won, and every lap time.
 class Results extends Control:
-	const COLUMNS := [360.0, 610.0, 860.0, 1110.0]   # right-hand edge of each car's times
+	const COLUMNS := [400.0, 650.0, 900.0, 1150.0]   # right-hand edge of each car's times
 	const PLACE := 50.0                              # height of the line with everyone's place, if there are more than two
 	var _race: Race
 	var _verdict := ""
