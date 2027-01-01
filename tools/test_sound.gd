@@ -69,10 +69,12 @@ func _race() -> void:
 	game.menu._choose_car()
 	_check(await _loudest(0.5) < SILENT, "so is the car being chosen")
 	game.menu.robot = false
+	game.menu.laps = 0
 	game._line_up()
 	await create_timer(0.3).timeout
-	_check(me.sound._engine[0].playing and not rival.sound._engine[0].playing, "racing solo, only one car is heard")
+	_check(me.sound._engine[0].playing and not rival.sound._engine[0].playing, "on a Free Ride, only one car is heard")
 	game._to_menu()
+	game.menu.laps = 3
 
 	game.menu.robot = true
 	game._line_up()

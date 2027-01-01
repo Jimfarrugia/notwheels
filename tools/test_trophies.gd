@@ -193,7 +193,7 @@ func _icons() -> Array:
 
 func _maps() -> void:
 	await _choose("Single Player")
-	await _choose("Race the Bot")
+	await _choose("Race")
 	await _press(KEY_SPACE)   # the last difficulty
 
 
@@ -208,7 +208,7 @@ func _developer(what: String) -> void:
 func _race(difficulty: String, map: String) -> void:
 	game._to_menu()
 	await _choose("Single Player")
-	await _choose("Race the Bot")
+	await _choose("Race")
 	await _choose(difficulty)
 	await _choose(map)
 	await _choose("3 Laps")

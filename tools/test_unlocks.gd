@@ -104,7 +104,7 @@ func _nothing_won() -> void:
 	_check(root.gui_get_focus_owner().text == "Living Room", "a locked level doesn't start lit up either")
 	menu.level = 0
 	menu._choose_rival(false)
-	_check(_locked("Garage"), "it's locked for solo races too")
+	_check(_locked("Garage"), "it's locked for a Free Ride too")
 	menu.multiplayer_race = true
 	menu._choose_map()
 	_check(not _locked("Garage"), "but not for races against each other")
@@ -171,9 +171,9 @@ func _living_room() -> void:
 
 func _what_does_not_count() -> void:
 	menu.level = 1
-	for what: String in ["one lap", "a solo race", "a race the robot wins", "a race that a robot drives", "a race between PCs"]:
+	for what: String in ["one lap", "a race against nobody", "a race the robot wins", "a race that a robot drives", "a race between PCs"]:
 		menu.laps = 1 if what == "one lap" else 3
-		menu.robot = what != "a solo race"
+		menu.robot = what != "a race against nobody"
 		game._line_up()
 		game.race.clock = 0
 		match what:

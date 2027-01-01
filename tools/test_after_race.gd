@@ -74,7 +74,7 @@ func _next_level() -> void:
 	_check(_offered() == ["Race Again", "Change Car", "Watch Replay", "Main Menu"], "after losing there's no Next Level")
 	menu.robot = false
 	game._line_up()
-	_check(await _finish() == ["Race Again", "Change Car", "Watch Replay", "Main Menu"], "nor after a solo race")
+	_check(await _finish() == ["Race Again", "Change Car", "Watch Replay", "Main Menu"], "nor after a race against nobody")
 	menu.robot = true
 	menu.level = Level.all.size() - 1
 	game._line_up()
@@ -103,7 +103,7 @@ func _restart() -> void:
 		game._use(RaceCar.Ability.BOOST)
 		var song: String = game.music._now
 		await _press(KEY_ESCAPE)
-		_check(_choices() == ["Continue", "Restart Race", "Next Song", "Settings", "Quit Race"], "the pause menu %s has Restart" % ("of a solo race" if solo else "against the bot"))
+		_check(_choices() == ["Continue", "Restart Race", "Next Song", "Settings", "Quit Race"], "the pause menu %s has Restart" % ("of a race against nobody" if solo else "against the bot"))
 		await _press(KEY_DOWN)
 		await _tap()
 		await _ticks(3)

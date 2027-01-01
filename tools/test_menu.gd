@@ -73,10 +73,11 @@ func _initialize() -> void:
 	quit(1)
 
 
-## "Difficulty" comes between "Race the Bot" and the map, and Back goes one step at a time.
+## "Difficulty" comes between "Race" and the map, and Back goes one step at a time.
 func _difficulty(menu: Menu) -> void:
 	menu._single()
-	_press(menu, "Race the Bot")
+	_check(_choices(menu) == ["Race", "Free Ride", "Back"], "Single Player offers a race and a Free Ride")
+	_press(menu, "Race")
 	_check(menu.title == "Difficulty" and _choices(menu) == ["Easy", "Normal", "Hard", "Back"], "racing the bot asks how hard")
 	_press(menu, "Hard")
 	_check(menu.title == "Choose a Map" and menu.difficulty == "Hard", "then which map")
@@ -84,8 +85,16 @@ func _difficulty(menu: Menu) -> void:
 	_check(menu.title == "Difficulty" and root.gui_get_focus_owner().text == "Hard", "Back from the map goes to Difficulty, on the one chosen last")
 	_press(menu, "Back")
 	_check(menu.title == "Single Player", "and from there to Single Player")
-	_press(menu, "Race Solo")
-	_check(menu.title == "Choose a Map", "racing solo doesn't ask")
+	_press(menu, "Free Ride")
+	_check(menu.title == "Choose a Map", "a Free Ride doesn't ask")
+	_press(menu, Level.all[0].title)
+	_check(menu.title == "Choose Your Car" and menu.laps == 0, "and goes from the map to the car, with no laps to choose")
+	_press(menu, "Back")
+	_check(menu.title == "Choose a Map", "Back from the cars goes to the map")
+	menu.pause()
+	_check(_choices(menu) == ["Continue", "Restart Ride", "Next Song", "Settings", "Quit Ride"], "its pause menu speaks of a ride")
+	menu._single()
+	_press(menu, "Free Ride")
 	_press(menu, "Back")
 	_check(menu.title == "Single Player", "and goes back to Single Player")
 	menu._settings()
@@ -169,6 +178,7 @@ func _wheel(menu: Menu, button: MouseButton) -> void:
 
 
 func _pause_menu(game: Node, menu: Menu) -> void:
+	menu.laps = 3   # not a Free Ride
 	for players: int in [1, 2]:
 		menu.multiplayer_race = players == 2
 		menu.pause()

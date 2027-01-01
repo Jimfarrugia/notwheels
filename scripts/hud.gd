@@ -276,7 +276,11 @@ class RaceCorner extends Control:
 	## How far the lap count reaches from the left.
 	func lap_ends() -> float:
 		var laps := _race.laps if _race else 0
-		return LEFT + _lap_font.get_string_size("Lap %d of %d" % [laps, laps], HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x
+		return LEFT + _lap_font.get_string_size(_lap_text(laps if laps else 999, laps), HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x
+
+	## A Free Ride has no number of laps to be out of.
+	func _lap_text(lap: int, laps: int) -> String:
+		return "Lap %d of %d" % [lap, laps] if laps else "Lap %d" % lap
 
 	func _at(dist: float) -> Vector2:
 		var p := _track.pose(dist).origin
@@ -289,7 +293,7 @@ class RaceCorner extends Control:
 
 	func _draw() -> void:
 		var mine := _race.cars[_me]
-		var lap := clampi(_race.laps_done(_me), 0, _race.laps - 1)
+		var lap := clampi(_race.laps_done(_me), 0, _race.laps - 1) if _race.laps else maxi(_race.laps_done(_me), 0)
 		var gone := clampf(mine.dist - Race.LINE - lap * _track.length, 0, _track.length)
 		draw_polyline(_path, Style.TRACK_AHEAD, 8, true)
 		var done := _path.slice(0, _along.bsearch(gone))
@@ -304,7 +308,7 @@ class RaceCorner extends Control:
 		_dot(_me, 11)
 
 		var left := LEFT
-		draw_string(_lap_font, Vector2(left, -70), "Lap %d of %d" % [lap + 1, _race.laps], HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Style.QUIET)
+		draw_string(_lap_font, Vector2(left, -70), _lap_text(lap + 1, _race.laps), HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Style.QUIET)
 		if _race.cars.size() == 1:
 			return
 		var place := str(_race.place(_me))

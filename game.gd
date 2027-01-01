@@ -11,6 +11,7 @@ const ABILITY_KEYS := {KEY_1: RaceCar.Ability.BOOST, KEY_2: RaceCar.Ability.STIC
 const PATIENCE := 1.5     # seconds before space can carry on from a prize, or choose what to do after a race...
 const QUIET := 0.6        # ...and at least this long after anyone who was still tapping it
 const VOICES := [1.0, 0.93, 1.07, 0.87]   # so cars side by side don't sound like one
+const RIDE_PLAN := 10      # laps of a Free Ride that the animal plans at a time
 
 var level: Level        # the one in use. menu.level is the one it should be
 var tracks := {}        # the level's, by number of lanes, made as they're needed
@@ -55,6 +56,7 @@ var unseen := 0.0       # how long something has hidden a crashing car
 var prizes := []        # what this race has won, still to be shown before its replay
 var patience := 0.0     # seconds until space counts again, so someone still tapping it doesn't skip a prize or start another race
 var watching := false   # after a race, with everything hidden but a hint, to watch the replay...
+var planned := 0        # in a Free Ride, how many times the animal has planned ahead
 var company := 0        # ...and how many were in the next race when that began
 var stalled := false    # rolled back down a loop with space still held
 var beeped := 0         # the last number of a countdown that beeped
@@ -394,7 +396,8 @@ func _start_race(again := false) -> void:
 			robot.plan_blunders(track, rival.rules.offset, race.laps)
 	replay = Replay.new()
 	_mop_up()
-	cat_plan = level.animal.think_ahead(track, race.laps) if level.animal else []
+	cat_plan = level.animal.think_ahead(track, race.laps if race.laps else RIDE_PLAN) if level.animal else []
+	planned = 1
 	if cat:
 		cat.crossings = []
 	Explosion.clear_all(get_tree())
@@ -894,7 +897,7 @@ func _race(delta: float) -> void:
 		prizes.append_array(Unlocks.win(level, menu.difficulty))   # saved at once, in case the player leaves before seeing them
 	_run_cat(delta)
 	_show_abilities()
-	if race.stage >= Race.Stage.RACING:
+	if race.laps and race.stage >= Race.Stage.RACING:
 		replay.record(racers, cat_clock)
 	if racer.rules.state != RaceCar.State.DRIVING:
 		_watch_crash(delta)
@@ -943,6 +946,9 @@ func _run_cat(delta: float) -> void:
 		_:
 			cat_clock += delta
 	if cat and race.stage == Race.Stage.RACING:
+		# Half a lap before the animal's place, in the lap before those it hasn't planned yet
+		if not race.laps and racer.rules.dist > (planned * RIDE_PLAN - 0.5) * track.length + cat_place:
+			_plan_more()
 		if _sends_the_cat():
 			cat.decide(cat_clock, cat_plan, racers)
 		for car in racers:
@@ -953,6 +959,17 @@ func _run_cat(delta: float) -> void:
 				if cat.catches(cat_clock, lane, racers[lane].rules):
 					race.catch(lane)
 	_show_cat(cat_clock, delta)
+
+
+## A Free Ride goes on for ever, so the animal plans it a stretch at a time, as often as in a race of that many laps.
+func _plan_more() -> void:
+	var gone := planned * RIDE_PLAN * track.length
+	cat_plan = level.animal.think_ahead(track, RIDE_PLAN).map(func(lap: Array) -> Array: return [lap[0] + gone] + lap.slice(1))
+	planned += 1
+	if cat is Spider or cat is BagGrab:   # they only set off if they haven't yet
+		cat.crossings = []
+	else:   # an even number of the old ones go, so that it stays on the same side
+		cat.crossings = cat.crossings.slice(maxi(0, cat.crossings.size() - 1) / 2 * 2)
 
 
 ## Every PC has a plan for the cat, but only the first player still in the race puts theirs into effect, and the others copy
