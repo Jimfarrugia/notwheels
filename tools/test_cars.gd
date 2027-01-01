@@ -4,7 +4,8 @@ extends SceneTree
 
 const SLACK := 0.012   # 1.2 mm
 ## What Jim's odd cars may do differently: how many wheels, how far off the track, how high and how long.
-const ODD := {"007": {wheels = 0, hovers = 0.018}, "Snub Nose": {wheels = 2, high = 0.265, long = 0.333}, "Chomper": {high = 0.473, long = 0.638}}
+const ODD := {"007": {wheels = 0, hovers = 0.018}, "Snub Nose": {wheels = 2, high = 0.265, long = 0.333}, "Chomper": {high = 0.473, long = 0.638},
+	"Ice Cream Van": {high = 0.511, long = 0.692}}
 var failed := false
 
 
@@ -43,6 +44,7 @@ func _initialize() -> void:
 	_backfire()
 	_cables()
 	_door()
+	_cone()
 	print("FAILED" if failed else "All car checks passed")
 	quit(1 if failed else 0)
 
@@ -153,6 +155,8 @@ func _effects() -> void:
 			_check(moved.keys() == ["Jaw", "TeethBottom"] and gape > 0.2, "its jaw and teeth move together, and nothing else")
 		elif effect is SpeedEffect.LooseDoor:
 			_check(moved.keys() == ["DoorLeft"], "its left rear door moves, and nothing else")
+		elif effect is SpeedEffect.SpinningCone:
+			_check(moved.size() == 2 and moved.has("Cone") and moved.has("Speaker"), "its cone and loudspeaker turn, and nothing else")
 		elif effect is SpeedEffect.Bubbles:
 			_check(moved.size() == 4 and moved.keys().all(func(p: String) -> bool: return p.begins_with("Screw")), "its four propellers spin, and nothing else")
 		else:
@@ -253,6 +257,52 @@ func _door() -> void:
 	drive.call(22, 60)
 	cars[0].settle()
 	_check(door.transform.is_equal_approx(shut), "and after a crash")
+	for car: ToyCar in cars:
+		car.free()
+
+
+## The Ice Cream Van's cone starts and stops gently, and never touches the roof, whichever way its toppings point. Its loudspeaker stays on its post.
+func _cone() -> void:
+	var cars := [ToyCar.create(), ToyCar.create()]
+	for car: ToyCar in cars:
+		root.add_child(car)
+		car.wear(ToyCar.PAINTS.keys().find("Ice Cream Van"))
+	var cone: MeshInstance3D = cars[0]._model.get_node("Cone")
+	var speaker: MeshInstance3D = cars[0]._model.get_node("Speaker")
+	var rest := [cone.transform, speaker.transform]
+	# How far the cone turned in each of so many ticks, as the speed goes evenly from one to another
+	var drive := func(from: float, to: float, ticks: int) -> Array:
+		var turned := []
+		for tick in ticks:
+			var before := cone.basis
+			for car: ToyCar in cars:
+				car.roll(lerpf(from, to, float(tick) / ticks))
+			turned.append((before.inverse() * cone.basis).get_rotation_quaternion().get_angle())
+		return turned
+	_check(drive.call(0, 0, 30).max() < 0.001 and drive.call(17, 17, 60).max() < 0.001 and cone.transform.is_equal_approx(rest[0]), "the giant cone lies still at rest and at speed 17")
+	var starting: Array = drive.call(17, 22, 60) + drive.call(22, 22, 120)
+	var jerk: float = range(1, starting.size()).map(func(i: int) -> float: return absf(starting[i] - starting[i - 1])).max()
+	_check(starting[-1] > 0.1 and starting.max() < 0.2 and jerk < 0.01, "it spins up gently, to %.1f turns a second near top speed" % [starting[-1] * 60 / TAU])
+	var lowest := INF
+	var highest := 0.0
+	var aside := 0.0
+	for tick in 60:
+		drive.call(36, 36, 1)
+		for v: Vector3 in cone.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var at := cone.transform * v
+			lowest = minf(lowest, at.y)
+			highest = maxf(highest, at.y)
+			aside = maxf(aside, absf(at.x))
+	_check(lowest > 0.297 and highest < 0.53 and aside < ToyCar.SIZE.x / 2, "spinning, it stays over the roof: %.3f to %.3f high, and %.3f to either side" % [lowest, highest, aside])
+	var post := Vector2(SpeedEffect.SpinningCone.POST.x, SpeedEffect.SpinningCone.POST.z)
+	_check(speaker.basis.y.is_equal_approx(Vector3.UP) and not speaker.transform.is_equal_approx(rest[1]) and
+		absf(Vector2(speaker.position.x, speaker.position.z).distance_to(post) - Vector2(rest[1].origin.x, rest[1].origin.z).distance_to(post)) < 0.0001, "its loudspeaker turns round on its post")
+	_check(cone.transform == cars[1]._model.get_node("Cone").transform and speaker.transform == cars[1]._model.get_node("Speaker").transform, "two vans that drive the same spin the same")
+	var stopping: Array = drive.call(22, 0, 90) + drive.call(0, 0, 60)
+	_check(stopping.max() < 0.2 and stopping.slice(90).max() < 0.001, "both stand still once the van has stopped")
+	drive.call(22, 22, 60)
+	cars[0].settle()
+	_check(cone.transform.is_equal_approx(rest[0]) and speaker.transform.is_equal_approx(rest[1]), "and are back in place after a crash")
 	for car: ToyCar in cars:
 		car.free()
 

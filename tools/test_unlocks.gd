@@ -44,6 +44,7 @@ func _table() -> void:
 	var cars := ToyCar.PAINTS.keys().slice(2)
 	_check(all.size() == cars.size() + Menu.ABILITIES.size() and (cars + Menu.ABILITIES.keys()).all(func(prize: String) -> bool: return prize in all),
 		"every ability, and every car but Green and Blue, can be won on one level")
+	_check(Unlocks.giver("Ice Cream Van").id == "park", "the Ice Cream Van is won in the Park")
 	var later: Array = Unlocks.PRIZES.keys().filter(func(id: String) -> bool: return Level.all.all(func(level: Level) -> bool: return level.id != id))
 	var before := Level.all.duplicate()
 	for id: String in later:
