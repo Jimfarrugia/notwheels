@@ -18,7 +18,7 @@ void vertex() {
 
 void fragment() {
 	float middle = dot(NORMAL, VIEW);   // whiter in the middle, like a filament behind glass
-	vec3 c = mix(COLOR.rgb, vec3(dot(COLOR.rgb, vec3(0.45, 0.4, 0.15))) * vec3(1.0, 0.92, 0.75), 0.55 * smoothstep(0.5, 1.0, middle));
+	vec3 c = mix(COLOR.rgb, vec3(dot(COLOR.rgb, vec3(0.45, 0.4, 0.15))) * vec3(1.0, 0.92, 0.75), 0.3 * smoothstep(0.6, 1.0, middle));
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	ALBEDO = c * strength * 0.62;
 #else

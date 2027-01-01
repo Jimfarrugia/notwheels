@@ -44,9 +44,9 @@ void vertex() {
 		float t = age * EVERY;
 		float lives = mix(0.35, 0.95, COLOR.b);
 		vec3 head = fly(v, t);
-		vec3 tail = fly(v, max(0.0, t - 0.035));
+		vec3 tail = fly(v, max(0.0, t - 0.06));
 		vec3 side = normalize(cross(head - tail + vec3(0.0, 0.0001, 0.0), eye - head));
-		float wide = 0.009 + 0.0016 * length(eye - head);   // never thinner than a dot on the screen
+		float wide = 0.006 + 0.0011 * length(eye - head);   // never thinner than a dot on the screen
 		VERTEX = mix(tail, head, UV.y * 0.5 + 0.5) + side * UV.x * wide;
 		bright = step(t, lives) * (1.0 - t / lives) * step(0.01, burst(TIME - t));
 	}
@@ -57,6 +57,6 @@ void fragment() {
 		float d = length(UV);
 		ALBEDO = vec3(1.0, 0.62, 0.28) * bright * (2.2 * exp(-d * d * 7.0) * (1.0 - smoothstep(0.7, 1.0, d)) + 14.0 * exp(-d * d * 160.0));
 	} else {
-		ALBEDO = mix(vec3(1.0, 0.35, 0.06), vec3(1.0, 0.85, 0.55), bright) * bright * 9.0;
+		ALBEDO = mix(vec3(1.0, 0.35, 0.06), vec3(1.0, 0.66, 0.28), bright) * bright * 9.0;
 	}
 }

@@ -144,7 +144,7 @@ class Part:
     def bulb(self, at, radius, color=WARM, chase=0.0, along=0.0):
         """effects/bulbs.gdshader reads how much it blinks, and how far along the row it is."""
         t = (1 + 5 ** .5) / 2
-        k = radius / math.hypot(1, t)
+        k = radius * 1.35 / math.hypot(1, t)
         ico = [(-1, t, 0), (1, t, 0), (-1, -t, 0), (1, -t, 0), (0, -1, t), (0, 1, t), (0, -1, -t), (0, 1, -t), (t, 0, -1), (t, 0, 1), (-t, 0, -1), (-t, 0, 1)]
         base = len(self.verts)
         self.verts += [place(at[0] + a * k, at[1] + b * k, at[2] + c * k) for a, b, c in ico]
@@ -707,6 +707,8 @@ for k in range(54):                                  # woods all round, which hi
     r = random.uniform(.94, 1.06)
     far.append(((3 + 262 * r * math.cos(a), 13, -10 + 238 * r * math.sin(a)), (21, random.uniform(17, 26), 21), 40, 17))
 foliage("LeavesBeyond", far)
+# and a dark middle, so nobody sees through them
+Part("WoodsBeyond", "bark", sharp=0).sheet([[(3 + 268 * math.cos(a), y, -10 + 244 * math.sin(a)) for a in (TAU * k / 54 for k in range(54))] for y in (20, -1)], (.012, .02, .012), closed=True, out=(900, 10, 0)).done()
 
 for o in scene.objects:
     o.data.color_attributes.active_color = o.data.color_attributes["Tint"]

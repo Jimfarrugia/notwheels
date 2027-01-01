@@ -7,7 +7,7 @@ uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic, repeat_
 uniform sampler2D lights : source_color, filter_linear, repeat_disable;
 uniform vec4 area;          // x and z of the picture's corner, and its size
 uniform vec3 tint : source_color = vec3(0.60, 0.58, 0.62);
-uniform float warmth = 2.4;
+uniform float warmth = 1.9;
 
 float hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));

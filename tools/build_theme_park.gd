@@ -17,7 +17,7 @@ func _init() -> void:
 	level = Level.all.filter(func(l: Level) -> bool: return l.layout == ThemeParkLayout)[0]
 	model = "res://assets/theme_park/theme_park.glb"
 	coarse = ["Floor", "Lawn"]
-	flat = ["Floor", "Lawn", "Beyond", "Glows", "Bulbs", "MerryBulbs", "WheelBulbs", "Flags", "CartGlass", "Edging", "LeavesBeyond"]
+	flat = ["Floor", "Lawn", "Beyond", "Glows", "Bulbs", "MerryBulbs", "WheelBulbs", "Flags", "CartGlass", "Edging", "LeavesBeyond", "WoodsBeyond"]
 
 
 func _materials() -> void:
@@ -36,7 +36,7 @@ func _materials() -> void:
 	mats.mirror = _flat(Color(0.9, 0.92, 0.95), 0.08, 1.0)
 	mats.glass = _flat(Color(0.8, 0.9, 1.0, 0.12), 0.05)
 	mats.glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mats.warm = _flat(Color(0.95, 0.72, 0.5), 1.0)   # lit from inside
+	mats.warm = _flat(Color(0.85, 0.6, 0.42), 1.0)   # lit from inside
 	mats.warm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for look: String in ["flag", "paint", "gloss", "warm", "bark"]:
 		mats[look].vertex_color_use_as_albedo = true
@@ -416,11 +416,12 @@ func _lights() -> void:
 	var env: Environment = room.get_node("Environment").environment
 	env.sky_rotation = Vector3(0, deg_to_rad(SKY_TURN), 0)
 	env.sky.sky_material.set_shader_parameter("panorama", load("res://assets/hdri/belfast_sunset_puresky.hdr"))
-	env.sky.sky_material.set_shader_parameter("energy", 0.9)
+	env.sky.sky_material.set_shader_parameter("energy", 0.27)
+	env.sky.sky_material.set_shader_parameter("cap", 5.0)
 	env.sky.sky_material.set_shader_parameter("grey", 0.0)
 	if not ResourceLoader.exists(level.light_data(2)):
 		env.ambient_light_color = Color(0.66, 0.66, 0.95)
-		env.ambient_light_energy = 0.36
+		env.ambient_light_energy = 0.34
 	env.fog_enabled = true   # the woods fade into the dusk
 	env.fog_light_color = Color(0.30, 0.25, 0.36)
 	env.fog_density = 0.0011
