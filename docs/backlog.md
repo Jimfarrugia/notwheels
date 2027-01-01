@@ -256,7 +256,10 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
 - [ ] **Tour Bus** (Jim, 29 December 2026): won in the Recording Studio. No effect named yet. Ask Jim for a picture or a description.
 - [ ] **Ice Cream Van** (1 January 2027, suggested by Claude, Jim: "I love the Ice Cream Van suggestion"): won in the Park.
   - **Near top speed it plays "Greensleeves" on its chimes,** and the giant cone on its roof spins. The tune is out of copyright. Make the chimes in `tools/build_sounds.py`, so nothing has to be downloaded. Like every car's sounds, they're only heard in a race, and in the Collection once that plays them.
-  - Make it look clearly different from the Kind Man Van and the Tour Bus. Ask Jim for a picture, or show him a render first.
+  - **Jim's picture** is `docs/images/ice-cream-van.jpg`, only on his PC. It's a drawing from the side: a boxy van, white above and pink below, with "ICE CREAM" on the side, a pink and white striped awning over the serving window, a folding door, and a pink and white loudspeaker on the roof. A huge cone lies along the roof on two posts, with its tip to the rear and pink ice cream to the front. Turn it into a realistic toy, like the other cars.
+  - **Toppings on the ice cream,** so that it's plain to see the cone spinning (Jim). Claude suggests big ones in strong colours, unevenly placed: sprinkles, a cherry and a chocolate flake.
+  - Claude suggests it spins round its own length, like a drill. The player sees it from behind, tip first, so the toppings must stick out past the rim of the cone. Check that from the chase camera.
+  - It will be tall, like Chomper. Check that the cone clears everything over the tracks, and show Jim a render before it goes in.
   - Until it's built, the Park unlocks nothing. Whoever has won the Park by then gets it at once.
 - [ ] **KITT** (Jim, 1 January 2027): the black car from *Knight Rider*. His pictures are in `docs/images/KITT/`, only on his PC. Won in the Server Room, and built together with that level.
   - **Near top speed, its rear window shows graphics like those in `dash.png`:** the red voice bars, and lit panels such as "AUTO CRUISE" and "PURSUIT". They must move and change, not be one picture that pops in and out. The player sees this one from behind.

@@ -161,7 +161,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The order of the rounds: Race, Time Trial and Free Ride are the eighth, the Theme Park the ninth, the Server Room with KITT the tenth, and the Recording Studio with the Tour Bus the eleventh | Jim's choice, 1 January 2027 |
 | The computer room level is called Server Room, and unlocks KITT | Suggested by Claude, agreed by Jim, 1 January 2027 |
 | In single player the Server Room opens after the Park, then the Recording Studio, then the Theme Park | Jim, 1 January 2027 |
-| The Park unlocks an Ice Cream Van. Near top speed it plays "Greensleeves" and the cone on its roof spins. Not built yet | Suggested by Claude, chosen by Jim, 1 January 2027 |
+| The Park unlocks an Ice Cream Van. Near top speed it plays "Greensleeves" and the cone on its roof spins, with toppings on the ice cream so that the spinning shows. Not built yet | Suggested by Claude, chosen by Jim, 1 January 2027. The toppings are his idea, and the look follows his picture |
 | The look test, its stills and nine unused pieces of art are deleted | Jim, 29 December 2026: remove files we won't need any more |
 
 ### Godot or Unreal
