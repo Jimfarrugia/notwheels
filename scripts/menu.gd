@@ -538,6 +538,8 @@ func _open(heading: String, choices: Array, back: Callable, at := 0, keys := "{s
 	if _keys:
 		_keys.queue_free()
 	_keys = Style.prompt(keys)
+	for part: Label in _keys.find_children("*", "Label", false, false):   # the floor behind them can be bright
+		_outlined(part)
 	add_child(_keys)
 	_keys.position = Vector2(Style.EDGE, 1080 - Style.EDGE - 70)
 
