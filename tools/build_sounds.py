@@ -13,7 +13,7 @@ CACHE = ROOT / ".sounds"
 RATE = 44100
 SLAM = ROOT / "tools" / "recordings" / "car-jump-slam.flac"     # made by Jim with AI, his to share
 MAGPIE = ROOT / "tools" / "recordings" / "magpie.flac"    # from Jim, who says it may be shared
-DOOR = ROOT / "tools" / "recordings" / "server-door.flac"       # from Jim
+DOOR = ROOT / "tools" / "recordings" / "server-door.flac"       # from Jim, who says it may be shared
 # Jim's too, and may be shared
 THEME_PARK = {name: ROOT / "tools" / "recordings" / f"{file}.flac" for name, file in
               [("tower_climb", "drop-tower-climb"), ("tower_drop", "drop-tower-drop"), ("gap_sparks", "sparks")]}
