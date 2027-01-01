@@ -4,6 +4,10 @@ extends "build_living_room.gd"
 
 const SUN := Vector3(0.62, -0.78, -0.62)   # the way it shines: from the front left, so the fence behind the track is lit
 const MOVES := ["Swing", "Float"]
+# tools/build_park.gd has its own of these
+var model := "res://assets/back_yard/back_yard.glb"
+var coarse := ["FenceBack", "FenceLeft", "FenceFront"]   # so much plain wood would take a quarter of the bake
+var flat := ["Lawn", "Beyond", "Water"]                  # throws no shadow
 
 
 func _init() -> void:
@@ -70,7 +74,7 @@ func _ripples() -> NoiseTexture2D:
 
 
 func _shell(_model := "") -> void:
-	super("res://assets/back_yard/back_yard.glb")
+	super(model)
 	for part: MeshInstance3D in room.get_node("Shell").get_children():
 		var moves := MOVES.any(func(word: String) -> bool: return part.name.begins_with(word) and part.name != "SwingFrame")
 		if moves:
@@ -79,12 +83,12 @@ func _shell(_model := "") -> void:
 			part.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 		if part.name.begins_with("Leaves") or part.name == "Water":
 			part.layers = ToyCar.VISUAL_LAYER   # no scorch marks on these
-	for fence: String in ["FenceBack", "FenceLeft", "FenceFront"]:   # so much plain wood would take a quarter of the bake
+	for fence: String in coarse:
 		var boards: MeshInstance3D = room.get_node("Shell/" + fence)
 		boards.mesh = boards.mesh.duplicate()
 		boards.mesh.lightmap_unwrap(Transform3D.IDENTITY, 0.45)
-	for flat: String in ["Lawn", "Beyond", "Water"]:
-		room.get_node("Shell/" + flat).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for part: String in flat:
+		room.get_node("Shell/" + part).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## For scripts/dog.gd, which moves these round where they are now.
