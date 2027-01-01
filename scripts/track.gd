@@ -291,13 +291,36 @@ func shade(lanes: int) -> ArrayMesh:
 	return out
 
 
-## Coloured clips under each joint.
+## Coloured clips under each joint, moulded like a connector: rounded corners, a bevelled rim and a groove over the joint.
 func joints(lanes: int) -> Array[ArrayMesh]:
 	var out: Array[ArrayMesh] = []
-	var w := lanes * LANE / 2 * 0.42
-	var o := PackedVector2Array([Vector2(w, -BASE - 0.055), Vector2(-w, -BASE - 0.055), Vector2(-w - 0.02, -BASE - 0.035),
-		Vector2(-w - 0.02, -BASE + 0.001), Vector2(w + 0.02, -BASE + 0.001), Vector2(w + 0.02, -BASE - 0.035)])
+	var w := lanes * LANE / 2 * 0.42 + 0.02
+	# From end to end: how far from the joint, how much narrower than w, and how deep
+	var shape: Array[Vector3] = [Vector3(-0.3, 0.08, 0.035), Vector3(-0.275, 0.022, 0.055), Vector3(-0.22, 0, 0.055),
+		Vector3(-0.035, 0, 0.055), Vector3(0, 0, 0.04), Vector3(0.035, 0, 0.055),
+		Vector3(0.22, 0, 0.055), Vector3(0.275, 0.022, 0.055), Vector3(0.3, 0.08, 0.035)]
 	var n := roundi(length / PIECE)
 	for i in n:
-		out.append(extrude(o, length * i / n - 0.3, length * i / n + 0.3, 0.15))
+		var rings: Array[PackedVector3Array] = []
+		for at in shape:
+			var h := w - at.y
+			var low := -BASE - at.z
+			rings.append(pose(length * i / n + at.x) * PackedVector3Array([Vector3(h - 0.02, low, 0), Vector3(0.02 - h, low, 0),
+				Vector3(-h, -BASE - 0.035, 0), Vector3(-h, -BASE + 0.001, 0), Vector3(h, -BASE + 0.001, 0), Vector3(h, -BASE - 0.035, 0)]))
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_smooth_group(-1)   # flat faces, so the bevels stay crisp
+		for r in rings.size() - 1:
+			var a := rings[r]
+			var b := rings[r + 1]
+			for k in 6:
+				var l := (k + 1) % 6
+				for v: Vector3 in [a[k], b[k], b[l], a[k], b[l], a[l]]:
+					st.add_vertex(v)
+		for k in range(1, 5):   # the two ends
+			for v: Vector3 in [rings[0][0], rings[0][k + 1], rings[0][k], rings[-1][0], rings[-1][k], rings[-1][k + 1]]:
+				st.add_vertex(v)
+		st.generate_normals()
+		st.index()
+		out.append(st.commit())
 	return out
