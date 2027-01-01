@@ -227,6 +227,8 @@ func _choose_map() -> void:
 	for i in Level.all.size():
 		if i not in open:
 			_lock(1 + i)   # under Random
+			if mode == Mode.TIME_TRIAL:   # its name stays in line with those after a medal
+				_list.get_child(1 + i).add_theme_constant_override("h_separation", 24 + MEDAL - ICON)
 	if open.size() < Level.all.size():
 		_note("Beat the bot on a map to open the next one")
 
