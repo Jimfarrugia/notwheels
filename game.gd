@@ -423,8 +423,8 @@ func _start_race(again := false) -> void:
 	if not link and racers.size() > 1:
 		var hard := menu.difficulty == "Hard"
 		robot = Autopilot.new(track, Autopilot.ARMED if hard and abilities else Autopilot.CARE[menu.difficulty])
-		if hard:   # it has the same abilities as the player
-			robot.plan_abilities(track, rival.rules.offset, race.laps, abilities.map(func(named: String) -> int: return Menu.ABILITIES.keys().find(named)),
+		if hard or cat is Suds:   # on Hard it has the same abilities as the player. Suds are for every bot to look out for
+			robot.plan_abilities(track, rival.rules.offset, race.laps, abilities.map(func(named: String) -> int: return Menu.ABILITIES.keys().find(named)) if hard else [],
 				cat_place if cat is Spider else -INF)
 		if menu.difficulty == "Easy":
 			robot.plan_blunders(track, rival.rules.offset, race.laps)
@@ -986,7 +986,7 @@ func _race(delta: float) -> void:
 	var before := racer.rules.state
 	racer.drive(delta, gas)
 	if racers.size() > 1 and not link:
-		robot.use_abilities(race, 1, cat != null and cat.in_the_way(cat_clock))
+		robot.use_abilities(race, 1, cat != null and cat.in_the_way(cat_clock), cat.like_oil(cat_clock) if cat is Suds else -INF)
 		rival.drive(delta, race.can_drive(1) and robot.gas(rival.rules) and not _cat_ahead(rival.rules))
 	var won := race.winner
 	race.step(delta)
