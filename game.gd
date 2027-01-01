@@ -1006,7 +1006,7 @@ func _race(delta: float) -> void:
 				_judge_run()
 	if ghost:
 		ghost.show_at(float(replay.frames.size() - 1) / Engine.physics_ticks_per_second)   # not race.clock, which starts again at the finish
-	if racer.rules.state != RaceCar.State.DRIVING:
+	if racer.rules.state in [RaceCar.State.FLYING, RaceCar.State.WRECKED]:
 		_watch_crash(delta)
 	elif before == RaceCar.State.WRECKED:
 		_jump_to_car()

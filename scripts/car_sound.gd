@@ -118,7 +118,7 @@ func follow(car: RaceCar, velocity: Vector3) -> void:
 	var mix := loops_for(revs)
 	for i in LOOPS.size():
 		_play(_engine[i], mix[i] * lerpf(0.14, 0.32, throttle) * lerpf(0.7, 1, revs / FULL), revs / LOOPS[i] * _voice)
-	var rolling := 0.0 if flying else speed / RaceCar.TOP_SPEED
+	var rolling := 0.0 if flying or car.state == RaceCar.State.JUMPING else speed / RaceCar.TOP_SPEED
 	_play(_wheels, rolling * 0.25, 0.6 + 0.8 * rolling)
 	_play(_squeal, squeal * 0.4, (0.92 + 0.08 * squeal + 0.15 * car.tip) * _voice)
 	var effect := (get_parent() as Racer).car._effect
