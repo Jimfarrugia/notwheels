@@ -197,6 +197,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | Everything heard from another car, its explosion too, is a third quieter than from your own, before distance makes it quieter still | Jim, 2 January 2027: the player's own sounds should always be louder |
 | A win that earns a better cup on that level than before shows it large beside the results: "You won the Silver Cup!", "You beat the bot on Normal". No cup shows if it adds nothing new. A trophy's own screen says why too: "You beat the bot on every level, on Normal or harder" | Jim, 2 January 2027: it should show that they earned it, and why. The layout is Claude's, as after a Time Trial: "Looks good" |
 | "Race Again" against the bot asks for the difficulty first, with the last one lit up. Escape goes back to the results. The level, laps and car stay | Jim, 2 January 2027 |
+| The bag in Baggage Claim comes in half of the laps, 1.5 times in a race of 3 on average, and at least once. Every second time the person puts it back on the belt | Jim, 2 January 2027: once "is pretty infrequent". He said both "twice in 5" and "1.5 times" in 3 laps, and Claude took the second. That it goes back is Claude's idea, not seen by Jim yet |
 | While Jim is away, work goes on without a limit on handovers until he says he's back. Then he gets a breakdown: what was done, what needs him, what's next. Before he leaves he's warned if bakes are likely | Jim, 1 January 2027. Any wording counts, for leaving, coming back and pausing. See [away.md](away.md) |
 
 ### Godot or Unreal

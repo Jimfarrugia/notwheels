@@ -78,6 +78,7 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 - [ ] **The Roof's turntable on top of the chimney,** instead of on the drive. The new place is in `scripts/roof_layout.gd`, not committed: Jim wants to see stills first. Check the light there, as it may need a new bake.
 - [x] "You win!" over the results, and the cup just won beside them, with what it was for. A trophy's screen says why as well.
 - [x] "Race Again" asks for the difficulty.
+- [x] The bag in Baggage Claim comes more often, and every second time it goes back onto the belt. Jim has to see that in motion.
 - [ ] Look at the hint, the difficulty over the replay, the cup beside the results, the cups in the list of maps (their pictures are larger files now), a car just won and the crash at the bag on High and Low.
 
 ### Rules for tasks running together
@@ -289,7 +290,7 @@ Jim's notes, 1 January 2027, some of them starting from ChatGPT's suggestions.
 Built in the eighth round: see [history.md](history.md#the-eighth-round). Still open:
 
 - [ ] **Try the medal times** (Jim). They're from simulated drivers with nothing in the way, and waiting for the cat can cost a medal by a fraction of a second. `TIMES` in `scripts/medals.gd`.
-- [ ] **Watch a Free Ride past 10 laps.** The cat is right: Jim saw it cross 3 times in the first 10 laps, and again in lap 13 (2 January 2027). Left to watch: in the Attic and Baggage Claim, the web goes and the bag is back on the belt halfway through lap 10, while the car is on the other side of the track. Tested headless only.
+- [ ] **Watch a Free Ride past 10 laps.** The cat is right: Jim saw it cross 3 times in the first 10 laps, and again in lap 13 (2 January 2027). Left to watch, no hurry (Jim): in the Attic, the web goes halfway through lap 10, while the car is on the other side of the track. Tested headless only.
 - [ ] **Time the ghost on the laptop and Dad's PC.** On Jim's PC it costs next to nothing.
 - [ ] **Racing against friends' times** (Jim likes it, but isn't sure how). Claude suggests: PCs that meet on the home network swap their best runs, and then Dad's ghost can be chosen as well. It needs no internet, which the game does without so far.
 

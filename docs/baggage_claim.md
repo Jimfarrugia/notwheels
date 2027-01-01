@@ -25,12 +25,13 @@ Jim, 1 January 2027: a person pulls a bag off the belt, and it has to be avoided
 
 | | |
 |---|---|
-| When | Once in a race, in any lap, so a race of one lap has it too. It begins when a car is 46 to 66 units away |
+| When | In half of the laps, by chance, and at least once: once or twice in a race of 3, 1.5 times on average (Jim, 2 January 2027; once in a race before that). It begins when a car is 46 to 66 units away |
+| Every second time | The person heaves the bag back onto the belt, by the same moves the other way round, so that it can come again. Claude's idea; Jim hasn't seen it |
 | The warning | A buzzer and a flashing lamp, suggested by Claude. Jim, after playing on 1 January 2027: "No complaints" |
-| The bag | In the way from about 2.6 to 3.8 seconds after the buzzer. It blocks each lane for about a second, and then stands on the floor for the rest of the race |
+| The bag | In the way from about 2.6 to 3.8 seconds after the buzzer, or 3.0 to 4.2 on its way back. It blocks each lane for about a second |
 | A car that hits it | Explodes on the spot, even with Sticky Tyres on. Under half of top speed it only stops there (Jim, 2 January 2027) |
-| Bots | Stop in front of it: 0 hits in 66 tries, 2.8 seconds lost at worst |
-| A driver who never looks | Was hit 12 times in 22 |
+| Bots | Stop in front of it: 0 hits in 66 tries, 3.0 seconds lost at worst |
+| A driver who never looks | Was hit 11 times in 22 |
 
 - **For the Server Room,** which needs a person too: `assets/models/person/person.glb` has bones for hips, spine, chest, head, arms and legs. Fingers don't move. They were planned to be mostly turned away.
 - "Male Hoodie Standing" by OverseerThuror, from BlenderKit, CC0 according to the uploader, 4.8 MB. It's a scan of a real man, and Jim agreed on 1 January 2027 that it may be public. `blender/person.py` takes out the logos and changes the colours, and only that result is in git. The original goes in `.person/`, which git ignores.

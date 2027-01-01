@@ -1070,7 +1070,7 @@ func _plan_more() -> void:
 	var gone := planned * RIDE_PLAN * track.length
 	cat_plan = level.animal.think_ahead(track, RIDE_PLAN).map(func(lap: Array) -> Array: return [lap[0] + gone] + lap.slice(1))
 	planned += 1
-	if cat is Spider or cat is BagGrab:   # they only set off if they haven't yet
+	if cat is Spider:   # it only sets off if it hasn't yet
 		cat.crossings = []
 	else:   # an even number of the old ones go, so that it stays on the same side
 		cat.crossings = cat.crossings.slice(maxi(0, cat.crossings.size() - 1) / 2 * 2)

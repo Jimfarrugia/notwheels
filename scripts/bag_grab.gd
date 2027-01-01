@@ -1,7 +1,7 @@
 class_name BagGrab
 extends Animal
-## The person at the carousel. Once in every race the belt's buzzer sounds and its lamp flashes, they lean over, and heave their
-## bag off the belt, right across the track. A fast car that runs into the bag explodes. Like the cat, where everything is depends
+## The person at the carousel. About every second lap the belt's buzzer sounds and its lamp flashes, they lean over, and heave a
+## bag off the belt, right across the track. The next time it wasn't theirs after all, and they heave it back. A fast car that runs into the bag explodes. Like the cat, where everything is depends
 ## only on the race clock and when it began. The bag itself is in the room, in the group "moves": tools/build_baggage_claim.gd
 ## puts it there. This has the person, whom blender/person.py makes.
 
@@ -13,6 +13,7 @@ const LAMP := Vector3(27.6, 5.5, -2)
 const GRIPS := 2.1             # when they have hold of the bag, this long after the buzzer...
 const CLEAR := 4.2             # ...when it's off the track...
 const DOWN := 5.5              # ...and when it's on the floor beside them
+const REACHES := 2.4           # a little before it's over the nearest lane. On the way back, it's past the last one then
 const BAG := Vector3(4.6, 2.0, 3.1)   # as in blender/baggage_claim.py, where it lies flat with its handle to +x
 const HANDLE := Vector3(2.5, 1.0, 0)
 const PALM := 1.25             # from the wrist to what the hand holds
@@ -33,10 +34,10 @@ const MOVES := [
 	[6.8, Vector3(41.0, 0.43, BaggageClaimLayout.GRAB_Z + 2.9), 90.0, 3.0, 0.0],
 ]
 
-var crossings: Array = []      # race clock when it began, if it has. Set this before showing it
+var crossings: Array = []      # race clock when each began. Every second one is the bag going back. Set this before showing it
 var lanes := 2
 var _voice := AudioStreamPlayer3D.new()
-var _heard := false
+var _heard := 0                # how many of their buzzers
 var _lamp := StandardMaterial3D.new()
 
 
@@ -101,9 +102,20 @@ static func crossing_time() -> float:
 	return MOVES[-1][0]
 
 
-## How long ago the buzzer sounded. Before that, less than nothing.
+## How many times the buzzer has sounded.
+func _begun(clock: float) -> int:
+	return crossings.filter(func(began: float) -> bool: return began <= clock).size()
+
+
+## How long ago the last one was. Before the first, less than nothing.
 func _since(clock: float) -> float:
-	return clock - crossings[0] if crossings else -INF
+	return clock - crossings[_begun(clock) - 1] if _begun(clock) else -INF
+
+
+## Which moment of MOVES it is. The bag goes back by the same moves from the last to the first.
+func _moment(clock: float) -> float:
+	var since := _since(clock)
+	return since if _begun(clock) % 2 or since < 0 else maxf(0, crossing_time() - since)
 
 
 ## One column of MOVES at this moment, without a jerk at any of its rows.
@@ -136,27 +148,33 @@ static func bag_at(since: float, began := true) -> Transform3D:
 ## Is the bag on its way across, or about to be?
 func in_the_way(clock: float) -> bool:
 	var since := _since(clock)
-	return since > 0.5 and since < CLEAR
+	return since > 0.5 and since < (CLEAR if _begun(clock) % 2 else crossing_time() - REACHES)
 
 
 ## Call on the PC that decides, every tick of a race. The buzzer sounds when that car is some three seconds away, so the bag
 ## crosses as it arrives. `plan` comes from think_ahead().
 func decide(clock: float, plan: Array, racers: Array[Racer]) -> void:
-	if plan and crossings.is_empty() and racers[int(plan[0][1]) % racers.size()].rules.dist > plan[0][0]:
-		crossings.append(clock)
+	for lap: Array in plan:
+		var gone: float = racers[int(lap[1]) % racers.size()].rules.dist - lap[0]
+		if gone > 0 and gone < 6 and (crossings.is_empty() or clock > crossings[-1] + crossing_time()):
+			crossings.append(clock)
 
 
-## Where in the race it will be: once, in any lap. Gives how far a car has gone by then, and which car.
+## Where in the race it will be: in half of the laps, whichever they are, and at least one. So once or twice in a race of 3.
+## Gives how far a car has gone by then, and which car.
 static func think_ahead(track: Track, laps: int) -> Array:
-	return [[place_on(track) + randi() % laps * track.length - randf_range(46, 66), randi() % 4]]
+	var which := range(laps)
+	which.shuffle()
+	return which.slice(0, maxi(1, int(laps / 2.0 + randf()))).map(func(lap: int) -> Array:
+		return [place_on(track) + lap * track.length - randf_range(46, 66), randi() % 4])
 
 
 ## Is a car here about to run into the bag?
 func trips(clock: float, car: Transform3D) -> bool:
-	var since := _since(clock)
-	if since < GRIPS or since > DOWN:
+	var moment := _moment(clock)
+	if moment < GRIPS or moment > DOWN:
 		return false
-	var from_bag := bag_at(since).affine_inverse() * (car * Vector3(0, ToyCar.SIZE.y / 2, 0)) - Vector3(0, BAG.y / 2, 0)
+	var from_bag := bag_at(moment).affine_inverse() * (car * Vector3(0, ToyCar.SIZE.y / 2, 0)) - Vector3(0, BAG.y / 2, 0)
 	return absf(from_bag.x) < (BAG.x + ToyCar.SIZE.x) / 2 and absf(from_bag.y) < (BAG.y + ToyCar.SIZE.y) / 2 + 0.3 and absf(from_bag.z) < (BAG.z + ToyCar.LENGTH) / 2
 
 
@@ -165,14 +183,15 @@ func trips(clock: float, car: Transform3D) -> bool:
 ## Put the person, their bag and the lamp as they are at this moment of the race. They don't care about the cars.
 func show_at(clock: float, _watching: Vector3, _delta := INF) -> void:
 	var since := _since(clock)
-	if since >= 0 and not _heard and since < 0.8 and _voice.stream:   # the other PC may hear of it a little late
+	var begun := _begun(clock)
+	if begun > _heard and since < 0.8 and _voice.stream:   # the other PC may hear of it a little late
 		_voice.play()
-	_heard = since >= 0
+	_heard = begun
 	_lamp.emission_energy_multiplier = 6.0 if since >= 0 and since < DOWN and fmod(since, 0.5) < 0.25 else 0.15
 	if is_inside_tree():
 		for thing: Node3D in get_tree().get_nodes_in_group("moves"):
-			thing.transform = bag_at(since) * (thing.get_meta("still") as Transform3D)
-	_stand(since, clock)
+			thing.transform = bag_at(_moment(clock)) * (thing.get_meta("still") as Transform3D)
+	_stand(_moment(clock), clock)
 
 
 func _stand(since: float, clock: float) -> void:
