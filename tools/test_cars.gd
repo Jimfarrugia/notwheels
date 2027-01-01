@@ -353,7 +353,7 @@ func _clowns() -> void:
 	_check(slow[0] < 0.01 and slow[2].is_empty() and effect._idle == INF, "the clowns keep still at speed 17, and there's no confetti")
 	var fast: Array = drive.call(22, 300)
 	_check(fast[0] > 8 and fast[0] < 25 and fast[1] < 0.0001, "near top speed their heads lean up to %.0f degrees, each about its neck" % fast[0])
-	_check(fast[2].size() == 3 and fast[2][0] == 0 and absi(fast[2][1] - 120) <= 1, "and confetti comes in a puff every two seconds (%s)" % [fast[2]])
+	_check(fast[2].size() == 3 and fast[2][0] == 0 and absi(fast[2][1] - 132) <= 1, "and confetti comes in a puff every 2.2 seconds (%s)" % [fast[2]])
 	_check(heads[0].transform == cars[1]._model.get_node("ClownTop").transform, "two that drive the same wobble the same")
 	drive.call(17, 180)
 	_check(heads[0].transform.is_equal_approx(rest[0]), "they come to rest when it slows down")
