@@ -11,7 +11,7 @@ const DESK := 7.6          # ...and its top
 const OVER := 2.6          # over its own track
 const LEAN := 20.0
 const RACKS_X := -26.0     # the straight past the racks
-const HINGE := Vector3(-28.35, 0, -0.9)   # of the rack door in the way
+const HINGE := Vector3(-28.35, 0, 5.1)   # of the rack door in the way. One rack nearer, and a car that lets go on the way down from the desk would roll into it
 const SHOW_CAR := Vector3(6, 0.005, 3)   # where the menu shows one car
 const SHOW_FROM := 45.0   # degrees: the side it's seen from
 const WHOLE_ROOM_FROM := Vector3(6, 41, 62)
@@ -27,7 +27,7 @@ const STILLS := {   # for tools/track_shots.gd, as in LivingRoomLayout
 	"racks": [152.0, Vector3(-12, 12, -10), Vector3(-28, 4, 4), 62.0],
 	"drum": [186.0, Vector3(-16, 10, 40), Vector3(-33, 2, 24), 62.0],
 	"chase_start": [6.0], "chase_climb": [50.0], "chase_behind": [70.0], "chase_out": [80.0], "chase_keys": [88.0], "chase_keys_2": [94.0], "chase_into": [105.0],
-	"chase_cables": [112.0], "chase_cables_2": [117.0], "chase_racks": [136.0], "chase_door": [142.0], "chase_drum": [172.0], "chase_over": [206.0], "chase_last": [225.0],
+	"chase_cables": [112.0], "chase_cables_2": [117.0], "chase_racks": [136.0], "chase_door": [148.0], "chase_drum": [172.0], "chase_over": [206.0], "chase_last": [225.0],
 }
 
 

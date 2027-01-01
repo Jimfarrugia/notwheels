@@ -50,7 +50,7 @@ func _crosses(door: RackDoor, lanes: int) -> void:
 				last = maxf(last, clock - START)
 	_check(hit.size() == lanes, "it's in the way in every lane, for this many ticks: %s" % hit)
 	_check(first - RackDoor.LATCH > 1.4, "but not until %.1f s after the latch" % (first - RackDoor.LATCH))
-	_check(last < RackDoor.CLEAR and door.in_the_way(START + first) and door.in_the_way(START + last) and not door.in_the_way(START + RackDoor.LATCH) and not door.in_the_way(START + RackDoor.CLEAR), "the bot watches it as long as it's dangerous (until %.1f s)" % last)
+	_check(last < RackDoor.CLEAR and door.in_the_way(START + first) and door.in_the_way(START + last) and not door.in_the_way(START + RackDoor.ARRIVES) and not door.in_the_way(START + RackDoor.CLEAR), "the bot watches it as long as it's dangerous (until %.1f s)" % last)
 	_check(jump < 0.3 and RackDoor._angle(INF) == 0, "it never jumps (%.2f a tick), and ends up shut" % jump)
 	door.crossings = []
 	_check(range(600).all(func(i: int) -> bool: return not door.trips(i * 0.05, track.pose(place))), "and until they get up it's in nobody's way")

@@ -7,10 +7,10 @@ extends Animal
 
 const MODEL := "res://assets/models/person/person.glb"
 const SOUNDS := ["res://assets/sounds/latch.ogg", "res://assets/sounds/shut.ogg"]
-const SEEN_FROM := 30.0    # how far off a careful driver lets go: enough to stop from top speed
+const SEEN_FROM := 36.0    # how far off a careful driver lets go: enough to stop from top speed, on the way down from the desk
 const SEAT := Vector3(11, 0, -8.6)       # the chair
 const UP := Vector3(11, 0, -9.7)         # where they stand when they've got up...
-const AT_RACK := Vector3(-22.5, 0, 4.9)  # ...and while they open the door: past its edge, and beside four lanes
+const AT_RACK := Vector3(-22.5, 0, 10.9)  # ...and while they open the door: past its edge, and beside four lanes
 const OPEN := deg_to_rad(82)
 const WIDE := 5.8          # the door, and how thick it is
 const THICK := 0.22
@@ -23,6 +23,7 @@ const STRIDE := 12.5
 # Seconds after they begin to get up
 const STANDS := 1.5
 const WALKS := 1.4
+const ARRIVES := 5.2       # at the rack. A careful driver begins to slow down
 const LATCH := 5.9         # the handle clacks, and then the hinge creaks: the warning
 const OPENS := 7.1
 const OPENED := 8.3
@@ -127,10 +128,10 @@ static func chair_at(since: float) -> Transform3D:
 	return Transform3D(Basis.IDENTITY, SEAT + Vector3(0, 0, _rolled(since)))
 
 
-## Is the door across the track, or about to be?
+## Is the door across the track, or will it be soon?
 func in_the_way(clock: float) -> bool:
 	var since: float = _progress(clock).since
-	return since > LATCH + 0.3 and since < CLEAR
+	return since > ARRIVES and since < CLEAR
 
 
 ## Call on the PC that decides, every tick of a race. They get up when a car is some nine seconds away, so the door opens as it
@@ -186,7 +187,7 @@ func _stand(since: float, clock: float) -> void:
 	var sits := 1 - smoothstep(0.7, STANDS, rise)
 	var leaving := since > LEAVES
 	var way := _back if leaving else _there
-	walk = {"way": way, "half": way.get_baked_length(), "speed": SPEED, "stride": STRIDE, "down": 0.6, "first": -0.2, "order": [0.0, 0.5]}
+	walk = {"way": way, "half": way.get_baked_length(), "speed": SPEED, "stride": STRIDE, "down": 0.55, "first": -0.2, "order": [0.0, 0.5]}
 	var begun := since - (LEAVES if leaving else WALKS)
 	var walked := _walked(begun) if since < crossing_time() else walk.half as float
 	var going := smoothstep(0, EASE, begun) * (1 - smoothstep(_lasts(way) - EASE, _lasts(way), begun))

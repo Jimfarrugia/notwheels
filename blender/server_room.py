@@ -8,7 +8,7 @@ from mathutils import Euler, Matrix, Vector
 LEFT, RIGHT, BACK, FRONT, H = -49, 49, -36, 72, 46
 DESK = 7.6                                   # its top
 PC = (30, -19.5)
-RACKS = (-28.6, (-10, -4, 2, 8))             # where their fronts are, and the middle of each. The third has the door in the way
+RACKS = (-28.6, (-10, -4, 2, 8))             # where their fronts are, and the middle of each. The last has the door in the way
 CABINETS, TZ = (-7, -13), -18                # x of both, and z of the track through them
 DRUM = (-34, 26)
 UNIT = 0.95                                  # the height of one server
@@ -292,7 +292,7 @@ for z in RACKS[1]:
     rack(RACKS[0], z, 90)
 for k in range(7):   # more of them along the front wall, which a car sees as it comes past the first row
     rack(-34 + k * 6, FRONT - 9.5, 180)
-door("Doors", *[(RACKS[0] + 0.25, z + 2.9, 90) for z in RACKS[1] if z != 2], *[(-34 + k * 6 - 2.9 + 5.8, FRONT - 9.75, 180) for k in range(7)])
+door("Doors", *[(RACKS[0] + 0.25, z + 2.9, 90) for z in RACKS[1] if z != 8], *[(-34 + k * 6 - 2.9 + 5.8, FRONT - 9.75, 180) for k in range(7)])
 door("RackDoor", (0, 0, 0))
 for name, mat, k in (("RackDoorYellow", "cabley", 0), ("RackDoorBlack", "black", 1)):      # stripes at the height of a car, on both sides, so that it's seen coming
     boxes(name, mat, *[((0.29 + 0.58 * i, 0.42, b), (0.58, 0.95, 0.03)) for i in range(k, 10, 2) for b in (-0.12, 0.12)], bevel=0)
