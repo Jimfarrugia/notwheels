@@ -50,7 +50,7 @@ It's in `scripts/laundry_layout.gd`, and serves one to four lanes. Two faults in
 
 ## Art
 
-**From Poly Haven,** CC0, about 25 MB. Jim approved it on 28 December 2026. Anything else needs asking again.
+**From Poly Haven,** CC0, about 25 MB. Jim approved it on 28 December 2026.
 
 - Models at 1K (12 MB): `all_purpose_cleaner`, `bleach_bottle`, `multi_cleaner_5_litre`, `drain_cleaner`, `plunger`, `WetFloorSign_01`, `plastic_container`, `plastic_crate_02`, `wall_clock`
 - Texture at 2K (3 MB): `floor_tiles_06` for the floor, recoloured to the blue and white of the sketch

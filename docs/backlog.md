@@ -79,7 +79,7 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 
 ### Rules for tasks running together
 
-- Only one may use the graphics card at a time. `tools/offscreen.sh` and `tools/bake.sh` queue by themselves. Ask Jim before every bake.
+- Only one may use the graphics card at a time. `tools/offscreen.sh` and `tools/bake.sh` queue by themselves. A bake needs Jim's yes only if the PC is busy.
 - Only one may run `tools/test_two_pcs.py` at a time. Don't put it under a memory cap: it chooses how many copies to run from the PC's free memory, and at 8 GB it's killed without a word.
 - **A full run of `tools/test_two_pcs.py` crowds even an idle PC,** and then a scenario or two may fail that shouldn't. Repeat what failed by name, a few times.
 - **Branches that merge without a conflict can still break each other.** In the second round one session changed how a flame is set up, and another used the old way. Merge in a scratch checkout and run the tests there first.
@@ -147,7 +147,7 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
 - [x] **Laundry** (29 December 2026): a short track round a washer and dryer. It goes into the front-loading washing machine and loops round the inside of the barrel twice before coming out. Checked as the Attic was. What's left is in [laundry.md](laundry.md#still-to-do).
 - [ ] **Baggage Claim:** a long track through the baggage claim area of an airport. At some point it runs along the conveyor belt, including the covered part.
   - **Layout approved by Jim** (1 January 2027): "they're great". The plan is in [baggage_claim.md](baggage_claim.md).
-  - **In the way** (Jim, 1 January 2027): a person pulls a bag off the conveyor belt, and the bag has to be avoided. The person is seen whole, in a cap and mostly turned away (agreed by Jim). The Server Room needs a person too, so make one that serves both. A downloaded one needs Jim's yes.
+  - **In the way** (Jim, 1 January 2027): a person pulls a bag off the conveyor belt, and the bag has to be avoided. The person is seen whole, in a cap and mostly turned away (agreed by Jim). The Server Room needs a person too, so make one that serves both. A free one under 1 GB may be downloaded without asking.
 
 Jim's two newer ones, 29 December 2026. Neither has a sketch yet. They open after the Server Room, the Recording Studio first (Jim): **The Recording Studio has nothing in the way yet:** see the rule below.
 

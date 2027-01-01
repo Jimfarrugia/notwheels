@@ -90,7 +90,7 @@ func path(lanes: int) -> Track:
 
 ## Art
 
-**From Poly Haven,** CC0, about 71 MB. Jim approved it on 28 December 2026, and it's downloaded. Anything else needs asking again.
+**From Poly Haven,** CC0, about 71 MB. Jim approved it on 28 December 2026, and it's downloaded.
 
 - Models at 1K (34 MB): `wooden_picnic_table`, `plastic_monobloc_chair_01`, `planter_box_01`, `planter_box_03`, `planter_pot_clay`, `potted_plant_04`, `garden_hose_wall_mounted_01`, `garden_sprinkler_01`, `garden_gnome`, `watering_can_metal_01`, `trowel_01`, `compost_bags`, `shrub_03`, `shrub_04`
 - Textures at 2K (37 MB): `leafy_grass`, `weathered_plank_siding`, `patio_tiles`, `square_tiles_03`

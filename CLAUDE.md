@@ -8,11 +8,12 @@ Read `docs/backlog.md` before choosing or starting work. The next step is under 
 
 Keep the docs current as things are decided, finished or found. Put each thing on the page it belongs to, and keep this file and `docs/project.md` short, because every session loads them.
 
-- **Ask Jim before any long or full-load GPU job, including every light bake.** His card has already crashed once.
+- **When Jim says, in any words, that he's leaving, that he's back, or to pause or stop the work, read `docs/away.md` and follow it.** While `build/orchestrator/away_log.md` exists in the main checkout, he's away.
+- **Ask Jim before any long or full-load GPU job.** His card has already crashed once. The one exception: a normal light bake may start without asking when the PC is quiet. Only through `tools/bake.sh`, which checks that, and tells him when it starts and ends.
 - Never close a copy of the game that Jim is running, and don't start a second one.
 - Judge visual changes from real renders, and measure speed over a whole lap.
 - This repository is public. Keep private details out of code, docs and commits.
-- Ask before downloading anything: name the files, source and size.
+- **Free, royalty-free assets under 1 GB may be downloaded without asking.** Write down the source, licence and size. Ask before anything else: bigger, paid, an unclear licence, or software.
 
 ## Which model does what
 
@@ -33,7 +34,7 @@ Jim is on a Pro plan and wants routine work done by Sonnet (29 December 2026). W
 
 Until 29 December 2026, 86% of this project's usage was Claude reading its own context. Jim keeps auto-compact off, so nothing shortens a session by itself.
 
-- **One task a session.** At about 200,000 tokens, finish the step, write a handoff in `build/orchestrator/` and suggest a new session.
+- **One task a session.** At about 200,000 tokens, finish the step, write a handoff in `build/orchestrator/` and suggest a new session. While Jim is away, start it yourself.
 - **Don't go back to a big session after more than an hour's break.** All of it is read again at full price. Start a new one from its notes.
 - Don't send small follow-ups to a session that has delivered. Do them yourself, or start a fresh one.
 - Run only as many sessions side by side as the work needs.

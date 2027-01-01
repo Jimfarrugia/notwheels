@@ -23,7 +23,7 @@ It crosses itself once, behind the wall, so left and right turns cancel out. Cha
 
 Jim, 1 January 2027: a person pulls a bag off the belt, and it has to be avoided. **The person is seen whole, in a cap and mostly turned away** (suggested by Claude, agreed by Jim). They stand on the right of the carousel, at about (42.5, 0, -8), and never go anywhere near the track themselves.
 
-- The Server Room needs a person too, so make one that can serve both. **A downloaded model needs Jim's yes:** name the file, source, licence and size.
+- The Server Room needs a person too, so make one that can serve both. A free, royalty-free model under 1 GB may be downloaded without asking. Write down the file, source, licence and size.
 - As with every level, there's a warning that can be heard, it's the same for all lanes, and it follows from the race clock and `crossings`.
 - Claude suggests: the carousel's buzzer or the bag's handle as the warning, and a car that hits the bag flies off, as with the dog's ball.
 

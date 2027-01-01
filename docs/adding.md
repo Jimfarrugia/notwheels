@@ -23,7 +23,7 @@ Everything about a level hangs on its id, such as `garage`.
 4. Import, build the room and run the tests. They cover every level by themselves.
    - **Keep the app small:** add the room's own model (`assets/<id>/<id>.glb`) to `exclude_filter` in `export_presets.cfg`, and any picture that only the build script uses. The room carries its own copy, so the game never loads them. Furniture (`.gltf` in `assets/models/`) is left out already. Models that a script loads while the game runs must be `.glb`.
 5. Look at it, and time it, with `--level=garage` after the `--`. It works with `--perf` and with the stills of tracks, cars and the cat. `--shots` is made for the living room's loop, and would wait for ever on a track without one.
-6. Bake with `tools/bake.sh 2 garage`. **Ask Jim first.** Until then the level works without baked light.
+6. Bake with `tools/bake.sh 2 garage`. It refuses if the PC is busy: then ask Jim. Until then the level works without baked light.
 
 - **An animal** needs every function that `game.gd` calls on the cat: `create`, `place_on`, `think_ahead`, `use_track`, `decide`, `in_the_way`, `trips`, `show_at`, and `crossings`, and `SEEN_FROM`: how far off the robot lets go. `scripts/animal.gd` has the shared parts.
 - **Things that move** go in the group "moves", with their place in the metadata "still". The animal moves them from `show_at()`, by the race clock, so the replay and other PCs agree. So the Back Yard always has a `Dog`, without a body on a PC that lacks the model.

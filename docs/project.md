@@ -13,6 +13,7 @@ This page is loaded into every session, so keep it short. The rest is read only 
 | run, test, time, build or bake | [commands.md](commands.md) |
 | touch graphics, shaders, or anything drawn mid-race | [performance.md](performance.md) |
 | work on a level | [garage.md](garage.md), [back_yard.md](back_yard.md), [roof.md](roof.md), [laundry.md](laundry.md), [attic.md](attic.md), [baggage_claim.md](baggage_claim.md) or [park.md](park.md) |
+| keep working while Jim is away, or stop | [away.md](away.md) |
 | look up what was finished, and when | [history.md](history.md) |
 
 **Status, 29 December 2026:** the game opens on a main menu. One player can race a robot or the clock, and two to four PCs can race each other over the home network, one lane each, with the space bar. There are six levels, the living room, the Garage, the Back Yard, the Roof, the Laundry and the Attic, and eleven cars, nine of them chosen or designed by Jim. Beating the bot on a level opens the next one and wins cars, abilities or a song. In the living room a ginger cat now and then walks across the track, and in the Back Yard a dog rolls its ball across it. On the Roof, a car going too fast flies off the ridge. In the Attic, a spider leaves a web that slows cars. Cars lean, tip, fly off, explode and come back. After a race, it replays on a loop from up in the corner of the room, with lap times. There is sound, and each PC can play its own songs. Three graphics levels suit Jim's PC, Dad's PC and the laptop, and each PC picks its own the first time. Jim and Dad have played it together twice. The second time was with everything here, on both their PCs: "The game plays well". The look on High is the one Jim approved in the look test ("very impressive", "quite satisfied with the look"). Medium is fine, and Low looks better than he expected.
@@ -50,7 +51,7 @@ Jim wants something he and his dad can enjoy together. His dad is a PC gamer but
 
 At 02:18:31 on 28 December 2026, about three minutes into a high-quality light bake, the RX 580 dropped off the PCIe bus and the PC had to be rebooted. The cause is unknown (see the backlog).
 
-- **Ask Jim before any long or full-load GPU job.** That includes every light bake.
+- **Ask Jim before any long or full-load GPU job.** Since 1 January 2027, a normal light bake may start without asking when the PC is quiet. `tools/bake.sh` checks the card's load and heat, the processor and the memory, and refuses if the PC stays busy. Then ask him, and put `ASKED=1` in front once he says yes.
 - Never raise `gi.quality` above `BAKE_QUALITY_MEDIUM` on this PC. Medium bakes have finished every time. The latest took 42, 47, 54 and 61 seconds for one to four lanes, at up to 66°C and about 105 W, with peaks near 159 W. The Garage's took 33, 44, 55 and 72 seconds, at up to 63°C and about 113 W, with peaks near 158 W, cooling down to 45°C between them. The Back Yard's took 32, 42, 49 and 59 seconds, at up to 61°C, with peaks near 159 W. The Roof's, Laundry's and Attic's took 16 to 45, 17 to 32 and 35 to 60 seconds, at up to 61°C, with peaks near 158 W.
 - Never run two copies of the game at once. That alone reached 154 W and 71°C.
 - `tools/offscreen.sh` and `tools/bake.sh` take turns, even between checkouts, and refuse if a copy is open (`tools/gpu_turn.sh`). A copy started any other way isn't in that queue.

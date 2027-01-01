@@ -167,6 +167,9 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The person in Baggage Claim is seen whole, in a cap and mostly turned away | Suggested by Claude, agreed by Jim, 1 January 2027 |
 | The spider keeps the sound it has | Jim, 1 January 2027, after hearing three skitterings: "I don't really like any of them." **Replaces** his wish for more of a skittering |
 | The Hard bot stays as hard as it is | Jim, 1 January 2027: "Felt perfect" |
+| Free, royalty-free assets under 1 GB may be downloaded without asking | Jim, 1 January 2027: what was downloaded so far was "all perfectly acceptable" |
+| A light bake may start without asking if the PC isn't busy, with a notification when it starts and ends | Jim, 1 January 2027, so that work goes on while he's away. What counts as busy, in `tools/bake.sh`, is Claude's choice |
+| While Jim is away, work goes on without a limit on handovers until he says he's back. Then he gets a breakdown: what was done, what needs him, what's next. Before he leaves he's warned if bakes are likely | Jim, 1 January 2027. Any wording counts, for leaving, coming back and pausing. See [away.md](away.md) |
 
 ### Godot or Unreal
 

@@ -58,7 +58,7 @@ It's in `scripts/attic_layout.gd`. The table and mattress slope by 34 degrees: a
 
 ## Art
 
-**From Poly Haven,** CC0, about 40 MB. Jim approved it from pictures on 28 December 2026. The list is in `tools/fetch_assets.py`. Anything else needs asking again.
+**From Poly Haven,** CC0, about 40 MB. Jim approved it from pictures on 28 December 2026. The list is in `tools/fetch_assets.py`.
 
 **Made in Blender:** the room, table-tennis table, mattress, carpet and dummy by `blender/attic.py`, and the spider by `blender/spider.py`. Its rustle is made by `tools/build_sounds.py`.
 

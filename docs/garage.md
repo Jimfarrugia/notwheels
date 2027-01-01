@@ -54,7 +54,7 @@ t.finish(lanes, 10 if lanes < 3 else 20)
 
 ## Art
 
-**From Poly Haven,** CC0. Jim has approved downloading these, about 93 MB. Anything else needs asking again.
+**From Poly Haven,** CC0. Jim has approved downloading these, about 93 MB.
 
 - Models at 1K (56 MB): `bench_vice_01`, `old_drill_press`, `metal_toolbox`, `cardboard_box_01`, `cross_pein_hammer`, `adjustable_wrench`, `combination_wrench`, `pliers`, `screwdrivers_02`, `ratchet_wrench`, `measuring_tape_01`, `Drill_01`, `hand_plane_no4`, `handsaw_wood`, `small_oil_can_01`, `oil_tin`, `spray_paint_bottles`, `cleaner_tin_01`, `can_rusted`, `barrel_03`, `old_tyre`, `metal_tool_chest`, `steel_frame_shelves_01`, `metal_jerrycan_green`, `ladder_sectioned_01`, `plastic_broom`, `hand_truck`, `cement_bag`, `mounted_fluorescent_lights`
 - Textures at 2K (37 MB): `garage_floor`, `concrete_block_wall`, `wooden_garage_door`, `plywood`
@@ -74,6 +74,6 @@ t.finish(lanes, 10 if lanes < 3 else 20)
 - **Try it on the laptop and Dad's PC,** and time how long it takes to load there. Other PCs wait 30 seconds for one that is loading a level (`Link.PATIENCE`).
 - **Time four cars here.**
 - [ ] **A spanner gets in the way** (1 January 2027), in the twelfth round. It slides off the pegboard, clatters on the bench and bounces across the track. Jim asked for a falling tool or debris on the workbench, and chose this from Claude's suggestions.
-  - `combination_wrench` and `adjustable_wrench` are in the project already. The clatter needs a sound: made by `tools/build_sounds.py`, or a download to ask about.
+  - `combination_wrench` and `adjustable_wrench` are in the project already. The clatter needs a sound: made by `tools/build_sounds.py`, or downloaded.
   - The Garage has no animal, so the spanner can take that place: see [adding.md](adding.md#adding-a-level).
   - Claude suggests: a car that hits it flies off, as with the dog's ball. Keep it where the replay camera can see it, as the box hides some of the bench.

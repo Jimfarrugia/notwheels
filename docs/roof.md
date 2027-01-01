@@ -63,7 +63,7 @@ It's in `scripts/roof_layout.gd`. The ramp's slope, way down, height and roundin
 
 ## Art
 
-**From Poly Haven,** CC0, about 27 MB. Jim approved it on 28 December 2026, and it's downloaded. Anything else needs asking again.
+**From Poly Haven,** CC0, about 27 MB. Jim approved it on 28 December 2026, and it's downloaded.
 
 - Models at 1K (9 MB): `modular_metal_gutter` (for downpipes and brackets), `baseball_01`, `fishermans_hat`, `dry_branches_medium_01`
 - Textures at 2K (18 MB): `roof_slates_03` for the roof, `red_brick` for the chimney
