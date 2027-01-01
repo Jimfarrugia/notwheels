@@ -4,7 +4,7 @@ render_mode blend_premul_alpha, unshaded;
 
 uniform vec3 shine : source_color = vec3(1.0);
 uniform float rays = 0.6;   // how much of it is beams
-const float TURNS = 0.35;   // how fast they go round, clockwise: once in 18 seconds
+const float TURNS = 0.175;   // how fast they go round, clockwise: once in 36 seconds. The same in halo.gdshader
 
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;

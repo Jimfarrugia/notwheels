@@ -3,7 +3,8 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 // A soft glow round a trophy, facing the camera. It stands behind all the trophies, so it never bleaches the metal. See showcase.gd.
 
 uniform vec3 shine = vec3(1.0);     // light, not paint: this can go above 1
-uniform float rays = 0.0;           // how much of it is beams, turning slowly
+uniform float rays = 0.0;           // how much of it is beams
+const float TURNS = 0.175;          // how fast they go round, clockwise: once in 36 seconds. The same in medal_glow.gdshader
 uniform float middle = 0.5;         // how high up its middle is, as it fades out before the floor
 
 uniform float behind = 0.3;         // how far
@@ -23,8 +24,8 @@ void vertex() {
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float r = length(p);
-	float a = atan(p.y, p.x);
-	float beams = 0.5 + 0.25 * sin(a * 9.0 + TIME * 0.11) + 0.25 * sin(a * 14.0 - TIME * 0.17);
+	float a = atan(p.y, p.x) - TIME * TURNS;
+	float beams = 0.5 + 0.25 * sin(a * 9.0) + 0.25 * sin(a * 14.0);
 	float soft = pow(max(1.0 - r, 0.0), 2.3) * mix(1.0, 0.35 + 1.3 * beams, rays * smoothstep(0.1, 0.5, r));
 	soft *= smoothstep(0.0, 0.3, height);
 	ALBEDO = shine * soft;
