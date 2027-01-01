@@ -17,6 +17,7 @@ const PRIZES := {
 	"server_room": ["KITT"],
 	"recording_studio": ["Tour Bus"],
 	"theme_park": ["Clown Car"],
+	"uluru": [],   # only its cup, until the Ute is built
 }
 ## The cup for beating a level's bot, by how hard it was: in the order of Autopilot.CARE, from the least to the best.
 ## With the same one or better on every level there is, its trophy is won for good, whatever levels come later.

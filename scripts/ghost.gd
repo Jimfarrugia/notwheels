@@ -11,6 +11,7 @@ var dist := INF            # how far it has gone, for the map. INF once it has f
 var _track: Track
 var _offset: float
 var _places: Array[Transform3D]
+var _sinks := PackedFloat32Array()   # how far its rear is down after a jump, for each tick
 var _clock := -1.0
 var _looks := {}           # by the paint each replaces
 
@@ -20,6 +21,10 @@ func _init(of: Run, track: Track, lane_offset: float) -> void:
 	_track = track
 	_offset = lane_offset
 	_places = run.places(track, lane_offset)
+	var landing := Racer.Landing.new()
+	for tick in run.states.size():
+		landing.follow(track, run.states[maxi(tick - 1, 0)], run.states[tick], run.moves[tick * Run.WIDTH], run.speed(tick))
+		_sinks.append(landing.sink())
 	add_child(car)
 	car.wear(ToyCar.PAINTS.keys().find(run.car))
 	car.shadow.transparency = 1   # so that roll() never starts the car's effect
@@ -80,6 +85,7 @@ func show_at(clock: float) -> void:
 		transform = _places[tick]
 	for depth: Material in _looks.values():
 		(depth.next_pass as ShaderMaterial).set_shader_parameter("strength", clampf(1 - late / FADES, 0, 1))
+	car.sink(_sinks[tick])
 	car.roll(run.speed(tick))
 	if jumped or visible != was:
 		reset_physics_interpolation()

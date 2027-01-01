@@ -316,7 +316,7 @@ func _collisions() -> void:
 		mi.create_trimesh_collision()
 		var body: StaticBody3D = mi.get_child(-1)
 		body.collision_layer = Racer.TRACK if mi.get_parent().name.begins_with("Track") else Racer.ROOM
-		if mi.name in ["Floor", "Rug", "Driveway", "Lawn"]:
+		if mi.name in ["Floor", "Rug", "Driveway", "Lawn", "Road", "Sand", "Dune", "Plain"]:
 			body.add_to_group("floor", true)
 
 

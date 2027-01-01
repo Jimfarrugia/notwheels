@@ -4,7 +4,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Start here
 
-**Nine rounds are merged. There are eight levels and fifteen cars, and every level now has something in the way.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
+**Nine rounds are merged. There are nine levels and fifteen cars, and every level now has something in the way.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
 **The ninth round's batch is settled** (Jim, 2 January 2027). He has played its build: the suds, spanner, football and the three new sounds are "all tested and good". The four layouts, three cars and the achievements are approved, and the medal times and the blue plate under the loop stay as they are. What he decided is in [decisions.md](decisions.md).
 
@@ -31,7 +31,7 @@ All PCs need the same version. **Dad's PC and the laptop have the fifth round's 
   - **Ordered by what can be built together** (agreed with Jim, 2 January 2027). Levels still open in the order he chose.
     - **The ninth is merged** (2 January 2027), except the three cars: see [history.md](history.md#the-ninth-round).
     - **The tenth,** once Jim has approved the sketches: those four levels, and the three cars' effects and prizes.
-    - **The eleventh:** the achievements, then all the light bakes together, with Jim there.
+    - **The eleventh:** the achievements, then all the light bakes together, the Recording Studio's among them, with Jim there.
     - **No round yet:** racing against friends' times, Challenge Mode and shared challenges (section 7), and the levels in "Only ideas so far" (section 5).
   - **Each level's design gets a session of its own,** never several in one, as Jim is likely to steer and refine it (Jim, 2 January 2027).
   - [ ] **Make the way of working a policy** (Jim, 2 January 2027): once these rounds have shown what uses the least, for all new features, levels and cars. The steps, agreed with him:
@@ -155,9 +155,11 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
 
 All four levels below are sketched, and Jim approved their layouts on 2 January 2027. They're being built in the tenth round.
 
-Jim's two newer ones, 29 December 2026. They open after the Server Room, the Recording Studio first (Jim). **The Recording Studio has nothing in the way yet:** see the rule below, and the sketch has a suggestion.
+Jim's two newer ones, 29 December 2026. They open after the Server Room, the Recording Studio first (Jim).
 
-- [ ] **Recording Studio:** a medium-length track through a rock band's studio, with instruments and gear set up in the room. It runs through and around the drum kit. At least one straight passes a row of guitar pedals, in the style of Boss's. A loop has a guitar or bass amplifier behind it, which can be seen while racing. Unlocks the Tour Bus.
+- [x] **Recording Studio** (2 January 2027): a medium-length track through a rock band's studio, with instruments and gear set up in the room. It runs through and around the drum kit, past a row of guitar pedals in the style of Boss's, and has a loop with a guitar or bass amplifier behind it, which can be seen while racing. Unlocks the Tour Bus.
+  - **Layout approved by Jim** (2 January 2027), and then the look. What's left, the light bake among it, is in [recording_studio.md](recording_studio.md#still-to-do).
+  - **In the way: a crash cymbal,** chosen by Jim. Four quick kicks count it in, then it rocks down onto the track.
 - [ ] **Theme Park:** a long track like a roller coaster, with several loops and several places where it bridges over itself. A merry-go-round and carnival games in the background. Unlocks the Clown Car.
   - **One stretch Jim wants** (1 January 2027): a ramp, a gap to jump, a loop, then another ramp and another gap.
   - **A car that is too slow falls through the gap and explodes,** and comes back before the ramp with room for a run-up. This is the only exception to "stalling never causes a crash" (Jim).
@@ -166,13 +168,13 @@ Jim's two newer ones, 29 December 2026. They open after the Server Room, the Rec
 
 Grass and plants are the hardest on older cards.
 
-**Every level has something of its own that gets in the players' way and suits its theme** (Jim's core principle, 1 January 2027), like the Attic's spider and the Back Yard's dog. How to build one is in [adding.md](adding.md#adding-a-level). All eight levels have theirs. The last three came in the ninth round:
+**Every level has something of its own that gets in the players' way and suits its theme** (Jim's core principle, 1 January 2027), like the Attic's spider and the Back Yard's dog. How to build one is in [adding.md](adding.md#adding-a-level). All nine levels have theirs. These three came in the ninth round:
 
 - [x] **Garage: a spanner** falls and bounces across the track. See [garage.md](garage.md#the-spanner).
 - [x] **Roof: the football** lands on the roof and rolls across the track. See [roof.md](roof.md#the-football).
 - [x] **Laundry: suds** spill onto the track. See [laundry.md](laundry.md#the-suds).
 
-Jim's two levels of 1 January 2027. The Server Room opens after the Park (Jim). Where Uluru opens and what it unlocks isn't settled. Claude suggests after the Theme Park:
+Jim's two levels of 1 January 2027. The Server Room opens after the Park (Jim). Uluru unlocks the Ute (Jim, 2 January 2027), and opens after the Theme Park, as Claude suggested:
 
 - [ ] **Server Room.** Unlocks KITT.
   - **The lap:** counter-clockwise round the room. Gain some speed, then up to the computer desk, round the back of the desktop PC, and back to the front between monitor and keyboard. Wires come out of the PC above the track, but aren't obstacles. Then down to the floor past a server rack full of patch cables and blinking lights, and across to the other side of the room, past a row of server racks on the right of the track.
@@ -184,7 +186,7 @@ Jim's two levels of 1 January 2027. The Server Room opens after the Park (Jim). 
   - **The lap:** it starts on top of the rock, runs over a smaller rock, into a loop, then through four or five hard S-bends in a row ("SSSS"), and downhill to the ground at the foot.
   - **In the way:** perhaps a kangaroo, or a magpie or kookaburra, which Jim thinks may make more sense. Claude suggests a magpie that swoops across the track, with its call as the warning.
   - **To settle:** how the track gets back up to the start, since it's a closed lap. And how fast cars get on such a long way down: see the note on slopes under "What comes next".
-  - **What it could unlock:** a toy car with a magpie riding on the roof, which spreads its wings and flaps near top speed. Suggested by Claude. Jim finds it really interesting and wants to come back to it for this level. Then the animal in the way might be better as another one.
+  - **Unlocks the [Ute](#new-cars)** (Jim, 2 January 2027). Until that's built, a win gives only the cup and medals. This replaces Claude's idea of a car with a magpie riding on its roof.
   - **It's the real Uluru** (Jim): as an Australian it's sacred to him too, and the level is there to celebrate it. So make it recognisable, and treat it with care. The track may touch the rock (Jim, 2 January 2027).
 
 **Only ideas so far** (Jim, 1 January 2027). They need fleshing out with him before anyone sketches them:
@@ -233,6 +235,7 @@ Win a 3-lap race against a level's robot to earn what it unlocks, and to open th
 | 9 | Server Room | KITT |
 | 10 | Recording Studio | Tour Bus |
 | 11 | Theme Park | Clown Car |
+| 12 | Uluru | Ute, once it's built |
 
 - **Agreed with Jim on 28 December 2026:**
   - The Not Rod, Kind Man Van and Great Scoot are locked at once, and so is the Garage in single player. The cars of levels that don't exist yet stay free.
@@ -257,6 +260,11 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
   - **Snub Nose:** a wheelie when it pulls away, and brake lights when it slows down (2 January 2027). In direct sun on High, the bloom of the yellow body turns the lights orange. Hard to notice from behind, and any higher would put its floor in the track. Jim is fine with that.
   - **Firebird:** a jet flame out of the back near top speed.
   - **Chomper:** jaws that snap near top speed. Its own driver only sees them in the replay. Jim is fine with that.
+- [ ] **Ute** (Jim, 2 January 2027): won on Uluru. It can wait until after round ten.
+  - A white pickup truck, like a Toyota Hilux of the 1990s.
+  - Dusty, as if driven through the red sand of the Australian desert, but not covered in it.
+  - A big aerial near the left side of the bonnet, on a spring base. That's a popular change to these trucks in Australia, so that the aerial folds back when they drive through trees and bushes.
+  - **Its effect:** the aerial gradually leans back, turning at the spring, as the car nears top speed.
 - [x] **Clown Car** (Jim, 29 December 2026, and his notes of 1 January 2027): won in the Theme Park.
   - **Modelled,** and approved by Jim on 2 January 2027. Merged with its effect, sound and prize in the tenth round. Free until its level exists.
   - **Something unique,** inspired by `clown-car-inspiration-1` to `-5` in `docs/images/`, not a copy of any of them.

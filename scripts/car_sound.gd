@@ -31,6 +31,7 @@ var _chatter := _player("chatter", 4.0)
 var _horn := _add(load(HORN) if ResourceLoader.exists(HORN) else null, 5.0)
 var _knock := _shots("crash", 5.0)
 var _backfire := _shots("backfire", 5.0)
+var _slam := _add(load("res://assets/sounds/slam.ogg"), 5.0)
 var _flames := 0.0         # how strongly it was backfiring last tick...
 var _puff := 0.0           # ...or blowing confetti
 var _ringing := 0.0        # how loud the chimes are, from 0 to 1...
@@ -85,7 +86,7 @@ func play_on(bus: String) -> void:
 ## Silent and back to idling, until the next follow().
 func hush() -> void:
 	play_on(home)
-	for p: AudioStreamPlayer3D in _engine + [_wheels, _squeal, _lightning, _chimes, _neon, _chatter, _horn, _backfire]:
+	for p: AudioStreamPlayer3D in _engine + [_wheels, _squeal, _lightning, _chimes, _neon, _chatter, _horn, _backfire, _slam]:
 		p.stop()
 	gear = 0
 	revs = IDLE
@@ -131,7 +132,7 @@ func follow(car: RaceCar, velocity: Vector3) -> void:
 	if effect is SpeedEffect.NeonSign:
 		_play(_neon, effect.lit * 0.16, 1)
 	elif effect is SpeedEffect.Dashboard:
-		_play(_chatter, effect.strength * 0.12, 1)
+		_play(_chatter, effect.strength * 0.085, 1)
 	elif effect is SpeedEffect.Confetti and can_process():
 		_blow(effect.puff)
 	elif effect is SpeedEffect.TimeTravel:
@@ -167,6 +168,15 @@ func _blow(puff: float) -> void:
 		_horn.max_db = _horn.volume_db
 		_horn.play()
 	_puff = puff
+
+
+## The rear coming down after a jump, louder after a harder landing.
+func slam(force: float) -> void:
+	if can_process():
+		_slam.volume_linear = lerpf(0.35, 1, force)
+		_slam.max_db = _slam.volume_db
+		_slam.pitch_scale = randf_range(0.96, 1.04)
+		_slam.play()
 
 
 ## The chimes fade in and out, and carry on from the same note when the car has only slowed down for a moment.

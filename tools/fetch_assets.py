@@ -29,6 +29,8 @@ MODELS_1K = ("side_table_01 book_encyclopedia_set_01 potted_plant_01 potted_plan
              "security_camera_01 korean_fire_extinguisher_01 "
              # The park
              "painted_wooden_bench metal_trash_can street_lamp_02 wooden_bucket_01 "
+             # The server room
+             "office_notepads fire_alarm utility_box_01 "
              # The theme park
              "horse_statue_01").split()
 TEXTURES_2K = ("herringbone_parquet poly_wool_herringbone "
@@ -38,10 +40,14 @@ TEXTURES_2K = ("herringbone_parquet poly_wool_herringbone "
                "roof_slates_03 red_brick "
                "floor_tiles_06 "   # the laundry
                "wood_planks old_planks_02 "   # the attic
-               "terrazzo_tiles").split()   # the baggage claim
+               "terrazzo_tiles "   # the baggage claim
+               "oak_veneer_01 "   # the server room's desk
+               "wood_floor").split()   # the recording studio
 TEXTURES_1K = ("terry_cloth waffle_pique_cotton gingham_check denim_fabric rough_wood "   # the laundry's washing, and the attic
                "rubber_tiles "   # the baggage claim's belts
-               "playground_sand rubberized_track gravel_concrete_03 granular_concrete").split()   # the park
+               "playground_sand rubberized_track gravel_concrete_03 granular_concrete "   # the park
+               "fabric_leather_01 "   # the recording studio's amplifiers
+               "red_sand worn_rock_natural_01").split()   # Uluru
 HDRIS = {"suburban_garden": "2k", "belfast_sunset_puresky": "2k"}
 TOY_CAR = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/ToyCar/glTF-Binary/ToyCar.glb"
 

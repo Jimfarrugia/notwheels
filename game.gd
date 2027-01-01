@@ -1051,7 +1051,7 @@ func _mop_up() -> void:
 	puddles.clear()
 
 
-## Move the cat along, and trip any car driven here that runs into its paws. The bag wrecks a fast one instead.
+## Move the cat along, and trip any car driven here that runs into its paws. The bag and the rack door wreck a fast one instead.
 func _run_cat(delta: float) -> void:
 	match race.stage:
 		Race.Stage.COUNTDOWN:
@@ -1068,7 +1068,7 @@ func _run_cat(delta: float) -> void:
 			cat.decide(cat_clock, cat_plan, racers)
 		for car in racers:
 			if (car == racer or not link) and car.rules.state == RaceCar.State.DRIVING and cat.trips(cat_clock, car.transform):
-				if cat is BagGrab:
+				if cat is BagGrab or cat is RackDoor:
 					car.crash()
 				else:
 					car.trip()
@@ -1117,7 +1117,7 @@ func _show_cat(clock: float, delta: float) -> void:
 ## Should a careful driver let go because of the cat?
 func _cat_ahead(car: RaceCar) -> bool:
 	var gap := fposmod(cat_place - car.dist, track.length)
-	if cat is Swing and not cat.catches(cat_clock, gap, car.speed):
+	if (cat is Swing or cat is CrashCymbal) and not cat.catches(cat_clock, gap, car.speed):
 		return false   # it comes by more than once, so the driver goes between two sweeps
 	return cat != null and cat.in_the_way(cat_clock) and gap > 1.2 and gap < level.animal.SEEN_FROM * maxf(1, car.speed / RaceCar.TOP_SPEED) ** 2   # a rocket takes longer to stop
 

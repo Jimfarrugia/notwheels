@@ -1,11 +1,13 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
-// A soap bubble for each instance. It shoots off with the car, soon stops in the air, drifts up and pops. See Bubbles in speed_effect.gd.
+// A soap bubble for each instance. It shoots off with the car, soon stops in the air, drifts up and pops. See Bubbles in speed_effect.gd, and suds.gd.
 // Instance data: when it was blown, its radius and a random number. The third column of its transform is how fast it was moving.
 
 uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 uniform float clock = 0.0;      // from the script, so bubbles hold still in a pause
 uniform float lasts = 1.1;      // seconds, for the longest-lived
+uniform float rises = 0.45;     // how fast. 0 for those that sit in the laundry's suds
+uniform float wraps = 8.0;      // after how many seconds the clock comes round again
 uniform vec4 platform = vec4(0.0);   // where the turntable of a car on show is, and how far it reaches. 0 on the track
 
 const float SLOWS = 7.0;        // how quickly the air stops it
@@ -16,11 +18,10 @@ varying flat float clear;
 
 void vertex() {
 	seed = INSTANCE_CUSTOM.z;
-	float seconds = mod(clock - INSTANCE_CUSTOM.x, 8.0);
+	float seconds = mod(clock - INSTANCE_CUSTOM.x, wraps);
 	age = seconds / (lasts * mix(0.55, 1.0, seed));
 	vec3 at = MODEL_MATRIX[3].xyz + MODEL_MATRIX[2].xyz * (1.0 - exp(-SLOWS * seconds)) / SLOWS;
-	at.y += 0.45 * seconds;
-	at.xz += 0.03 * seconds * vec2(sin(seconds * 9.0 + seed * 40.0), cos(seconds * 7.0 + seed * 70.0));
+	at += rises * seconds * vec3(sin(seconds * 9.0 + seed * 40.0) / 15.0, 1.0, cos(seconds * 7.0 + seed * 70.0) / 15.0);
 	clear = smoothstep(0.25, 0.7, distance(CAMERA_POSITION_WORLD, at));     // not in the driver's face
 	float radius = age < 1.0 ? INSTANCE_CUSTOM.y * (0.35 + 0.65 * smoothstep(0.0, 0.12, seconds)) * (1.0 + 0.35 * smoothstep(0.94, 1.0, age)) : 0.0;
 	VERTEX = (VIEW_MATRIX * vec4(at, 1.0)).xyz + vec3(VERTEX.xy * 2.0 * radius, 0.0);
