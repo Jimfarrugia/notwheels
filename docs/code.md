@@ -11,8 +11,8 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `game.gd`, `game.tscn` | The game, and the main scene: puts together the menu, the race, the other PCs, cameras and the replay, and has the `--shots` and `--perf` tools. `--abilities` after the `--` lends you all three abilities for that run. `--perf` then uses them |
 | `scripts/menu.gd` | The main menu, every choice before a race, and the screens over a paused one, with "Now Playing". Holds what was chosen. `mode` tells Race, Time Trial and Free Ride apart (between PCs it's always Race), and `laps` is 0 in a Free Ride |
 | `scripts/link.gd` | The other PCs: finds them on the home network and swaps reports with each of them. See "How two to four PCs race" below |
-| `scripts/race_car.gd` | **The racing rules for one car, with nothing drawn**, so tests can run it. Speed, grip, tipping, loops, wrecks, returns, and on the Roof flying off the ridge and landing. All the driving numbers to tune are at the top |
-| `scripts/race.gd` | The race rules, also with nothing drawn: countdown, laps, pauses and their count-in, winner, rematch, and in `uses` every use of an ability, in `slips` when each car last ran over oil, and in `webs` when it last ran into the spider's web |
+| `scripts/race_car.gd` | **The racing rules for one car, with nothing drawn**, so tests can run it. Speed, grip, tipping, loops, wrecks, returns, and on the Roof flying off the ridge and landing, and jumping gaps. All the driving numbers to tune are at the top |
+| `scripts/race.gd` | The race rules, also with nothing drawn: countdown, laps, pauses and their count-in, winner, rematch, and in `uses` every use of an ability, in `slips` when each car last ran over oil, in `webs` when it last ran into the spider's web, and in `suds` the same for the washer's suds, which isn't sent |
 | `scripts/replay.gd` | Records every car's position and speed 60 times a second during a race, and plays it back |
 | `scripts/run.gd` | One car's places through a race or part of one, which can be kept in a file, and shown in another lane |
 | `scripts/ghost.gd`, `effects/ghost.gdshader` | The see-through car that drives a `Run` again. It isn't one of `racers`, so no animal looks at it |
@@ -80,9 +80,25 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/bag_grab.gd`, `blender/person.py`, `tools/test_bag_grab.gd` | The person who pulls a bag across the track there, and their headless test |
 | `scripts/park_layout.gd`, `tools/build_park.gd`, `blender/park.py` | The same for the Park, from the Back Yard's |
 | `scripts/swing.gd`, `tools/test_swing.gd` | The Park's swing, and its headless test |
+| `scripts/spanner.gd`, `tools/test_spanner.gd` | The Garage's spanner, and its headless test |
+| `scripts/football.gd`, `tools/test_football.gd` | The Roof's football, and its headless test |
+| `scripts/suds.gd`, `effects/suds.gdshader`, `tools/test_suds.gd` | The Laundry's washer and suds, and their headless test. `like_oil()` tells the bots where they lie |
+| `tools/jump_level.gd`, `tools/drive_jumps.gd`, `tools/test_jumps.gd` | A track with jumps in a bare hall, driving it, and the headless test. See "Jumps" below |
 | `scripts/spider.gd`, `blender/spider.py`, `effects/web.gdshader`, `tools/test_spider.gd` | The Attic's spider and its web, and their headless test |
 | `environments/living_room*.lmbake`, `.exr` | Baked bounce light: `living_room` for the dual track, and `living_room_1`, `_3` and `_4` for the others |
 | `addons/bake_cli/` | Presses the editor's bake button, because Godot has no command-line bake |
+
+## Jumps
+
+Built for the Theme Park. No level has any yet.
+
+- `Track.jump()` leaves a ramp, a gap and a way down, and lists the gap in `track.gaps`. How to declare one is in [adding.md](adding.md#adding-a-level).
+- **Whether a car gets over is settled at the edge:** at `Track.Gap.slowest` or faster it's `RaceCar.State.JUMPING`. Nothing is random.
+- In the air a car keeps its speed over the ground, so `Track.flight(dist, speed)` gives its height and steepness from those two alone. Replays, saved runs and other PCs need nothing new.
+- Too slow: `FLYING` with `fell`, as out of a loop. It loses 15% of its speed (`RaceCar.SHORT`), and comes back where holding space clears the gap.
+- A car that stops on a ramp rolls back for a run-up. One that stops on the flat just before the ramp doesn't, and falls in if it holds space. One rolling backwards stops at the far edge.
+- Nothing can be used in the air, oil can't be left within 0.7 of an edge, and Sticky Tyres don't hold a car down at one.
+- The bot: `Autopilot._for_gaps()` says how fast it must be before a gap, and that goes above the limit for bends.
 
 ## How two to four PCs race
 
@@ -170,7 +186,7 @@ The room is lit by one real-time sun with shadows. Bounced light is baked. Small
 | Font | [Rubik](https://github.com/googlefonts/rubik), SIL Open Font License. The licence sits beside it in `assets/fonts/` and must ship with the game. The logo is drawn from Adwaita Sans, in `tools/logo_font/` |
 | Furniture, textures, sky | [Poly Haven](https://polyhaven.com), CC0 |
 | Explosions and crashes | [USC Optical Sound Effects Library](https://archive.org/details/Red_Library_Explosions), CC0: old film studio recordings |
-| Engine, tyre squeal, backfire, lightning, meow and bark | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, [tyres](https://freesound.org/s/71739/) by audible-edge, a [car with antilag](https://freesound.org/s/797835/) by modusmogulus, [sparks](https://freesound.org/s/396470/) by kev_durr, a [meow](https://freesound.org/s/156643/) by Yoyodaman234, and a [bark](https://freesound.org/s/530604/) by _natiKatz. Wheels, the spider's rustle, the swing's creaks, the baggage belt's buzzer and beeps are made by `tools/build_sounds.py` |
+| Engine, tyre squeal, backfire, lightning, meow and bark | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, [tyres](https://freesound.org/s/71739/) by audible-edge, a [car with antilag](https://freesound.org/s/797835/) by modusmogulus, [sparks](https://freesound.org/s/396470/) by kev_durr, a [meow](https://freesound.org/s/156643/) by Yoyodaman234, and a [bark](https://freesound.org/s/530604/) by _natiKatz. Wheels, the spider's rustle, the swing's creaks, the football's thud, the spanner's clatter, the washer's spin, the baggage belt's buzzer and beeps are made by `tools/build_sounds.py` |
 | Cat and dog | "Ginger Cat (rigged with IK)" and "German Shepherd" by Paweł Wałasiewicz, from [Blendkit](https://www.blendkit.com), royalty-free. **Not in the repository:** the licence doesn't allow sharing the models |
 | Person | "Male Hoodie Standing" by OverseerThuror, from [BlenderKit](https://www.blenderkit.com), CC0 according to the uploader |
 | Toy car | [Khronos ToyCar](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ToyCar), CC0, by Guido Odendahl and Eric Chadwick. The blue car is a recoloured copy |

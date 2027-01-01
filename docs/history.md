@@ -2,6 +2,17 @@
 
 Moved here from the [backlog](backlog.md) to keep that short. Newest round first.
 
+## The ninth round
+
+2 January 2027. Jim hasn't played it, and none of it is on Dad's PC or the laptop. Not tried between two real PCs.
+
+- [x] **Something in the way on the last three levels:** a [spanner](garage.md#the-spanner) in the Garage, a [football](roof.md#the-football) on the Roof and [suds](laundry.md#the-suds) in the Laundry. Checked with headless tests and in stills.
+- [x] **Jump rules** for the Theme Park, on a test track: see [code.md](code.md#jumps). All the existing tracks drive as before.
+- [x] **The Hard bot no longer crashes at the Attic's spider.** It crashed twice in 54 races: with Sticky Tyres in lap 1 it came off the dive too fast. No crash in 24 races afterwards.
+- [x] **The clips under the joints** have a moulded shape, on every level.
+- [x] **`tools/build_sounds.py` runs on a fresh clone** again.
+- [x] **For Jim to judge:** sketches of four levels, a draft list of achievements, and the models of the Clown Car, Tour Bus and KITT, which aren't merged. He approved the first two cars.
+
 ## Jim's notes from playing the eighth round
 
 2 January 2027. All of it in `decisions.md` too, with what Jim said.
