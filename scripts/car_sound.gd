@@ -113,7 +113,7 @@ func follow(car: RaceCar, velocity: Vector3) -> void:
 	_play(_squeal, squeal * 0.4, (0.92 + 0.08 * squeal + 0.15 * car.tip) * _voice)
 	var effect := (get_parent() as Racer).car._effect
 	if effect is SpeedEffect.TimeTravel:
-		_play(_lightning, effect.strength * 0.95, 1)
+		_play(_lightning, effect.strength * 0.3, 1)
 	elif effect is SpeedEffect.Backfire and can_process():
 		_bang(effect.strength, DEEP if ToyCar.PAINTS.keys()[car.model] == "Batmobile" else 1.0)
 

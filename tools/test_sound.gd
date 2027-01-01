@@ -164,7 +164,7 @@ func _effects() -> void:
 		_follow(racer, 17, 0)
 		_check(racer.sound._lightning.volume_linear < 0.01, "%s has no lightning below its speed" % whose)
 		_follow(racer, 22, 0)
-		_check(racer.sound._lightning.playing and racer.sound._lightning.volume_linear > 0.5, "and it crackles near top speed")
+		_check(racer.sound._lightning.playing and racer.sound._lightning.volume_linear > 0.25, "and it crackles near top speed")
 	rival.wear(cars.find("Green"))
 	rival.sound.hush()
 	_follow(rival, 24, 0)

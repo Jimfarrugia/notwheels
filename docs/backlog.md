@@ -46,7 +46,7 @@ From playing the fourth round. The crashes, "Change Car", the Firebird's flame a
 29 December 2026, on his PC, with every level on Medium and Low. **Medium: "Everything seemed fine."** The Rocket Boost's flame and the backfires are done: see [history.md](history.md#the-fifth-round). The rest is for the sixth round.
 
 - [x] **The spider's sound stays as it is.** Jim listened to three skitterings on 1 January 2027 and liked none of them.
-- [x] **See a car's effect in the Collection** by holding space (1 January 2027): see [history.md](history.md#the-sixth-round). Nobody has heard it in the game yet.
+- [x] **See a car's effect in the Collection** by holding space (1 January 2027): see [history.md](history.md#the-sixth-round). Jim: "Collection looks great."
 - [x] **The flickering gaps, and 60 FPS on the laptop** (1 January 2027): see [history.md](history.md#the-sixth-round). If the menu or replay ever needs more, a shadow map of 1024 saves about 1.3 ms on the Roof, and less haze 1 to 3.
 - [x] **The blue supports that poked through the Garage's track** (1 January 2027): see [history.md](history.md#the-sixth-round).
 
