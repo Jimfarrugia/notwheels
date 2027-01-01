@@ -214,6 +214,10 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | On Uluru the track may touch the rock. Claude had suggested supports in front of it, as the Anangu ask people not to climb the real one | Jim, 2 January 2027: "It's fine for the track to touch the rock in our game" |
 | The medal times in the Garage and on the Roof get no extra time for the spanner and football, at least for now | Jim, 2 January 2027 |
 | KITT's look, modelled in the ninth round | Jim, 2 January 2027: "Kitt looks good" |
+| An achievement's text says what to do, never how: no hints such as "It takes Sticky Tyres." | Jim, 2 January 2027 |
+| No achievement may make the player stop playing, such as waiting ten seconds for a view | Jim, 2 January 2027: "That's no fun" |
+| Achievements without a difficulty count everywhere, also in Time Trial, Free Ride and races between PCs. Hard wins from before the player had any abilities count for the one about winning every level on Hard without them | Suggested by Claude, agreed by Jim, 2 January 2027 |
+| A hidden achievement shows only a question mark until it's earned. "Reset Progress" clears achievements, and "Unlock Everything" gives none | Suggested by Claude, agreed by Jim, 2 January 2027 |
 
 ### Godot or Unreal
 

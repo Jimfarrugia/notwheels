@@ -10,7 +10,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 1. **The sketches** of the Server Room, Recording Studio, Uluru and Theme Park, with their questions: `build/orchestrator/round_9/sketches/`, and `build/orchestrator/notes/round_9_sketches.md`.
 2. [x] **KITT's look:** approved by Jim on 2 January 2027.
-3. **The draft list of achievements,** with five questions (`build/orchestrator/notes/round_9_achievements.md`).
+3. [x] **The list of achievements:** settled with Jim on 2 January 2027 (`build/orchestrator/notes/round_9_achievements.md`).
 4. **To try:** the spanner's clatter and the football's thud by ear. The suds, which are mild and look a bit like snow: is that all right? Whether the plain blue plate on the floor under the living room's loop is fine. The jumps, on their test track (`tools/drive_jumps.gd`).
 5. [x] **Medal times** stay as they are for now, without extra time for the spanner and football (Jim, 2 January 2027). Stopping costs about 0.5 and 2.4 seconds.
 
@@ -303,7 +303,7 @@ Built in the eighth round: see [history.md](history.md#the-eighth-round). Still 
 
 ### Achievements
 
-For the eleventh round. Like those in *StarCraft II*. **A draft list exists and waits for Jim** (2 January 2027): see "Start here".
+For the eleventh round. Like those in *StarCraft II*. **The list is settled** (2 January 2027): `build/orchestrator/notes/round_9_achievements.md`, only on Jim's PC. What he decided is in [decisions.md](decisions.md).
 
 - [ ] **Three for each level:**
   - One on Normal or harder, such as "Tidy Up!" in the Living Room: win without crashing once.
