@@ -9,7 +9,7 @@ const EDGE := 0.68    # how far a car's trail may reach on it. The wood goes on 
 const SPEED := 0.5    # radians a second
 ## By the names in Unlocks.CUPS. How smooth is last.
 const METALS := {"Bronze": [Color(0.62, 0.35, 0.19), 0.24], "Silver": [Color(0.80, 0.82, 0.86), 0.10], "Gold": [Color(1.0, 0.70, 0.22), 0.14]}
-const PLACES := {"Bronze": Vector3(0.92, 0, -1.18), "Silver": Vector3(-0.94, 0, -1.2), "Gold": Vector3(0, 0, -1.55)}
+const PLACES := {"Bronze": Vector3(-0.94, 0, -1.2), "Silver": Vector3(0.92, 0, -1.18), "Gold": Vector3(0, 0, -1.55)}   # bronze on the left, as the menu darkens that side
 ## The light they cast, how strong it is, the halo round the metal, how much of that is beams, how wide it is, and how high up.
 const GLOWS := {
 	"Silver": [Color(0.62, 0.80, 1.0), 0.16, Vector3(0.20, 0.29, 0.41), 0.6, 1.5, 0.46],
