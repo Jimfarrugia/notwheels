@@ -101,6 +101,9 @@ func _race() -> void:
 	await _until(func() -> bool: return me.rules.tip > 0)
 	_check(me.sound.squeal > 0.95 and me.sound._squeal.playing, "the tyres are squealing before the car tips")
 	await _until(func() -> bool: return me.rules.state == RaceCar.State.FLYING)
+	var left_at: float = me.sound.revs
+	await create_timer(0.4).timeout
+	_check(me.rules.state == RaceCar.State.FLYING and me.sound.revs < left_at * 0.6, "off the track the engine winds down, even with space held (%.0f, then %.0f)" % [left_at, me.sound.revs])
 	me.sound._knock.stop()
 	me.sound._listen_for_knocks(me.linear_velocity + Vector3.UP * 8)
 	_check(me.sound._knock.playing, "hitting something is heard")

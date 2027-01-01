@@ -107,7 +107,10 @@ func follow(car: RaceCar, velocity: Vector3) -> void:
 	var pulling := not flying and not is_coasting(car.speed, _was, global_basis, car.oily)
 	_was = car.speed
 	throttle = lerpf(throttle, float(pulling), 1 - exp(-10 * delta))
-	revs = lerpf(revs, maxf(speed / GEARS[gear] * FULL, IDLE), 1 - exp(-16 * delta))
+	if flying:   # car.speed stays what it was on the track, so the engine winds down by itself
+		revs = lerpf(revs, IDLE, 1 - exp(-3 * delta))
+	else:
+		revs = lerpf(revs, maxf(speed / GEARS[gear] * FULL, IDLE), 1 - exp(-16 * delta))
 	squeal = 0.0 if flying else smoothstep(0.6, 1.0, absf(car.strain))
 
 	var mix := loops_for(revs)
