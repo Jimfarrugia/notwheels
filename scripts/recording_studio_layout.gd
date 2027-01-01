@@ -14,20 +14,30 @@ const KIT_Z := -3.0        # z of the straight under the floor tom and behind th
 const DOWN_X := 7.0        # and x of the one that comes down beside the kit
 const SHOW_CAR := Vector3(-28, 0.005, 27)   # where the menu shows one car
 const SHOW_FROM := 45.0    # degrees: the side it's seen from. Sunlight on the car, and something to look at behind it
-const WHOLE_ROOM_FROM := Vector3(2, 37, 54)   # as in the sketch
-const WHOLE_ROOM_AT := Vector3(0.5, 2.5, 0)
+const WHOLE_ROOM_FROM := Vector3(1.5, 34, 47)
+const WHOLE_ROOM_AT := Vector3(0.5, 2, -2)
 const BLASTS := [Vector3(-36, 0, 22), Vector3(33, 0, 14), Vector3(1, 0, -14)]   # off the first bend, off the climb, and off the last way down. Low tries out explosions there as it gets ready
 const STILLS := {   # for tools/track_shots.gd, as in LivingRoomLayout
 	"whole_room": [12.0, WHOLE_ROOM_FROM, WHOLE_ROOM_AT, 62.0],
 	"sketch": [12.0, Vector3(2, 37, 54), Vector3(0.5, 3.6, -1), 73.0],
+	"pedals": [6.0, Vector3(-9, 4.2, 23.5), Vector3(-17, 0.4, 17), 55.0],
+	"loop": [84.0, Vector3(7, 7, -11), Vector3(-8, 5, -24), 62.0],
+	"kit": [161.0, Vector3(25, 5.2, -8), Vector3(12.5, 2.6, -1.6), 64.0],
+	"kit_front": [200.0, Vector3(17, 11, 22), Vector3(15, 5, 0), 58.0],
+	"crash": [252.0, Vector3(-3.5, 15, 10.5), Vector3(9, 7, -1.5), 52.0],
+	"left": [40.0, Vector3(-8, 11, 9), Vector3(-36, 8, -6), 66.0],
+	"right": [216.0, Vector3(12, 15, 2), Vector3(39, 9, -9), 66.0],
+	"front": [276.0, Vector3(4, 16, -22), Vector3(0, 9, 60), 66.0],
+	"chase_start": [6.0], "chase_left": [36.0], "chase_back": [62.0], "chase_loop": [74.0], "chase_behind": [110.0], "chase_right": [137.0],
+	"chase_under": [157.0], "chase_drum": [166.0], "chase_climb": [184.0], "chase_side": [208.0], "chase_top": [232.0], "chase_crash": [245.0], "chase_down": [262.0], "chase_last": [276.0],
 }
 
 
 ## A slow drift from side to side, with the track right of centre so the menu can sit on the left.
 static func menu_view(seconds: float) -> Transform3D:
 	var sway := sin(seconds * 0.11)
-	var eye := Vector3(2 + 12 * sway, 33 - 3 * absf(sway), 54)
-	var view := Transform3D(Basis.IDENTITY, eye).looking_at(Vector3(-1 + 5 * sway, 1, 0))
+	var eye := Vector3(2 + 12 * sway, 31 - 3 * absf(sway), 48)
+	var view := Transform3D(Basis.IDENTITY, eye).looking_at(Vector3(-1 + 5 * sway, 1, -2))
 	return view.translated_local(Vector3(-9, 0, 0))
 
 
