@@ -127,7 +127,7 @@ func _try_blasts() -> void:
 	for car in racers:
 		car.abilities.stop()
 	for flash: Light3D in find_children("*", "OmniLight3D", true, false):
-		if flash.get_parent() is Explosion:   # everything looks different without it
+		if flash.get_parent() is Explosion or flash == showcase.light:   # everything looks different without it
 			flash.hide()
 	for i in 2:
 		await get_tree().process_frame
@@ -163,6 +163,7 @@ func _warm_up() -> void:
 		puddles[Vector2i(0, lane)] = AbilityEffect.puddle(track, Race.START + 1.5 + lane * track.length / ToyCar.PAINTS.size(), racers[lane].rules.offset)
 		add_child(puddles[Vector2i(0, lane)])
 	showcase.set_out(level, Unlocks.CUPS)
+	showcase.light.hide()   # what's near it must be drawn without. The flashes below stand in for it
 	hud.show()
 	hud.show_race(race)
 	hud.say("Hold {space} to go", "3")
@@ -606,10 +607,11 @@ func _put_on_show(trophy := "") -> void:
 	racer.transform = showcase.turn()
 	if elsewhere:   # last, or it's drawn on its way from how it stood on the track
 		racer.reset_physics_interpolation()
-	cam.fov = 36
-	cam.look_at_from_position(showcase.to_global(Vector3(0, 0.72, 2.1)), showcase.to_global(Vector3(0, 0.2, 0)))
+	cam.fov = 38
+	var eye := Vector3(0, 0.85, 2.5) if trophy else Vector3(0, 0.72, 2.1)   # the gold one is tall
+	cam.look_at_from_position(showcase.to_global(eye), showcase.to_global(Vector3(0, 0.36 if trophy else 0.25, 0)))
 	cam.reset_physics_interpolation()
-	_focus_on(2.2, 0.055)
+	_focus_on(eye.length(), 0.055)
 
 
 ## Cars are only heard in a race, not in its replay or behind the menu. That goes for explosions too.
