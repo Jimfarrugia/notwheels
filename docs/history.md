@@ -5,6 +5,10 @@ Moved here from the [backlog](backlog.md) to keep that short. Newest round first
 ## The tenth round
 
 - [x] **The Recording Studio** (2 January 2027): through and round a rock band's drum kit, with a crash cymbal that rocks down onto the track. Jim approved the look. The light isn't baked. Not tried on the laptop or Dad's PC. See [recording_studio.md](recording_studio.md).
+- [x] **The Server Room, the Theme Park and Uluru** (2 January 2027): twelve levels now. Jim approved the looks. No light is baked, and none is tried on the laptop or Dad's PC. The Theme Park's drop tower ring and Uluru's magpie are still to come. See [server_room.md](server_room.md), [theme_park.md](theme_park.md) and [uluru.md](uluru.md).
+- [x] **A landing after a jump:** on the front wheels, then the rear slams down and bounces, with a slam from Jim's own clip. See [code.md](code.md#jumps).
+- [x] **Suds that look like wet foam,** not snow.
+- [x] **The Clown Car, Tour Bus and KITT** have their effects, and levels that give them.
 
 ## The ninth round
 

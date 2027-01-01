@@ -1,6 +1,6 @@
 # The Recording Studio
 
-**Built on 2 January 2027.** Jim approved the layout from [this sketch](recording_studio_sketch.jpg), and then the look. Id `recording_studio`, ninth in the list. It unlocks the Tour Bus.
+**Built on 2 January 2027.** Jim approved the layout from [this sketch](recording_studio_sketch.jpg), and then the look. Id `recording_studio`, tenth in the list. It unlocks the Tour Bus.
 
 ## The lap
 

@@ -11,7 +11,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | Going too fast into a corner throws the car off | Part of the original idea |
 | ~~Accelerating into the back of the other car in single lane knocks it off~~ **Dropped:** no ramming | Jim, after racing on two PCs |
 | A car that leaves the track explodes violently when it lands on the floor, then returns about 3 seconds later from a standstill. **The 3 seconds are replaced by 2** | Jim's own version, chosen over losing the round or having lives. After driving it, he asked for 2 seconds, tried it and kept it |
-| Stalling never causes a crash, anywhere on the track (**one exception planned:** the Theme Park's gaps, see the end of this table). The car stays recoverable while it is comfortably on the track, not tipped or off-centre | Jim's request after driving it |
+| Stalling never causes a crash, anywhere on the track (**one exception:** the Theme Park's gaps, see the end of this table). The car stays recoverable while it is comfortably on the track, not tipped or off-centre | Jim's request after driving it |
 | The faster the car, the less time there is to react before it tips | Jim: "the kind of realism I'm going for" |
 | After a race, replay it from the full-room angle until the next race starts, with the lap times and total time on screen | Jim's request |
 | Both cars finish the race, and both get a total time | Jim's request after trying the replay |
@@ -155,7 +155,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | **Every level has something of its own that gets in the players' way and suits its theme.** Built on all eight | Jim's core principle, 1 January 2027, after the Attic's spider and the Back Yard's dog. **Replaces** that the Garage needs nothing like an animal |
 | On the Roof, the football lands during the race, rolls across the track and gets stuck by the gutter, instead of lying there from the start. In Baggage Claim, a person pulls a bag off the belt | Jim's request, 1 January 2027 |
 | In the Park a swing sweeps across the track, in the Garage a spanner falls and bounces across it, and in the Laundry the washer spills slippery suds | Suggested by Claude, chosen by Jim, 1 January 2027 |
-| The Theme Park has a ramp, a gap, a loop, a ramp and a gap. **A car too slow for a gap falls through and explodes,** the only exception to "stalling never causes a crash". It comes back before the ramp. The broken ends look like torn steel, but orange. Not built yet: see the backlog | Jim, 1 January 2027. The exception was suggested by Claude, agreed by Jim |
+| The Theme Park has a ramp, a gap, a loop, a ramp and a gap. **A car too slow for a gap falls through and explodes,** the only exception to "stalling never causes a crash". It comes back before the ramp. The broken ends look like torn steel, but orange | Jim, 1 January 2027. The exception was suggested by Claude, agreed by Jim |
 | After a race, "Watch Replay" in the row of choices hides everything but a hint, and space or Escape brings it back | Jim wanted a way to hide it, 1 January 2027. A choice instead of a new key was suggested by Claude, agreed by Jim |
 | 1 lap is only for developers. Everyone else has 3, 5 or 10, and 3 is the default | Jim's request, 1 January 2027 |
 | Single Player becomes Race, Time Trial and Free Ride. Race is "Race the Bot" renamed. Free Ride **replaces** "Race Solo", and is endless, without laps to choose or results. Its pause menu says "Restart Ride" and "Quit Ride" | Jim's request, 1 January 2027. What Free Ride is was suggested by Claude, agreed by Jim |
@@ -225,6 +225,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The suds' new look, like wet foam. **Replaces** "too much like snow" above | Jim, 2 January 2027, from stills |
 | The looks of the Server Room, Uluru and the Theme Park, from stills | Jim, 2 January 2027: "All of the stills look good" |
 | Cars that explode on Uluru leave a scorch mark on the rock. Claude had left it out | Jim, 2 January 2027: "They should leave a scorch mark" |
+| The layouts of the Server Room, the Recording Studio, the Theme Park and Uluru, from sketches | Jim, 2 January 2027. Of the last two: "Both are right" |
 | Uluru's magpie swoops right at the bend round the oak, a bit further along than in the sketch, as no car can stop before that spot | Jim, 2 January 2027 |
 | The suds, spanner, football and their sounds are right as they are | Jim, 2 January 2027, after playing them: "All tested and good" |
 | The flat blue plate on the floor under the living room's loop stays as it is | Jim, 2 January 2027: "Leave it" |
@@ -249,7 +250,7 @@ Sources: [Unreal hardware requirements](https://dev.epicgames.com/documentation/
 ## Told to Jim as assumptions, and not challenged
 
 - Releasing space makes the car coast.
-- The track has loops, banked turns and jumps. (There are no jumps yet.)
+- The track has loops, banked turns and jumps. (The Theme Park has the first.)
 - ~~In a single-lane ram, the car **in front** is knocked off and the car behind takes the lead.~~ Dropped with ramming.
 - ~~Cars and track are original designs with no Hot Wheels branding.~~ Replaced by Jim on 28 December 2026: originality isn't a concern, because the game won't be sold or shared widely. His new cars should look the way he described them.
 
