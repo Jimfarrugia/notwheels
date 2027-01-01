@@ -194,7 +194,7 @@ func _struts(lanes: int) -> void:
 		var over := Vector2(p.origin.x, p.origin.z)
 		var column := GarageLayout.TYRES if over.x < 0 else GarageLayout.DRUM
 		var foot := column + (over - column).normalized() * 3.1
-		var from := p * Vector3(0, -0.08, 0)
+		var from := p * Vector3(0, -0.14, 0)   # its slanted top stays inside the clip, under the plastic
 		_strut(from, Vector3(foot.x, from.y - 1.0, foot.y), holder)
 
 

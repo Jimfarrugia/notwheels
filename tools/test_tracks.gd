@@ -114,9 +114,9 @@ func _clear_of_the_room(room: Node3D, track: Track, lanes: int) -> void:
 	var beside := {}
 	for i in int(track.length / EVERY):
 		var at := track.pose(i * EVERY)
-		# Room for cars, between the outer rails and from just above the plastic (2 mm: the struts reach a little less far in)
-		box.size = Vector3(2 * (Track.half_width(lanes) - Track.RAIL), HEADROOM - 0.02, EVERY)
-		query.transform = at * Transform3D(Basis.IDENTITY, Vector3(0, (HEADROOM + 0.02) / 2, 0))
+		# Room for cars, between the outer rails and from just above the plastic (0.5 mm)
+		box.size = Vector3(2 * (Track.half_width(lanes) - Track.RAIL), HEADROOM - 0.005, EVERY)
+		query.transform = at * Transform3D(Basis.IDENTITY, Vector3(0, (HEADROOM + 0.005) / 2, 0))
 		for hit in space.intersect_shape(query):
 			above[_name(hit)] = above.get(_name(hit), []) + [roundi(i * EVERY)]
 		# The plastic and a gap beside it, which only what holds it up may enter
