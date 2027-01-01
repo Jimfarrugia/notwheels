@@ -37,7 +37,7 @@ func _drive(level: Level, laps: int, beside: Racer = null) -> Array:
 	while race.stage == Race.Stage.RACING and race.clock < 200:
 		run.record(racer)
 		if beside:
-			for what: String in ["dist", "strain", "tip"]:
+			for what: String in ["dist", "strain", "tip", "state", "speed"]:   # the last two for jumps
 				beside.rules.set(what, racer.rules.get(what))
 			there.append(beside._on_track())
 		racer.drive(DT, pilot.gas(racer.rules))
