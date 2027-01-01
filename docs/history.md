@@ -2,6 +2,14 @@
 
 Moved here from the [backlog](backlog.md) to keep that short. Newest round first.
 
+## The sixth round
+
+Begun on 1 January 2027, not finished yet.
+
+- [x] **Sticky Tyres hold from the moment they're used** (1 January 2027). An ability used to start one tick late, so a car taking off in that tick flew off with sticky wheels. `Race.use()` now turns it on at once. A test uses the tyres on the last tick before the Roof's ridge. Not yet tried by Jim in a race.
+- [x] **Low at up to 60 FPS on the laptop** (1 January 2027), at 58% resolution without shine on the room and track. Jim tried it there. Numbers in [performance.md](performance.md).
+- [x] **No more flickering gaps or saw-toothed shadows on Low's track** (1 January 2027). The lines at the joints were thinner than a pixel. A few small notches are left in the shadows on the rails.
+
 ## The fifth round
 
 29 December 2026. Jim approved what can be seen from stills. The Hard bot was put off to the sixth round. Not yet tried on Dad's PC or the laptop, or watched by Jim in a race.

@@ -7,7 +7,6 @@ extends RefCounted
 
 const LEVELS := ["High", "Medium", "Low"]   # in the order the button goes through them
 const SIMPLE := "gl_compatibility"
-const LOW_FPS := 30   # an even 30 looks smoother than a rate that wobbles. 60 is next, once the laptop has shown it can hold it
 
 static var chosen := "High"   # in Settings. Low, or leaving it, waits for a restart
 static var _room: Node3D
@@ -116,7 +115,6 @@ static func _apply() -> void:
 	screen.mesh_lod_threshold = 4       # simpler shapes for what's small on the screen
 	RenderingServer.directional_shadow_atlas_set_size(2048, true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW)
-	Engine.max_fps = LOW_FPS
 	_dull()
 
 

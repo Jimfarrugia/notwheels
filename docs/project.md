@@ -38,11 +38,11 @@ Jim wants something he and his dad can enjoy together. His dad is a PC gamer but
 | | |
 |---|---|
 | Jim's PC | Arch Linux (KDE, Wayland), Ryzen 7 5700X, 32 GB RAM, Radeon RX 580 4 GB. Two 1080p monitors, one at 60 Hz and one at 100 Hz |
-| Jim's laptop | ThinkPad X1 Carbon 5th Gen: i5-6300U with built-in Intel HD 520 graphics, 8 GB RAM, 1080p 60 Hz screen, Arch Linux with Hyprland. For sitting next to Dad while they play. Runs the Low setting at a steady 30 FPS |
+| Jim's laptop | ThinkPad X1 Carbon 5th Gen: i5-6300U with built-in Intel HD 520 graphics, 8 GB RAM, 1080p 60 Hz screen, Arch Linux with Hyprland. For sitting next to Dad while they play. Runs the Low setting at about 60 FPS |
 | Dad's PC | Arch Linux (KDE, Wayland), Ryzen 5 2600, 16 GB RAM, Radeon R9 380 4 GB by Gigabyte, 1080p monitor. Current Mesa driver with Vulkan 1.4. Confirmed on his PC on 28 December 2026 |
 | Controls | Space only while racing. Dad can also manage 1 to 3 on the number pad, for the abilities planned after the base game. Menus must be simple too: big buttons, nothing to type if possible |
 | Network | Two to four PCs on one home network, some of them possibly laptops on Wi-Fi. No internet play needed |
-| Performance | Three graphics levels. High is the approved look test: 60 FPS at 1080p on the RX 580. Medium is for Dad's R9 380. Low must hold a steady 30 FPS on the laptop. See [code.md](code.md#graphics-levels) |
+| Performance | Three graphics levels. High is the approved look test: 60 FPS at 1080p on the RX 580. Medium is for Dad's R9 380. Low aims for 60 on the laptop: a lap averages 64 to 77 there, the menu and replay 48 to 64. See [code.md](code.md#graphics-levels) |
 | Delivery | A downloaded app for each PC. Not a web page |
 | Pace | Jim is happy for this to take a long time. Quality matters more than speed |
 

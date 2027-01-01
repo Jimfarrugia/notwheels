@@ -66,7 +66,19 @@ On Dad's PC, Medium peaked at 68°C and 112 W, and High at 72°C and 125 W. A ra
   - The very first start takes about 24 seconds on the laptop. Later ones take about 10 there, and 3 on the RX 580.
   - Godot's own shader files aren't the whole story. The driver also builds something for each new mix of light and material it draws, which is why a blast has to be drawn without its flash too.
 - **What Low is up against:** the laptop runs High at 5 to 7 FPS and Godot's Mobile renderer at 7 to 18, but Compatibility at 26 to 31 before any cuts. After that it's nearly all pixels: 75% resolution took a frame from 30 to 21 ms. Curing the white flashes cost several of those in views of the whole room, so it went down to 67%. The heaviest view, the menu, now takes about 30 ms: there's nothing to spare for more in the room.
-- **Low on the laptop without its 30 FPS cap,** with the built app, on 29 December 2026. FPS on average, and the slowest 1% of a lap's frames. The processor reached 80°C:
+- **Low on the laptop since 1 January 2027,** at 58% resolution, without shine on the room and track, with a shadow map of 2048. Measured with the built app and no limit. FPS on average, and the slowest 1% of a lap's frames. The processor reached 81°C:
+
+  | | Menu | A lap | Slowest 1% | Slower crash | Replay |
+  |---|---|---|---|---|---|
+  | Living Room | 54 | 66 | 18.5 ms | 62 | 48 |
+  | Garage | 64 | 77 | 19.5 ms | 68 | 60 |
+  | Back Yard | 56 | 67 | 18.4 ms | 57 | 52 |
+  | Roof | 56 | 64 | 21.2 ms | 52 | 54 |
+  | Laundry | 62 | 77 | 16.3 ms | 69 | 60 |
+  | Attic | 53 | 66 | 26.5 ms | 52 | 53 |
+
+  The Roof and Garage had one hitch each in their lap, of 49 and 74 ms. A shadow map of 1024 takes the Roof's lap from 64 to 69 FPS. The sky's reflection on the cars costs about half a millisecond. **So a new level has nothing to spare over these.** The rows above for Low, and everything below, are from before this, with the limit of 30.
+- **Before that, Low on the laptop without its 30 FPS cap,** with the built app, on 29 December 2026. FPS on average, and the slowest 1% of a lap's frames. The processor reached 80°C:
 
   | | Menu | A lap | Slowest 1% | Replay |
   |---|---|---|---|---|

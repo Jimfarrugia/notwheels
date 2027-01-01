@@ -28,7 +28,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | Blender may be used for custom assets, with custom toy race cars made **after** the base game works | Jim's request |
 | Take as long as it needs | Jim said so |
 | Low, Medium and High graphics, changed in the game. High matches the look test | So each PC can run it well |
-| Low must run on Jim's ThinkPad X1 Carbon (5th Gen) | So Jim can sit next to Dad at his desktop while they play. A steady 30 FPS is acceptable |
+| Low must run on Jim's ThinkPad X1 Carbon (5th Gen) | So Jim can sit next to Dad at his desktop while they play. A steady 30 FPS was acceptable. **Replaced** by 60 on 1 January 2027 |
 | Races are 3 laps by default, and players choose the number at the start of a game | Jim's choice |
 | Godot's export templates (1.35 GB) may be downloaded | Needed to make the apps |
 | Public repository on GitHub | Jim's request |
@@ -135,8 +135,8 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | Medium looks and runs fine | Jim, 29 December 2026, after playing every level with it on his PC, and the new ones on Dad's |
 | Holding space in the Collection shows the selected car's effect, with its sounds. Not built yet | Jim's request, 29 December 2026, because effects are hard to see in a race. The sounds were suggested by Claude |
 | **Low keeps its edge smoothing (MSAA).** To reach 60 FPS on the laptop, give up reflections and lighting first | Jim, 29 December 2026, after watching the laptop run without it: "I don't like the jagged edges" |
-| On Low, 58% resolution without the room's shine and fine surface detail, rather than 50% with them. Not built yet | Jim, 29 December 2026, from the laptop's own pictures. What stood out most to him was the patchy shadows on the sides of the track |
-| Low may look worse if that brings the laptop near 60 FPS. Not built yet | Jim, 29 December 2026: the 30 FPS cap is what he notices most, and Low looks "much better than I would expect" |
+| On Low, 58% resolution without the room's shine and fine surface detail, rather than 50% with them | Jim, 29 December 2026, from the laptop's own pictures. What stood out most to him was the patchy shadows on the sides of the track |
+| **Low runs at up to 60 FPS everywhere, the menu and replay too. Replaces** the cap of 30, though it dips to about 50 there. Low may look worse for it | Jim, 29 December 2026: the 30 FPS cap is what he notices most, and Low looks "much better than I would expect". He chose 60 everywhere on 1 January 2027, after trying it on the laptop |
 | The pause menu gets "Settings", with only Full Screen, Sound, Music and Back, and "Next Song". While paused, the top right corner shows "Now Playing: Fuel - Metallica": without the artist if that's unknown, and the file's name if the title is too. When one player pauses a race between PCs, it shows on the other screens too. Not built yet: see the backlog | Jim's request, 29 December 2026 |
 | Beating the bot on every level gives a trophy: Bronze on Easy, Silver on Normal, Gold on Hard. A win on Hard gives the other two cups as well. A small cup beside each level in "Choose a Map" shows the best one won there. A trophy takes that cup or better on every level then in the game, and is never taken away when levels are added. Not built yet: see the backlog | Jim, 29 December 2026. The trophies are his idea, and the rest was suggested by Claude, agreed by Jim |
 | In the Collection, a turntable of bronze, silver or gold turns the car, the camera stands still, and the trophies are in the background. Before the first trophy the turntable is plain black plastic. **Replaces** the camera going round the car. The scene needn't be the living room's floor. Not built yet | The turntable was suggested by Claude. Jim, 29 December 2026: "I still want the trophies to be visible in the background" |
@@ -353,8 +353,11 @@ Made by Claude on 28 December 2026. Jim hasn't seen them in the game yet.
 | Choice | Why |
 |---|---|
 | Low uses Godot's Compatibility renderer | About five times faster than High on the laptop, and still close to the approved look. The Mobile renderer was three to four times slower than Compatibility there |
-| Low is capped at 30 FPS | The laptop manages little more than that in the menu and replay. An even 30 looks smoother than a rate that wobbles, and keeps it cooler. Jim had said a steady 30 is acceptable |
-| Low draws the 3D at 67% resolution, and the writing at full | The biggest saving there was. It was 75% until curing the white flashes on Intel graphics made the whole-room views slower |
+| Low is capped at 30 FPS. **Replaced** on 1 January 2027 by 60, see Jim's table | The laptop manages little more than that in the menu and replay. An even 30 looks smoother than a rate that wobbles, and keeps it cooler. Jim had said a steady 30 is acceptable |
+| Low draws the 3D at 67% resolution (**since 1 January 2027, 58%**), and the writing at full | The biggest saving there was. It was 75% until curing the white flashes on Intel graphics made the whole-room views slower |
+| On Low, a hidden plain strip throws the track's shadow, not the rails (1 January 2027) | The rails are about as thin as a dot of the shadow map, so they threw saw teeth on themselves. The rails now throw no shadow |
+| On Low, the track's orange is slightly redder (1 January 2027) | Without the sky's reflection, sunlit track turned yellow |
+| On Low, bare metal in a room looks like plain paint. Cars keep their shine and the sky's reflection (1 January 2027) | Metal without reflections is black. The cars' reflection costs the laptop about half a millisecond a frame |
 | Medium only drops the floor's reflections of the room and the blur behind the car | They cost the most and are missed the least. Everything stays at full sharpness |
 | The first run picks the level from the graphics card's name | Dad never has to open Settings. Only three PCs matter, so a benchmark would be more than is needed |
 | The button says "Low after a restart", with "Restart now" under it | The renderer can only be chosen as the game starts. It doesn't restart by itself, because Low comes between Medium and High on the button |

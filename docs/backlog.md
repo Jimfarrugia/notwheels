@@ -15,10 +15,10 @@ All PCs need the same version. **All three have the fifth round's version, with 
 - [x] **Dad's PC and the laptop updated** to the fifth round's version (29 December 2026).
 - [ ] **Time the newer levels** on Dad's PC, on Medium. The laptop is done: see [performance.md](performance.md). A first run on Low with the Great Scoot isn't timed yet.
 - [x] **Shrink the app** (29 December 2026): from 1.64 GB to 1.50, and the packed copy from 1.12 GB to 0.99. What else could go, and what Jim turned down, is in [decisions.md](decisions.md).
-- [ ] **The sixth round,** agreed with Jim on 29 December 2026. It starts after his usage resets, on 31 December at 20:00 UTC:
-  - **First, the Sticky Tyres bug,** before the Hard bot, which will use abilities the same way. Sonnet: the cause and the fix are written below.
+- [ ] **The sixth round,** agreed with Jim on 29 December 2026. Begun on 1 January 2027:
+  - **Finished and in `master`:** the Sticky Tyres bug, the laptop's speed and the gaps in the track on Low. No PC has the new version yet.
   - The Hard bot: see Jim's notes below. Opus.
-  - Jim's notes from playing the fifth round, also below. **The laptop's speed comes before the new levels** (agreed with Jim), because it decides how much detail they can afford.
+  - The rest of Jim's notes from playing the fifth round, also below.
   - **The next two levels,** Baggage Claim and the Park, each from a sketch first: see section 5. Opus.
   - A batch of small fixes, on Sonnet:
     - From Jim's notes of the evening of 29 December, below: the reward screen's shadow, the pause menu's Settings and Next Song, Now Playing, and choosing the Difficulty before a race.
@@ -66,29 +66,14 @@ From playing the fourth round. **Still to do: the Hard bot.** Jim put it off unt
   - Space does nothing there now. The view is `_show_car()` in `game.gd`, and the list is `_open_cars()` in `scripts/menu.gd`.
   - Effects follow the speed given to `follow()`, and the car on show stands still. So the Great Scoot's trails, which are left behind on the track, need something of their own. The Not Rod and Batmobile spit flames on letting go, and the Snub Nose lifts as it pulls away.
   - Green and Blue have no effect, and a car still to be won must stay secret. Cars are muted behind the menu, but **here the car's sounds should play too** (Jim).
-- [ ] **On Low, thin gaps flicker across the track** as the car drives along it. In Jim's recording (Roof, on his PC) they're at the joints between the pieces. `pieces()` in `scripts/track.gd` leaves 0.8 mm between them on purpose. Probable cause, not tried: at Low's 67% resolution that's thinner than a pixel, so it comes and goes, while High's TAA smooths it. Changing the pieces' shape would mean baking again. Something behind the gap, or drawn over it on Low only, wouldn't.
-- [ ] **60 FPS, or close to it, on the laptop.** Jim: the 30 FPS cap is "the most noticeable thing about low settings", and Low looks "much better than I would expect", so there's room to cut. **Replaces** the choice of an even 30, if it can be reached.
-  - **Measured on 29 December 2026: it can be reached.** Without the cap, laps already average 40 to 51 FPS. With 50% resolution, no MSAA and a shadow map of 1024 instead of 4096, they average 71 in the living room and 82 on the Roof, the two slowest levels. The menu and replay reach 55 to 71. See [performance.md](performance.md).
-  - **But Jim doesn't want MSAA off:** he saw the jagged edges, and would rather lose reflections and lighting. He only saw it off together with 50% resolution, which makes edges coarser too, so check whether 50% with MSAA is good enough for him.
-  - **Measured with MSAA on** (29 December 2026, stopped races and the menu on the Living Room, Roof and Attic, in ms a frame): 50% and the small shadow map 15 to 20. The same without room reflections 13 to 17, and without any shine or normal maps 11 to 15. **58% resolution without shine or normal maps: 13 to 18,** and 67% 15 to 21. The track's clear coat costs nothing. All of it is in `build/orchestrator/laptop_speed/shine.txt`, only on Jim's PC.
-  - **Jim chose 58% without shine or normal maps,** from the laptop's pictures. **The most stand-out flaw to him: the shadows on the sides of the track.** They turn into patches with the 1024 shadow map, and have small saw teeth with today's 4096. Try 2048, and the sun's `low_bias` and `low_reach`, and compare close-ups of the living room's bend at 75% of the lap. On the Roof the small map saves 6 to 10 ms, so time it again there.
-  - **Cars must keep their shine and reflections:** without them, Green turned black. And without shine the Roof's track turns yellower.
-  - All of it is set in `_apply()` in `scripts/graphics.gd`. **Still to do:** judge how it looks, on the laptop's own screen too, decide on a cap of 60, and time the other four levels. Haze costs 1 to 3 ms, if the living room's menu and replay need a little more.
-  - It makes the track gaps above flicker more, so cure those first or together.
-  - Mind the heat: the processor reached 80°C in runs of a minute and a half. Needs the laptop online, and Jim's yes.
-  - Best done before the two new levels, because it decides how much they may cost.
+- [x] **The flickering gaps, and 60 FPS on the laptop** (1 January 2027): see [history.md](history.md#the-sixth-round). If the menu or replay ever needs more, a shadow map of 1024 saves about 1.3 ms on the Roof, and less haze 1 to 3.
+- [ ] **A blue support pokes through the Garage's track** at about 45% of the lap, on High too. Found on 1 January 2027.
 
 ### Jim's notes of the evening of 29 December 2026
 
-Nothing here is built yet. Jim left the choice of round to Claude: everything is in the sixth, except the Developer menu and the trophies.
+Jim left the choice of round to Claude: everything is in the sixth, except the Developer menu and the trophies.
 
-- [ ] **Bug: a car can fly off the track with Sticky Tyres on.** It has happened to Jim four times where the track first crosses the Roof's ridge, each time with Rocket Boost on too and the car accelerating. Perhaps once or twice on other levels, but he isn't sure. The fourth is in `docs/images/sticky-tyres-fail.webp` (10 seconds, only on Jim's PC). Once this is fixed the new test takes its place, and the recording can go.
-  - **Cause: an ability starts one tick (1/60 second) late.** `Race.use()` only notes that it was used. `_race()` in `game.gd` then moves the car first, and turns the ability on afterwards, in `_show_abilities()`. If the car takes off in that one tick, the ability counts as used, but the tyres weren't sticky yet.
-  - The recording fits: Rocket Boost is used about 4.10 seconds in, Sticky Tyres one frame later with the car still on the track, and in the frame after that the car is in the air with green wheels.
-  - Repeated on 29 December 2026 in a headless simulation of that ridge, with the game's own order of steps: both abilities used on the very tick of the take-off, and the car flies. Used 1 to 5 ticks earlier, it holds. With the abilities turned on before the car moves, it holds every time.
-  - **Rocket Boost isn't needed for it.** Any place where a car comes off can do the same, so other levels too. The ridge is probably the worst because a car takes off there in a single tick, and it's where one saves the tyres for.
-  - **Using abilities after leaving the track isn't allowed** (Jim), and already isn't: `Race.use()` refuses unless the car is driving.
-  - **Fix, not tried in the game:** turn the ability on as soon as it's used, before the car next moves. `tools/test_abilities.gd` misses this because it sets `sticky` on the car itself. Add a test that goes through `Race.use()` on the last tick before the take-off.
+- [x] **Bug: a car could fly off the track with Sticky Tyres on** (fixed 1 January 2027): see [history.md](history.md#the-sixth-round). Jim hasn't tried the ridge again yet. The recording `docs/images/sticky-tyres-fail.webp`, only on Jim's PC, can go once he has.
 - [ ] **A drop shadow on the reward screen's text,** to make it easier to read. It's `Prize` in `scripts/hud.gd`: "You won the Not Rod!", and an ability's sentence. The countdown, `_count` in the same file, already has a soft one.
 - [ ] **"Settings" in the pause menu,** with Full Screen, Sound, Music and Back. Back goes to the pause menu. Graphics stays in the main menu's Settings only.
   - The pause menu is `pause()` in `scripts/menu.gd`, and there's one list for single player and one for races between PCs. The three settings are in `_settings()`, but each one opens the full Settings again when it's changed.

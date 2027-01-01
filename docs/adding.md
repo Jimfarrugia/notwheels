@@ -32,6 +32,7 @@ Everything about a level hangs on its id, such as `garage`.
 - **Where no pillar may stand,** `ground()` in the layout returns a great height, as inside the Laundry's washer.
 - **Fewer than four lanes** isn't possible yet. It would take a limit on `Level`, used in `_gather()` and `_invitation()` in `game.gd`, the start line's "Room for" in `hud.gd`, `Level.PARTS`, and the track and driving tests.
 - **On Low, a level can have its own light:** the sun's metadata `low` (strength), `low_reach` and `low_bias` (shadows), and the environment's `low_haze` (colour) and `low_haze_density`.
+- **On Low, rooms have no shine or fine surface detail,** and bare metal looks like plain paint. That happens by itself (`_dull()` in `scripts/graphics.gd`), so judge how the level reads without it.
 - **The sky's strength in a bake** depends on how much of it the level lets in (`environment_custom_energy`): 7 for the living room's windows, 4.5 for the Garage's open door, 1.1 in the Back Yard, 0.9 for the Roof, 8 for the Laundry's three windows, and 6 in the Attic, which also has a glow of its own.
 - **A level with something big and hollow in it,** like the Roof's house, must say where a bake measures light for moving things: `_probes()` in `tools/build_roof.gd`. Left to itself, Godot measures inside the hollow, and cars turn dark.
 - **When a bake comes out too dark or too bright somewhere,** check these before baking again:

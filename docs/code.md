@@ -123,9 +123,10 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | Renderer | Forward+ | Forward+ | Compatibility |
 | Left out | Nothing | Reflections of the room on the floor, blur behind the car | Those, plus fine contact shading, sunlit haze, dust, and the light cast by the cars' top-speed effects |
 | The cat's fur | 9 layers | 4 layers | None: smooth skin |
-| Different | | | 3D drawn at 67% resolution, one simpler shadow map instead of four, simpler shapes far away, a plain haze, a softer sun, 30 FPS cap |
+| Different | | | 3D drawn at 58% resolution, no shine or fine surface detail on the room and track (cars keep theirs), one simpler shadow map instead of four, simpler shapes far away, a plain haze, a softer sun |
 
 - All three keep the baked light, and the writing is always full resolution.
+- **On Low the track is changed as it's shown,** by `Graphics.simplify_track()`. `Track.close_gap()` stretches the pieces 0.5 mm so they meet, or the joints flicker. `Shade`, a plain strip made by `Track.shade()` and hidden on High and Medium, throws the track's shadow instead of the thin rails. After changing either, rebuild the rooms. No bake needed.
 - The level is remembered in `user://settings.cfg`. Godot reads the renderer from the same file as it starts (`project_settings_override` in `project.godot`), so going to or from Low needs a restart. The game offers one.
 - On the first run, built-in graphics get Low, older Radeons ("Radeon R9" and so on) get Medium, and anything else gets High. A PC that needs Low restarts itself once.
 - For a run with its own settings, `XDG_DATA_HOME` must be an absolute path. Godot ignores a relative one and uses the real settings.
