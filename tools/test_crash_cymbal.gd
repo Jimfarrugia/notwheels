@@ -91,7 +91,7 @@ func _rocks(cymbal: CrashCymbal, lanes: int) -> void:
 	_check(clear > 0.0 and clear < 0.06, "its edge comes down to just above the rails (%.3f)" % clear)
 	var all := blocked.map(func(lane: Array) -> float: return lane[0] + lane[1])
 	_check(blocked.all(func(lane: Array) -> bool: return lane[0] > 0.5 and lane[1] > 0.5) and all.max() - all.min() < 0.25, "it blocks every lane alike, before and behind: %s s" % [all.map(func(s: float) -> float: return snappedf(s, 0.01))])
-	_check(first - START > 1.9, "but not until %.1f s after the first click" % (first - START))
+	_check(first - START > 1.0, "but not until %.1f s after the first kick" % (first - START))
 	_check(last - START - CrashCymbal.CRASHES < 3.0, "nor longer than 3 seconds after the crash (%.1f)" % (last - START - CrashCymbal.CRASHES))
 	_check(jump < 0.075, "it never jumps (%.3f a tick)" % jump)
 	_check(cymbal.in_the_way(first) and cymbal.in_the_way(last) and not cymbal.in_the_way(START - 1) and not cymbal.in_the_way(START + CrashCymbal.crossing_time()), "the bot watches it as long as it's dangerous")
@@ -188,7 +188,7 @@ func _in_the_game() -> void:
 	_check(not game.cat._voice.playing, "it hangs there without a sound")
 	game.cat.crossings = [game.race.clock - 0.5]   # the PC that joined hears of it a little late
 	await _ticks(2)
-	_check(game.cat._voice.playing, "then the sticks count in, even if the news of it comes late")
+	_check(game.cat._voice.playing, "then the kicks count in, even if the news of it comes late")
 	Engine.time_scale = 4   # the same ticks, only sooner
 	var off := 0.0
 	var apart := 0.0
@@ -207,7 +207,7 @@ func _in_the_game() -> void:
 		if not off and game.racer.rules.state != RaceCar.State.DRIVING:
 			off = game.race.clock - game.cat.crossings[0]
 	_check(apart < 0.01, "what you see is where it hits (%.3f off)" % apart)
-	_check(off > CrashCymbal.CRASHES and off < CrashCymbal.CRASHES + 0.5, "one that drives into it flies off, %.2f s after the first click" % off)
+	_check(off > CrashCymbal.CRASHES and off < CrashCymbal.CRASHES + 0.5, "one that drives into it flies off, %.2f s after the first kick" % off)
 	DirAccess.remove_absolute(Menu.settings)
 	game.queue_free()
 	await process_frame

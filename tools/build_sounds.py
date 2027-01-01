@@ -292,14 +292,17 @@ def spin():
 
 
 def crash_cymbal():
-    """Four clicks of a drummer's sticks, and a crash cymbal: hundreds of clashing tones, the high ones spreading a moment after the
+    """Four kicks of a bass drum, two to a beat, and a crash cymbal: hundreds of clashing tones, the high ones spreading a moment after the
     blow and dying first. The times are those in scripts/crash_cymbal.gd."""
     rng = random.Random(21)
-    beat, crash, long = 0.45, 1.8, 6.5
-    out = [0.0] * int(long * RATE)
+    for _ in range(8):   # the crash Jim liked began this far into the row of numbers
+        rng.random()
+    beat, crash, long = 0.45, 0.9, 5.6
+    knock = loud(click([(1100, 1), (2800, 0.6)], 0.05), 1)   # the beater, which small speakers can play too
+    kick = loud(mix((loud(beep(125, 0.22, 0.36), 1), 1, 0), (knock, 0.4, 0)), 1.1)
+    out = [0.0] * round(long * RATE)
     for k in range(4):
-        tap = click([(1750 * rng.uniform(0.97, 1.03), 1), (3300 * rng.uniform(0.97, 1.03), 0.7), (5200, 0.25)], 0.09, 0.15)
-        for i, x in enumerate(loud(tap, 0.55), int(k * beat * RATE)):
+        for i, x in enumerate(kick, int(k * beat / 2 * RATE)):
             out[i] += x
     n = len(out) - int(crash * RATE)
     hiss = [rng.uniform(-1, 1) for _ in range(n)]

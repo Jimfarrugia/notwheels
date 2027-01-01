@@ -1,16 +1,16 @@
 class_name CrashCymbal
 extends Node3D
-## The crash cymbal in the recording studio. Now and then four clicks of the sticks count in, it crashes, and for three seconds it
+## The crash cymbal in the recording studio. Now and then four quick kicks of the bass drum count in, it crashes, and for three seconds it
 ## rocks along the track, slapping the rails with one edge and then the other. Like the cat, where it is depends only on the race
 ## clock and when the count began. tools/build_recording_studio.gd puts it in the room, in the group "moves". This only says how it hangs.
 
-const COUNT := "res://assets/sounds/crash_cymbal.ogg"   # the clicks and the crash, at the times below
+const COUNT := "res://assets/sounds/crash_cymbal.ogg"   # the kicks and the crash, at the times below
 const SEEN_FROM := 30.0    # how far off a careful driver lets go: enough to stop from top speed
 const PLACE := Vector3(7, 9.45, 0)   # what it rocks on, right over the middle of the track so it dips the same for all. As in blender/recording_studio.py
 const RADIUS := 2.95
 const BOW := 0.28          # how far its edge lies below its middle
-const BEAT := 0.45         # seconds between the clicks
-const CRASHES := 4 * BEAT  # from the first click
+const BEAT := 0.45         # seconds. Two kicks to each
+const CRASHES := 2 * BEAT  # from the first kick
 const ROCKS := 3.0         # from the crash until it no longer comes down to the cars
 const TURN := 1.5          # seconds to rock there and back
 const TILT := 0.3488       # how far it tips, in radians: its edge just clears the rails
@@ -112,7 +112,7 @@ func _meets(clock: float, gap: float, speed: float, gas: float) -> bool:
 	return false
 
 
-## Call on the PC that decides, every tick of a race. The count begins when a car is three to six seconds away, so it's rocking, or has just stopped, as
+## Call on the PC that decides, every tick of a race. The count begins when a car is two to four and a half seconds away, so it's rocking, or has just stopped, as
 ## the car arrives. `plan` comes from think_ahead().
 func decide(clock: float, plan: Array, racers: Array[Racer]) -> void:
 	for lap: Array in plan:
@@ -127,7 +127,7 @@ static func think_ahead(track: Track, laps: int) -> Array:
 	var which := range(laps)
 	which.shuffle()
 	return which.slice(0, maxi(1, int(laps / 2.0 + randf()))).map(func(lap: int) -> Array:
-		return [place_on(track) + lap * track.length - randf_range(40, 100), randi() % 4])
+		return [place_on(track) + lap * track.length - randf_range(40, 80), randi() % 4])
 
 
 ## Is a car here about to be knocked off by an edge?
