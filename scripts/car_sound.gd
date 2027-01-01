@@ -66,8 +66,15 @@ static func pick(sound: String) -> AudioStreamRandomizer:
 	return any
 
 
+## "Cars" is only heard in a race. A car on show plays on "Sound" instead, until it's hushed, so that no cat or bark is heard with it.
+func play_on(bus: String) -> void:
+	for p: AudioStreamPlayer3D in get_children():
+		p.bus = bus
+
+
 ## Silent and back to idling, until the next follow().
 func hush() -> void:
+	play_on("Cars")
 	for p: AudioStreamPlayer3D in _engine + [_wheels, _squeal, _lightning, _backfire]:
 		p.stop()
 	gear = 0

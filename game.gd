@@ -972,8 +972,10 @@ func _behind_the_menu(delta: float) -> void:
 	_plain_view()
 	if menu.showing_car:
 		_show_car()
+		_rev(delta)
 		return
 	if not rival.visible:   # back from looking at one car
+		racer.rules.speed = 0
 		racer.wear(menu.car)
 		racer.appear()
 		rival.wear(_robots_car())
@@ -988,6 +990,8 @@ func _behind_the_menu(delta: float) -> void:
 func _show_car() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	if racer.rules.model != menu.shown:
+		racer.rules.speed = 0
+		racer.sound.hush()
 		racer.wear(menu.shown)
 		if menu.hides_car():
 			_keep_secret()
@@ -1000,6 +1004,23 @@ func _show_car() -> void:
 	cam.reset_physics_interpolation()
 	cam.h_offset = -0.04   # between the cars' names and the abilities
 	_focus_on(1.6, 0.055)
+
+
+## In the Collection, hold space to see and hear what the car on show does at speed. It stays where it is.
+func _rev(delta: float) -> void:
+	var rules := racer.rules
+	var was := rules.speed
+	if menu.revs_car():
+		var best := racer.car._effect.shows_at if racer.car._effect else RaceCar.TOP_SPEED
+		rules.speed = minf(was + RaceCar.ENGINE * (1 - was / RaceCar.TOP_SPEED) * delta, best)
+	else:   # twice as fast as on the track, or it takes too long to stop
+		rules.speed = move_toward(was, 0, 2 * (RaceCar.FRICTION + RaceCar.DRAG * was) * delta)
+	racer.car.roll(rules.speed, true)   # at a standstill too, until everything has burnt out
+	if rules.speed > 0:
+		racer.sound.play_on("Sound")
+		racer.sound.follow(rules, Vector3.ZERO)
+	elif was > 0:
+		racer.sound.hush()
 
 
 ## Show only the shape of the player's car, until it next changes.

@@ -243,7 +243,7 @@ func change_car() -> void:
 
 
 func _collection() -> void:
-	_open_cars("Collection", func() -> void: pass, main, "{esc} Back")
+	_open_cars("Collection", Callable(), main, "Hold {space} to Rev | {esc} Back")
 	_shelf = _abilities()
 	add_child(_shelf)
 
@@ -294,13 +294,14 @@ func _outlined(line: Label) -> Label:
 
 
 ## Every car there is. Moving to one shows it. One still to be won is only a shape with a question mark, and can't be chosen.
+## With nothing in `chosen`, they're only to look at.
 func _open_cars(heading: String, chosen: Callable, back: Callable, keys: String) -> void:
 	var paints := ToyCar.PAINTS.keys()
 	var had := paints.map(Unlocks.has_car)
 	if not had[car]:
 		car = 0
 	_open(heading, range(paints.size()).map(func(i: int) -> Array:
-		return [paints[i] if had[i] else "?", chosen if had[i] else func() -> void: pass, func() -> void:
+		return [paints[i] if had[i] else "?", chosen if had[i] or not chosen.is_valid() else func() -> void: pass, func() -> void:
 			shown = i
 			_secret.visible = not had[i]
 			if had[i]:
@@ -316,6 +317,11 @@ func _open_cars(heading: String, chosen: Callable, back: Callable, keys: String)
 ## Is the car on show still to be won?
 func hides_car() -> bool:
 	return showing_car and _secret.visible
+
+
+## Is space held on a car in the Collection that the player has?
+func revs_car() -> bool:
+	return title == "Collection" and not hides_car() and Input.is_action_pressed("ui_accept") and get_viewport().gui_get_focus_owner() == _list.get_child(shown + 1)
 
 
 ## Mark a line of the list as one that can't be chosen yet.
@@ -421,8 +427,9 @@ func _open(heading: String, choices: Array, back: Callable, at := 0, keys := "{s
 		_list.add_child(Style.label(heading, 92 if heading.length() < 30 else 52, 800, 3))
 	for choice: Array in choices:
 		var button := Style.choice(choice[0])
-		button.pressed.connect(blip.bind("choose"))
-		button.pressed.connect(choice[1])
+		if choice[1].is_valid():
+			button.pressed.connect(blip.bind("choose"))
+			button.pressed.connect(choice[1])
 		if choice.size() > 2:
 			button.focus_entered.connect(choice[2])
 		if at < 0:
