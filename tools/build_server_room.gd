@@ -90,6 +90,8 @@ func _shell(_model := "") -> void:
 		for word in ["Floor", "Ceiling", "Wall", "Blocker", "Lamps", "Blink", "Screen", "FanGlow", "Ink", "Room", "RackDoorGlass", "DoorsGlass", "PCGlass", "Tray"]:   # the light comes from above the ceiling
 			if named.begins_with(word):
 				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if named == "TrayShade":   # a plain shadow, over the streaks that the contact shadows make of the rungs on High
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		if named in ["Blink", "Screen", "FanGlow", "InkWords", "RoomWords"]:
 			part.lod_bias = 128   # or small lamps go out far away
 		if named.begins_with("RackDoor") or named.begins_with("Chair"):   # scripts/rack_door.gd moves them

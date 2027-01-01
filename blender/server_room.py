@@ -90,8 +90,8 @@ def boxes(name, mat, *parts, bevel=0.05, segments=2):
     return add(name, bm, mat)
 
 
-def tubes(name, mat, *runs, sides=14):
-    """Round bars through a list of points. Each run is (points, radius), or a radius for each point."""
+def tubes(name, mat, *runs, sides=14, sharp=35):
+    """Round bars through a list of points. Each run is (points, radius), or a radius for each point. With few sides, sharp has to be more than the angle between two."""
     bm = bmesh.new()
     bm.loops.layers.uv.new("UVMap")
     for points, radius in runs:
@@ -117,7 +117,7 @@ def tubes(name, mat, *runs, sides=14):
         one.faces.new(rings[-1])
         bmesh.ops.recalc_face_normals(one, faces=one.faces)
         join(bm, one)
-    return add(name, bm, mat)
+    return add(name, bm, mat, sharp)
 
 
 
@@ -331,7 +331,7 @@ for x in CABINETS:
         a0 = x + random.uniform(-2.5, 2.5)
         a1 = max(x - 2.5, min(x + 2.5, a0 + random.uniform(-1.6, 1.6)))
         z0, z1, z2 = (TZ + side * random.uniform(*r) for r in ((2.1, 3.7), (2.1, 3.6), (2.1, 3.7)))
-        cable(k // 2, ((a0, high + 0.2, z0), ((a0 + a1) / 2 + random.uniform(-0.3, 0.3), (low + high) / 2, z1), (a1, low - 0.1, z2)))
+        cable(k // 2, ((a0, high + 0.2, z0), ((a0 + a1) / 2 + random.uniform(-0.3, 0.3), (low + high) / 2, z1), (a1, low - 0.1 if low - 0.25 >= UNIT else 0, z2)))   # or into the floor, where there is no room for a server
     for k in range(9):    # hanging in loops over it
         a0 = x + random.uniform(-2.4, 2.4)
         z0 = random.uniform(1.4, 3.2)
@@ -357,6 +357,7 @@ tray = [((-4, 24.5, z), (86, 0.9, 0.12)) for z in (BACK + 1.6, BACK + 4.9)] + [(
 tray += [((x, 24.5, 15), (0.12, 0.9, 94)) for x in (LEFT + 1.6, LEFT + 4.9)] + [((LEFT + 3.25, 24.5, z), (3.3, 0.15, 0.25)) for z in range(-30, 62, 2)]
 tray += [((x, 21, BACK + 3.25), (0.25, 3.5, 0.25)) for x in ()] + [((x, 23.9, BACK + 2.5), (0.4, 0.5, 5)) for x in range(-40, 39, 13)] + [((LEFT + 2.5, 23.9, z), (5, 0.5, 0.4)) for z in range(-24, 62, 14)]
 boxes("Tray", "steel", *tray, bevel=0)
+boxes("TrayShade", "steel", ((-4, 24.5, BACK + 2.5), (88, 0.5, 5)), ((LEFT + 2.5, 24.5, 15), (5, 0.5, 97)), bevel=0)   # throws the shadow of it all. Only that is seen of it
 for k in range(8):
     o = k * 0.36
     cable(k // 2, ((38, 24.95, BACK + 1.95 + o), (10, 25.0, BACK + 1.9 + o), (-20, 24.95, BACK + 2.0 + o), (-44, 24.95, BACK + 2.3 + o), (LEFT + 2.0 + o, 24.95, BACK + 6), (LEFT + 2.0 + o, 25, 10), (LEFT + 1.9 + o, 24.95, 62)), 0.17, 6, "TrayCables")
@@ -448,13 +449,13 @@ ring = lambda r, y, count=56: [(dx + math.cos(math.tau * k / count) * r, y, dz +
 for n, y in (("Low", 0.05), ("High", 5.0)):
     turned("DrumPlate" + n, "ply", (dx, y, dz), [(0.9, 0), (5.2, 0), (5.25, 0.05), (5.25, 0.5), (5.2, 0.55), (0.9, 0.55)], "y", 72)
 turned("DrumCore", "black", (dx, 0.1, dz), [(0.9, 0), (0.9, 5.3), (0.8, 5.3), (0.8, 0)], "y", 32)
-tubes("DrumCable", "cableb", *[(ring(4.35 + 0.12 * (k % 2), 0.95 + k * 0.58), 0.31) for k in range(7)], sides=8)
+tubes("DrumCable", "cableb", *[(ring(4.35 + 0.12 * (k % 2), 0.95 + k * 0.58), 0.31) for k in range(7)], sides=16)
 cable(0, ((dx + 4.5, 4.2, dz - 1.2), (dx + 4.9, 2.6, dz - 2.6), (dx + 4.4, 0.6, dz - 3.9), (dx + 2.6, 0.3, dz - 4.9), (dx + 0.5, 0.3, dz - 5.6)), 0.3, 8)
 boxes("DrumBolts", "steel", *[((dx + math.cos(a) * 3.3, 5.5, dz + math.sin(a) * 3.3), (0.4, 0.16, 0.4)) for a in (math.tau * k / 6 for k in range(6))], bevel=0.06)
 
 for name, lines in runs.items():
     if lines:
-        tubes(name, "cable" + name[-1].lower(), *lines, sides=6)
+        tubes(name, "cable" + name[-1].lower(), *lines, sides=8, sharp=50)
 
 # --- on the walls ---
 boxes("AirCon", "white", ((30, 20, BACK + 1.9), (15, 5.5, 3.4)), bevel=0.5, segments=4)
