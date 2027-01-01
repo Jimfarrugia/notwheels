@@ -14,6 +14,7 @@ const LAPS := [1, 3, 5, 10]   # 1 is only offered with the developer options on
 const WORD := "GARAGE"   # typed on the main menu, it switches them on
 static var settings := "user://settings.cfg"   # tests use their own
 const VOLUMES := [100, 75, 50, 25, 0]
+const TABS := ["Vehicles", "Abilities"]   # of the Collection
 const LINES := 10   # of maps at a time. More of them scroll
 ## Every ability, and what it does. Unlocks says where each is won. In the order of RaceCar.Ability. Their pictures are in assets/abilities/.
 const ABILITIES := {"Rocket Boost": "A short burst of super speed.", "Sticky Tyres": "For a few seconds, nothing can throw you off the track.",
@@ -45,7 +46,8 @@ var _scroll := ScrollContainer.new()
 var _list := VBoxContainer.new()   # the lines
 var _logo := TextureRect.new()
 var _keys: HBoxContainer
-var _shelf: Control         # the abilities, beside the cars in the Collection
+var _tab := 0               # one of TABS
+var _shelf: Control         # the abilities, in their tab
 var _secret := VBoxContainer.new()   # over a car that is still locked
 var _blips := AudioStreamPlayer.new()
 
@@ -61,9 +63,9 @@ func _ready() -> void:
 	_logo.position = Vector2(Style.EDGE - 10, Style.EDGE - 10)
 	_logo.size = Vector2(850, 360)
 	add_child(_logo)
-	_secret.position = Vector2(670, 440)   # the car stands in the middle of this
+	_secret.position = Vector2(917, 440)   # the car stands in the middle of this
 	_secret.size.x = 560
-	_secret.add_theme_constant_override("separation", 90)
+	_secret.add_theme_constant_override("separation", 130)
 	_secret.add_child(_centred("?", 190, 800))
 	_secret.add_child(_outlined(_centred("", 40, 700)))
 	add_child(_secret)
@@ -210,6 +212,9 @@ func _choose_map() -> void:
 		roll()
 		_choose_laps()])
 	_open("Choose a Map", choices, _multi if multiplayer_race else _choose_difficulty if robot else _single, 0 if random else 1 + (level if level in open else 0))
+	if not multiplayer_race:   # the best cup won on each
+		for i in Level.all.size():
+			_mark(1 + i, load("res://assets/cup_%s.svg" % (Unlocks.cup(Level.all[i]).to_lower() if Unlocks.cup(Level.all[i]) else "none")))
 	for i in Level.all.size():
 		if i not in open:
 			_lock(1 + i)   # under Random
@@ -254,10 +259,21 @@ func change_car() -> void:
 	_open_cars("Choose Your Car", car_changed.emit, keep, "{space} Choose | {esc} Back")
 
 
-func _collection() -> void:
-	_open_cars("Collection", Callable(), main, "Hold {space} to Rev | {esc} Back")
-	_shelf = _abilities()
-	add_child(_shelf)
+func _collection(tab := 0) -> void:
+	_tab = tab
+	if TABS[tab] == "Vehicles":
+		_open_cars("Collection", Callable(), main, "Hold {space} to Rev | {left} {right} Change Tab | {esc} Back")
+	else:
+		_open("Collection", [], main, 0, "{left} {right} Change Tab | {esc} Back")
+		_shelf = _abilities()
+		add_child(_shelf)
+		move_child(_shelf, 1)   # behind what there is to choose
+	var row := HBoxContainer.new()
+	for i in TABS.size():
+		row.add_child(Style.tab(TABS[i], i == tab, _collection.bind(i)))
+	_menu.add_child(row)
+	_menu.move_child(row, 1)   # under the heading
+	_place()
 
 
 ## The abilities this player can use. "--abilities" after "--" lends all of them, to try them out, and saves nothing.
@@ -267,27 +283,24 @@ static func earned_abilities() -> Array:
 	return Unlocks.abilities()
 
 
-## A picture of each ability with what it does, down the right of the screen. One still to be earned is only a shape with a question mark.
+## A picture of each ability with what it does, side by side. One still to be earned is only a shape with a question mark.
 func _abilities() -> Control:
 	var earned := earned_abilities()
 	var side := Style.fade(Vector2(1, 0), Vector2(0, 0), 0.9)
-	side.position.x = 1920 - 620
-	side.size = Vector2(620, 1080)
-	var column := VBoxContainer.new()
-	column.position = Vector2(620 - 440, 36)
-	column.size.x = 400
-	side.add_child(column)
-	column.add_child(_centred("Abilities", 52, 800))
+	side.size = Vector2(1920, 1080)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 30)
+	row.position = Vector2(620, 320)
+	side.add_child(row)
 	for ability: String in ABILITIES:
 		var slot := VBoxContainer.new()
-		slot.custom_minimum_size.y = 304   # the same whether it's earned or not
-		slot.alignment = BoxContainer.ALIGNMENT_CENTER
-		slot.add_theme_constant_override("separation", 2)
-		slot.add_child(Style.picture(load("res://assets/abilities/%s.svg" % ability.to_snake_case()), 170, ability in earned))
+		slot.custom_minimum_size.x = 390
+		slot.add_theme_constant_override("separation", 10)
+		slot.add_child(Style.picture(load("res://assets/abilities/%s.svg" % ability.to_snake_case()), 260, ability in earned))
 		if ability in earned:
-			slot.add_child(_centred(ability, 36, 700))
-			slot.add_child(_centred(ABILITIES[ability], 27, 500))
-		column.add_child(slot)
+			slot.add_child(_centred(ability, 46, 700))
+			slot.add_child(_centred(ABILITIES[ability], 34, 500))
+		row.add_child(slot)
 	return side
 
 
@@ -333,15 +346,20 @@ func hides_car() -> bool:
 
 ## Is space held on a car in the Collection that the player has?
 func revs_car() -> bool:
-	return title == "Collection" and not hides_car() and Input.is_action_pressed("ui_accept") and get_viewport().gui_get_focus_owner() == _list.get_child(shown)
+	return title == "Collection" and showing_car and not hides_car() and Input.is_action_pressed("ui_accept") and get_viewport().gui_get_focus_owner() == _list.get_child(shown)
 
 
 ## Mark a line of the list as one that can't be chosen yet.
 func _lock(at: int) -> void:
+	_mark(at, load("res://assets/lock.svg"))
+	_list.get_child(at).modulate.a = 0.6
+
+
+## Put a small picture in front of a line of the list.
+func _mark(at: int, picture: Texture2D) -> void:
 	var line: Button = _list.get_child(at)
-	line.icon = load("res://assets/lock.svg")
+	line.icon = picture
 	line.add_theme_constant_override("h_separation", 24)
-	line.modulate.a = 0.6
 
 
 ## A smaller line under the choices.
@@ -381,7 +399,7 @@ func _developer(at := 0, done := "") -> void:
 
 func _ask_reset() -> void:
 	_open("Reset Progress?", [["No", _developer], ["Yes", _reset]], _developer)
-	_note("Every car, ability and map you won is locked again")
+	_note("This takes away every cup, trophy, car, ability and map you won")
 
 
 ## Nothing that is now locked stays picked.
@@ -549,5 +567,9 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		blip("choose")
 		_back.call()
+	elif visible and title == "Collection" and (e.is_action_pressed("ui_left") or e.is_action_pressed("ui_right")):
+		get_viewport().set_input_as_handled()
+		_collection(posmod(_tab + (1 if e.is_action_pressed("ui_right") else -1), TABS.size()))
+		blip("move")
 	elif visible and title == "" and e is InputEventKey and e.pressed and not e.echo and e.keycode >= KEY_A and e.keycode <= KEY_Z:
 		_type(e.keycode)

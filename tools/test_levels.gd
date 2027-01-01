@@ -28,8 +28,8 @@ func _initialize() -> void:
 		_check(game.cat == null, "and no cat, because it has no animal")
 		game.menu._choose_car()
 		await _ticks(2)
-		_check(game.racer.position.is_equal_approx(game.level.layout.SHOW_CAR), "the car to choose stands where that level says")
-		_check(await _stands_still(), "and is drawn standing still")
+		_check(game.racer.position.is_equal_approx(game.level.layout.SHOW_CAR + Vector3.UP * Showcase.HIGH), "the car to choose stands where that level says")
+		_check(await _turns_with_table(), "and is drawn turning with the turntable")
 		game._line_up()
 		await _ticks(2)
 		_check(game.menu.level == Level.all.size() - 1 and game.racers.size() == (1 if solo else 2) and game.racers.all(func(car: Racer) -> bool: return car.rules.track == game.track)
@@ -52,11 +52,13 @@ func _initialize() -> void:
 
 
 ## It was once drawn on its way round from how it stood on the track, over and over, so it twitched.
-func _stands_still() -> bool:
+func _turns_with_table() -> bool:
 	for i in 20:
 		await physics_frame
 		await process_frame
-		if not game.racer.get_global_transform_interpolated().basis.is_equal_approx(Basis.IDENTITY):
+		var table: Transform3D = game.showcase._table.get_global_transform_interpolated()
+		var car: Transform3D = game.racer.get_global_transform_interpolated()
+		if not car.origin.is_equal_approx(table.origin + Vector3.UP * Showcase.HIGH) or car.basis.get_rotation_quaternion().angle_to(table.basis.get_rotation_quaternion()) > 0.02:
 			return false
 	return true
 

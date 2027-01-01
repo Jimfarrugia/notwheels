@@ -134,3 +134,21 @@ static func choice(text: String) -> Button:
 		if b.focus_mode != Control.FOCUS_NONE:
 			b.grab_focus())
 	return b
+
+
+## The name of a tab, for a row of them. The open one is underlined. The arrow keys never stop on it: the mouse can press it.
+static func tab(text: String, open: bool, pressed: Callable) -> Button:
+	var b := choice(text)
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 46)
+	if open:
+		b.add_theme_color_override("font_color", TEXT)
+		var line: StyleBoxFlat = b.get_theme_stylebox("focus").duplicate()
+		line.border_width_left = 0
+		line.border_width_bottom = 8
+		line.content_margin_left = 36
+		line.content_margin_right = 36
+		for state in ["normal", "hover", "pressed", "hover_pressed"]:
+			b.add_theme_stylebox_override(state, line)
+	b.pressed.connect(pressed)
+	return b

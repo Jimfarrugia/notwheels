@@ -73,7 +73,7 @@ func _one_car(i: int) -> void:
 	if effect:
 		_check(effect.strength == 0 if lets_go else effect.strength > 0.9, "its flames wait until space is let go" if lets_go else "and shows its effect")
 	if effect is SpeedEffect.TimeTravel or effect is SpeedEffect.Bubbles:
-		_check(effect._idle < 0.1 and effect._trail.position.z > 5, "and its trail slides away behind it")
+		_check(effect._idle < 0.1 and effect._trail.position.length() > 5, "and its trail slides away behind it")
 	if effect is SpeedEffect.TimeTravel:
 		_check(me.sound._lightning.playing, "and crackles")
 	Input.action_release("ui_accept")

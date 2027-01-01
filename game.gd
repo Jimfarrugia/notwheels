@@ -42,6 +42,7 @@ var cam := Camera3D.new()
 var lens := CameraAttributesPractical.new()
 var hud := Hud.new()
 var menu := Menu.new()
+var showcase := Showcase.new()   # where one car is looked at
 var music := Music.new()
 var replay: Replay
 var cat: Node3D         # or whatever animal the level has. Null if it has none, or on a PC without its model
@@ -66,6 +67,7 @@ func _ready() -> void:
 	_open_level()
 	Graphics.start(room)
 	add_child(line)
+	add_child(showcase)
 	cam.attributes = lens
 	cam.near = 0.05
 	cam.far = 600   # to the hills round the Roof
@@ -114,6 +116,8 @@ func _try_blasts() -> void:
 	rules.oily = true
 	rules.webbed = true
 	rules.boosted = true
+	showcase.set_out(level, Unlocks.CUPS)
+	showcase.position = cam.position - cam.basis.z * 4   # in sight
 	for i in 8:
 		for lane in racers.size():   # and glue, oil, the rocket and the web on a car. The first of each froze the race too
 			rules.sticky = (i + lane) % 2 == 0   # glue covers oil
@@ -127,6 +131,7 @@ func _try_blasts() -> void:
 			flash.hide()
 	for i in 2:
 		await get_tree().process_frame
+	showcase.hide()
 	Explosion.clear_all(get_tree())
 	cover.queue_free()
 
@@ -157,6 +162,7 @@ func _warm_up() -> void:
 	for lane in racers.size():   # at the first two places it looks at
 		puddles[Vector2i(0, lane)] = AbilityEffect.puddle(track, Race.START + 1.5 + lane * track.length / ToyCar.PAINTS.size(), racers[lane].rules.offset)
 		add_child(puddles[Vector2i(0, lane)])
+	showcase.set_out(level, Unlocks.CUPS)
 	hud.show()
 	hud.show_race(race)
 	hud.say("Hold {space} to go", "3")
@@ -200,6 +206,7 @@ func _warm_up() -> void:
 		await _drawn(1)
 	flash.queue_free()
 	mark.queue_free()
+	showcase.hide()
 	hud.show_results(race)
 	await _drawn(1)
 	Explosion.clear_all(get_tree())
@@ -320,6 +327,7 @@ func _set_up(count: int, laps: int) -> void:
 		cars.append(car.rules)
 	race = Race.new(cars, laps)
 	_mop_up()
+	showcase.hide()
 	if link:
 		race.reported = range(count).filter(func(lane: int) -> bool: return lane != me)
 	racer.wear(menu.car)
@@ -445,6 +453,7 @@ func _change_car() -> void:
 
 
 func _back_to_replay() -> void:
+	showcase.hide()
 	racer.wear(menu.car)
 	racer.appear()
 	cam.fov = 62
@@ -559,7 +568,7 @@ func _physics_process(delta: float) -> void:
 	_show_messages()
 
 
-## One of the things just won, until space is pressed: a car turning on the spot, or an ability's picture over the room.
+## One of the things just won, until space is pressed: a car or a trophy on the turntable, or an ability's picture over the room.
 func _show_prize() -> void:
 	_hear_cars(false)
 	if Input.is_action_just_pressed("ui_accept") and patience <= 0:
@@ -568,37 +577,39 @@ func _show_prize() -> void:
 		if not prizes:   # on to the replay
 			_back_to_replay()
 			return
-	var t := Time.get_ticks_msec() / 1000.0
 	var model := ToyCar.PAINTS.keys().find(prizes[0])
 	_plain_view()
-	if model < 0:
+	if prizes[0] in Menu.ABILITIES:
+		showcase.hide()
 		cam.fov = 62
-		cam.transform = level.layout.menu_view(t)
+		cam.transform = level.layout.menu_view(Time.get_ticks_msec() / 1000.0)
+		cam.reset_physics_interpolation()
 	else:
-		if racer.rules.model != model:
+		if model >= 0 and racer.rules.model != model:
 			Explosion.clear_all(get_tree())
 			racer.wear(model)
-		_put_on_show(Basis(Vector3.UP, t * 0.8))
-		var spot: Vector3 = level.layout.SHOW_CAR
-		cam.fov = 34
-		cam.look_at_from_position(spot + Vector3(1.2, 0.6, 1.2), spot + Vector3.UP * 0.02)
-		_focus_on(1.6, 0.055)
-	cam.reset_physics_interpolation()
+		_put_on_show("" if model >= 0 else prizes[0].trim_suffix(Unlocks.TROPHY))
 	hud.tag([] as Array[Racer], false)
 	hud.show_prize(prizes[0])
 	hud.say("{space} Continue")
 
 
-## Stand the player's car by itself, out in the open.
-func _put_on_show(turned: Basis) -> void:
-	var spot: Vector3 = level.layout.SHOW_CAR
-	var elsewhere := not racer.position.is_equal_approx(spot)   # after each tick the physics engine gives it back a hair off
+## Stand the player's car, or a trophy, on the turntable, and look at it from in front.
+func _put_on_show(trophy := "") -> void:
+	var elsewhere := not showcase.visible
 	if elsewhere:
 		racer.rules.put_at(Race.START)
 		racer.appear()
-	racer.transform = Transform3D(turned, spot)
+	if elsewhere or showcase.on_table != trophy:   # without the trophies that are still to be shown
+		showcase.set_out(level, Unlocks.trophies().filter(func(metal: String) -> bool: return metal + Unlocks.TROPHY not in prizes.slice(1)), trophy)
+	racer.visible = not trophy
+	racer.transform = showcase.turn()
 	if elsewhere:   # last, or it's drawn on its way from how it stood on the track
 		racer.reset_physics_interpolation()
+	cam.fov = 36
+	cam.look_at_from_position(showcase.to_global(Vector3(0, 0.72, 2.1)), showcase.to_global(Vector3(0, 0.2, 0)))
+	cam.reset_physics_interpolation()
+	_focus_on(2.2, 0.055)
 
 
 ## Cars are only heard in a race, not in its replay or behind the menu. That goes for explosions too.
@@ -858,7 +869,7 @@ func _race(delta: float) -> void:
 	var won := race.winner
 	race.step(delta)
 	if won < 0 and race.winner == me and _counts():
-		prizes.append_array(Unlocks.win(level))   # saved at once, in case the player leaves before seeing them
+		prizes.append_array(Unlocks.win(level, menu.difficulty))   # saved at once, in case the player leaves before seeing them
 	_run_cat(delta)
 	_show_abilities()
 	if race.stage >= Race.Stage.RACING:
@@ -980,6 +991,7 @@ func _behind_the_menu(delta: float) -> void:
 		racer.appear()
 		rival.wear(_robots_car())
 		rival.show()
+		showcase.hide()
 	for car in racers:
 		car.drive(delta, robot.gas(car.rules))
 	cam.fov = 62
@@ -988,22 +1000,16 @@ func _behind_the_menu(delta: float) -> void:
 
 ## The car lit up in the list, by itself.
 func _show_car() -> void:
-	var t := Time.get_ticks_msec() / 1000.0
 	if racer.rules.model != menu.shown:
 		racer.rules.speed = 0
 		racer.sound.hush()
 		racer.wear(menu.shown)
 		if menu.hides_car():
 			_keep_secret()
-	var spot: Vector3 = level.layout.SHOW_CAR
-	_put_on_show(Basis.IDENTITY)
+	_put_on_show()
 	for car in racers:
 		car.visible = car == racer
-	cam.fov = 40
-	cam.look_at_from_position(spot + Vector3(1.7 * cos(t * 0.3), 0.6, 1.7 * sin(t * 0.3)), spot + Vector3.UP * 0.1)
-	cam.reset_physics_interpolation()
-	cam.h_offset = -0.04   # between the cars' names and the abilities
-	_focus_on(1.6, 0.055)
+	cam.h_offset = -0.3   # beside the cars' names
 
 
 ## In the Collection, hold space to see and hear what the car on show does at speed. It stays where it is.
