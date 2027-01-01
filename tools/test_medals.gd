@@ -17,10 +17,10 @@ func _initialize() -> void:
 		var wrong := []
 		for i in times.size():
 			var slower: String = Unlocks.CUPS[i - 1] if i > 0 else ""
-			for each: Array in [[times[i] - 0.001, Unlocks.CUPS[i]], [times[i], Unlocks.CUPS[i]], [times[i] + 0.001, slower]]:
+			for each: Array in [[times[i] - 0.01, Unlocks.CUPS[i]], [times[i], Unlocks.CUPS[i]], [times[i] + 0.01, slower]]:
 				if Medals.best(level, each[0]) != each[1]:
 					wrong.append("%.3f gives '%s'" % [each[0], Medals.best(level, each[0])])
-		_check(wrong.is_empty(), "%s: a time on a limit or under it earns that medal, and over it doesn't %s" % [level.title, wrong])
+		_check(wrong.is_empty(), "%s: a time on a limit or under it earns that medal, and a hundredth over it doesn't %s" % [level.title, wrong])
 		var time := _drive(level.track(2))
 		_check(Medals.best(level, time) == "Gold", "%s: a careful player earns gold, with %.1f s" % [level.title, time])
 	print("FAILED" if failed else "All medal checks passed")

@@ -29,7 +29,7 @@ func _initialize() -> void:
 
 func _random_with_one_level() -> void:
 	menu.laps = 1   # too short to open the next level
-	menu._choose_rival(true)
+	menu._choose_mode(Menu.Mode.RACE)
 	menu._choose_map()   # past "Difficulty"
 	await _press(KEY_UP)
 	await _tap()
@@ -72,10 +72,10 @@ func _next_level() -> void:
 	await _until(func() -> bool: return game.race.winner == 1)
 	await _finish()
 	_check(_offered() == ["Race Again", "Change Car", "Watch Replay", "Main Menu"], "after losing there's no Next Level")
-	menu.robot = false
+	menu.mode = Menu.Mode.TIME_TRIAL
 	game._line_up()
-	_check(await _finish() == ["Race Again", "Change Car", "Watch Replay", "Main Menu"], "nor after a race against nobody")
-	menu.robot = true
+	_check(await _finish() == ["Race Again", "Change Car", "Watch Replay", "Main Menu"], "nor after a Time Trial")
+	menu.mode = Menu.Mode.RACE
 	menu.level = Level.all.size() - 1
 	game._line_up()
 	game.race.winner = 0
@@ -94,7 +94,7 @@ func _tap_main_menu() -> void:
 
 func _restart() -> void:
 	for solo: bool in [false, true]:
-		menu.robot = not solo
+		menu.mode = Menu.Mode.TIME_TRIAL if solo else Menu.Mode.RACE
 		game._line_up()
 		game.race.clock = 0
 		Input.action_press("ui_accept")
@@ -103,7 +103,7 @@ func _restart() -> void:
 		game._use(RaceCar.Ability.BOOST)
 		var song: String = game.music._now
 		await _press(KEY_ESCAPE)
-		_check(_choices() == ["Continue", "Restart Race", "Next Song", "Settings", "Quit Race"], "the pause menu %s has Restart" % ("of a race against nobody" if solo else "against the bot"))
+		_check(_choices() == ["Continue", "Restart Race", "Next Song", "Settings", "Quit Race"], "the pause menu %s has Restart" % ("of a Time Trial" if solo else "against the bot"))
 		await _press(KEY_DOWN)
 		await _tap()
 		await _ticks(3)
@@ -114,7 +114,7 @@ func _restart() -> void:
 	menu.pause()
 	_check(_choices() == ["Continue", "Next Song", "Settings", "Quit Race"], "between PCs there's no Restart")
 	menu.multiplayer_race = false
-	menu.robot = true
+	menu.mode = Menu.Mode.RACE
 	game._to_menu()
 
 
@@ -134,7 +134,7 @@ func _an_ability_at_once() -> void:
 
 
 func _random() -> void:
-	menu._choose_rival(true)
+	menu._choose_mode(Menu.Mode.RACE)
 	menu._choose_map()   # past "Difficulty"
 	await _press(KEY_UP)   # from the second level, which was the last
 	await _press(KEY_UP)

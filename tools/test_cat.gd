@@ -89,7 +89,7 @@ func _race() -> void:
 	var full := 0
 	var hidden := 0.0
 	for try in 20:
-		game.menu.robot = false
+		game.menu.mode = Menu.Mode.FREE_RIDE
 		game._line_up()
 		game._start_race()
 		game.race.clock = 0
@@ -117,7 +117,7 @@ func _race() -> void:
 	AudioServer.add_bus()   # to hear the cat without the engines
 	AudioServer.set_bus_name(AudioServer.bus_count - 1, "Cat")
 	game.cat._voice.bus = "Cat"
-	game.menu.robot = true
+	game.menu.mode = Menu.Mode.RACE
 	game._line_up()
 	game._start_race()
 	game.race.clock = 0

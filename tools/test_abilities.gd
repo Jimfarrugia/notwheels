@@ -337,7 +337,7 @@ func _the_row() -> void:
 
 ## A new race, already past GO.
 func _start(robot: bool) -> void:
-	game.menu.robot = robot
+	game.menu.mode = Menu.Mode.RACE if robot else Menu.Mode.FREE_RIDE
 	game._line_up()
 	game.race.clock = 0
 	await _until(func() -> bool: return game.race.stage == Race.Stage.RACING and game.race.clock > 0.2)

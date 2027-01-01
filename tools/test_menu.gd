@@ -76,7 +76,7 @@ func _initialize() -> void:
 ## "Difficulty" comes between "Race" and the map, and Back goes one step at a time.
 func _difficulty(menu: Menu) -> void:
 	menu._single()
-	_check(_choices(menu) == ["Race", "Free Ride", "Back"], "Single Player offers a race and a Free Ride")
+	_check(_choices(menu) == ["Race", "Time Trial", "Free Ride", "Back"], "Single Player offers a race, a Time Trial and a Free Ride")
 	_press(menu, "Race")
 	_check(menu.title == "Difficulty" and _choices(menu) == ["Easy", "Normal", "Hard", "Back"], "racing the bot asks how hard")
 	_press(menu, "Hard")
@@ -313,7 +313,7 @@ func _developer_options(game: Node, menu: Menu) -> void:
 		await physics_frame
 	_check(menu.car == 0 and menu.level == 0 and game.level == Level.all[0] and game.racer.rules.model == 0, "no locked car or map stays picked, behind the menu either")
 	menu._choose_laps()
-	menu.robot = true
+	menu.mode = Menu.Mode.RACE
 	menu.multiplayer_race = false
 	menu._choose_laps()
 	_check("Win over 3 laps or more to earn something new" in _words(menu), "with 1 lap, the note says how many laps it takes")
