@@ -177,8 +177,8 @@ func _rock() -> ArrayMesh:
 		var stain := foot.lerp(at, top)   # runs down its sides
 		var streak := 0.5 + 0.5 * fine.get_noise_3d(stain.x * 0.55, stain.y * 0.55, high * 0.035)
 		var deep := lerpf(0.5, 1.0, smoothstep(0, 0.55, ribs)) * lerpf(0.68, 1.0, smoothstep(0, 0.5, flutes)) * lerpf(0.85, 1.0, grooves)
-		deep = lerpf(deep, lerpf(0.66, 1.0, smoothstep(0, 0.6, beds)), smoothstep(0.1, 0.8, top))
-		var shade := deep * lerpf(0.62, 1.0, smoothstep(0.3, 0.62, streak))
+		deep = lerpf(deep, lerpf(0.76, 1.0, smoothstep(0, 0.6, beds)), smoothstep(0.1, 0.8, top))
+		var shade := deep * lerpf(lerpf(0.62, 0.80, top), 1.0, smoothstep(0.3, 0.62, streak))
 		var pale := 0.5 + 0.5 * fine.get_noise_2d(at.x * 0.1, at.y * 0.1 + high * 0.05)
 		var tint := Color(shade, shade * lerpf(0.84, 1.0, pale), shade * lerpf(0.78, 1.0, pale))
 		var flat := from + out * far[-1] * (1 - float(j) / ROWS)   # as if its sides were folded out, so the picture has no seam
@@ -385,7 +385,7 @@ func _scatter() -> void:
 		spots[key].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(1, rng.randf_range(0.8, 1.2), 1) * size), Vector3(at.x, high, at.y)))
 	var count := 0
 	while count < PLANTS:
-		var at := Vector2(rng.randfn(4, 58), rng.randf_range(-85, 82))
+		var at := Vector2(rng.randfn(4, 58), rng.randf_range(-105, 90))
 		if at.length() > NEAR or sin(at.x * 0.09 + 1) + sin(at.y * 0.12 + at.x * 0.05) < rng.randf_range(-2.2, 0.9):   # it grows in patches
 			continue
 		count += 1
@@ -504,7 +504,7 @@ func _lights() -> void:
 	sun.basis = Basis.looking_at(SUN)
 	sun.light_color = Color(1.0, 0.72, 0.48)
 	sun.light_energy = 4.2
-	sun.set_meta("low", 2.9)
+	sun.set_meta("low", 2.5)
 	sun.set_meta("low_reach", 90)
 	sun.directional_shadow_max_distance = 190
 	var probe: ReflectionProbe = room.get_node("RoomReflection")
