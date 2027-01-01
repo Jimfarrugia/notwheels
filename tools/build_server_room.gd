@@ -56,7 +56,8 @@ func _materials() -> void:
 	mats.blink.shader = load("res://effects/blink.gdshader")
 	mats.code = ShaderMaterial.new()
 	mats.code.shader = load("res://effects/typing_code.gdshader")
-	mats.code.set_shader_parameter("code", load("res://assets/server_room/code.png"))
+	for named in ["code", "lengths"]:
+		mats.code.set_shader_parameter(named, load("res://assets/server_room/code.png"))
 
 
 ## One tile of a raised floor: fine specks, and a dark gap round it.

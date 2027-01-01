@@ -4,6 +4,7 @@ render_mode unshaded, shadows_disabled;
 // left of each says how long the line is. tools/draw_code.py makes it, with the same numbers
 
 uniform sampler2D code : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D lengths : filter_nearest, repeat_enable;   // the same picture, as plain numbers: Low turns colours into light differently
 const float LINES = 64.0;
 const float WIDE = 64.0;     // letters in a line
 const float ROWS = 18.0;     // on the screen
@@ -18,7 +19,7 @@ void fragment() {
 	float line = floor(y);
 	float x = UV.x * WIDE;
 	vec3 letters = texture(code, vec2((1.0 + x) / (WIDE + 1.0), y / LINES)).rgb;
-	float ends = pow(textureLod(code, vec2(0.5 / (WIDE + 1.0), (now + 0.5) / LINES), 0.0).r, 1.0 / 2.2) * WIDE;
+	float ends = round(textureLod(lengths, vec2(0.5 / (WIDE + 1.0), (now + 0.5) / LINES), 0.0).r * WIDE);
 	float at = min(since * FAST, ends);
 	float here = step(abs(line - now), 0.1);
 	letters *= mix(step(line, now), step(x, at), here);
