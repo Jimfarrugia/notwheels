@@ -63,7 +63,7 @@ func _stills() -> void:
 	await _to_results()
 	await _still("8_new_best")
 	game._start_race()
-	_drive_on(0.65, 10, 84)   # lets it go ahead
+	_drive_on(0.65, 32, 84)   # lets it go ahead
 	await _live(0.65)
 	await _still_now("9_ghost_ahead")
 	_drive_on(0.5, 0, 100)
