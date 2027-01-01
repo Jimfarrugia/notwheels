@@ -48,6 +48,23 @@ It's in `scripts/laundry_layout.gd`, and serves one to four lanes. Two faults in
 - **The replay** shows the whole track in the frame, 62% of it in plain sight. Jim doesn't mind the washer hiding the rest.
 - The machines are called NOT DIRTY and NOT WET, Claude's joke. Jim: "It's fine for now".
 
+## The suds
+
+The washer roars and shakes in its spin cycle, and suds come out of its door and creep over the floor, across all four lanes of the front straight. Built on 2 January 2027 (`scripts/suds.gd`).
+
+| | |
+|---|---|
+| When | Once a race, in any lap but the last, so never in a 1-lap race. Once in 10 laps in a Free Ride |
+| Set off by | The first car, 68 to 76 units before them: 3.5 to 4.9 seconds before it gets there |
+| Timing | Shakes for 6.5 seconds. Suds come out after 1.3 and cover the lanes after 3.5. Slippery until 10.3, gone at 11.3 |
+| What they do | Slippery like oil for 2 seconds (oil lasts 4), so it's over before the washer's door. White foam on the wheels, and "Suds on your tyres! Let go early" |
+| Who meets them | Nobody twice. A car more than about 6 seconds behind the first misses them |
+| The bots | All of them ease off. Easy and Normal still don't notice a player's oil |
+
+Everything follows from the race clock and `crossings`, so all PCs and the replay agree.
+
+**They are mild.** The climb round the basket slows a slipping car by itself: bots that ignored them never crashed. A driver at all of the grip who lets go 0.2 seconds late does. Lasting 3 or 4 seconds, or lying 2.5 units nearer the bend, changed nothing for the bots. To bite, they'd have to lie before another bend, such as the one into the sink: Jim's choice. **Medal times can stay:** a simulated gold driver takes 22.60 seconds with suds and 22.68 without.
+
 ## Art
 
 **From Poly Haven,** CC0, about 25 MB. Jim approved it on 28 December 2026.
@@ -64,7 +81,7 @@ It's in `scripts/laundry_layout.gd`, and serves one to four lanes. Two faults in
 
 - **Time it** on Dad's PC, the laptop and with four cars. Its speeds on Jim's PC are in [performance.md](performance.md).
 - **Small flaw:** on Low, shadows are a little ragged close up.
-- [ ] **Suds get in the way** (1 January 2027), in the twelfth round. The washer shakes in its spin cycle and spills suds on the track, which are slippery like oil. Jim chose this from Claude's suggestions.
-  - Oil and the Attic's web have most of what it needs: oil how it drives, and the web how every PC agrees on where it lies. It needs a look of its own.
-  - **The bots don't notice oil,** and here one patch makes even Normal crash in 7 of 16 races. So every bot has to ease off on suds, or Easy and Normal change a lot. The Hard bot has learnt it since 1 January 2027 (`_gas_on_hard()` in `scripts/autopilot.gd`), Easy and Normal haven't.
-  - Claude suggests: the front straight, across all lanes, once a race, with the shaking and its noise as the warning. Not in or just before the barrel.
+- **Ask Jim about the suds:** they're mild, and look a bit like snow.
+- **Nobody has heard the washer's spin.**
+- **The suds aren't tried** between two PCs, on the laptop or on Dad's PC. On Jim's PC the worst frame at the spill was 20 ms on High, and 30 ms once on Low.
+- **Small flaw:** seen close, the foam on the sides of the rails looks faintly ribbed for a moment.

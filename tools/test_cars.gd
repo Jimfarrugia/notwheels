@@ -90,6 +90,7 @@ func _wheelie(racer: Racer) -> void:
 	var before := racer.snapshot()
 	var best := 0.0
 	var lowest := INF
+	var lights := []    # its brake lights at each tick
 	for tick in 260:
 		if tick == 150:
 			_check(effect.strength < 0.01, "Snub Nose has its nose down at speed %.0f" % racer.rules.speed)
@@ -103,14 +104,24 @@ func _wheelie(racer: Racer) -> void:
 		var now := racer.snapshot()
 		racer.show_snapshot(now, before)
 		before = now
+		lights.append(effect._lit_up)
 		if tick < 150 and effect.strength > best:
 			best = effect.strength
 			lowest = _lowest(racer.car)
 		elif tick == 230:
 			_check(effect.strength > 0.8, "and lifts it again")
 			racer.show_snapshot([before[0], true, 1.0, before[3]], before)
-			_check(effect.strength == 0, "but not once it has left the track")
+			_check(effect.strength == 0 and effect._lit_up == 0, "but not once it has left the track, and its brake lights are out too")
 	_check(best > 0.85 and lowest > 0.003, "it lifts it %.0f%% of the way as it pulls away, with %.4f left under its tail" % [best * 100, lowest])
+	_check(lights.slice(3, 150).max() == 0 and lights.slice(213, 230).max() == 0, "its brake lights are out while it pulls, 3 ticks after it begins")
+	var slowing := lights.slice(151, 210)
+	_check(slowing[0] > 0.25 and range(1, slowing.size()).all(func(i: int) -> bool: return slowing[i] > slowing[i - 1]), "they shine as it coasts, brighter the slower it goes (%.2f to %.2f)" % [slowing[0], slowing[-1]])
+	for hill: float in [-0.4, 0.0, 0.4]:
+		effect.stop()
+		racer.basis = Basis(Vector3.RIGHT, hill)
+		effect.follow(0, 1)
+		_check(effect._lit_up == 1, "and fully while it stands, on a slope of %.1f" % hill)
+	racer.transform = racer._on_track()
 	_check(racer.car._wheels.all(func(w: Node3D) -> bool: return absf(w.basis.y.y) < 0.9999), "and turns its wheels in a replay")
 
 

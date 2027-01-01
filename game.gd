@@ -122,18 +122,23 @@ func _try_blasts() -> void:
 		add_child(Explosion.new(car, Vector3.ZERO))
 	var puddle := AbilityEffect.puddle(track, Race.START, racer.rules.offset)
 	add_child(puddle)
+	var foam := Suds.sample(track.pose(Race.START).origin)
+	add_child(foam)
 	var rules := RaceCar.new(track, 0)   # only to show things with, so that no car really gets any of it
 	rules.oily = true
 	rules.webbed = true
 	rules.boosted = true
 	showcase.set_out(level, Unlocks.CUPS)
 	showcase.position = cam.position - cam.basis.z * 4   # in sight
+	if cat is Football:
+		cat.early = true
 	for i in 8:
 		for lane in racers.size():   # and glue, oil, the rocket and the web on a car. The first of each froze the race too
 			rules.sticky = (i + lane) % 2 == 0   # glue covers oil
 			racers[lane].abilities.follow(rules, 1)
 		await get_tree().process_frame
 	puddle.queue_free()
+	foam.queue_free()
 	for car in racers:
 		car.abilities.stop()
 	for flash: Light3D in find_children("*", "OmniLight3D", true, false):
@@ -142,6 +147,8 @@ func _try_blasts() -> void:
 	for i in 2:
 		await get_tree().process_frame
 	showcase.hide()
+	if cat is Football:
+		cat.early = false
 	Explosion.clear_all(get_tree())
 	cover.queue_free()
 
@@ -172,6 +179,9 @@ func _warm_up() -> void:
 	for lane in racers.size():   # at the first two places it looks at
 		puddles[Vector2i(0, lane)] = AbilityEffect.puddle(track, Race.START + 1.5 + lane * track.length / ToyCar.PAINTS.size(), racers[lane].rules.offset)
 		add_child(puddles[Vector2i(0, lane)])
+	if cat is Suds:   # have them lie there
+		cat.crossings = [0.0]
+		cat.show_at(Suds.FIZZES, Vector3.ZERO)
 	showcase.set_out(level, Unlocks.CUPS)
 	showcase.light.hide()   # what's near it must be drawn without. The flashes below stand in for it
 	hud.show()
@@ -213,6 +223,8 @@ func _warm_up() -> void:
 	mark.size = Vector3.ONE * 600
 	add_child(mark)
 	var marks := find_children("*", "Decal", true, false)
+	if cat is Football:
+		cat.early = true
 	cam.look_at_from_position(level.layout.WHOLE_ROOM_AT + Vector3.UP * 250, level.layout.WHOLE_ROOM_AT, Vector3.FORWARD)
 	cam.reset_physics_interpolation()
 	for i in 8:   # the last one leaves everything on again
@@ -221,6 +233,8 @@ func _warm_up() -> void:
 		for each: Decal in marks:
 			each.visible = bool(i & 4)
 		await _drawn(1)
+	if cat is Football:
+		cat.early = false
 	flash.queue_free()
 	mark.queue_free()
 	see_through.queue_free()
@@ -233,6 +247,8 @@ func _warm_up() -> void:
 	cover.queue_free()
 	hud.hide()
 	_mop_up()
+	if cat is Suds:
+		cat.crossings = []
 	racer.wear(menu.car)
 	race.apply_abilities(0)
 	racer.rules.put_at(Race.START)
@@ -415,8 +431,8 @@ func _start_race(again := false) -> void:
 	if not link and racers.size() > 1:
 		var hard := menu.difficulty == "Hard"
 		robot = Autopilot.new(track, Autopilot.ARMED if hard and abilities else Autopilot.CARE[menu.difficulty])
-		if hard:   # it has the same abilities as the player
-			robot.plan_abilities(track, rival.rules.offset, race.laps, abilities.map(func(named: String) -> int: return Menu.ABILITIES.keys().find(named)),
+		if hard or cat is Suds:   # on Hard it has the same abilities as the player. Suds are for every bot to look out for
+			robot.plan_abilities(track, rival.rules.offset, race.laps, abilities.map(func(named: String) -> int: return Menu.ABILITIES.keys().find(named)) if hard else [],
 				cat_place if cat is Spider else -INF)
 		if menu.difficulty == "Easy":
 			robot.plan_blunders(track, rival.rules.offset, race.laps)
@@ -978,7 +994,7 @@ func _race(delta: float) -> void:
 	var before := racer.rules.state
 	racer.drive(delta, gas)
 	if racers.size() > 1 and not link:
-		robot.use_abilities(race, 1, cat != null and cat.in_the_way(cat_clock))
+		robot.use_abilities(race, 1, cat != null and cat.in_the_way(cat_clock), cat.like_oil(cat_clock) if cat is Suds else -INF)
 		rival.drive(delta, race.can_drive(1) and robot.gas(rival.rules) and not _cat_ahead(rival.rules))
 	var won := race.winner
 	race.step(delta)
@@ -998,7 +1014,7 @@ func _race(delta: float) -> void:
 				_judge_run()
 	if ghost:
 		ghost.show_at(float(replay.frames.size() - 1) / Engine.physics_ticks_per_second)   # not race.clock, which starts again at the finish
-	if racer.rules.state != RaceCar.State.DRIVING:
+	if racer.rules.state in [RaceCar.State.FLYING, RaceCar.State.WRECKED]:
 		_watch_crash(delta)
 	elif before == RaceCar.State.WRECKED:
 		_jump_to_car()
@@ -1056,10 +1072,13 @@ func _run_cat(delta: float) -> void:
 					car.crash()
 				else:
 					car.trip()
-		if cat is Spider:
+		if cat is Spider or cat is Suds:
 			for lane in racers.size():
 				if cat.catches(cat_clock, lane, racers[lane].rules):
-					race.catch(lane)
+					if cat is Suds:
+						race.lather(lane)
+					else:
+						race.catch(lane)
 	_show_cat(cat_clock, delta)
 
 
@@ -1179,6 +1198,8 @@ func _keep_secret() -> void:
 	flat.albedo_color = Style.SECRET
 	for part: MeshInstance3D in racer.car._model.get_children():
 		part.material_override = flat
+	if racer.car._effect:
+		racer.car._effect.hide()   # brake lights would show which one it is
 
 
 func _plain_view() -> void:
@@ -1214,6 +1235,8 @@ func _show_messages() -> void:
 				text = "Let go of {space} to roll back"
 			elif stopped and race.clock > 0.8:
 				text = "Hold {space} to go"
+			elif driving and racer.rules.sudsy:
+				text = "Suds on your tyres! Let go early"
 			elif driving and racer.rules.oily:
 				text = "Oil on your tyres! Let go early"
 			elif driving and racer.rules.webbed:

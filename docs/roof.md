@@ -23,7 +23,7 @@ Decided by Jim:
 - If it lands cleanly on the track, it doesn't explode. It gets no help, so that should be rare and lucky.
 - Otherwise it falls in a way that makes sense, and explodes after the usual time: when it hits the ground, or 2.5 seconds after leaving the track (`Racer.LONGEST_FLIGHT`). So the tiles aren't in the group `floor`.
 
-How it works:
+How it works (the gaps of [code.md](code.md#jumps) are something else):
 
 - **Only the humps in `Track.ridges` throw cars,** and only this level has any. `scripts/roof_layout.gd` says for each where it is, how hard it kicks and how fast the nose drops. It can't be every hump: the lean at the start of bends would throw cars too.
 - A boost doesn't hold a car down. Sticky Tyres do.
@@ -43,6 +43,16 @@ How it works:
 **Jim wants landings to be rare and lucky, and mainly on the ramp.** He approved about 1 in 14 for the first ridge: "Yes, keep it". The ramp's, and how high cars fly there: "It's fine for now" (29 December 2026). If he ever wants more landings, Claude would try 1 in 8, with a kick of 0.2 to 0.3 instead of 0.28 to 0.38, at the price of some height. Slower cars land more often, about 1 in 4 just above the take-off speed.
 
 **Why the ramp was changed:** Jim found it almost impossible to get any air there and thought it was steeper than the roof. It was: 0.58 against 0.4, because the bridge rose while the track was still climbing. Cars arrived at 14.6 and needed 20. Now it's one even slope of 0.3 from the back gutter to just above the ridge, on posts round the bend.
+
+## The football
+
+It no longer lies in the gutter from the start. It drops onto the back slope at (5, -7) with a thud, rolls down across the way down the back at about z -18, and comes to rest in the back gutter, past the end of the track. Built on 2 January 2027 (`scripts/football.gd`).
+
+- Once in every race, in a random lap. In a Free Ride, once in each stretch that is planned.
+- It sets off when a car is some 4 seconds away. A car that hits it flies off.
+- **A careful driver lets go from 36 units** (`SEEN_FROM`), before the ridge: past it the track runs downhill and a car can't stop. A player has to let go there too, on hearing the thud.
+- It crosses on the back, not the front, where the track would close it in short of a gutter.
+- The replay camera sees it, right of the results.
 
 ## Measured
 
@@ -87,8 +97,5 @@ It's in `scripts/roof_layout.gd`. The ramp's slope, way down, height and roundin
 
 - **Time it** on Dad's PC and the laptop. Its speeds on Jim's PC are in [performance.md](performance.md).
 - **Listen to a landing.** It makes a knock.
-- [ ] **The football gets in the way** (Jim, 1 January 2027), in the twelfth round. It no longer lies on the roof from the start. It lands up there during the race, rolls across the track, and gets stuck in or around the gutter.
-  - It lies at the end of the front gutter now: `_lean("football", ...)` in `tools/build_roof.gd`. It isn't part of the baked light, so taking it away needs no new bake.
-  - **The track runs along both gutters,** so the ball has to come to rest past the end of it, or out of reach of the cars.
-  - The Roof has no animal, so the ball can take that place: see [adding.md](adding.md#adding-a-level). Like the Back Yard's ball, it must follow from the race clock.
-  - Claude suggests: a car that hits it flies off, as with the dog's ball. A thud on the tiles is the warning. It crosses where cars don't take off, so that the two don't come together.
+- **Listen to the football's thud,** and watch it in a real race. Its speed on Low and two PCs aren't checked either.
+- **The medal times were set without the football.**

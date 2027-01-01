@@ -55,7 +55,7 @@ func drive(delta: float, gas: bool) -> void:
 	var before := rules.state
 	rules.step(delta, gas)
 	match rules.state:
-		RaceCar.State.DRIVING:
+		RaceCar.State.DRIVING, RaceCar.State.JUMPING:
 			_straighten()
 			transform = _on_track()
 			if before == RaceCar.State.WRECKED:
@@ -110,7 +110,7 @@ func mirror(report: Dictionary, age: float) -> void:
 	rules.tip = report.tip
 	rules.dist = report.dist
 	var at: Transform3D = report.at
-	if rules.state == RaceCar.State.DRIVING:
+	if rules.state in [RaceCar.State.DRIVING, RaceCar.State.JUMPING]:
 		rules.dist += rules.speed * age
 		_straighten()
 		if flying:
@@ -168,7 +168,13 @@ func _on_track() -> Transform3D:
 	var wheel := Vector3(out * ToyCar.SIZE.x / 2, 0, 0)   # the outer wheels stay down
 	var turn := Basis(Vector3.UP, out * slide * 0.09 + shiver)
 	car.shadow.transparency = clampf(rules.tip * 4, 0, 1)
-	return rules.track.pose(rules.dist, rules.offset + out * slide * 0.06) * Transform3D(turn * lean, turn * (wheel - lean * wheel)) * _askew
+	var lane := rules.track.pose(rules.dist, rules.offset + out * slide * 0.06)
+	if rules.state == RaceCar.State.JUMPING:   # over a gap, nose along its flight until it's about to land
+		var flight := rules.track.flight(rules.dist, rules.speed)
+		var nose := atan(flight.y) - atan2(-lane.basis.z.y, lane.basis.y.y)
+		lane = Transform3D(lane.basis * Basis(Vector3.RIGHT, nose * smoothstep(0, 1.2, flight.x)), lane.origin + Vector3.UP * maxf(flight.x, 0))
+		car.shadow.transparency = 1
+	return lane * Transform3D(turn * lean, turn * (wheel - lean * wheel)) * _askew
 
 
 ## A car that has just landed settles onto its wheels in about a quarter of a second.

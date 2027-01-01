@@ -23,7 +23,7 @@ For a second checkout on the same PC, copying `.godot` and `environments/living_
 # Test the dog. No GPU, about 20 seconds
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_dog.gd
 
-# Stills of the cat on the track with 1 to 4 lanes, on a hidden display (about 25 seconds). Of the dog with --level=back_yard at the end
+# Stills of the cat on the track with 1 to 4 lanes, on a hidden display (about 25 seconds). Of the dog with --level=back_yard at the end. It doesn't work for the football, the swing or the bag
 tools/offscreen.sh -s tools/cat_shots.gd -- 2 /absolute/existing/folder
 
 # Make the person's model again from the downloaded one. No GPU. Then import
@@ -34,6 +34,18 @@ tools/offscreen.sh -s tools/cat_shots.gd -- 2 /absolute/existing/folder
 
 # Test the Park's swing. No GPU
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_swing.gd
+
+# Test the Garage's spanner, the Roof's football and the Laundry's suds. No GPU
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_spanner.gd
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_football.gd
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_suds.gd
+
+# Check the jumps, and print what each one needs. No GPU
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_jumps.gd
+
+# Drive the jumps: choose the map "Jump Test" in Race or Free Ride, for one or two lanes. Starts after about 4 seconds.
+# It uses a copy of the PC's settings, so nothing won there counts. Close every other copy of the game first
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --path . -s tools/drive_jumps.gd
 
 # Test the spider and its web. No GPU, about 30 seconds
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_spider.gd

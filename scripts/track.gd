@@ -10,6 +10,7 @@ const LANE := 0.52        # inner width of one lane
 const RAIL := 0.05
 const RAIL_H := 0.13
 const BASE := 0.04
+const LONGEST_JUMP := 30.0   # no car is still in the air this far past a gap's edge. With the rocket on it's about 20
 
 var pos := PackedVector3Array()
 var fwd := PackedVector3Array()
@@ -18,10 +19,13 @@ var bend := PackedVector3Array()  # how sharply the path curves (1 / radius), po
 var length := 0.0
 var ridges: Array[Ridge] = []   # where a car going too fast takes off. With any, cars that come off may also land back on it. Only on the Roof
 
+var gaps: Array[Gap] = []       # holes in the track, in the order they come. See jump()
+
 # Raw path while drawing; bank is in radians, positive leans into a right turn.
 var _p := PackedVector3Array()
 var _u := PackedVector3Array()
 var _b := PackedFloat32Array()
+var _holes: Array[Vector2i] = []   # the first point of each gap, and the first one after it
 
 
 func line(a: Vector3, b: Vector3, bank := 0.0) -> void:
@@ -49,6 +53,30 @@ func loop(entry: Vector3, r: float, shift: float) -> void:
 		_add(entry + Vector3(sin(a) * r, (1 - cos(a)) * r, smoothstep(0, 1, t) * shift), Vector3(-sin(a), cos(a), 0), 0.0)
 
 
+## A jump, straight ahead from a to b: a ramp this long and high that gets steeper up to its edge, a gap this long, and from the
+## same height a way down to b that gets flatter. Lengths are over the ground. Before the next bend or loop, leave room for the longest flight.
+## tools/test_jumps.gd says what each jump of a level needs, and whether it has it.
+func jump(a: Vector3, b: Vector3, ramp: float, high: float, gap: float) -> void:
+	var ahead := (b - a) * Vector3(1, 0, 1)
+	var long := ahead.length()
+	var down := long - ramp - gap
+	var top := a.y + high
+	var climb := 2 * high / ramp * gap                # how steep either edge is, over the length of the gap
+	var drop := -2 * (top - b.y) / down * gap
+	var n := roundi(long / STEP)
+	for i in n:
+		var x := long * i / n
+		var y := a.y + high * (x / ramp) ** 2
+		if x >= ramp + gap:
+			y = b.y + (top - b.y) * ((long - x) / down) ** 2
+		elif x >= ramp:   # an arch from edge to edge, close to how a car flies over that only just makes it
+			var t := (x - ramp) / gap
+			y = top + t * (1 - t) * ((1 - t) * climb - t * drop)
+		if x >= ramp and (i == 0 or long * (i - 1) / n < ramp):
+			_holes.append(Vector2i(_p.size(), _p.size() + roundi(gap / long * n)))
+		_add(Vector3(a.x, y, a.z) + ahead * (x / long), Vector3.UP, 0.0)
+
+
 func _add(p: Vector3, u: Vector3, bank: float) -> void:
 	_p.append(p)
 	_u.append(u)
@@ -71,7 +99,9 @@ func finish(lanes := 2, ease := 10) -> void:
 	var count := roundi(total / STEP)
 	var want := total / count
 	var walked := 0.0
+	var along := []   # how far along the track each drawn point is
 	for i in n:
+		along.append(walked)
 		var a := sp[i]
 		var b := sp[(i + 1) % n]
 		var d := a.distance_to(b)
@@ -87,6 +117,8 @@ func finish(lanes := 2, ease := 10) -> void:
 		up[i] = (up[i] - f * up[i].dot(f)).normalized()
 	for i in count:
 		bend.append((fwd[(i + 2) % count] - fwd[posmod(i - 2, count)]) / (4 * want))
+	for hole in _holes:
+		gaps.append(Gap.new(self, along[hole.x], along[hole.y % n]))
 
 
 static func _smooth(v: PackedVector3Array, sigma: int) -> PackedVector3Array:
@@ -151,6 +183,62 @@ class Ridge:
 		to = ends
 		kick = throws
 		dive = drops
+
+
+## Nothing is built between its two ends, which are plain cuts. To dress them up, a level's build script can put things at
+## pose(from) and pose(to).
+class Gap:
+	var from: float      # along the track
+	var to: float
+	var edge: Transform3D   # where cars take off
+	var steep: float     # how much they climb there for each unit ahead
+	var slowest: float   # a car that leaves the edge at this speed or above always lands on the other side
+
+	func _init(track: Track, begins: float, ends: float) -> void:
+		from = begins
+		to = ends
+		edge = track.pose(from)
+		steep = -edge.basis.z.y / edge.basis.y.y
+		for s: float in [to, to + ToyCar.LENGTH / 2]:   # its back wheels have to get there too
+			var at := track.pose(s).origin
+			var far := Track._over_ground(edge.origin, at)
+			var room := edge.origin.y + far * steep - at.y
+			slowest = maxf(slowest, far * sqrt(RaceCar.GRAVITY / 2 / room) / edge.basis.y.y if room > 0 else INF)
+		if slowest >= RaceCar.TOP_SPEED:
+			push_error("No car is fast enough for the gap at %.0f" % from)
+
+
+static func _over_ground(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))
+
+
+func gap_at(s: float) -> Gap:
+	var at := fposmod(s, length)
+	for gap in gaps:
+		if at > gap.from and at < gap.to:
+			return gap
+	return null
+
+
+## Is there plastic here, and this far to either side?
+func is_whole(s: float, reach: float) -> bool:
+	return gaps.all(func(gap: Gap) -> bool: return fposmod(s + reach - gap.from, length) > gap.to - gap.from + 2 * reach)
+
+
+## Of a car that jumped the last gap and passes here at this speed: how high above the track it is, and how much it climbs for each
+## unit ahead. It needs nothing else, because nothing speeds a car up or slows it down in the air. Zero or below, it has landed.
+func flight(s: float, speed: float) -> Vector2:
+	var gap: Gap = null
+	for each in gaps:
+		if fposmod(s - each.from, length) < (fposmod(s - gap.from, length) if gap else LONGEST_JUMP):
+			gap = each
+	if not gap:
+		return Vector2.ZERO
+	var here := pose(s)
+	var far := _over_ground(gap.edge.origin, here.origin)
+	var ahead := maxf(speed * here.basis.y.y, 0.01)   # its speed over the ground
+	var falls := RaceCar.GRAVITY * far / (ahead * ahead)
+	return Vector2(gap.edge.origin.y + far * (gap.steep - falls / 2) - here.origin.y, gap.steep - falls)
 
 
 ## From the centre line to the outside edge of the plastic.
@@ -247,12 +335,23 @@ func extrude(outline: PackedVector2Array, s0: float, s1: float, step := 0.15) ->
 	return st.commit()
 
 
+## Two sections meet every PIECE or so, but not at a gap or right beside one. Nor does a clip or a pillar belong there.
+func has_joint(s: float) -> bool:
+	return is_whole(s, 1)
+
+
 func pieces(lanes: int) -> Array[ArrayMesh]:
 	var out: Array[ArrayMesh] = []
 	var n := roundi(length / PIECE)
-	for i in n:
-		var from := length * i / n + GAP
-		var to := length * (i + 1) / n - GAP
+	var cuts := range(n + 1).map(func(i: int) -> float: return length * i / n).filter(has_joint)
+	for gap in gaps:
+		cuts.append_array([gap.from, gap.to])
+	cuts.sort()
+	for i in cuts.size() - 1:
+		if gap_at((cuts[i] + cuts[i + 1]) / 2):
+			continue
+		var from: float = cuts[i] + GAP
+		var to: float = cuts[i + 1] - GAP
 		out.append(extrude(_profile(lanes), from, to))
 		out[-1].set_meta("ends", [pose(from), pose(to)])   # for close_gap()
 	return out
@@ -277,27 +376,53 @@ static func close_gap(piece: ArrayMesh) -> ArrayMesh:
 	return closed
 
 
-## A plain strip inside the plastic, all the way round. On Low it throws the track's shadow: the rails are thinner than a
+## A plain strip inside the plastic, all the way round but for the gaps. On Low it throws the track's shadow: the rails are thinner than a
 ## dot of its shadow map, so their own came out as saw teeth.
 func shade(lanes: int) -> ArrayMesh:
 	var w := half_width(lanes)
-	var solid := extrude(PackedVector2Array([Vector2(w, -0.03), Vector2(-w, -0.03), Vector2(-w, -0.01), Vector2(w, -0.01)]), 0, length, 0.3)
-	var arrays := solid.surface_get_arrays(0)
-	for kind in Mesh.ARRAY_MAX:   # a shadow needs nothing but the shape
-		if kind not in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_INDEX]:
-			arrays[kind] = null
 	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	for i in gaps.size() + 1:
+		var from := gaps[i - 1].to if i > 0 else 0.0
+		var to := gaps[i].from if i < gaps.size() else length
+		var solid := extrude(PackedVector2Array([Vector2(w, -0.03), Vector2(-w, -0.03), Vector2(-w, -0.01), Vector2(w, -0.01)]), from, to, 0.3)
+		var arrays := solid.surface_get_arrays(0)
+		for kind in Mesh.ARRAY_MAX:   # a shadow needs nothing but the shape
+			if kind not in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_INDEX]:
+				arrays[kind] = null
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return out
 
 
-## Coloured clips under each joint.
+## Coloured clips under each joint, moulded like a connector: rounded corners, a bevelled rim and a groove over the joint.
 func joints(lanes: int) -> Array[ArrayMesh]:
 	var out: Array[ArrayMesh] = []
-	var w := lanes * LANE / 2 * 0.42
-	var o := PackedVector2Array([Vector2(w, -BASE - 0.055), Vector2(-w, -BASE - 0.055), Vector2(-w - 0.02, -BASE - 0.035),
-		Vector2(-w - 0.02, -BASE + 0.001), Vector2(w + 0.02, -BASE + 0.001), Vector2(w + 0.02, -BASE - 0.035)])
+	var w := lanes * LANE / 2 * 0.42 + 0.02
+	# From end to end: how far from the joint, how much narrower than w, and how deep
+	var shape: Array[Vector3] = [Vector3(-0.3, 0.08, 0.035), Vector3(-0.275, 0.022, 0.055), Vector3(-0.22, 0, 0.055),
+		Vector3(-0.035, 0, 0.055), Vector3(0, 0, 0.04), Vector3(0.035, 0, 0.055),
+		Vector3(0.22, 0, 0.055), Vector3(0.275, 0.022, 0.055), Vector3(0.3, 0.08, 0.035)]
 	var n := roundi(length / PIECE)
 	for i in n:
-		out.append(extrude(o, length * i / n - 0.3, length * i / n + 0.3, 0.15))
+		var rings: Array[PackedVector3Array] = []
+		for at in shape:
+			var h := w - at.y
+			var low := -BASE - at.z
+			rings.append(pose(length * i / n + at.x) * PackedVector3Array([Vector3(h - 0.02, low, 0), Vector3(0.02 - h, low, 0),
+				Vector3(-h, -BASE - 0.035, 0), Vector3(-h, -BASE + 0.001, 0), Vector3(h, -BASE + 0.001, 0), Vector3(h, -BASE - 0.035, 0)]))
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_smooth_group(-1)   # flat faces, so the bevels stay crisp
+		for r in rings.size() - 1:
+			var a := rings[r]
+			var b := rings[r + 1]
+			for k in 6:
+				var l := (k + 1) % 6
+				for v: Vector3 in [a[k], b[k], b[l], a[k], b[l], a[l]]:
+					st.add_vertex(v)
+		for k in range(1, 5):   # the two ends
+			for v: Vector3 in [rings[0][0], rings[0][k + 1], rings[0][k], rings[-1][0], rings[-1][k], rings[-1][k + 1]]:
+				st.add_vertex(v)
+		st.generate_normals()
+		st.index()
+		out.append(st.commit())
 	return out

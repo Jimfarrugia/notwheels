@@ -11,9 +11,19 @@ A garage of 66 × 52 × 26 units, with the big door open at the front and low su
 3. It weaves through the mess on the bench: through a cardboard box with its ends cut out, between paint tins, under a saw lying across the track, and past the vice.
 4. It leaves the end of the bench and goes down round an oil drum, two and a quarter turns, then back to the door.
 
-No vertical loop and no animal: Jim doesn't need them here. Since 1 January 2027 he does want something to get in the way: see "Still to do".
+No vertical loop and no animal: Jim doesn't need them here. Since 1 January 2027 he does want something to get in the way: see "The spanner".
 
 **The circle on the way up is there for fairness.** Lanes are only the same length if the track turns left as much as right, so it cancels out the spiral. Changing one means changing the other.
+
+## The spanner
+
+A combination wrench on the pegboard shakes loose, clangs down on its end behind the track, topples, and hops across. It rests on the front of the bench. Built on 2 January 2027 (`scripts/spanner.gd`).
+
+- Over the track from about 2.1 to 3.1 seconds after it shakes loose. A car that hits it flies off. A flying car goes through it.
+- Once in every race, Time Trial too, on any lap. In a Free Ride once in 10 laps, back on its hook each time.
+- It falls when a car is some 4 seconds away. A careful driver lets go from 30 units.
+- The clatter is the warning.
+- The wrench on the pegboard hangs at x 1.25, not 3.4: it crosses in the widest gap between the things on the bench.
 
 ## Measured
 
@@ -73,7 +83,7 @@ t.finish(lanes, 10 if lanes < 3 else 20)
 
 - **Try it on the laptop and Dad's PC,** and time how long it takes to load there. Other PCs wait 30 seconds for one that is loading a level (`Link.PATIENCE`).
 - **Time four cars here.**
-- [ ] **A spanner gets in the way** (1 January 2027), in the twelfth round. It slides off the pegboard, clatters on the bench and bounces across the track. Jim asked for a falling tool or debris on the workbench, and chose this from Claude's suggestions.
-  - `combination_wrench` and `adjustable_wrench` are in the project already. The clatter needs a sound: made by `tools/build_sounds.py`, or downloaded.
-  - The Garage has no animal, so the spanner can take that place: see [adding.md](adding.md#adding-a-level).
-  - Claude suggests: a car that hits it flies off, as with the dog's ball. Keep it where the replay camera can see it, as the box hides some of the bench.
+- **Listen to the spanner's clatter,** and watch it fall in a real race.
+- **The spanner in the replay** is small, and in sight for only about two thirds of its time over the track.
+- **The medal times were set without the spanner.** Baggage Claim's got 1.5 seconds more for its bag. Jim hasn't decided.
+- **The spanner isn't tried** between two PCs or on Dad's PC.

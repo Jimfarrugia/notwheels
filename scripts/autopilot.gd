@@ -8,6 +8,7 @@ const CARE := {"Easy": 0.5, "Normal": 0.5, "Hard": 0.6}
 const LOOK := 2.0    # seconds before Sticky Tyres stop working that it begins to think about slowing down
 const LET_GO := 0.2  # seconds between the moments it looks at when it thinks ahead
 const CRAWL := 11.0  # it never slows down further than this for oil
+const SPARE := 1.05  # how much faster than it has to be it wants to reach the edge of a gap
 const PUSH := 8.0    # what the engine surely gives it on the way into a loop
 const RISK := 1.3    # how much more of the grip it dares to use with its rocket on...
 const OIL_RISK := 1.1   # ...and on oil
@@ -27,7 +28,7 @@ var care: float
 var _fast := PackedFloat32Array()   # the same as limit, for a car that a rocket has taken past top speed. Empty unless it's on Hard
 var _rocket := PackedFloat32Array() # and for one with the rocket on, which grips better
 var _edge := PackedFloat32Array()   # and for one on oily tyres
-var _least := PackedFloat32Array()  # below this it has to hold space, or it drops out of the loop ahead
+var _least := PackedFloat32Array()  # below this it has to hold space, or it drops out of the loop or into the gap ahead
 var _left := [0.0, 0.0, 0.0]        # seconds that its rocket, its Sticky Tyres and the oil on its tyres still work for
 var _puddles := {}                  # how far round the track there's oil in its lane, and how fast to go there
 
@@ -51,8 +52,30 @@ func _limits(track: Track, top: float, grips := 1.0) -> PackedFloat32Array:
 		for i in range(n - 1, -1, -1):
 			var next := limits[(i + 1) % n]
 			var slowing := RaceCar.FRICTION + RaceCar.DRAG * next + RaceCar.GRAVITY * track.fwd[i].y
+			if track.flight(track.length * i / n, next).x > 0:   # letting go doesn't slow it in the air
+				slowing = 0
 			limits[i] = minf(limits[i], sqrt(maxf(0, next * next + 2 * slowing * Track.STEP)))
+	var least := _for_gaps(track)
+	for i in n if track.gaps else 0:
+		limits[i] = maxf(limits[i], least[i])
 	return limits
+
+
+## The slowest a car can be at each track sample and still clear the gap ahead by holding space from there on. 0 where it can even stop.
+func _for_gaps(track: Track) -> PackedFloat32Array:
+	var least := PackedFloat32Array()
+	var n := track.pos.size()
+	least.resize(n)
+	for gap in track.gaps:
+		var speed := gap.slowest * SPARE
+		for i in range(int(gap.from / track.length * n), 0, -1):
+			least[i] = speed
+			var press := track.up[i].y * RaceCar.GRAVITY + track.bend[i].dot(track.up[i]) * speed * speed   # as in RaceCar._drive()
+			var push := clampf(press, 0, RaceCar.ENGINE * (1 - speed / RaceCar.TOP_SPEED)) - RaceCar.GRAVITY * track.fwd[i].y
+			speed = sqrt(maxf(0, speed * speed - 2 * push * Track.STEP))
+			if speed == 0:
+				break
+	return least
 
 
 func gas(car: RaceCar) -> bool:
@@ -75,7 +98,7 @@ func _gas_on_hard(car: RaceCar) -> bool:
 		return _safe(car.track, car.speed, car.dist, _left[RaceCar.Ability.STICKY], slows, false)
 	if car.boosted:
 		return car.speed < _at(_rocket, car.track, car.dist) and _safe(car.track, car.speed, car.dist, _left[RaceCar.Ability.BOOST], slows, false)
-	if car.oily:
+	if car.oily and _left[RaceCar.Ability.OIL] > 0:   # or it hasn't noticed
 		return _safe(car.track, car.speed, car.dist, _left[RaceCar.Ability.OIL], slows, true)
 	return car.speed < _at(_fast if car.speed > RaceCar.TOP_SPEED else limit, car.track, car.dist)
 
@@ -106,17 +129,19 @@ func _coasts(car: RaceCar, units: float) -> float:
 
 
 func _let_go(track: Track, speed: float, dist: float, slows: float, seconds: float) -> float:
+	if track.flight(dist, speed).x > 0:
+		return speed
 	var slope := track.fwd[int(fposmod(dist, track.length) / track.length * track.fwd.size()) % track.fwd.size()].y
 	return maxf(0, speed - ((RaceCar.FRICTION + RaceCar.DRAG * speed) * slows + RaceCar.GRAVITY * slope) * seconds)
 
 
 ## The fastest a car can run over oil here and still get round what follows. Never less than a crawl.
-func _through_oil(track: Track, at: float) -> float:
+func _through_oil(track: Track, at: float, seconds: float = RaceCar.LASTS[RaceCar.Ability.OIL]) -> float:
 	var slow := CRAWL
 	var fast := RaceCar.TOP_SPEED
 	for i in 6:
 		var middle := (slow + fast) / 2
-		if _safe(track, middle, at, RaceCar.LASTS[RaceCar.Ability.OIL], RaceCar.OILY, true):
+		if _safe(track, middle, at, seconds, RaceCar.OILY, true):
 			slow = middle
 		else:
 			fast = middle
@@ -171,6 +196,9 @@ func plan_abilities(track: Track, offset: float, laps: int, abilities: Array, we
 			var holds := track.bend[i].dot(track.up[i])   # upside down, only speed presses it on the track
 			var least := 1.3 * RaceCar.GRAVITY * -track.up[i].y / holds if track.up[i].y < 0 and holds > 0.001 else 0.0
 			_least[i] = sqrt(maxf(least, next * next + 2 * slowing * Track.STEP))
+	var gaps := _for_gaps(track)
+	for i in n:
+		_least[i] = maxf(_least[i], gaps[i])
 	plan = {}
 	if abilities.is_empty():
 		return
@@ -198,6 +226,8 @@ func plan_abilities(track: Track, offset: float, laps: int, abilities: Array, we
 		var best := -1
 		for s: int in gains[using]:
 			var at := lap * track.length + s
+			if track.flight(s, usual[int(track.length) + s][1]).x > 0:   # nothing can be used in the air
+				continue
 			if at > Race.START and at < _last_chance(track, laps) and (best < 0 or gains[using][s] > gains[using][best]):
 				best = s
 		for ability: int in using:
@@ -247,7 +277,7 @@ func _try(car: RaceCar, to: float, using: Array, web: float, usual: Array) -> fl
 		time += TICK
 		webbed -= TICK
 		slip += TICK
-		if car.state != RaceCar.State.DRIVING:
+		if car.state in [RaceCar.State.FLYING, RaceCar.State.WRECKED]:
 			_puddles = {}
 			return -INF
 	_puddles = {}
@@ -259,7 +289,8 @@ func _try(car: RaceCar, to: float, using: Array, web: float, usual: Array) -> fl
 
 
 ## Call on every tick before gas(). Uses each ability when its moment has come, and looks out for oil. `wait`: not now.
-func use_abilities(race: Race, lane: int, wait := false) -> void:
+## `suds`: where the washer's lie, if they do. Every bot looks out for those, but on Easy and Normal not for oil.
+func use_abilities(race: Race, lane: int, wait := false, suds := -INF) -> void:
 	if _fast.is_empty():   # it doesn't know how
 		return
 	var car := race.cars[lane]
@@ -274,9 +305,13 @@ func use_abilities(race: Race, lane: int, wait := false) -> void:
 			plan.erase(ability)
 	for ability: RaceCar.Ability in [RaceCar.Ability.BOOST, RaceCar.Ability.STICKY]:
 		_left[ability] = Race.left_of(race.last_use(lane, ability), ability, race.clock) * RaceCar.LASTS[ability]
-	_left[RaceCar.Ability.OIL] = Race.left_of(race.slips[lane], RaceCar.Ability.OIL, race.clock) * RaceCar.LASTS[RaceCar.Ability.OIL]
-	var places := race.oil(race.clock).filter(func(i: int) -> bool: return race.uses[i].x != lane).map(func(i: int) -> float: return race.uses[i].w)
+	var sees_oil: bool = care >= CARE["Hard"]
+	_left[RaceCar.Ability.OIL] = maxf(race.suds[lane] + RaceCar.SUDS_LAST - race.clock,
+		Race.left_of(race.slips[lane], RaceCar.Ability.OIL, race.clock) * RaceCar.LASTS[RaceCar.Ability.OIL] if sees_oil else 0.0)
+	var places := race.oil(race.clock).filter(func(i: int) -> bool: return sees_oil and race.uses[i].x != lane).map(func(i: int) -> float: return race.uses[i].w)
+	if suds > -INF:
+		places.append(suds)
 	if places != _puddles.keys():
 		_puddles = {}
 		for at: float in places:
-			_puddles[at] = _through_oil(car.track, at)
+			_puddles[at] = _through_oil(car.track, at, RaceCar.SUDS_LAST) if at == suds else _through_oil(car.track, at)

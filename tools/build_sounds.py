@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, latch, chimes and
-beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
+"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, clatter, thud, spin, latch,
+chimes and beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
 The recordings (8 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game."""
 import array, hashlib, itertools, math, multiprocessing, operator, random, struct, subprocess, urllib.parse, urllib.request
 from pathlib import Path
@@ -17,7 +17,7 @@ RECORDINGS = {
     "crisp": (ARCHIVE + "Red_Library_Explosions/R30-06-Big Crisp Explosions.flac", "3d3aab8594aebc805aa936a7bc4b785377cf45a9"),
     "vehicle": (ARCHIVE + "Red_Library_Crashes/R29-28-Large Metal Vehicle Crashes.flac", "feca4b226f6ed29a6ce4ddae144a3e599f4a2a14"),
     "thump": (ARCHIVE + "Red_Library_Metal/R16-35-Metal Thump.flac", "b359216caf45993d547b12587e6f4f9da84fe36e"),
-    "supra": (FREESOUND + "496/496171_1784475-hq.ogg", "5e6b999bcbaa546b7bf562543ad64a19490cf6b1"),       # Toyota Supra on a dyno, editboy23
+    "supra": (FREESOUND + "496/496171_1784475-hq.ogg", "005b1ddd531888aa0b4219068606b5fb60a9dafa"),       # Toyota Supra on a dyno, editboy23
     "maserati": (FREESOUND + "585/585215_1252192-hq.ogg", "0b6a6601fb0960ecaffe08e0a54f703099c6616f"),    # Maserati V8 idling, myeclecticself
     "tyres": (FREESOUND + "71/71739_995351-hq.ogg", "9bc99d09c52a295c4ef5265403a747b79f89cfab"),          # car circling the microphone, audible-edge
     "cat": (FREESOUND + "156/156643_2792951-hq.mp3", "424958b0e0cf87f586e521d0f57d3e91ab5b861b"),           # a cat longing for sun, Yoyodaman234
@@ -249,6 +249,52 @@ def shut():
     return mix((cut("thump", 0.68, 0.5, 0.4), 1, 0), (loud(click([(920, 1), (2150, 0.8), (4100, 0.5)], 0.3, 0.9), 1), 0.5, 0.05), (loud(click([(1750, 1), (3300, 0.7)], 0.12, 0.3), 1), 0.35, 0.3))
 
 
+def thud():
+    """A football coming down on a roof: a deep, hollow thump, and the tiles clacking under it."""
+    tiles = loud(click([(620, 1), (1450, 0.7), (2600, 0.3)], 0.22), 1)
+    return mix((loud(beep(95, 0.4, 0.55), 1), 1, 0), (tiles, 0.45, 0), (tiles, 0.15, 0.09))
+
+
+def clatter():
+    """A steel spanner coming off its hook and bouncing on a workbench: dull knocks with a bar's clashing rings. The times are
+    those in scripts/spanner.gd."""
+    rng = random.Random(15)
+    out = [0.0] * int(4.2 * RATE)
+    strikes = ((0.05, 0.12), (0.22, 0.08), (0.4, 0.15), (1.0, 1.0), (1.5, 0.35), (2.1, 0.9), (2.45, 0.7), (2.75, 0.55), (3.0, 0.4), (3.1, 0.2), (3.18, 0.15), (3.27, 0.1))
+    for when, level in strikes:
+        for freq, strong, lasts in ((610, 0.5, 0.05), (1370, 1, 0.16), (2890, 0.8, 0.12), (4660, 0.55, 0.08), (6830, 0.3, 0.05)):
+            turn = math.tau * freq * rng.uniform(0.94, 1.06) / RATE
+            for i in range(int(lasts * 5 * RATE)):
+                out[int(when * RATE) + i] += level * strong * math.exp(-i / (lasts * RATE)) * min(1, i / 20) * math.sin(turn * i)
+        for i in range(int(0.02 * RATE)):   # the knock itself, on wood
+            out[int(when * RATE) + i] += level * 2 * rng.uniform(-1, 1) * math.exp(-i / (0.003 * RATE))
+    return out
+
+
+def spin():
+    """A washer in its spin cycle: the motor winds up to a whine and down again, and the drum's lopsided load knocks the
+    machine against its feet, faster and faster. As long as Suds.SHAKES."""
+    rng = random.Random(9)
+    long = 6.5
+    n = int(long * RATE)
+    whine, knocks, rush = [0.0] * n, [0.0] * n, [0.0] * n
+    motor = turn = 0.0
+    thud = [math.sin(math.tau * 72 * i / RATE) * math.exp(-i / (0.045 * RATE)) + 0.35 * rng.uniform(-1, 1) * math.exp(-i / (0.006 * RATE)) for i in range(int(0.2 * RATE))]
+    for i in range(n):
+        t = i / RATE
+        fast = min(1, t / 2.2) ** 0.7 * min(1, (long - t) / 1.6) ** 0.6
+        motor += math.tau * (90 + 330 * fast) / RATE
+        whine[i] = (math.sin(motor) + 0.5 * math.sin(2 * motor + 0.4) + 0.3 * math.sin(5 * motor)) * (0.25 + 0.75 * fast) * (1 + 0.25 * math.sin(math.tau * turn))
+        rush[i] = rng.uniform(-1, 1) * fast
+        before, turn = turn, turn + (1.8 + 5.2 * fast) / RATE
+        if int(turn) > int(before):
+            level = (0.4 + 0.6 * fast) * rng.uniform(0.75, 1)
+            for k, x in enumerate(thud[:n - i], i):
+                knocks[k] += x * level
+    sound = mix((loud(whine, 1), 0.3, 0), (loud(band(rush, 340, 0.7, loop=False), 1), 0.45, 0), (loud(knocks, 1), 1, 0), (loud(band(knocks, 480, 4, loop=False), 1), 0.35, 0))
+    return [math.tanh(1.5 * x) * min(1, i / (0.05 * RATE)) * min(1, (n - i) / (0.4 * RATE)) for i, x in enumerate(loud(sound, 1))]
+
+
 NOTES = {"B4": 71, "C#5": 73, "D5": 74, "D#5": 75, "E5": 76, "F#5": 78, "G5": 79, "A5": 81, "B5": 83, "C#6": 85, "D6": 86}
 # "Greensleeves", the traditional tune: notes and how many quavers each lasts, a bar of six to each part. The last note of some bars leads into the next
 VERSE = ("G5 2 A5 1 B5 1.5 C#6 .5 B5 1", "A5 2 F#5 1 D5 1.5 E5 .5 F#5 1", "G5 2 E5 1 E5 1.5 D#5 .5 E5 1", "F#5 2 D#5 1 B4 2 E5 1",
@@ -315,7 +361,10 @@ ONCE = {
     "meow": lambda: cut("cat", 0, 0.86, 0.05),
     "bark": lambda: cut("dog", 5.17, 0.98, 0.15),   # twice
     "buzzer": buzzer, "latch": latch, "shut": shut,
+    "thud": thud,
+    "clatter": clatter,
     "chimes": chimes,       # goes round and round, but as a WAV it would be ten times the size. Its .import says loop=true
+    "spin": spin,
     "rustle": rustle, "creak_1": lambda: creak(5, 0.5, 0.8), "creak_2": lambda: creak(6, 1.8, 1.05),   # away from the track, and towards it
     "move": lambda: [s * 0.1 for s in loud(click([(2300, 1), (3900, 0.4)], 0.03), 1)],
     "choose": lambda: [s * 0.25 for s in loud(click([(950, 1), (2100, 0.6)], 0.08, 0.6), 1)],

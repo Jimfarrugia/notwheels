@@ -25,7 +25,16 @@ Everything about a level hangs on its id, such as `garage`.
 5. Look at it, and time it, with `--level=garage` after the `--`. It works with `--perf` and with the stills of tracks, cars and the cat. `--shots` is made for the living room's loop, and would wait for ever on a track without one.
 6. Bake with `tools/bake.sh 2 garage`. It refuses if the PC is busy: then ask Jim. Until then the level works without baked light.
 
-- **An animal** needs every function that `game.gd` calls on the cat: `create`, `place_on`, `think_ahead`, `use_track`, `decide`, `in_the_way`, `trips`, `show_at`, and `crossings`, and `SEEN_FROM`: how far off the robot lets go. `scripts/animal.gd` has the shared parts.
+- **An animal** needs every function that `game.gd` calls on the cat: `create`, `place_on`, `think_ahead`, `use_track`, `decide`, `in_the_way`, `trips`, `show_at`, and `crossings`, and `SEEN_FROM`: how far off the robot lets go. `scripts/animal.gd` has the shared parts. It needn't be an animal: see the swing, spanner, football and suds.
+- **`SEEN_FROM` of 30 is enough to stop from top speed.** At 20, a fast car arrived too late to stop and too early to miss the spider. Where the crossing is downhill, it must reach back to where a car can still stop (36 on the Roof). Something that isn't meant to stop a careful driver has 0, like the suds.
+- **Something that moves takes its baked light from the middle of its box.** Foam flat on the floor was nearly black in the shade until its box was made 3 high (`custom_aabb`).
+- **A jump** is declared in the layout's `track()`, between `line()`, `arc()` and `loop()`: `t.jump(a, b, ramp, high, gap)`, straight ahead from a to b, at any height. What's left after the ramp and the gap is the way down.
+  - Start from a ramp 6 long and 1.4 high, a gap of 4 and a way down of 12. Draw 9 flat units or more before the ramp, and 23 straight units without a loop after the edge, for the rocket. `tools/test_jumps.gd` prints these numbers for any level with a gap.
+  - **The first gap must be at least 50 along from the start,** or a car rolling on after the finish blows up in it. Keep the slowest safe speed under about 18.
+  - The plastic ends in plain cuts, and no clip or pillar comes within 1 of an edge. Whatever is put there needs supports of its own, and must stay out of the cars' way.
+  - Nothing that gets in the way should cross where cars fly: a car in the air can't be tripped.
+  - Still to do with the first such level: a landing makes no sound, and `test_driving.gd` and `test_abilities.gd` expect no gaps.
+  - With 3 and 4 lanes, a slow, late driver fell out of the test track's loop, which shifts further sideways. Watch the loops' width there.
 - **Things that move** go in the group "moves", with their place in the metadata "still". The animal moves them from `show_at()`, by the race clock, so the replay and other PCs agree. So the Back Yard always has a `Dog`, without a body on a PC that lacks the model.
 - **A hump that throws cars** has to be listed in `Track.ridges`. Everywhere else, humps never do. On a track with ridges, any car that comes off may land back on it.
 - **A MultiMesh loses its contents** when a room is built headless. `scripts/grass.gd` fills it in as the room loads.

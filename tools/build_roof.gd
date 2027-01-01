@@ -182,7 +182,7 @@ func _shaded(mat: StandardMaterial3D) -> StandardMaterial3D:
 
 
 func _furniture() -> void:
-	_lean("football", 43.5, 35.1, 40, 1.0, ["inflated"])
+	_football()
 	_lean("rubber_duck_toy", 27, -35.1, 120, 0.72)
 	_lean("baseball_01", 32.5, 6.2, 0)              # stopped by a skylight
 	_lean("fishermans_hat", -31, 1.9, 60, 0.9)
@@ -194,6 +194,16 @@ func _furniture() -> void:
 		for side: int in [-1, 1]:
 			for i in 6:
 				_put("modular_metal_gutter", Vector3(x, -10.8 - 9.4 * i, 32.6 * side), 0, 0.94, false, ["_section"])
+
+
+## For scripts/football.gd, which brings it down during a race. Until then it's nowhere to be seen.
+func _football() -> void:
+	var ball := _put("football", Vector3.ZERO, 0, 1.0, false, ["inflated"])
+	ball.add_to_group("moves", true)
+	ball.set_meta("still", Transform3D(Basis.IDENTITY, Vector3.DOWN * Football.BALL))   # it turns about its middle
+	ball.hide()
+	for part: MeshInstance3D in ball.get_children():
+		part.layers = ToyCar.VISUAL_LAYER   # no scorch marks on it
 
 
 ## Something lying on the slates, or in a gutter: where, how it's turned, and which part of it if not all.

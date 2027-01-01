@@ -6,7 +6,7 @@ extends Animal
 
 const MODEL := "res://assets/models/spider/spider.glb"
 const NOTICE := 1.0        # from the rustle until the first step
-const SEEN_FROM := 20.0    # how far off a careful driver lets go
+const SEEN_FROM := 30.0    # how far off a careful driver lets go: enough to stop from top speed
 const SPEED := 3.6
 const REST := 0.6          # settling down again
 const STRIDE := 0.75

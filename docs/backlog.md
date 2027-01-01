@@ -4,7 +4,13 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Start here
 
-**Eight rounds are finished. There are eight levels, the newest Baggage Claim and the Park, and twelve cars.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
+**Nine rounds are merged. There are eight levels and twelve cars, and every level now has something in the way.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
+
+**The ninth round's batch is settled** (Jim, 2 January 2027). He has played its build: the suds, spanner, football and the three new sounds are "all tested and good". The four layouts, three cars and the achievements are approved, and the medal times and the blue plate under the loop stay as they are. What he decided is in [decisions.md](decisions.md).
+
+- [ ] **Jim still has to try the jumps,** before the Theme Park is built on them. They're in no level yet, only on a test track: `tools/drive_jumps.gd`, then the map "Jump Test".
+
+The tenth round has started (2 January 2027): the cars' effects first, then each level once Jim has approved its layout. All of `build/orchestrator/` is only on Jim's PC.
 
 All PCs need the same version. **Dad's PC and the laptop have the fifth round's version** (29 December 2026). Jim's own has the eighth's with his notes from playing it (2 January 2027). Ask Jim before touching Dad's PC or the laptop. **Updating the other machines to the sixth, seventh and eighth rounds waits:** Dad can't playtest for quite a while (Jim, 1 January 2027). `build/NotWheels` is the same as his.
 
@@ -22,13 +28,18 @@ All PCs need the same version. **Dad's PC and the laptop have the fifth round's 
 - [ ] **After the sixth round** (order suggested by Claude, 29 December 2026):
   - **The seventh is finished** (1 January 2027): see [history.md](history.md#the-seventh-round).
   - **The eighth is finished** (1 January 2027): see [history.md](history.md#the-eighth-round). What's left to try is in section 7.
-  - **The ninth: the Theme Park and the Clown Car. The tenth: the Server Room and KITT. The eleventh: the Recording Studio and the Tour Bus.** See sections 5 and 6. Each level from a sketch first. Opus.
-  - **Jim's notes of 1 January 2027 fit in like this** (suggested by Claude, not agreed yet):
-    - **The seventh, as well:** "Watch Replay" after a race, and 1 lap only for developers, which needs the Developer menu. Both are small, and written down well enough for Sonnet: see section 1. Opus: the Collection's tabs, since the trophies rebuild that view anyway: see section 7. And the Ice Cream Van, so the Park has something to win when everyone starts afresh: see section 6.
-    - **The ninth, as well:** the Theme Park's jumps. They need new driving rules, so build and test those before the level's room.
-    - **The twelfth: something that gets in the way on the Garage, Roof and Laundry, then the achievements.** In that order, because some achievements may be about those. Opus for the first, and for saving clips.
-    - **The thirteenth: Uluru,** from a sketch first. Opus.
-    - **No round yet:** the levels in "Only ideas so far" (section 5), Challenge Mode and shared challenges (section 7).
+  - **Ordered by what can be built together** (agreed with Jim, 2 January 2027). Levels still open in the order he chose.
+    - **The ninth is merged** (2 January 2027), except the three cars: see [history.md](history.md#the-ninth-round).
+    - **The tenth,** once Jim has approved the sketches: those four levels, and the three cars' effects and prizes.
+    - **The eleventh:** the achievements, then all the light bakes together, with Jim there.
+    - **No round yet:** racing against friends' times, Challenge Mode and shared challenges (section 7), and the levels in "Only ideas so far" (section 5).
+  - **Each level's design gets a session of its own,** never several in one, as Jim is likely to steer and refine it (Jim, 2 January 2027).
+  - [ ] **Make the way of working a policy** (Jim, 2 January 2027): once these rounds have shown what uses the least, for all new features, levels and cars. The steps, agreed with him:
+    1. In the ninth and tenth, note for each piece: the model, what it cost, whether it was redone, and how often it needed Jim. `build/orchestrator/usage.py` gives the cost (only on his PC).
+    - **Keep an eye on what Sonnet costs** now that it gets more: count what correcting its mistakes uses, in case that eats the saving. "It's yet to be tried" (Jim, 2 January 2027).
+    2. After the ninth, draft the policy. The tenth follows the draft, which tries it on whole levels.
+    3. After the tenth, keep what worked. Count the cost of a finished piece, with its fixes. Say how many sessions to run at once in a normal week, without double usage. Jim approves the wording.
+    4. A few firm rules go in `CLAUDE.md`, in place of "Which model does what" and "Keeping usage low". The recipes for a level, a car and a feature go on a page of their own.
 - [ ] **Once all the tracks are finished:** perhaps lessen how much slopes speed cars up and slow them down. Jim finds it fine for now, but maybe slightly too strong. He'll decide then.
 
 ### Jim's notes of 29 December 2026
@@ -38,7 +49,7 @@ From playing the fourth round. The crashes, "Change Car", the Firebird's flame a
 - [x] **A much harder Hard bot, which uses abilities** (1 January 2027): see [history.md](history.md#the-sixth-round). Still open:
   - **How hard it feels is right:** "Felt perfect" (Jim, 1 January 2027). `ARMED` and `CARE["Hard"]` in `scripts/autopilot.gd` set it, so leave them.
   - **The pause before a race on Hard,** while it plans, takes 0.1 to 0.3 seconds on Jim's PC. Not timed on the laptop or Dad's PC. If it stutters there, plan on a thread.
-  - It crashed twice in 54 races in the game, both where the Attic's spider crosses. Cause not looked into.
+  - [x] The two crashes in 54 races, where the Attic's spider crosses: fixed in the ninth round.
   - Good oil in the Laundry still makes it crash, in 5 of 16 places, all round the barrel.
 
 ### Jim's notes from playing the fifth round
@@ -93,7 +104,7 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 - [ ] **On Low, the Garage's first replay hitches once** for about 0.13 seconds, in the very first run. It was 0.09 before unlocking came in.
 
 - [x] **The list of maps scrolls** instead of shrinking (1 January 2027): see [history.md](history.md#the-sixth-round).
-- [ ] **`tools/build_sounds.py` stops on a fresh clone** (found 1 January 2027): the engine recording 496171 on Freesound no longer matches its checksum. Jim's PC still has the old one in `.sounds/`, so nothing is lost. The finished sounds are in git.
+- [x] **`tools/build_sounds.py` stopped on a fresh clone** (2 January 2027): the checksum in the script was wrong. The recording hasn't changed, and Jim's copy is the current one.
 - [ ] **The game crashed once on Dad's PC,** on 29 December 2026 at 10:32, as the Laundry opened for a race against the bot, on Medium. It was his first time in the Laundry, and about a minute after starting the new version. It didn't happen the second time.
   - **It crashed inside the graphics driver** (`libvulkan_radeon.so`, segmentation fault), in one of 12 of Godot's worker threads that were all building pipelines (`vkCreate...Pipelines`, judging by the pattern) at that moment. No script of ours was at fault as far as the report shows. The card itself reported nothing.
   - So the likely cause is a fault in the driver's shader compiler, met only while something is built for the first time. That would explain why it went well the second time: much was kept on disk. **Not proven, and not repeated.** It could come back in the first visit to a level after an update of the game or the driver.
@@ -118,7 +129,7 @@ Jim: "The cat is fine". If it ever needs tuning: how often it crosses (`think_ah
 - [ ] **Uneven motion on the 100 Hz monitor.** 60 FPS doesn't divide evenly into 100 Hz, so it may look slightly jerky there. Consider a frame rate option, or run at 60 Hz.
 - [ ] **Thin bright line along the foot of the bookshelf.** Finer light samples shrank it from about half the height of the plinth to a sliver, but didn't remove it. Only worth another go when the room is next baked. In the Laundry, the same kind of line came from a rounded edge thinner than a light sample: see "When a bake comes out too dark or too bright" in [adding.md](adding.md#adding-a-level).
 - [ ] **The sun may shine through the living room's window wall,** as it did in the Laundry, because a one-sided sheet only throws a shadow from its front. Not checked. Jim approved the look as it is, and curing it would mean baking again.
-- [ ] **Blue joint on the loop** is a plain rectangle. Give it a moulded shape.
+- [x] **Blue joint on the loop** (2 January 2027): the clips under all joints have a moulded shape now.
 
 ## 4. After the base game
 
@@ -142,40 +153,39 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
   - **Layout approved by Jim** (1 January 2027): "they're great", and then the look: "Yes, looks good". What's left is in [baggage_claim.md](baggage_claim.md#still-to-do).
   - **In the way** (Jim, 1 January 2027): a person pulls a bag off the conveyor belt, and the bag has to be avoided. The person is seen whole, in a cap and mostly turned away (agreed by Jim). The Server Room needs a person too, so make one that serves both. A free one under 1 GB may be downloaded without asking.
 
-Jim's two newer ones, 29 December 2026. Neither has a sketch yet. They open after the Server Room, the Recording Studio first (Jim): **The Recording Studio has nothing in the way yet:** see the rule below.
+All four levels below are sketched, and Jim approved their layouts on 2 January 2027. They're being built in the tenth round.
+
+Jim's two newer ones, 29 December 2026. They open after the Server Room, the Recording Studio first (Jim). **The Recording Studio has nothing in the way yet:** see the rule below, and the sketch has a suggestion.
 
 - [ ] **Recording Studio:** a medium-length track through a rock band's studio, with instruments and gear set up in the room. It runs through and around the drum kit. At least one straight passes a row of guitar pedals, in the style of Boss's. A loop has a guitar or bass amplifier behind it, which can be seen while racing. Unlocks the Tour Bus.
 - [ ] **Theme Park:** a long track like a roller coaster, with several loops and several places where it bridges over itself. A merry-go-round and carnival games in the background. Unlocks the Clown Car.
   - **One stretch Jim wants** (1 January 2027): a ramp, a gap to jump, a loop, then another ramp and another gap.
   - **A car that is too slow falls through the gap and explodes,** and comes back before the ramp with room for a run-up. This is the only exception to "stalling never causes a crash" (Jim).
   - **The broken ends look like steel wreckage,** torn and twisted as metal would be if something had fallen straight through, but in the track's own orange, perhaps with pieces of the blue supports in it. Sparks fly off one corner of the wreckage. Over the top, "like it's straight out of a child's imagination", yet balanced with the realistic track.
-  - **What the jumps need that the game doesn't have:**
-    - A track with a hole in it. `Track` is one closed line with plastic all along it.
-    - A landing that always works when the car is fast enough. Now only humps in `Track.ridges` throw cars, and about 1 in 14 lands: see [roof.md](roof.md#flying-off-the-ridge).
-    - A bot that knows a slowest safe speed. `scripts/autopilot.gd` only knows the fastest.
-    - Enough speed for the second ramp after the loop, for every lane, and after a restart from standstill.
+  - [x] **The jump rules are built** (2 January 2027), on a test track only: see [code.md](code.md#jumps) and [adding.md](adding.md#adding-a-level).
 
 Grass and plants are the hardest on older cards.
 
-**Every level has something of its own that gets in the players' way and suits its theme** (Jim's core principle, 1 January 2027), like the Attic's spider and the Back Yard's dog. How to build one is in [adding.md](adding.md#adding-a-level). The living room, Back Yard and Attic have theirs. Still to do on finished levels, in the twelfth round:
+**Every level has something of its own that gets in the players' way and suits its theme** (Jim's core principle, 1 January 2027), like the Attic's spider and the Back Yard's dog. How to build one is in [adding.md](adding.md#adding-a-level). All eight levels have theirs. The last three came in the ninth round:
 
-- [ ] **Garage: a spanner** falls and bounces across the track. See [garage.md](garage.md#still-to-do).
-- [ ] **Roof: the football** lands on the roof and rolls across the track. See [roof.md](roof.md#still-to-do).
-- [ ] **Laundry: suds** spill onto the track. See [laundry.md](laundry.md#still-to-do).
+- [x] **Garage: a spanner** falls and bounces across the track. See [garage.md](garage.md#the-spanner).
+- [x] **Roof: the football** lands on the roof and rolls across the track. See [roof.md](roof.md#the-football).
+- [x] **Laundry: suds** spill onto the track. See [laundry.md](laundry.md#the-suds).
 
-Jim's two levels of 1 January 2027. No sketches yet. The Server Room opens after the Park (Jim). Where Uluru opens and what it unlocks isn't settled. Claude suggests after the Theme Park:
+Jim's two levels of 1 January 2027. The Server Room opens after the Park (Jim). Where Uluru opens and what it unlocks isn't settled. Claude suggests after the Theme Park:
 
 - [ ] **Server Room.** Unlocks KITT.
   - **The lap:** counter-clockwise round the room. Gain some speed, then up to the computer desk, round the back of the desktop PC, and back to the front between monitor and keyboard. Wires come out of the PC above the track, but aren't obstacles. Then down to the floor past a server rack full of patch cables and blinking lights, and across to the other side of the room, past a row of server racks on the right of the track.
   - **In the way:** a person opens the door of one rack in the row for a moment.
-  - **The person** only has to be seen while doing that, perhaps just from below the knee. Jim would like them to sit at a desktop PC and type the rest of the time, if it isn't too expensive. See Baggage Claim, which needs a person first.
+  - **The track runs through the patch cabinets,** with cables all round it. Neither may get in the way of the track and cars during the race. In the replay that's fine (Jim, 2 January 2027).
+  - **The person** only has to be seen while doing that, perhaps just from below the knee. Jim would like them to sit at a desktop PC and type the rest of the time, if it isn't too expensive. See Baggage Claim, which needs a person first. Ideally they sit in front of the monitor with the code on its screen, as in the sketch (Jim, 2 January 2027).
   - **Mind the lanes:** they're only the same length if the track turns left as much as right. Counter-clockwise all the way round doesn't do that, so it has to cross itself once or circle something the other way, as the Garage does.
 - [ ] **Uluru:** a long track.
   - **The lap:** it starts on top of the rock, runs over a smaller rock, into a loop, then through four or five hard S-bends in a row ("SSSS"), and downhill to the ground at the foot.
   - **In the way:** perhaps a kangaroo, or a magpie or kookaburra, which Jim thinks may make more sense. Claude suggests a magpie that swoops across the track, with its call as the warning.
   - **To settle:** how the track gets back up to the start, since it's a closed lap. And how fast cars get on such a long way down: see the note on slopes under "What comes next".
   - **What it could unlock:** a toy car with a magpie riding on the roof, which spreads its wings and flaps near top speed. Suggested by Claude. Jim finds it really interesting and wants to come back to it for this level. Then the animal in the way might be better as another one.
-  - **It's the real Uluru** (Jim): as an Australian it's sacred to him too, and the level is there to celebrate it. So make it recognisable, and treat it with care.
+  - **It's the real Uluru** (Jim): as an Australian it's sacred to him too, and the level is there to celebrate it. So make it recognisable, and treat it with care. The track may touch the rock (Jim, 2 January 2027).
 
 **Only ideas so far** (Jim, 1 January 2027). They need fleshing out with him before anyone sketches them:
 
@@ -244,20 +254,23 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
 - [x] **Effects** (28 December 2026), approved by Jim from stills. Checked with a headless test and renders on High and Low. Not yet tried between two real PCs, on Dad's PC or on the laptop:
   - **Batmobile:** spits flames when it slows down, like the Not Rod, but suited to its own exhaust.
   - **007:** a trail of bubbles whenever it moves, more the faster it goes, with its propellers spinning.
-  - **Snub Nose:** a wheelie when it pulls away. Hard to notice from behind, and any higher would put its floor in the track. Jim is fine with that.
+  - **Snub Nose:** a wheelie when it pulls away, and brake lights when it slows down (2 January 2027). In direct sun on High, the bloom of the yellow body turns the lights orange. Hard to notice from behind, and any higher would put its floor in the track. Jim is fine with that.
   - **Firebird:** a jet flame out of the back near top speed.
   - **Chomper:** jaws that snap near top speed. Its own driver only sees them in the replay. Jim is fine with that.
 - [ ] **Clown Car** (Jim, 29 December 2026, and his notes of 1 January 2027): won in the Theme Park.
+  - **Modelled,** and approved by Jim on 2 January 2027. Not merged: branch `claude/round-9-clown-car-9cde29`. Effect, sound and prize come in the tenth round.
   - **Something unique,** inspired by `clown-car-inspiration-1` to `-5` in `docs/images/`, not a copy of any of them.
-  - **High speed effect:** confetti shoots out of the back, with a sound like the classic cartoon one for slipping on a banana peel.
+  - **High speed effect:** confetti shoots out of the back, with the sound of a party blower, the toy that unrolls when you blow into it (Jim, 2 January 2027). If Jim doesn't like how it turns out, he may go back to his first idea: the classic cartoon sound for slipping on a banana peel.
   - Clowns poking out of the car are up to Claude. If there are any, their heads wobble during the effect.
 - [ ] **Tour Bus** (Jim, 29 December 2026, and his notes of 1 January 2027): won in the Recording Studio.
+  - **Modelled,** and approved by Jim on 2 January 2027. Not merged: branch `claude/round-9-tour-bus-b75098`. Effect, sound and prize come in the tenth round.
   - **Something unique,** inspired by `tour-bus-inspiration-1` and `-2` in `docs/images/`, not a copy of either. A 70s vibe, and a size between the VW van and the bus in those pictures.
   - Guitar and bass amps and guitar cases are tied down to the roof.
   - **High speed effect:** a neon sign on the back says "When this van's a rockin'" in cursive. It's unlit until the effect begins, and then flickers on. As the effect ends, it does the reverse. So it stays lit for as long as the player holds high speed, and someone who doesn't hold it for long only sees it flicker.
 - [x] **Ice Cream Van** (1 January 2027), approved by Jim from stills: see [history.md](history.md#the-seventh-round). Won in the Park.
   - Jim hasn't tried it in a race. The chimes come in snatches on the Living Room, Garage and Laundry, where a car is near top speed for only a quarter of the lap. If that bothers him, start the tune at a lower speed: `_ring()` in `scripts/car_sound.gd`.
 - [ ] **KITT** (Jim, 1 January 2027): the black car from *Knight Rider*. His pictures are in `docs/images/KITT/`, only on his PC. Won in the Server Room, and built together with that level.
+  - **Modelled,** and approved by Jim on 2 January 2027. Not merged: branch `worktree-agent-a189a537f0eed8745`. Effect, sound and prize come in the tenth round.
   - **Near top speed, its rear window shows graphics like those in `dash.png`:** the red voice bars, and lit panels such as "AUTO CRUISE" and "PURSUIT". They must move and change, not be one picture that pops in and out. The player sees this one from behind.
   - **The red light bar on its nose sweeps smoothly from side to side.** Like Chomper's jaws, its own driver only sees that in the replay and the Collection.
   - As with every effect, it has to follow from the car's speed and place alone, so the replay and other PCs show it too: `scripts/speed_effect.gd`. The window has to be a part of its own in the model.
@@ -287,7 +300,7 @@ Built in the eighth round: see [history.md](history.md#the-eighth-round). Still 
 
 ### Achievements
 
-For the twelfth round, after the trophies, and after the Garage, Roof and Laundry have something in the way. Like those in *StarCraft II*.
+For the eleventh round. Like those in *StarCraft II*. **The list is settled** (2 January 2027): `build/orchestrator/notes/round_9_achievements.md`, only on Jim's PC. What he decided is in [decisions.md](decisions.md).
 
 - [ ] **Three for each level:**
   - One on Normal or harder, such as "Tidy Up!" in the Living Room: win without crashing once.

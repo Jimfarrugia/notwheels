@@ -366,26 +366,50 @@ class Bubbles extends SpeedEffect:
 			screw.rotation = Vector3.ZERO
 
 
-## Snub Nose lifts its nose while it's pulling hard from a standstill or a crawl.
+## Snub Nose lifts its nose while it's pulling hard from a standstill or a crawl. Its brake lights shine as it slows down, brighter the slower
+## it goes, and fully while it stands. They go out at once when it pulls away.
 class Wheelie extends SpeedEffect:
 	const AXLE := Vector3(0, 0.084, 0)          # as in blender/snub_nose.py
 	const HIGHEST := deg_to_rad(18)             # any more and its floor is in the track
+	const LAMP := Vector3(0.117, 0.139, 0.152)  # the outer two, just clear of the glass
+	const DIMMEST := 0.25   # at top speed
+	const SURE := 3         # ticks without slowing down before they go out. Another PC's car can seem to stop slowing for one
 
 	var _model: Node3D
 	var _was := 0.0         # last tick's speed
 	var _up := 0.0
+	var _lamps := Node3D.new()
+	var _brakes := ShaderMaterial.new()
+	var _lit_up := 0.0      # the brake lights, from 0 to 1
+	var _steady := SURE     # ticks since it last slowed down or stood
 
 	func _init(model: Node3D) -> void:
 		_model = model
 		shows_at = 8    # where its nose stays up
+		_brakes.shader = preload("res://effects/brake_light.gdshader")
+		var glass := QuadMesh.new()
+		glass.size = Vector2.ONE * 0.1
+		for side: float in [-1, 1]:
+			var lamp := MeshInstance3D.new()
+			lamp.mesh = glass
+			lamp.material_override = _brakes
+			lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			lamp.position = LAMP * Vector3(side, 1, 1)
+			_lamps.add_child(lamp)
+		add_child(_lamps)
 
 	func follow(speed: float, grip: float) -> void:
-		var pulling := speed > 0.5 and not CarSound.is_coasting(speed, _was, global_basis)
+		var coasting := CarSound.is_coasting(speed, _was, global_basis)
+		var pulling := speed > 0.5 and not coasting
+		_steady = 0 if coasting or maxf(absf(speed), absf(_was)) < 0.05 else _steady + 1
 		_was = speed
+		_lit_up = lerpf(1, DIMMEST, minf(absf(speed) / RaceCar.TOP_SPEED, 1)) * grip if _steady < SURE else 0.0
+		_brakes.set_shader_parameter("lit", _lit_up)
 		_up = lerpf(_up, 1 - smoothstep(8, 17, speed) if pulling else 0.0, 0.15)
 		_burn(_up * grip)
 		var turn := Basis(Vector3.RIGHT, HIGHEST * strength)
 		_model.transform = Transform3D(turn, AXLE - turn * AXLE)
+		_lamps.transform = _model.transform
 
 	func stop() -> void:
 		_was = 0

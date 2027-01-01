@@ -1,6 +1,7 @@
 class_name AbilityEffect
 extends Node3D
-## What the special abilities look like on one car: the rocket's flame, green glue on sticky wheels and black oil on oily ones.
+## What the special abilities look like on one car: the rocket's flame, green glue on sticky wheels, black oil on oily ones
+## and white foam on those that ran through suds.
 ## And the spider's web on a car that ran into it.
 ## Which are at work is read from its RaceCar, so it's the same for another PC's car and in the replay.
 ## Also makes the puddles of oil on the track.
@@ -13,6 +14,7 @@ const SMEARS := 80          # two for each tick that they stay on the track
 static var _ring: ArrayMesh
 static var _green: StandardMaterial3D
 static var _black: StandardMaterial3D
+static var _white: StandardMaterial3D
 static var _puddle: StandardMaterial3D
 static var _any_puddle: ArrayMesh
 static var _rag: ArrayMesh
@@ -88,13 +90,14 @@ func follow(rules: RaceCar, grip: float) -> void:
 	_web.visible = rules.webbed and grip > 0
 	_web.rotation = Vector3(0.03 * sin(rules.dist * 5), 0.05 * sin(rules.dist * 3.1), 0)   # it flutters behind
 	_turned = fposmod(_turned - clampf(rules.speed / 0.058 / Engine.physics_ticks_per_second, -ToyCar.TURN, ToyCar.TURN), TAU)
+	var coating := _green if rules.sticky else _white if rules.sudsy else _black   # glue covers oil
 	for coat in _coats:
 		coat.visible = rules.sticky or rules.oily
-		coat.material_override = _green if rules.sticky else _black   # glue covers oil
+		coat.material_override = coating
 	var messy := rules.sticky or rules.oily
 	if messy:
 		_place()
-		_smear_look.material_override = _green if rules.sticky else _black
+		_smear_look.material_override = coating
 		_smear_look.show()
 	for i in 2:
 		var wheel := _coats[i].position
@@ -199,6 +202,10 @@ static func _prepare() -> void:
 	_black.emission_enabled = true   # none, but then both need only one shader
 	_black.emission = Color.BLACK
 	_black.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_white = _black.duplicate()
+	_white.albedo_color = Color(0.93, 0.96, 1.0)
+	_white.roughness = 0.4
+	_white.emission = Color(0.16, 0.18, 0.20)
 
 	_rag = _tear()
 	_threads = Spider.threads()

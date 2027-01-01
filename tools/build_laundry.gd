@@ -87,14 +87,22 @@ func _shell(_model := "") -> void:
 			part.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 		if part.name == "DoorGlass":
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if part.name.begins_with("Washer") or part.name in ["DoorGlass", "DoorRing", "DoorHinge"]:
+			_shakes(part)
+
+
+## scripts/suds.gd shakes the washer, and what stands on it. Its light stays as it was baked.
+func _shakes(thing: Node3D) -> void:
+	thing.set_meta("still", thing.transform)
+	thing.add_to_group("moves", true)
 
 
 func _furniture() -> void:
 	const TOP := 9.6   # of the washer
 	const SHELF := 15.55
-	_rest("multi_cleaner_5_litre", Vector3(-3.7, TOP, -4.6), Vector3(0, 24, 0))
-	_rest("all_purpose_cleaner", Vector3(-1.1, TOP, -5.4), Vector3(0, -16, 0))
-	_rest("rubber_duck_toy", Vector3(0.9, TOP, -2.6), Vector3(0, 35, 0), 0.8)
+	_shakes(_rest("multi_cleaner_5_litre", Vector3(-3.7, TOP, -4.6), Vector3(0, 24, 0)))
+	_shakes(_rest("all_purpose_cleaner", Vector3(-1.1, TOP, -5.4), Vector3(0, -16, 0)))
+	_shakes(_rest("rubber_duck_toy", Vector3(0.9, TOP, -2.6), Vector3(0, 35, 0), 0.8))
 	_rest("bleach_bottle", Vector3(15.0, 8.5, -7.2), Vector3(0, -30, 0))
 	_rest("plunger", Vector3(19.0, 0, -11.9), Vector3(0, 20, 0))
 	for thing: Array in [   # on the shelf: what, where along it, turned and scaled
