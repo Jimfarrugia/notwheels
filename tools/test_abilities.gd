@@ -95,8 +95,10 @@ func _oil(track: Track) -> void:
 	for oily: bool in [false, true]:
 		var car := _car(track, _straightest(track), 20)
 		car.oily = oily
+		var high := track.pose(car.dist).origin.y
 		_run(car, false, 0.5)
-		lost.append(20 - car.speed)
+		high = track.pose(car.dist).origin.y - high
+		lost.append(sqrt(20 * 20 - 2 * RaceCar.GRAVITY * high) - car.speed)   # Uluru's straightest bit is its climb: leave out what the hill takes
 	_check(lost[1] < lost[0] * 0.5 and lost[1] > 0, "on oil, letting go slows a car much less (by %.1f instead of %.1f)" % [lost[1], lost[0]])
 
 
