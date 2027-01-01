@@ -180,6 +180,10 @@ func _in_the_game() -> void:
 	game.cat.crossings = [game.race.clock]
 	var off := 0.0
 	var apart := 0.0
+	await _ticks(2)
+	_check(game.cat._voice.playing == ResourceLoader.exists(DropRing.CLIMBS), "the climb is heard, if its sound is here")
+	var crackles: Array = game.room.find_children("Crackle*", "AudioStreamPlayer3D", true, false)
+	_check(crackles.size() == (2 if ResourceLoader.exists("res://assets/sounds/sparks.ogg") else 0) and crackles.all(func(p: AudioStreamPlayer3D) -> bool: return p.playing and p.bus == "Cars"), "and the sparks crackle at both gaps (%d)" % crackles.size())
 	for i in 60 * 6:
 		if not off:   # always just driving up to it
 			game.racer.rules.put_at(game.cat_place - 0.1)

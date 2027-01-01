@@ -4,8 +4,8 @@ extends Node3D
 ## and rises again. Like the cat, where it is depends only on the race clock and when it set off. tools/build_theme_park.gd puts it in
 ## the room, in the group "moves". This only says how high it is.
 
-const CLIMBS := "res://assets/sounds/tower_climb.ogg"   # the clacking climb: the warning. Silent until Jim gives it
-const DROPS := "res://assets/sounds/tower_drop.ogg"     # from the moment it lets go
+const CLIMBS := "res://assets/sounds/tower_climb.ogg"   # the clacking climb: the warning. Not in git, so it may be missing
+const DROPS := "res://assets/sounds/tower_drop.ogg"     # from the moment it lets go. Nor is this
 const SEEN_FROM := 30.0    # how far off a careful driver lets go: enough to stop from top speed
 const R := 6.1             # from the tower's middle to the middle of the tube it ends in at the bottom. As in blender/theme_park.py
 const TUBE := 0.3
@@ -13,7 +13,7 @@ const REST := 7.0          # how high its underside is when nothing happens...
 const TOP := 23.0          # ...where it hangs, below the tower's head...
 const DOWN := ThemeParkLayout.LO + Track.RAIL_H + 0.02   # ...and at the bottom, just above the rails
 const CLIMB := 2.4         # seconds
-const HANG := 0.8
+const HANG := 0.6          # the two make the 3 seconds of the climb's sound
 const DROP := 0.6
 const HOLD := 1.4          # at the bottom
 const RISE := 1.4          # back to REST

@@ -8,6 +8,7 @@ const SKY_TURN := -115.0                    # degrees. It puts the glow in the s
 const LIGHTS := Rect2(-100, -62, 208, 122)  # what the picture of the bulbs' light covers, x and z
 const DOT := 2.0                            # how big one dot of that is
 const LEGS := 2.5                           # track higher than this stands on trestles, and the rest on the usual pillars
+const CRACKLE := "res://assets/sounds/sparks.ogg"   # of the sparks at the gaps. Not in git, so it may be missing
 const TURNS := {"Merry": Vector3(0, 0.32, 0), "Wheel": Vector3(0, 0, -0.09)}   # parts of the shell, by how their names begin, and how fast they go round
 const STILL := ["WheelLegs"]
 var _points := PackedVector3Array()         # of the track whose trestles are being built, half a unit apart
@@ -238,6 +239,18 @@ func _wreck(track: Track, lanes: int, holder: Node3D, which: int) -> void:
 	var corner := track.pose(gap.from if which == 0 else gap.to, wide - 0.02)
 	_mesh(_sparks(rng), Transform3D(Basis.IDENTITY, corner.origin), holder, "Sparks", false, _shader("sparks", {"ground": 0.03 - corner.origin.y,
 		"way": (corner.basis.x * 0.9 + Vector3.UP * 0.5 + corner.basis.z * (-0.5 if which == 0 else 0.5))})).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if lanes == 2 and ResourceLoader.exists(CRACKLE):   # one for all the tracks: their corners are too close to tell apart by ear
+		var crackle := AudioStreamPlayer3D.new()
+		crackle.name = "Crackle%d" % which
+		crackle.stream = load(CRACKLE)
+		(crackle.stream as AudioStreamOggVorbis).loop = true
+		crackle.bus = "Cars"   # so only in a race
+		crackle.unit_size = 4   # heard close by only
+		crackle.max_distance = 30
+		crackle.process_mode = Node.PROCESS_MODE_PAUSABLE
+		crackle.autoplay = true
+		crackle.position = corner.origin
+		room.add_child(crackle)
 
 
 ## Past its cut, each lane goes on by itself: it buckles, hangs down and ends in tongues of torn steel. -z points into the gap.
