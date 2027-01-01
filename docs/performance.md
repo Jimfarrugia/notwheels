@@ -42,8 +42,12 @@ The Laundry and the Attic, the same way, on 29 December 2026, with their baked l
 | Medium, Attic (before the bake) | 60 FPS | 20.2 ms | 17.8 ms |
 | Low, first run, Attic | 30 FPS (its cap) | 34.6 ms | 34.5 ms |
 | High, Park (1 January 2027) | 60 FPS | 37.9 ms, once | 17.6 ms |
+| High, Park, card held to 125 W | 60 FPS | 17.2 ms | 17.8 ms |
 | Medium, Park | 60 FPS | 17.3 ms | 17.8 ms |
 | Low, first run, Park | 60 FPS | 18.0 ms | 17.7 ms |
+| High, Baggage Claim, 125 W | 60 FPS | 17.1 ms | 17.7 ms |
+| Medium, Baggage Claim, 125 W | 60 FPS | 18.3 ms | 17.7 ms |
+| Low, Baggage Claim, 125 W | 60 FPS | 17.7 ms | 17.7 ms |
 
 The built app is as fast as the project version: 60 FPS throughout, slowest frame 24 ms in a lap, the same GPU load, and the same picture.
 

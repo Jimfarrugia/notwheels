@@ -1,6 +1,6 @@
 # The Park
 
-**Built on 1 January 2027.** Jim approved the layout from [this sketch](park_sketch.jpg): "they're great", of this one and Baggage Claim's, and then the look from stills: "Yes, looks good". Id `park`, last in the list. Baggage Claim goes before it. It will unlock the Ice Cream Van, and nothing until that car is built.
+**Built on 1 January 2027.** Jim approved the layout from [this sketch](park_sketch.jpg): "they're great", of this one and Baggage Claim's, and then the look from stills: "Yes, looks good". Id `park`, eighth in the list. It will unlock the Ice Cream Van, and nothing until that car is built.
 
 ## The lap
 
@@ -60,7 +60,7 @@ The track keeps clear of itself, a car that stops anywhere stays on, and it can 
 
 - **The light for four lanes isn't baked:** the graphics card crashed during it on 1 January 2027, see [project.md](project.md#protect-jims-graphics-card). They borrow the two-lane light, and only the slide looks slightly darker, so it can wait.
 - Not tried: the laptop, Dad's PC and four cars at once. Timings on Jim's PC are in [performance.md](performance.md).
-- One slow frame of 38 ms in a lap on High, once the light was baked. Cause not looked into.
+- One slow frame of 38 ms turned up in a lap on High. It didn't come back in a second run, with the card at 125 W.
 
 ## The path
 

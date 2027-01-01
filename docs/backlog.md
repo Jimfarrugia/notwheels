@@ -4,7 +4,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Start here
 
-**Five rounds are finished. There are seven levels, the newest the Park.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
+**Five rounds are finished. There are eight levels, the newest Baggage Claim and the Park.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
 All PCs need the same version. **All three have the fifth round's version, with the new rocket flame and backfires** (29 December 2026). Ask Jim before touching Dad's PC or the laptop.
 
@@ -18,7 +18,7 @@ All PCs need the same version. **All three have the fifth round's version, with 
 - [ ] **The sixth round,** agreed with Jim on 29 December 2026. Begun on 1 January 2027:
   - **Finished and in `master`:** the Sticky Tyres bug, the laptop's speed, the gaps in the track on Low, the Hard bot, the new menus and the small fixes. Jim played this version on 1 January 2027: "The game plays well." The Hard bot "felt perfect". Dad's PC and the laptop don't have it: see [history.md](history.md#the-sixth-round).
   - The rest of Jim's notes from playing the fifth round, also below.
-  - **The next two levels:** the Park is built. Baggage Claim is being built: see section 5. Opus.
+  - **The next two levels:** Baggage Claim and the Park are built. What's left is on their pages.
 - [ ] **After the sixth round** (order suggested by Claude, 29 December 2026):
   - **The seventh: the Developer menu, then the trophies,** see Jim's notes of the evening of 29 December, and the Kind Man Van's door, see section 6.
   - **The eighth: Race, Time Trial and Free Ride,** with best times, medals and the ghost: see section 7. Opus. Jim swapped it with the Recording Studio on 1 January 2027.
@@ -96,6 +96,7 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 - [x] **High froze just after GO in its very first race,** for up to 1.3 seconds, and again at the first explosion (28 December 2026). Now 0.1 at worst. See "High and Medium set off two explosions" in [performance.md](performance.md).
 - [ ] **On Low, the Garage's first replay hitches once** for about 0.13 seconds, in the very first run. It was 0.09 before unlocking came in.
 
+- [ ] **`tools/build_sounds.py` stops on a fresh clone** (found 1 January 2027): the engine recording 496171 on Freesound no longer matches its checksum. Jim's PC still has the old one in `.sounds/`, so nothing is lost. The finished sounds are in git.
 - [ ] **The game crashed once on Dad's PC,** on 29 December 2026 at 10:32, as the Laundry opened for a race against the bot, on Medium. It was his first time in the Laundry, and about a minute after starting the new version. It didn't happen the second time.
   - **It crashed inside the graphics driver** (`libvulkan_radeon.so`, segmentation fault), in one of 12 of Godot's worker threads that were all building pipelines (`vkCreate...Pipelines`, judging by the pattern) at that moment. No script of ours was at fault as far as the report shows. The card itself reported nothing.
   - So the likely cause is a fault in the driver's shader compiler, met only while something is built for the first time. That would explain why it went well the second time: much was kept on disk. **Not proven, and not repeated.** It could come back in the first visit to a level after an update of the game or the driver.
@@ -145,8 +146,8 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
   - **In the way: a swing** sweeps across the track (suggested by Claude, chosen by Jim, 1 January 2027). Its chains creak first, and its rhythm can be learnt. How often it comes still needs Jim's yes.
 - [x] **Attic** (29 December 2026): a medium-length track. In the first lap a spider crawls across the track and leaves some web across all lanes. It slows cars that cross it for a while. Checked with headless tests, races between simulated PCs, stills and speed on Jim's PC. What's left is in [attic.md](attic.md#still-to-do).
 - [x] **Laundry** (29 December 2026): a short track round a washer and dryer. It goes into the front-loading washing machine and loops round the inside of the barrel twice before coming out. Checked as the Attic was. What's left is in [laundry.md](laundry.md#still-to-do).
-- [ ] **Baggage Claim:** a long track through the baggage claim area of an airport. At some point it runs along the conveyor belt, including the covered part.
-  - **Layout approved by Jim** (1 January 2027): "they're great". The plan is in [baggage_claim.md](baggage_claim.md).
+- [x] **Baggage Claim** (1 January 2027): a long track through the baggage claim area of an airport. At some point it runs along the conveyor belt, including the covered part.
+  - **Layout approved by Jim** (1 January 2027): "they're great", and then the look: "Yes, looks good". What's left is in [baggage_claim.md](baggage_claim.md#still-to-do).
   - **In the way** (Jim, 1 January 2027): a person pulls a bag off the conveyor belt, and the bag has to be avoided. The person is seen whole, in a cap and mostly turned away (agreed by Jim). The Server Room needs a person too, so make one that serves both. A free one under 1 GB may be downloaded without asking.
 
 Jim's two newer ones, 29 December 2026. Neither has a sketch yet. They open after the Server Room, the Recording Studio first (Jim): **The Recording Studio has nothing in the way yet:** see the rule below.

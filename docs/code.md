@@ -68,6 +68,8 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/roof_layout.gd`, `tools/build_roof.gd`, `blender/roof.py` | The same for the Roof. The layout fills `Track.ridges`, which says where cars can take off |
 | `scripts/laundry_layout.gd`, `tools/build_laundry.gd`, `blender/laundry.py` | The same for the Laundry. Its build script extends the Garage's |
 | `scripts/attic_layout.gd`, `tools/build_attic.gd`, `blender/attic.py` | The same for the Attic, also from the Garage's |
+| `scripts/baggage_claim_layout.gd`, `tools/build_baggage_claim.gd`, `blender/baggage_claim.py` | The same for Baggage Claim |
+| `scripts/bag_grab.gd`, `blender/person.py`, `tools/test_bag_grab.gd` | The person who pulls a bag across the track there, and their headless test |
 | `scripts/park_layout.gd`, `tools/build_park.gd`, `blender/park.py` | The same for the Park, from the Back Yard's |
 | `scripts/swing.gd`, `tools/test_swing.gd` | The Park's swing, and its headless test |
 | `scripts/spider.gd`, `blender/spider.py`, `effects/web.gdshader`, `tools/test_spider.gd` | The Attic's spider and its web, and their headless test |
@@ -159,8 +161,9 @@ The room is lit by one real-time sun with shadows. Bounced light is baked. Small
 | Font | [Rubik](https://github.com/googlefonts/rubik), SIL Open Font License. The licence sits beside it in `assets/fonts/` and must ship with the game. The logo is drawn from Adwaita Sans, in `tools/logo_font/` |
 | Furniture, textures, sky | [Poly Haven](https://polyhaven.com), CC0 |
 | Explosions and crashes | [USC Optical Sound Effects Library](https://archive.org/details/Red_Library_Explosions), CC0: old film studio recordings |
-| Engine, tyre squeal, backfire, lightning, meow and bark | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, [tyres](https://freesound.org/s/71739/) by audible-edge, a [car with antilag](https://freesound.org/s/797835/) by modusmogulus, [sparks](https://freesound.org/s/396470/) by kev_durr, a [meow](https://freesound.org/s/156643/) by Yoyodaman234, and a [bark](https://freesound.org/s/530604/) by _natiKatz. Wheels, the spider's rustle, the swing's creak and beeps are made by `tools/build_sounds.py` |
+| Engine, tyre squeal, backfire, lightning, meow and bark | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, [tyres](https://freesound.org/s/71739/) by audible-edge, a [car with antilag](https://freesound.org/s/797835/) by modusmogulus, [sparks](https://freesound.org/s/396470/) by kev_durr, a [meow](https://freesound.org/s/156643/) by Yoyodaman234, and a [bark](https://freesound.org/s/530604/) by _natiKatz. Wheels, the spider's rustle, the swing's creaks, the baggage belt's buzzer and beeps are made by `tools/build_sounds.py` |
 | Cat and dog | "Ginger Cat (rigged with IK)" and "German Shepherd" by Paweł Wałasiewicz, from [Blendkit](https://www.blendkit.com), royalty-free. **Not in the repository:** the licence doesn't allow sharing the models |
+| Person | "Male Hoodie Standing" by OverseerThuror, from [BlenderKit](https://www.blenderkit.com), CC0 according to the uploader |
 | Toy car | [Khronos ToyCar](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ToyCar), CC0, by Guido Odendahl and Eric Chadwick. The blue car is a recoloured copy |
 
 Code: <https://github.com/Jimfarrugia/notwheels>, public, so keep private details out of it.
