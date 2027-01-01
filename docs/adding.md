@@ -11,6 +11,15 @@
 
 Cars differ in looks only. The rules and the collision box are the same for all. `tools/car_shots.gd` stands every car about 1 cm above the floor, so they seem to float in its first four stills.
 
+**Learnt with the three cars of the tenth round:**
+
+- The kit's `lathe(..., axis="Z")` points down, so a profile meant to go up needs its first numbers negated.
+- Two rounded corners closer together than their radii make an outline cross itself, and a boolean cut then empties the whole body without a warning.
+- Tubes need ten sides or more to look round, because edges over 38 degrees are kept sharp.
+- Very thin parts get black specks from the texture. Give them a plain material in their effect, as the Tour Bus's sign has.
+- A glowing colour that looks right on Low is too pale on High and Medium: multiply it by about 0.4 to 0.55 there.
+- Copy the `.import` files of another car before the first import, without their `uid`, `path` and `dest_files` lines. Then one import does.
+
 ## Adding a level
 
 Everything about a level hangs on its id, such as `garage`.

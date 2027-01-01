@@ -55,7 +55,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `tools/test_bot.gd` | Headless test of the bot on every level: its crashes on Easy, and Hard against a careful player |
 | `tools/test_graphics.gd` | Headless test of which level a PC gets, and what the button in Settings does and saves |
 | `tools/test_sound.gd` | Headless test of what is heard and when. Can also record a sample race to a file |
-| `tools/build_sounds.py` | Makes everything in `assets/sounds/`. **Edit this, not the sounds** |
+| `tools/build_sounds.py` | Makes everything in `assets/sounds/`. **Edit this, not the sounds.** The party horn isn't in git: its recording goes in `.sounds/`, and without it the horn is silent |
 | `tools/build_logo.gd` | Draws `assets/logo.svg` from Adwaita Sans. **Edit this, not the `.svg`** |
 | `scripts/track.gd` | A closed track: an evenly sampled centre line, plus the plastic built around it. `pose(s, offset)` gives the position at any distance, `bend_at(s)` how sharply it curves. The racing rules use the same line |
 | `scripts/level.gd` | **The list of levels,** and what each one needs. `use_track(room, lanes)` shows one of a level's tracks. See [adding.md](adding.md#adding-a-level) |
@@ -64,7 +64,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/speed_effect.gd`, `effects/speed_flame.gdshader`, `effects/glowing_cable.gdshader`, `effects/lightning.gdshader`, `effects/bubble.gdshader`, `effects/brake_light.gdshader` | What ten of the cars do, each in a class of its own: flames, lightning, glowing cables, bubbles, a wheelie, snapping jaws, a loose door, a spinning cone. It follows from the car's speed and place alone. `settle()` puts everything back. `stand()` puts a car on the turntable: its trail then turns with it, and the shaders clip at `platform`. A new effect with a shader of its own needs that uniform too, and `test_collection.gd` checks it. The places of the Great Scoot's clamps are written in `glowing_cable.gdshader`: if they move in `blender/great_scoot.py`, move them there too |
 | `scripts/ability_effect.gd` | What the abilities look like: the rocket's flame, glue or oil on the wheels and behind them, and the puddles |
 | `tools/test_abilities.gd`, `tools/ability_shots.gd` | Headless test of the abilities, and stills of them |
-| `blender/not_rod.py`, `great_scoot.py`, `kind_man_van.py`, `match_box.py`, `batmobile.py`, `double_o_seven.py`, `snub_nose.py`, `firebird.py`, `chomper.py`, `ice_cream_van.py` | Model Jim's cars into `assets/models/`. **Edit these, not the models** |
+| `blender/not_rod.py`, `great_scoot.py`, `kind_man_van.py`, `match_box.py`, `batmobile.py`, `double_o_seven.py`, `snub_nose.py`, `firebird.py`, `chomper.py`, `ice_cream_van.py`, `clown_car.py`, `tour_bus.py`, `kitt.py` | Model Jim's cars into `assets/models/`. **Edit these, not the models** |
 | `blender/car_kit.py` | Shared by those: shapes, paint worked out for every texel, and baking on the processor |
 | `tools/test_cars.gd` | Headless test of every car: its size, its wheels, its colour on the map, its pieces and its effect |
 | `tools/car_shots.gd` | Saves stills of one car: from all round, from the chase camera, and blowing up |
