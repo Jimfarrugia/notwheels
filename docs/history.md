@@ -7,7 +7,7 @@ Moved here from the [backlog](backlog.md) to keep that short. Newest round first
 2 January 2027. All of it in `decisions.md` too, with what Jim said.
 
 - [x] **Menus and results:** a locked map says which race opens it. "You win!" over the results, with the cup just won and what it was for, also on a trophy's own screen. "Race Again" asks for the difficulty. The choices after a race come sooner, and tapping space no longer holds them up for ever.
-- [x] **Reward screens:** a car just won stands alone, without the trophies. On the Roof the turntable is on top of the chimney instead of on the drive. Its light needed no new bake.
+- [x] **Reward screens:** a car just won stands alone, without the trophies. On the Roof the turntable moved from the drive to the top of the chimney, and later the same day into the front gutter. Its light needed no new bake.
 - [x] **Sound:** the engine winds down off the track, past the finish line and when a car rolls back. Everything from other cars is a third quieter.
 - [x] **The track map:** the Attic's slopes are on it, so the dots stay on its line, and the ghost has a see-through dot of its own.
 - [x] **Baggage Claim:** the bag comes in half of the laps, and goes back onto the belt every second time. A car that hits it at half of top speed or more explodes.

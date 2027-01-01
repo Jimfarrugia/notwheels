@@ -68,8 +68,7 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 
 2 January 2027, on his PC. All built: see [history.md](history.md#jims-notes-from-playing-the-eighth-round). Seen in stills on High and Low. Still open:
 
-- [ ] **Jim has to play the new version.** Tested on 2 January 2027 and good: the sounds, the bag and rolling into it slowly, the race results, the timer, the ghost's dot, the medal times on the results, and the Attic's map. Left: the medal times on the other levels, and bronze's glow and the yellow Snub Nose in motion.
-- [ ] **Where the 007 is won on the Roof:** the chimney is "acceptable", but Jim wanted to see it at the gutter. Stills sent on 2 January 2027. The spot is `Vector3(-42.2, -0.3, 35.2)`, seen from -100, for `SHOW_CAR` and `SHOW_FROM` in `scripts/roof_layout.gd`. It moves every car shown there, not only the 007.
+- [ ] **Jim has to play the new version.** Tested on 2 January 2027 and good: the sounds, the bag and rolling into it slowly, the race results, the timer, the ghost's dot, the medal times on the results, and the Attic's map. Left: the medal times on the other levels.
 - [ ] **Jim tries gold at 90% of the grip,** on every level (2 January 2027). The Living Room "felt excellent", all three medals. The others are left.
 - **If Silver feels too easy on a longer level:** simulated at gold's pace, one crash still gives silver in the Garage, Baggage Claim and the Park, and often in the Back Yard, Roof and Attic. In the Laundry, one crash at 80% of the grip mostly gives nothing. Only the times may change for this: crashes never rule out a medal (Jim, 2 January 2027).
 - [ ] Not timed: the timer, the ghost's dot and the larger cups, on the laptop or Dad's PC.
