@@ -2,6 +2,8 @@
 # Each level's room, rebuilt by its own script, such as tools/build_living_room.gd
 environments/*.scn
 __pycache__/
+# The Clown Car's horn: Jim's recording, of unknown licence. The recording goes in .sounds/. See tools/build_sounds.py
+assets/sounds/party_horn*
 # Made by tools/build_app.sh
 build/
 # Recordings that tools/build_sounds.py cuts from

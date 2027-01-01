@@ -12,7 +12,7 @@ const TRACK_AHEAD := Color(0.70, 0.67, 0.65)
 const FADE := Color(0.047, 0.031, 0.02)
 const CARS := [Color(0.21, 0.78, 0.35), Color(0.30, 0.53, 1.0), Color(1.0, 0.82, 0.16), Color(0.45, 0.92, 1.0), Color(0.95, 0.93, 0.88),
 	Color(0.88, 0.10, 0.12), Color(0.74, 0.36, 1.0), Color(0.70, 1.0, 0.0), Color(0.62, 0.45, 0.15), Color(1.0, 0.40, 0.78),
-	Color(0.05, 0.60, 0.50), Color(1.0, 0.72, 0.62)]     # in the order of ToyCar.PAINTS
+	Color(0.05, 0.60, 0.50), Color(1.0, 0.72, 0.62), Color(0.90, 1.0, 0.60), Color(1.0, 0.50, 0.10), Color(0.50, 0.52, 0.60)]     # in the order of ToyCar.PAINTS
 const EDGE := 60          # gap between writing and the edge of the screen
 
 
