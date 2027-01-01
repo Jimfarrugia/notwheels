@@ -13,7 +13,7 @@ func _initialize() -> void:
 	await process_frame
 	var menu: Menu = game.menu
 	_check("Quit" in _choices(menu) and "Back" not in _choices(menu), "the main menu has Quit and no Back")
-	for open: Callable in [menu._single, menu._multi, menu._choose_map, menu._choose_laps, menu._choose_car, menu._collection, menu._settings]:
+	for open: Callable in [menu._single, menu._multi, menu._choose_difficulty, menu._choose_map, menu._choose_laps, menu._choose_car, menu._collection, menu._settings]:
 		open.call()
 		var here := menu.title
 		menu._back.call()
@@ -25,7 +25,7 @@ func _initialize() -> void:
 		_check(back.size() == 1 and menu.title == escape and escape != here, "%s has one Back, which goes where Escape does" % here)
 
 	var small := []
-	for open: Callable in [menu.main, menu._single, menu._multi, menu._choose_map, menu._choose_laps, menu._choose_car, menu._collection, menu._settings, menu.pause, menu.wait.bind("", "Player 2", menu.close)]:
+	for open: Callable in [menu.main, menu._single, menu._multi, menu._choose_map, menu._choose_laps, menu._choose_car, menu._collection, menu._settings, menu._choose_difficulty, menu.pause, menu.wait.bind("", "Player 2", menu.close)]:
 		open.call()
 		for text: String in [menu.title] + _choices(menu):
 			small.append_array(Array(text.split(" ", false)).filter(func(word: String) -> bool: return word != "a" and word != "the" and word[0] != word[0].to_upper()))
@@ -33,6 +33,9 @@ func _initialize() -> void:
 	menu.laps = 10
 	menu._choose_laps()
 	_check(root.gui_get_focus_owner().text == "3 Laps", "the choice of laps starts on 3, whatever was chosen last")
+
+	_difficulty(menu)
+	await _pause_menu(game, menu)
 
 	for open: Callable in [menu._choose_car, menu._collection]:
 		open.call()
@@ -64,6 +67,83 @@ func _initialize() -> void:
 	await create_timer(2).timeout
 	_check(false, "Escape closes the game")
 	quit(1)
+
+
+## "Difficulty" comes between "Race the Bot" and the map, and Back goes one step at a time.
+func _difficulty(menu: Menu) -> void:
+	menu._single()
+	_press(menu, "Race the Bot")
+	_check(menu.title == "Difficulty" and _choices(menu) == ["Easy", "Normal", "Hard", "Back"], "racing the bot asks how hard")
+	_press(menu, "Hard")
+	_check(menu.title == "Choose a Map" and menu.difficulty == "Hard", "then which map")
+	_press(menu, "Back")
+	_check(menu.title == "Difficulty" and root.gui_get_focus_owner().text == "Hard", "Back from the map goes to Difficulty, on the one chosen last")
+	_press(menu, "Back")
+	_check(menu.title == "Single Player", "and from there to Single Player")
+	_press(menu, "Race Solo")
+	_check(menu.title == "Choose a Map", "racing solo doesn't ask")
+	_press(menu, "Back")
+	_check(menu.title == "Single Player", "and goes back to Single Player")
+	menu._settings()
+	_check(_choices(menu).any(func(c: String) -> bool: return c.begins_with("Graphics")) and not _choices(menu).any(func(c: String) -> bool: return "Difficulty" in c), "Settings has Graphics and no difficulty")
+
+
+func _pause_menu(game: Node, menu: Menu) -> void:
+	for players: int in [1, 2]:
+		menu.multiplayer_race = players == 2
+		menu.pause()
+		_check(_choices(menu) == (["Continue", "Restart Race"] if players == 1 else ["Continue"]) + ["Next Song", "Settings", "Quit Race"], "the pause menu for %d" % players)
+		_press(menu, "Settings")
+		_check(_choices(menu).size() == 4 and _choices(menu)[0].begins_with("Full Screen") and _choices(menu)[1].begins_with("Sound") and _choices(menu)[2].begins_with("Music") and menu.pausing, "its Settings has no Graphics, and the race stays paused")
+		for i in 3:
+			var line: Button = menu._list.get_child(i + 1)
+			line.pressed.emit()
+			_check(menu.title == "Settings" and menu.pausing and _choices(menu).size() == 4 and root.gui_get_focus_owner() == menu._list.get_child(i + 1), "changing line %d stays in it" % i)
+		_press(menu, "Back")
+		_check(menu.title == "Paused" and menu.pausing, "and Back goes to the pause menu")
+		_press(menu, "Settings")
+		menu._back.call()
+		_check(menu.title == "Paused" and menu.pausing, "as Escape does")
+		menu.close()
+	menu.multiplayer_race = false
+
+	_check(Music.title_of({"TITLE": "Teapot Blues", "artist": "The Saucers"}, "a.ogg") == "Teapot Blues - The Saucers", "a song with both shows both")
+	_check(Music.title_of({"title": "Teapot Blues"}, "a.ogg") == "Teapot Blues", "without an artist, only the title")
+	_check(Music.title_of({"artist": "The Saucers"}, "great_scoot/03 - teapot_blues.mp3") == "teapot blues", "without a title, the file's name, tidied")
+
+	var song := AudioStreamWAV.load_from_file("res://assets/sounds/wheels.wav")
+	song.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	song.loop_end = roundi(song.get_length() * song.mix_rate)
+	song.tags = {"title": "Teapot Blues"}
+	game.music._songs.clear()
+	game.music.stop()
+	menu.pause()
+	await process_frame
+	_check(not menu._playing.visible, "with no song, nothing is shown")
+	game.music._now = "x.wav"
+	game.music._start("x.wav", song)
+	await process_frame
+	_check(menu._playing.visible and menu._song.text == "Now Playing: Teapot Blues" and menu._playing.get_rect().end.x == 1920, "paused, the song is named top right")
+	_press(menu, "Settings")
+	await process_frame
+	_check(menu._playing.visible, "in Settings too")
+	song = song.duplicate()
+	song.tags = {"title": "Kettle Rag"}
+	game.music._start("x.wav", song)   # as Next Song does
+	await process_frame
+	_check(menu._song.text == "Now Playing: Kettle Rag", "and it changes with the song")
+	menu.close()
+	menu.wait("Opponent has paused")
+	await process_frame
+	_check(menu._playing.visible, "the others see their own song")
+	menu.main()
+	await process_frame
+	_check(not menu._playing.visible, "and not in the main menu")
+	game.music.stop()
+
+
+func _press(menu: Menu, text: String) -> void:
+	(menu._list.get_children().filter(func(b: Node) -> bool: return b is Button and b.text == text)[0] as Button).pressed.emit()
 
 
 func _choices(menu: Menu) -> Array:

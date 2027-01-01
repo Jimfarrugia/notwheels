@@ -32,6 +32,10 @@ var showing_car := false    # look at one car, not the whole room...
 var shown := 0              # ...this one, which may be locked
 var looking := false        # for the PC hosting a race
 var pausing := false        # the player opened the pause menu, so only they can close it
+var waiting := false        # the race is held up for another PC
+var music: Music            # for "Next Song" and "Now Playing"
+var _playing := Control.new()   # "Now Playing", top right
+var _song := Style.label("", 36, 600)
 var _back := Callable()
 var _list := VBoxContainer.new()
 var _logo := TextureRect.new()
@@ -70,6 +74,29 @@ func _ready() -> void:
 		difficulty = hard
 	_blips.bus = "Sound"
 	add_child(_blips)
+	var shade := Style.fade(Vector2(1, 0), Vector2(0, 0), 0.9)
+	(shade.texture as GradientTexture2D).fill = GradientTexture2D.FILL_RADIAL   # soft below as well as to the left
+	_playing.add_child(shade)
+	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_playing.add_child(_outlined(_song))
+	_song.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	add_child(_playing)
+	_playing.hide()
+
+
+## Asked every frame, because a song ends or is skipped at any time.
+func _process(_delta: float) -> void:
+	var song := music.title() if music and (pausing or waiting) else ""
+	_playing.visible = song != ""
+	if not _playing.visible or _song.text == "Now Playing: " + song:
+		return
+	_song.text = "Now Playing: " + song
+	var font := _song.get_theme_font("font")
+	var wide := minf(font.get_string_size(_song.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x + 2, 1300)
+	_playing.size = Vector2(wide * 1.4 + Style.EDGE, Style.EDGE * 3)
+	_playing.position = Vector2(1920 - _playing.size.x, 0)
+	_song.position = Vector2(_playing.size.x - Style.EDGE - wide, Style.EDGE)
+	_song.size = Vector2(wide, 50)
 
 
 ## A race is there to join, so go on from looking for it.
@@ -94,8 +121,10 @@ func main() -> void:
 
 ## Over a paused race. The race carries on when this closes.
 func pause() -> void:
-	_open("Paused", [["Continue", close], ["Quit Race", leave.emit]] if multiplayer_race
-		else [["Continue", close], ["Restart Race", restart.emit], ["Quit Race", leave.emit]], close)
+	var choices := [["Continue", close], ["Next Song", func() -> void: music._next()], ["Settings", _settings], ["Quit Race", leave.emit]]
+	if not multiplayer_race:
+		choices.insert(1, ["Restart Race", restart.emit])
+	_open("Paused", choices, close)
 	pausing = true
 
 
@@ -107,11 +136,13 @@ func wait(why: String, missing := "", carry_on := Callable()) -> void:
 		choices.push_front(["Continue Without " + missing, carry_on])
 	if title != why or not visible or _list.get_child_count() != choices.size() + 1:
 		_open(why, choices, leave.emit, -1, "{esc} Quit Race")
+	waiting = true
 
 
 func close() -> void:
 	hide()
 	pausing = false
+	waiting = false
 
 
 func _single() -> void:
@@ -121,6 +152,20 @@ func _single() -> void:
 
 func _choose_rival(with_robot: bool) -> void:
 	robot = with_robot
+	if robot:
+		_choose_difficulty()
+	else:
+		_choose_map()
+
+
+func _choose_difficulty() -> void:
+	var all := Autopilot.CARE.keys()
+	_open("Difficulty", all.map(func(name: String) -> Array: return [name, _pick_difficulty.bind(name)]), _single, all.find(difficulty))
+
+
+func _pick_difficulty(chosen: String) -> void:
+	difficulty = chosen
+	_save("bot", "difficulty", difficulty)
 	_choose_map()
 
 
@@ -153,7 +198,7 @@ func _choose_map() -> void:
 		random = true
 		roll()
 		_choose_laps()])
-	_open("Choose a Map", choices, _multi if multiplayer_race else _single, 0 if random else 1 + (level if level in open else 0))
+	_open("Choose a Map", choices, _multi if multiplayer_race else _choose_difficulty if robot else _single, 0 if random else 1 + (level if level in open else 0))
 	for i in Level.all.size():
 		if i not in open:
 			_lock(1 + i)
@@ -287,25 +332,21 @@ func _note(text: String) -> void:
 	_place()
 
 
+## From the pause menu there's no Graphics, Back goes there, and the race stays paused.
 func _settings(at := 0) -> void:
+	var paused := pausing
 	var choices := [["Full Screen: %s" % ("On" if _is_full() else "Off"), _switch_full_screen],
-		["Sound: " + _volume_name("Sound"), _turn_down.bind("Sound", 1)], ["Music: " + _volume_name("Music"), _turn_down.bind("Music", 2)],
-		["Bot Difficulty: " + difficulty, _switch_difficulty],
-		["Graphics: " + Graphics.chosen + (" After a Restart" if Graphics.needs_restart() else ""), _switch_graphics]]
-	if Graphics.needs_restart():
-		choices.append(["Restart Now", Graphics.restart])
-	_open("Settings", choices, main, at)
+		["Sound: " + _volume_name("Sound"), _turn_down.bind("Sound", 1)], ["Music: " + _volume_name("Music"), _turn_down.bind("Music", 2)]]
+	if not paused:
+		choices.append(["Graphics: " + Graphics.chosen + (" After a Restart" if Graphics.needs_restart() else ""), _switch_graphics])
+		if Graphics.needs_restart():
+			choices.append(["Restart Now", Graphics.restart])
+	_open("Settings", choices, pause if paused else main, at)
+	pausing = paused
 
 
 func _switch_graphics() -> void:
 	Graphics.choose(Graphics.LEVELS[(Graphics.LEVELS.find(Graphics.chosen) + 1) % Graphics.LEVELS.size()])
-	_settings(4)
-
-
-func _switch_difficulty() -> void:
-	var all := Autopilot.CARE.keys()
-	difficulty = all[(all.find(difficulty) + 1) % all.size()]
-	_save("bot", "difficulty", difficulty)
 	_settings(3)
 
 
@@ -368,6 +409,7 @@ func _open(heading: String, choices: Array, back: Callable, at := 0, keys := "{s
 	showing_car = false
 	looking = false
 	pausing = false
+	waiting = false
 	_secret.hide()
 	_logo.visible = heading == ""
 	if at >= 0 and not choices.any(func(choice: Array) -> bool: return choice[1] == back):

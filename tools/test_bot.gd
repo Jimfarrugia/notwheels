@@ -78,14 +78,7 @@ func _in_the_game() -> void:
 	await process_frame
 	var menu: Menu = game.menu
 	_check(menu.difficulty == "Normal", "it's Normal unless something sensible was saved")
-	var seen := []
-	for i in 3:
-		menu._settings()
-		var line: Button = menu._list.get_children().filter(func(b: Node) -> bool: return b is Button and b.text.begins_with("Bot Difficulty"))[0]
-		seen.append(line.text)
-		line.pressed.emit()
-	_check(seen == ["Bot Difficulty: Normal", "Bot Difficulty: Hard", "Bot Difficulty: Easy"], "the button in Settings goes through all three")
-	menu._switch_difficulty()
+	menu._pick_difficulty("Hard")
 	file.load(Menu.settings)
 	_check(file.get_value("bot", "difficulty") == "Hard", "and it's remembered")
 	menu.laps = 1

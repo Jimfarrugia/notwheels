@@ -16,6 +16,7 @@ var _songs: Array[String] = []
 var _raced := false
 var _with_scoot := false
 var _now := ""              # the song that is playing, or on its way
+var _heard := ""            # the file of the stream
 
 
 func _ready() -> void:
@@ -93,9 +94,31 @@ func _start(song: String, sound: AudioStream) -> void:
 		return
 	if sound:
 		stream = sound
+		_heard = song
 		play()
 	elif _songs.any(_may_play):
 		_next()
+
+
+## What is playing, as "Title - Artist", or "" with no song.
+func title() -> String:
+	if not playing:
+		return ""
+	var tags: Variant = stream.get("tags")   # MP3 has none
+	return title_of(tags if tags else {}, _heard)
+
+
+## Without a title, the file's name: no extension, underscores or track number.
+static func title_of(tags: Dictionary, file: String) -> String:
+	var known := {}
+	for key: String in tags:
+		known[key.to_lower()] = str(tags[key]).strip_edges()
+	var name: String = known.get("title", "")
+	if name:
+		var artist: String = known.get("artist", "")
+		return name + " - " + artist if artist else name
+	name = file.get_file().get_basename().replace("_", " ").strip_edges()
+	return RegEx.create_from_string("^\\d{1,3}\\s*[.-]\\s+").sub(name, "")
 
 
 ## Null if it isn't a song Godot can play.
