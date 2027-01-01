@@ -6,6 +6,7 @@ Moved here from the [backlog](backlog.md) to keep that short. Newest round first
 
 Begun on 1 January 2027, not finished yet.
 
+- [x] **Baggage Claim** (1 January 2027): along the belts and round the carousel, where a person heaves a bag across the track. It unlocks the Firebird, which everyone could use until now. Not tried on the laptop or Dad's PC. See [baggage_claim.md](baggage_claim.md).
 - [x] **The Park** (1 January 2027): a long track through a play area, with a swing that sweeps across it. Jim approved the look from stills. Not tried on the laptop or Dad's PC. See [park.md](park.md).
 - [x] **Sticky Tyres hold from the moment they're used** (1 January 2027). An ability used to start one tick late, so a car taking off in that tick flew off with sticky wheels. `Race.use()` now turns it on at once. A test uses the tyres on the last tick before the Roof's ridge. Not yet tried by Jim in a race.
 - [x] **Low at up to 60 FPS on the laptop** (1 January 2027), at 58% resolution without shine on the room and track. Jim tried it there. Numbers in [performance.md](performance.md).

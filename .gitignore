@@ -14,3 +14,5 @@ docs/images/
 # The Back Yard's dog, under the same kind of licence. See docs/back_yard.md
 .dog/
 assets/models/dog/
+# The scan that blender/person.py starts from. Free to share, but it shows logos
+.person/

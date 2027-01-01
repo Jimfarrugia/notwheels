@@ -1,16 +1,20 @@
 extends SceneTree
 ## Checks the bot on each Bot Difficulty and level: how often it crashes, that a careful player can beat Hard without abilities, and that
-## once there are some, it takes using them. No GPU, about a minute. Run: godot --headless --path . -s tools/test_bot.gd
+## once there are some, it takes using them. No GPU, about two minutes. Run: godot --headless --path . -s tools/test_bot.gd
+## With -- --level=<id> only that level, so that several can run side by side.
 
 const DT := 1.0 / 60
 const PLAYER := 0.65     # the careful player: the share of the grip they use in bends. Any more, and they fly off the Roof's ramp...
 const REACTS := 6        # ...and how many ticks late they do everything
 var failed := false
+var levels := Level.all
 
 
 func _initialize() -> void:
 	Menu.settings = "user://test_bot.cfg"
-	for level in Level.all:
+	if Array(OS.get_cmdline_user_args()).any(func(arg: String) -> bool: return arg.begins_with("--level=")):
+		levels = [Level.all[Level.asked()]]
+	for level in levels:
 		_rules(level.title, level.track(2))
 		_on_oil(level)
 		for abilities: Array in _stages(level):
@@ -185,7 +189,7 @@ func _in_the_game() -> void:
 		var has: Array = game.robot.plan.keys()
 		has.sort()
 		_check(has == ([RaceCar.Ability.BOOST, RaceCar.Ability.OIL] if difficulty == "Hard" else []), "the player's abilities are for the bot too only on Hard, not %s" % difficulty if difficulty != "Hard" else "on Hard the bot has the player's abilities")
-	for i in Level.all.size():
+	for i in levels.map(func(level: Level) -> int: return Level.all.find(level)):
 		menu.level = i
 		game._line_up()
 		game.race.clock = 0

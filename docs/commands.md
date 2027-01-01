@@ -26,6 +26,12 @@ For a second checkout on the same PC, copying `.godot` and `environments/living_
 # Stills of the cat on the track with 1 to 4 lanes, on a hidden display (about 25 seconds). Of the dog with --level=back_yard at the end
 tools/offscreen.sh -s tools/cat_shots.gd -- 2 /absolute/existing/folder
 
+# Make the person's model again from the downloaded one. No GPU. Then import
+~/.local/opt/blender-5.2.2-linux-x64/blender -b --disable-autoexec --factory-startup .person/male_hoodie_standing_2k.blend -P blender/person.py
+
+# Test the person who pulls a bag across the track. No GPU
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_bag_grab.gd
+
 # Test the Park's swing. No GPU
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_swing.gd
 
