@@ -219,11 +219,11 @@ def creak(seed, late, pitch):
     """A swing's chains under load: a dry hook sticking and slipping in its eye, faster and slower again, ringing like steel.
     Above 1, `late` puts the fastest part near the end, so it rises. Below 1 it falls."""
     rng = random.Random(seed)
-    n = int(0.95 * RATE)
+    n = int(0.63 * RATE)
     slips = [0.0] * n
     at = 0.01
-    while at < 0.85:
-        t = at / 0.85
+    while at < 0.57:
+        t = at / 0.57
         slips[int(at * RATE)] = rng.uniform(0.6, 1) * math.sin(math.pi * t) ** 0.6
         at += rng.uniform(0.93, 1.07) / (70 + 190 * math.sin(math.pi * t ** late) ** 2) / pitch
     ring = mix(*((loud(band(slips, freq * pitch, sharp, loop=False), 1), level, 0) for freq, sharp, level in ((780, 9, 1), (1650, 12, 0.8), (2900, 10, 0.45), (4700, 8, 0.2))))

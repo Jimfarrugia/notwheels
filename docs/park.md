@@ -31,6 +31,8 @@ A swing sweeps across the track (suggested by Claude, chosen by Jim, 1 January 2
 - **The straight past it leans 18 degrees.** The seat moves in a circle, so over a flat track it would pass above the cars in the outer lanes. Now it clears the rails by 0.04 on all four tracks.
 - That lean is set straight into `t._u`. **`Track.finish()` makes wide tracks lean less than asked:** 18 degrees gave about 9 with four lanes. Every baked level depends on that, so it was left alone. Mind it in new layouts.
 - It follows from the race clock and `crossings`, the same for all lanes.
+- **The chains have thicker stand-ins for their shadow,** `CHAIN_SHADE` in `tools/build_park.gd`. At their own width the shadow broke into streaks that came and went (Jim, 1 January 2027).
+- **Sticky Tyres pressed a moment after a car has left the track do nothing,** and aren't used up. Jim met this where the monkey bars begin, which is where a car that holds space comes off.
 
 ## Measured
 

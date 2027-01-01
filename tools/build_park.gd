@@ -3,6 +3,8 @@ extends "build_back_yard.gd"
 ## carries the track are made here, because they follow it.
 ## Run: godot --headless --path . -s tools/build_park.gd      Takes "-- --bake=4" too, for tools/bake.sh
 
+const CHAIN_SHADE := 0.2   # how thick the chains are for their shadow. In truth 0.09
+
 
 func _init() -> void:
 	level = Level.all.filter(func(l: Level) -> bool: return l.layout == ParkLayout)[0]
@@ -29,6 +31,15 @@ func _materials() -> void:
 	mats.green = _flat(Color(0.05, 0.36, 0.20), 0.5)
 	mats.slide = _flat(Color(0.86, 0.58, 0.03), 0.36)
 	mats.hedge = _flat(Color(0.035, 0.06, 0.018), 1.0)
+
+
+func _shell(_model := "") -> void:
+	super()
+	for chains: MeshInstance3D in [room.get_node("Shell/SwingOverChains"), room.get_node("Shell/SwingBesideChains")]:
+		chains.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # so thin that their shadows broke up
+		for x: float in [-2.0, 2.0]:
+			_rod(Vector3(x, 0, 0), Vector3(x, 0.25 - Swing.LONG, 0), CHAIN_SHADE, chains, "Shade", mats.steel)
+			(chains.get_child(-1) as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
 
 func _furniture() -> void:
