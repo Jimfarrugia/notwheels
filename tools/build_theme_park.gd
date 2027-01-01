@@ -17,7 +17,7 @@ func _init() -> void:
 	level = Level.all.filter(func(l: Level) -> bool: return l.layout == ThemeParkLayout)[0]
 	model = "res://assets/theme_park/theme_park.glb"
 	coarse = ["Floor", "Lawn"]
-	flat = ["Floor", "Lawn", "Beyond", "Glows", "Bulbs", "MerryBulbs", "WheelBulbs", "Flags", "CartGlass", "Edging", "LeavesBeyond", "WoodsBeyond"]
+	flat = ["Floor", "Lawn", "Beyond", "Glows", "Bulbs", "MerryBulbs", "WheelBulbs", "RingBulbs", "Flags", "CartGlass", "Edging", "LeavesBeyond", "WoodsBeyond"]
 
 
 func _materials() -> void:
@@ -63,6 +63,13 @@ func _shell(_model := "") -> void:
 				part.layers = ToyCar.VISUAL_LAYER   # no scorch marks on it
 		room.add_child(turning)
 	for part: MeshInstance3D in shell.get_children():
+		if part.name.begins_with("Ring"):   # the drop tower's seats, which scripts/drop_ring.gd moves
+			part.add_to_group("moves", true)
+			part.set_meta("still", part.transform)
+			part.position.y = DropRing.REST
+			part.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+			part.layers = ToyCar.VISUAL_LAYER
+	for part: MeshInstance3D in shell.get_children():
 		if part.name in ["Bulbs", "Glows", "Flags", "CartGlass", "Wires", "Balloons", "PaintedFront"]:   # too thin or too many for a lightmap
 			part.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 	mats.paving.set_shader_parameter("lights", _light_from_bulbs())
@@ -89,6 +96,8 @@ func _light_from_bulbs() -> ImageTexture:
 	const CELL := 2.0
 	var lamps := {}   # bulbs near each other count as one: where it is, and its colour
 	for part: MeshInstance3D in room.find_children("*Bulbs", "MeshInstance3D", true, false) + [room.get_node("Shell/Glows")]:
+		if part.name == "RingBulbs":
+			continue   # it moves, so it leaves no light on the ground
 		var at := part.position + (Vector3.ZERO if part.get_parent().name == "Shell" else (part.get_parent() as Node3D).position)
 		var arrays := part.mesh.surface_get_arrays(0)
 		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
@@ -432,7 +441,7 @@ func _collisions() -> void:
 	super()
 	for body in room.find_children("*", "StaticBody3D", true, false):
 		var part := body.get_parent()
-		if part.get_parent() is Turning or part.name in ["Bulbs", "Glows", "Flags", "Wires", "Balloons", "CartGlass"] \
+		if part.get_parent() is Turning or part.is_in_group("moves") or part.name in ["Bulbs", "Glows", "Flags", "Wires", "Balloons", "CartGlass"] \
 				or ["Torn", "Buckled", "Sparks"].any(func(word: String) -> bool: return part.name.begins_with(word)):
 			body.free()
 	# In place of what turns
