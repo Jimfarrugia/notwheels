@@ -200,6 +200,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The bag in Baggage Claim comes in half of the laps, 1.5 times in a race of 3 on average, and at least once. Every second time the person puts it back on the belt | Jim, 2 January 2027: once "is pretty infrequent". He said both "twice in 5" and "1.5 times" in 3 laps, and Claude took the second. That it goes back is Claude's idea, and Jim likes it, but he hasn't seen it move yet |
 | After a Time Trial, the bronze, silver and gold times all stand under the medal, whatever was won. Those this run was too slow for are faint. **Replaces** the one line about the next medal | Jim, 2 January 2027. That some are faint is Claude's choice |
 | A Time Trial shows the time so far at the bottom right, where a race has its abilities. It stops at the total | Jim, 2 January 2027 |
+| On the Roof, a car is shown on top of the chimney, beside its pots, with the neighbours' roofs behind it | Jim, 2 January 2027: he didn't like it down on the drive. The chimney was suggested by Claude: "Try the chimney". He has stills, and hasn't said yet what he thinks |
 | While Jim is away, work goes on without a limit on handovers until he says he's back. Then he gets a breakdown: what was done, what needs him, what's next. Before he leaves he's warned if bakes are likely | Jim, 1 January 2027. Any wording counts, for leaving, coming back and pausing. See [away.md](away.md) |
 
 ### Godot or Unreal

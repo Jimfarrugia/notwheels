@@ -6,7 +6,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 **Eight rounds are finished. There are eight levels, the newest Baggage Claim and the Park, and twelve cars.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
-All PCs need the same version. **Dad's PC and the laptop have the fifth round's version** (29 December 2026). Jim's own has the eighth's (2 January 2027). Ask Jim before touching Dad's PC or the laptop. **Updating the other machines to the sixth, seventh and eighth rounds waits:** Dad can't playtest for quite a while (Jim, 1 January 2027). `build/NotWheels` has the eighth round.
+All PCs need the same version. **Dad's PC and the laptop have the fifth round's version** (29 December 2026). Jim's own has the eighth's with his notes from playing it (2 January 2027). Ask Jim before touching Dad's PC or the laptop. **Updating the other machines to the sixth, seventh and eighth rounds waits:** Dad can't playtest for quite a while (Jim, 1 January 2027). `build/NotWheels` is the same as his.
 
 ### What comes next
 
@@ -66,22 +66,10 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 
 ### Jim's notes from playing the eighth round
 
-2 January 2027, on his PC. Built and tested without graphics, not yet seen in real renders or in an app he can play:
+2 January 2027, on his PC. All built: see [history.md](history.md#jims-notes-from-playing-the-eighth-round). Seen in stills on High and Low. Still open:
 
-- [x] A locked map says which race opens it, in orange beside its name.
-- [x] A car just won stands alone, without the trophies.
-- [x] The engine winds down when a car leaves the track, crosses the finish line or rolls back.
-- [x] The Attic's two slopes are on the track map, so the dots stay on its line.
-- [x] A car that hits the bag in Baggage Claim explodes, unless it is under half of top speed.
-- [x] Other cars' sounds are a third quieter than your own.
-- [x] The choices after a race come sooner, and tapping space no longer holds them up for ever.
-- [ ] **The Roof's turntable on top of the chimney,** instead of on the drive. The new place is in `scripts/roof_layout.gd`, not committed: Jim wants to see stills first. Check the light there, as it may need a new bake.
-- [x] "You win!" over the results, and the cup just won beside them, with what it was for. A trophy's screen says why as well.
-- [x] "Race Again" asks for the difficulty.
-- [x] The bag in Baggage Claim comes more often, and every second time it goes back onto the belt. Jim has to see that in motion.
-- [x] A timer in Time Trial, and all three medal times on its results.
-- [x] The ghost's own see-through dot on the track map.
-- [ ] Look at the hint, the ghost's dot, the timer and the medal times, the difficulty over the replay, the cup beside the results, the cups in the list of maps (their pictures are larger files now), a car just won and the crash at the bag on High and Low.
+- [ ] **Jim has to play the new version:** above all the bag going back onto the belt in motion, the harder medal times on the other levels, how the quieter rivals and the engine winding down sound, and the Roof's turntable on the chimney.
+- [ ] Not timed: the timer, the ghost's dot and the larger cups, on the laptop or Dad's PC.
 
 ### Rules for tasks running together
 
