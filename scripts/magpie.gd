@@ -4,7 +4,7 @@ extends Node3D
 ## the oak inside the bend. Later it flies back, high over everything. Like the cat, where it is depends only on the race clock
 ## and when it set off. It's made here in code, with its bill along +X and its wings along Z.
 
-const CALL := "res://assets/sounds/magpie.ogg"   # Jim's clip. Without it the bird is silent
+const CALL := "res://assets/sounds/magpie.ogg"   # from Jim's clip, by tools/build_sounds.py. Without it the bird is silent
 const AT := Vector3(-44.8, 0.4, 22.5)            # where it crosses, just as the bend round the oak begins
 const PERCHES := [Vector3(-59.4, 7.25, 2.8), Vector3(-42.3, 7.25, 29.2)]   # on top of the oaks, outside and inside. See OAKS in tools/build_uluru.gd
 const SEEN_FROM := 44.0    # how far off a careful driver lets go: the way here is downhill
@@ -175,7 +175,8 @@ func show_at(clock: float, _watching: Vector3, _delta := INF) -> void:
 	transform = pose(since)
 	if not flying:   # it looks about, and throws its head back to call
 		basis = basis * Basis(Vector3.UP, 0.35 * sin(clock * 0.9) * float(not calling)) * Basis(Vector3.BACK, 0.45 if calling else 0.08 * sin(clock * 2.3))
-	_jaw.rotation.z = -0.45 * absf(sin(since * 9)) if calling else 0.0
+	var crying := since < 0.6 or (since > 1.3 and since < SKIMS)   # the two calls in the clip
+	_jaw.rotation.z = -0.45 * absf(sin(since * 9)) if crying else 0.0
 	_legs.visible = not flying
 	var low := since >= SKIMS - 0.3 and since < CLIMBS + 0.3   # wings held high then, clear of the rails
 	var beat := sin(TAU * clock * 3.2)
