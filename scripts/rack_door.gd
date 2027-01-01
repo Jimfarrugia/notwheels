@@ -270,7 +270,7 @@ func _arm(side: String, chest: Transform3D, now: Dictionary) -> void:
 	var wrist := hang.lerp(knees, now.sits)
 	var t: float = now.clock * (9.0 if left else 10.3)
 	var taps := 0.11 * maxf(0, sin(t)) * (0.4 + 0.6 * absf(sin(t * 0.137))) * float(sin(now.clock * 0.9 + 0.8 * sin(now.clock * 0.31)) > -0.75)   # with a pause to think
-	var keys := transform.affine_inverse() * Vector3(SEAT.x + (1.25 + 0.25 * sin(t * 0.11)) * out, ServerRoomLayout.DESK + 0.75 + taps, -12.75)
+	var keys := transform.affine_inverse() * Vector3(SEAT.x + (1.25 + 0.25 * sin(t * 0.11)) * out, ServerRoomLayout.DESK + 0.7 + taps, -12.75)
 	wrist = wrist.lerp(keys, now.keys)
 	if not left:
 		var grip := transform.affine_inverse() * grip_at(now.since)
@@ -278,7 +278,8 @@ func _arm(side: String, chest: Transform3D, now: Dictionary) -> void:
 	_reach("upper_arm" + side, "forearm" + side, shoulder, wrist, (_rest["hand" + side] as Transform3D).origin, -1)
 	var lower := _skeleton.get_bone_global_pose(_skeleton.find_bone("forearm" + side))
 	var turned := lower.basis * (_rest["forearm" + side] as Transform3D).basis.inverse()
-	_put("hand" + side, Transform3D(turned * (_rest["hand" + side] as Transform3D).basis, lower * (_rest["forearm" + side] as Transform3D).affine_inverse() * (_rest["hand" + side] as Transform3D).origin))
+	var palm := Basis((lower.basis * (_rest["forearm" + side] as Transform3D).basis.inverse() * Vector3.DOWN).normalized(), -1.25 * out * now.keys)   # palms down to type
+	_put("hand" + side, Transform3D(palm * turned * (_rest["hand" + side] as Transform3D).basis, lower * (_rest["forearm" + side] as Transform3D).affine_inverse() * (_rest["hand" + side] as Transform3D).origin))
 
 
 ## Where the door's handle is.

@@ -26,12 +26,12 @@ func _materials() -> void:
 	mats.trim = _flat(Color(0.33, 0.35, 0.37), 0.5)
 	mats.oak = _pbr("oak_veneer_01", 0.9, 0.7, Color(1.0, 0.94, 0.86), 0.6)
 	mats.ply = _pbr("plywood", 0.9, 1.0, Color(1.35, 1.25, 1.1))
-	mats.rack = _flat(Color(0.030, 0.032, 0.036), 0.5)
+	mats.rack = _flat(Color(0.042, 0.045, 0.050), 0.5)
 	mats.rim = _flat(Color(0.16, 0.17, 0.18), 0.45, 0.4)
 	mats.unit = _flat(Color(0.085, 0.09, 0.10), 0.45)
 	mats.bay = _flat(Color(0.045, 0.047, 0.052), 0.4)
 	mats.board = _flat(Color(0.015, 0.05, 0.035), 0.5)
-	mats.black = _flat(Color(0.022, 0.022, 0.025), 0.45)
+	mats.black = _flat(Color(0.032, 0.033, 0.037), 0.45)
 	mats.keys = _flat(Color(0.10, 0.105, 0.115), 0.6)
 	mats.door = _flat(Color(0.50, 0.53, 0.56), 0.38, 0.55)
 	mats.steel = _flat(Color(0.60, 0.62, 0.64), 0.36, 0.8)
@@ -123,7 +123,7 @@ func _lights() -> void:
 	sun.light_color = Color(0.93, 0.97, 1.0)
 	sun.light_energy = 1.9
 	sun.directional_shadow_max_distance = 130
-	sun.set_meta("low", 1.3)
+	sun.set_meta("low", 0.95)
 	sun.set_meta("low_reach", 120.0)
 	var gi: LightmapGI = room.get_node("LightmapGI")
 	gi.environment_custom_energy = 1.1   # the whole ceiling is open to it

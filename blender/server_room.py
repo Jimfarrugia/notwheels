@@ -306,8 +306,8 @@ def track_at(x):
 
 
 COLOURS = ("cableb", "cabley", "cabler", "cableg")
-runs = {c: [] for c in COLOURS}
-cable = lambda colour, points, radius=0.11, steps=5: runs[COLOURS[colour % 4]].append((curve(*points, steps=steps), radius))
+runs = {group + c[-1].upper(): [] for group in ("Cables", "TrayCables") for c in COLOURS}
+cable = lambda colour, points, radius=0.11, steps=5, group="Cables": runs[group + COLOURS[colour % 4][-1].upper()].append((curve(*points, steps=steps), radius))
 posts, cases, panels, plugs = [], [], [], []
 for x in CABINETS:
     low, high = track_at(x - 3) - 0.7, track_at(x + 3) + 3     # open between these, with servers above and below
@@ -359,11 +359,11 @@ tray += [((x, 21, BACK + 3.25), (0.25, 3.5, 0.25)) for x in ()] + [((x, 23.9, BA
 boxes("Tray", "steel", *tray, bevel=0)
 for k in range(8):
     o = k * 0.36
-    cable(k // 2, ((38, 24.95, BACK + 1.95 + o), (10, 25.0, BACK + 1.9 + o), (-20, 24.95, BACK + 2.0 + o), (-44, 24.95, BACK + 2.3 + o), (LEFT + 2.0 + o, 24.95, BACK + 6), (LEFT + 2.0 + o, 25, 10), (LEFT + 1.9 + o, 24.95, 62)), 0.17, 6)
+    cable(k // 2, ((38, 24.95, BACK + 1.95 + o), (10, 25.0, BACK + 1.9 + o), (-20, 24.95, BACK + 2.0 + o), (-44, 24.95, BACK + 2.3 + o), (LEFT + 2.0 + o, 24.95, BACK + 6), (LEFT + 2.0 + o, 25, 10), (LEFT + 1.9 + o, 24.95, 62)), 0.17, 6, "TrayCables")
 for x in CABINETS:
     for k in range(6):
         o = (k - 2.5) * 0.3
-        cable(k + x, ((x + o + 1.5, 24.9, BACK + 4.4), (x + o, 25.2, BACK + 6), (x + o, 23.6, TZ - 5), (x + o, TALL - 0.1, TZ - 2)), 0.13, 6)
+        cable(k + x, ((x + o + 1.5, 24.9, BACK + 4.4), (x + o, 25.2, BACK + 6), (x + o, 23.6, TZ - 5), (x + o, TALL - 0.1, TZ - 2)), 0.13, 6, "TrayCables")
 
 # --- the desk ---
 DX, DZ, WIDE, DEEP = 23.15, -21.7, 37.7, 18.6
@@ -452,8 +452,9 @@ tubes("DrumCable", "cableb", *[(ring(4.35 + 0.12 * (k % 2), 0.95 + k * 0.58), 0.
 cable(0, ((dx + 4.5, 4.2, dz - 1.2), (dx + 4.9, 2.6, dz - 2.6), (dx + 4.4, 0.6, dz - 3.9), (dx + 2.6, 0.3, dz - 4.9), (dx + 0.5, 0.3, dz - 5.6)), 0.3, 8)
 boxes("DrumBolts", "steel", *[((dx + math.cos(a) * 3.3, 5.5, dz + math.sin(a) * 3.3), (0.4, 0.16, 0.4)) for a in (math.tau * k / 6 for k in range(6))], bevel=0.06)
 
-for colour, lines in runs.items():
-    tubes("Cables" + colour[-1].upper(), colour, *lines, sides=6)
+for name, lines in runs.items():
+    if lines:
+        tubes(name, "cable" + name[-1].lower(), *lines, sides=6)
 
 # --- on the walls ---
 boxes("AirCon", "white", ((30, 20, BACK + 1.9), (15, 5.5, 3.4)), bevel=0.5, segments=4)
