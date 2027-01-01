@@ -380,13 +380,15 @@ class Abilities extends Control:
 					draw_texture_rect_region(picture, Rect2(at + part.position * SIZE, part.size * SIZE), Rect2(part.position * all, part.size * all), Color(1, 1, 1, band[2]))
 
 
-## A large medal, by its name in Unlocks.CUPS, or "" for its empty place. Silver and gold glow as their trophies do.
+## A large medal, by its name in Unlocks.CUPS, or "" for its empty place. It gleams now and then, and silver and gold glow as their trophies do.
 class MedalPicture extends TextureRect:
 	const GLOWS := {"Silver": Color(0.42, 0.56, 0.74), "Gold": Color(1.0, 0.62, 0.2)}
 	const WIDE := 2.3   # how many times the medal's own width the glow is
 	var _glow := ColorRect.new()
+	var _sheen := ShaderMaterial.new()
 
 	func _init() -> void:
+		_sheen.shader = preload("res://effects/medal_sheen.gdshader")
 		expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		show_behind_parent = true   # or the glow would lie over the words round it
@@ -401,6 +403,7 @@ class MedalPicture extends TextureRect:
 
 	func fill(metal: String) -> void:
 		texture = load("res://assets/medal_%s.svg" % (metal.to_lower() if metal else "none"))
+		material = _sheen if metal else null
 		_glow.visible = metal in GLOWS
 		if _glow.visible:
 			_glow.material.set_shader_parameter("shine", GLOWS[metal])
