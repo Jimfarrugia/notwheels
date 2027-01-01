@@ -143,7 +143,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | When the trophies arrive, everyone starts afresh: no earlier win counts, and cars, abilities and levels are locked again | Jim, 29 December 2026: he wants to try the game as a new player would, and Dad would probably like a clear way up that starts out easy |
 | Typing a word on the main menu adds a hidden "Developer" menu to Settings on that PC, with "Reset Progress" and "Unlock Everything", which gives no trophies. No separate build, and no launch option to remember. Not built yet | Jim asked for developer options, 29 December 2026, and thought of cheats. How it works was suggested by Claude, agreed by Jim |
 | "Difficulty" is the first choice after "Single Player" and "Race the Bot". **Replaces** Bot Difficulty in Settings. Not built yet | Jim's request, 29 December 2026 |
-| The game won't stop at eight levels. The Recording Studio and then the Theme Park open after the Park, with the Tour Bus and the Clown Car, and Jim will probably add others over time. Trophies must allow for that, and still be possible to win at any time | Jim, 29 December 2026 |
+| The game won't stop at eight levels. The Recording Studio and then the Theme Park open after the Park (**since 1 January 2027** the Server Room comes between, see below), with the Tour Bus and the Clown Car, and Jim will probably add others over time. Trophies must allow for that, and still be possible to win at any time | Jim, 29 December 2026 |
 | The Sticky Tyres fix, the pause menu, Now Playing and the reward screen's shadow go into the sixth round, and the trophies into a seventh | Jim left it to Claude. The sixth is large already |
 | Abilities can't be used once the car has left the track | Jim, 29 December 2026. It was built that way already |
 | **Every level has something of its own that gets in the players' way and suits its theme.** Not built yet on the Garage, Roof and Laundry | Jim's core principle, 1 January 2027, after the Attic's spider and the Back Yard's dog. **Replaces** that the Garage needs nothing like an animal |
@@ -160,6 +160,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The level on Uluru is the real Uluru. Claude had suggested a made-up rock | Jim, 1 January 2027: it's sacred to him too as an Australian, and he wants to celebrate it in his game |
 | The order of the rounds: Race, Time Trial and Free Ride are the eighth, the Theme Park the ninth, the Server Room with KITT the tenth, and the Recording Studio with the Tour Bus the eleventh | Jim's choice, 1 January 2027 |
 | The computer room level is called Server Room, and unlocks KITT | Suggested by Claude, agreed by Jim, 1 January 2027 |
+| In single player the Server Room opens after the Park, then the Recording Studio, then the Theme Park | Jim, 1 January 2027 |
 | The look test, its stills and nine unused pieces of art are deleted | Jim, 29 December 2026: remove files we won't need any more |
 
 ### Godot or Unreal

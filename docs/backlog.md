@@ -179,7 +179,7 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
 - [ ] **Baggage Claim:** a long track through the baggage claim area of an airport. At some point it runs along the conveyor belt, including the covered part.
   - **In the way** (Jim, 1 January 2027): a person pulls a bag off the conveyor belt, and the bag has to be avoided. To settle with the sketch: how much of the person is seen, and where they come from. The Server Room needs a person too, so make one that serves both. A downloaded one needs Jim's yes.
 
-Jim's two newer ones, 29 December 2026. Neither has a sketch yet. They open after the Park, the Recording Studio first (Jim): **The Recording Studio has nothing in the way yet:** see the rule below.
+Jim's two newer ones, 29 December 2026. Neither has a sketch yet. They open after the Server Room, the Recording Studio first (Jim): **The Recording Studio has nothing in the way yet:** see the rule below.
 
 - [ ] **Recording Studio:** a medium-length track through a rock band's studio, with instruments and gear set up in the room. It runs through and around the drum kit. At least one straight passes a row of guitar pedals, in the style of Boss's. A loop has a guitar or bass amplifier behind it, which can be seen while racing. Unlocks the Tour Bus.
 - [ ] **Theme Park:** a long track like a roller coaster, with several loops and several places where it bridges over itself. A merry-go-round and carnival games in the background. Unlocks the Clown Car.
@@ -200,7 +200,7 @@ Grass and plants are the hardest on older cards.
 - [ ] **Roof: the football** lands on the roof and rolls across the track. See [roof.md](roof.md#still-to-do).
 - [ ] **Laundry: suds** spill onto the track. See [laundry.md](laundry.md#still-to-do).
 
-Jim's two levels of 1 January 2027. No sketches yet, and where they open isn't settled. Claude suggests after the Theme Park. What Uluru unlocks isn't settled either:
+Jim's two levels of 1 January 2027. No sketches yet. The Server Room opens after the Park (Jim). Where Uluru opens and what it unlocks isn't settled. Claude suggests after the Theme Park:
 
 - [ ] **Server Room.** Unlocks KITT.
   - **The lap:** counter-clockwise round the room. Gain some speed, then up to the computer desk, round the back of the desktop PC, and back to the front between monitor and keyboard. Wires come out of the PC above the track, but aren't obstacles. Then down to the floor past a server rack full of patch cables and blinking lights, and across to the other side of the room, past a row of server racks on the right of the track.
@@ -256,8 +256,9 @@ Win a 3-lap race against a level's robot to earn what it unlocks, and to open th
 | 6 | Attic | Batmobile |
 | 7 | Baggage Claim | Firebird |
 | 8 | Park | Nothing planned yet |
-| 9 | Recording Studio | Tour Bus |
-| 10 | Theme Park | Clown Car |
+| 9 | Server Room | KITT |
+| 10 | Recording Studio | Tour Bus |
+| 11 | Theme Park | Clown Car |
 
 - **Agreed with Jim on 28 December 2026:**
   - The Not Rod, Kind Man Van and Great Scoot are locked at once, and so is the Garage in single player. The cars of levels that don't exist yet stay free.
