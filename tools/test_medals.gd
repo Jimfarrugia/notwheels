@@ -3,7 +3,7 @@ extends SceneTree
 ## Run: godot --headless --path . -s tools/test_medals.gd
 
 const DT := 1.0 / 60
-const DRIVERS := {"Bronze": 0.55, "Silver": 0.7, "Gold": 0.95}   # the share of the grip each uses in bends
+const DRIVERS := {"Bronze": 0.55, "Silver": 0.7, "Gold": 0.9}   # the share of the grip each uses in bends
 var failed := false
 
 
