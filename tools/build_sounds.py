@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, clatter, thud, spin,
-chimes, party blowers, neon, KITT's scanner and beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
-The recordings (8 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game."""
+chimes, neon, KITT's scanner and beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
+The recordings (8 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game.
+The Clown Car's party horn is Jim's own recording, put in .sounds/ by hand. Without it, that sound is skipped."""
 import array, hashlib, itertools, math, multiprocessing, operator, random, struct, subprocess, urllib.parse, urllib.request
 from pathlib import Path
 
@@ -9,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "sounds"
 CACHE = ROOT / ".sounds"
 RATE = 44100
+HORN = CACHE / "party_horn_from_jim.mp3"    # licence unknown, so neither it nor the sound made from it is in git
 ARCHIVE = "https://archive.org/download/"      # USC Optical Sound Effects Library, CC0
 FREESOUND = "https://cdn.freesound.org/previews/"   # each is CC0. The page is freesound.org/s/ and the first number
 RECORDINGS = {
@@ -140,6 +142,11 @@ def engine(name, start, revs, wanted, length):
     out = even(out, 0.25)
     fade = len(out) - whole   # the cycles line up, so what follows the loop melts into its start
     return [out[i] * i / fade + out[whole + i] * (1 - i / fade) for i in range(fade)] + out[fade:whole]
+
+
+def party_horn():
+    return array.array("f", subprocess.run(["ffmpeg", "-v", "error", "-i", HORN, "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"],
+                                           check=True, capture_output=True).stdout)
 
 
 def squash(sound, drive):
@@ -325,25 +332,6 @@ def chimes():
     return [math.tanh(1.7 * s) for s in loud(horn, 1)]
 
 
-def blower(seed, note, length):
-    """A party blower: a little reed that squawks up to its note as the paper unrolls, rattles, and sags as it rolls up again."""
-    rng = random.Random(seed)
-    n = int(length * RATE)
-    reed, paper = [0.0] * n, [0.0] * n
-    phase = drift = 0.0
-    for i in range(n):
-        t, left = i / RATE, (n - i) / RATE
-        drift += (rng.uniform(-1, 1) - drift) * 0.004
-        freq = note * (1 - 0.38 * math.exp(-t / 0.045)) * (1 - 0.3 * max(0, 1 - left / 0.16) ** 2) * (1 + 0.25 * drift + 0.012 * math.sin(math.tau * 27 * t))
-        phase = (phase + freq / RATE) % 1
-        shape = min(1, t / 0.015, left / 0.05)
-        reed[i] = ((1 - 2 * phase / 0.35 if phase < 0.35 else -0.25) + 0.12 * rng.uniform(-1, 1)) * shape * (0.8 + 0.2 * math.sin(math.tau * 27 * t))
-        paper[i] = rng.uniform(-1, 1) * (rng.random() < 0.06) * max(math.exp(-t / 0.12), 0.8 * math.exp(-left / 0.06)) * min(1, left / 0.02)
-    sound = mix((loud(band(reed, 1150, 2.2, loop=False), 1), 1, 0), (loud(band(reed, 2500, 3, loop=False), 1), 0.55, 0), (loud(band(reed, 520, 1.2, loop=False), 1), 0.45, 0),
-                (loud(band(paper, 4200, 1, loop=False), 1), 0.3, 0))
-    return squash(sound, 1.6)
-
-
 def neon():
     """A neon sign's transformer: a hum at twice the mains' 50 Hz, and a thin, uneven fizz in time with it. Two seconds are whole turns of all of it."""
     rng = random.Random(21)
@@ -392,7 +380,6 @@ ONCE = {
     "meow": lambda: cut("cat", 0, 0.86, 0.05),
     "bark": lambda: cut("dog", 5.17, 0.98, 0.15),   # twice
     "buzzer": buzzer,
-    "blower_1": lambda: blower(1, 415, 0.75), "blower_2": lambda: blower(2, 440, 0.62), "blower_3": lambda: blower(3, 392, 0.85),
     "thud": thud,
     "clatter": clatter,
     "chimes": chimes,       # goes round and round, but as a WAV it would be ten times the size. Its .import says loop=true
@@ -402,6 +389,9 @@ ONCE = {
     "choose": lambda: [s * 0.25 for s in loud(click([(950, 1), (2100, 0.6)], 0.08, 0.6), 1)],
     "count": lambda: [s * 0.22 for s in beep(587, 0.22)], "go": lambda: [s * 0.22 for s in beep(1175, 0.7)],
 }
+
+if HORN.exists():
+    ONCE["party_horn"] = party_horn
 
 
 def write(name):

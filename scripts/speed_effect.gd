@@ -525,7 +525,7 @@ class SpinningCone extends SpeedEffect:
 
 
 ## The Clown Car's two horns blow confetti out behind it, in puffs with a little in between, and its four clowns wobble their heads.
-## CarSound blows a party blower with each puff.
+## CarSound sounds a party horn with each puff.
 class Confetti extends SpeedEffect:
 	const HORN := Vector3(0.060, 0.069, 0.365)      # the mouth of the right one, as in blender/clown_car.py
 	const NECKS := {"ClownTop": Vector3(0.004, 0.351, 0.027), "ClownBack": Vector3(0.004, 0.244, 0.242),
@@ -534,7 +534,7 @@ class Confetti extends SpeedEffect:
 	const EASE := 0.08      # how soon the heads follow the car. Lower is slower
 	const LASTS := 1.2
 	const COUNT := 560      # more than are in the air at once
-	const AGAIN := 2.0      # seconds from one puff to the next, at least
+	const AGAIN := 2.2      # seconds from one puff to the next, at least: longer than CarSound's horn
 	const BLOWS := 0.5      # how long one lasts
 
 	var puff := 0.0         # how hard it's blowing: 1 as it starts, and down to 0

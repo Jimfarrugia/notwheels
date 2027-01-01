@@ -9,6 +9,7 @@ const FULL := 7500.0       # only a boost takes the engine past this
 const LOOPS := [1000.0, 3300.0, 5000.0, 7200.0]   # recorded engine speeds, faded into each other
 const DEEP := 0.62         # the pitch of the Batmobile's backfire, out of one big exhaust
 const KNOCK := 2.5         # smallest sudden change of speed in the air that counts as hitting something
+const HORN := "res://assets/sounds/party_horn.ogg"      # not in git (see tools/build_sounds.py): without it, the horn is silent
 
 var home := "Cars"         # or "Rivals", which is a third quieter, for all but the car driven here
 var finished := false      # past the finish, where nobody is driving it any more
@@ -27,7 +28,7 @@ var _lightning := _player("lightning", 4.0)
 var _chimes := _add(load("res://assets/sounds/chimes.ogg"), 4.0)
 var _neon := _player("neon", 3.0)
 var _scanner := _player("scanner", 4.0)
-var _blower := _shots("blower", 5.0)
+var _horn := _add(load(HORN) if ResourceLoader.exists(HORN) else null, 5.0)
 var _knock := _shots("crash", 5.0)
 var _backfire := _shots("backfire", 5.0)
 var _flames := 0.0         # how strongly it was backfiring last tick...
@@ -84,7 +85,7 @@ func play_on(bus: String) -> void:
 ## Silent and back to idling, until the next follow().
 func hush() -> void:
 	play_on(home)
-	for p: AudioStreamPlayer3D in _engine + [_wheels, _squeal, _lightning, _chimes, _neon, _scanner, _blower, _backfire]:
+	for p: AudioStreamPlayer3D in _engine + [_wheels, _squeal, _lightning, _chimes, _neon, _scanner, _horn, _backfire]:
 		p.stop()
 	gear = 0
 	revs = IDLE
@@ -159,12 +160,12 @@ func _bang(flames: float, pitch: float) -> void:
 	_flames = flames
 
 
-## One blow as a puff of confetti begins.
+## One toot as a puff of confetti begins, unless the last one is still going.
 func _blow(puff: float) -> void:
-	if puff > _puff:
-		_blower.volume_linear = 0.4
-		_blower.max_db = _blower.volume_db
-		_blower.play()
+	if puff > _puff and not _horn.playing:
+		_horn.volume_linear = 0.5
+		_horn.max_db = _horn.volume_db
+		_horn.play()
 	_puff = puff
 
 
