@@ -11,7 +11,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | Going too fast into a corner throws the car off | Part of the original idea |
 | ~~Accelerating into the back of the other car in single lane knocks it off~~ **Dropped:** no ramming | Jim, after racing on two PCs |
 | A car that leaves the track explodes violently when it lands on the floor, then returns about 3 seconds later from a standstill. **The 3 seconds are replaced by 2** | Jim's own version, chosen over losing the round or having lives. After driving it, he asked for 2 seconds, tried it and kept it |
-| Stalling never causes a crash, anywhere on the track. The car stays recoverable while it is comfortably on the track, not tipped or off-centre | Jim's request after driving it |
+| Stalling never causes a crash, anywhere on the track (**one exception planned:** the Theme Park's gaps, see the end of this table). The car stays recoverable while it is comfortably on the track, not tipped or off-centre | Jim's request after driving it |
 | The faster the car, the less time there is to react before it tips | Jim: "the kind of realism I'm going for" |
 | After a race, replay it from the full-room angle until the next race starts, with the lap times and total time on screen | Jim's request |
 | Both cars finish the race, and both get a total time | Jim's request after trying the replay |
@@ -37,7 +37,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The cat crosses about once a race, in every kind of race, and meows and stands up first | Jim's choice |
 | Build the game in a new session, working from these docs | Jim's request |
 | A main menu when the game launches: Single Player, Multiplayer, Collection and Settings, with a fancy "Not Wheels" logo over a moving wide view of a track | Jim's request, instead of the two PCs pairing up by themselves |
-| Single Player: choose the robot or a solo race, then the map, laps and car | Jim's request |
+| Single Player: choose the robot or a solo race (**to be replaced:** Race, Time Trial or Free Ride, see the end of this table), then the map, laps and car | Jim's request |
 | Multiplayer: one picks Host and the other Join. The host picks the map and laps. Each player picks a car | Jim's request |
 | Collection shows the cars and abilities the player has unlocked | Jim's request |
 | If a player quits or loses the network mid-race, the race pauses with "Opponent is reconnecting..." and a button to quit. When they're back, a count-in runs before it resumes | Jim's own version, chosen over a robot taking the car |
@@ -146,6 +146,17 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The game won't stop at eight levels. The Recording Studio and then the Theme Park open after the Park, with the Tour Bus and the Clown Car, and Jim will probably add others over time. Trophies must allow for that, and still be possible to win at any time | Jim, 29 December 2026 |
 | The Sticky Tyres fix, the pause menu, Now Playing and the reward screen's shadow go into the sixth round, and the trophies into a seventh | Jim left it to Claude. The sixth is large already |
 | Abilities can't be used once the car has left the track | Jim, 29 December 2026. It was built that way already |
+| **Every level has something of its own that gets in the players' way and suits its theme.** Not built yet on the Garage, Roof and Laundry | Jim's core principle, 1 January 2027, after the Attic's spider and the Back Yard's dog. **Replaces** that the Garage needs nothing like an animal |
+| On the Roof, the football lands during the race, rolls across the track and gets stuck by the gutter, instead of lying there from the start. In Baggage Claim, a person pulls a bag off the belt. Neither is built yet | Jim's request, 1 January 2027 |
+| In the Park a swing sweeps across the track, in the Garage a spanner falls and bounces across it, and in the Laundry the washer spills slippery suds. Not built yet | Suggested by Claude, chosen by Jim, 1 January 2027 |
+| The Theme Park has a ramp, a gap, a loop, a ramp and a gap. **A car too slow for a gap falls through and explodes,** the only exception to "stalling never causes a crash". It comes back before the ramp. The broken ends look like torn steel, but orange. Not built yet: see the backlog | Jim, 1 January 2027. The exception was suggested by Claude, agreed by Jim |
+| After a race, "Watch Replay" in the row of choices hides everything but a hint, and space brings it back. Not built yet | Jim wanted a way to hide it, 1 January 2027. A choice instead of a new key was suggested by Claude, agreed by Jim |
+| 1 lap is only for developers. Everyone else has 3, 5 or 10, and 3 is the default. Not built yet: it needs the Developer menu | Jim's request, 1 January 2027 |
+| Single Player becomes Race, Time Trial and Free Ride. Race is "Race the Bot" renamed. Free Ride **replaces** "Race Solo", and is endless, without laps or results. Not built yet | Jim's request, 1 January 2027. What Free Ride is was suggested by Claude, agreed by Jim |
+| Time Trial is always 3 laps without abilities, and the total counts. It gives bronze, silver and gold **medals**, which are apart from the cups and trophies for beating the bot. The best time is kept. Not built yet | Jim's idea, 1 January 2027. The laps, abilities and medals were suggested by Claude, agreed by Jim |
+| The ghost in Time Trial drives in the second lane of the two-lane track. It's see-through, without effects, and can be switched off. Not built yet | Jim, 1 January 2027: in one lane, two cars and their effects would be too much in a small space, and two lanes feel more like racing someone. Claude had suggested one lane, to keep times comparable |
+| Achievements: three for each level (Normal or harder, Hard, and a silly one with no difficulty), general ones and hidden ones. Laps never matter for them. Not built yet: see the backlog | Jim's idea, 1 January 2027, after *StarCraft II* |
+| Beating every level without abilities is an achievement on Easy, on Normal and on Hard. The one on Hard is the hardest in the game, and goes if it proves impossible. The Hard bot stays as agreed | Jim, 1 January 2027 |
 | The look test, its stills and nine unused pieces of art are deleted | Jim, 29 December 2026: remove files we won't need any more |
 
 ### Godot or Unreal
@@ -227,7 +238,7 @@ Made by Claude on 28 December 2026. Jim has since raced on both PCs at once, wal
 | Each PC runs its own player's car. ~~The host decides everything~~ (an earlier proposal) | Space feels instant on both PCs, and a slow network can't cost anyone time. Nobody needs protecting from cheating here |
 | The host is always in the left lane, the joiner in the right | Both screens show the same race. The lanes are the same length |
 | Both players may pick the same car | Your own dot on the map is the bigger one |
-| Lap choices are 1, 3, 5 and 10 | A few big choices are simpler than a number to set |
+| Lap choices are 1, 3, 5 and 10 (**to be replaced:** 1 only for developers, see the end of Jim's table) | A few big choices are simpler than a number to set |
 | The map step shows even though there's only one map | Jim asked for the step, and more maps are planned |
 | Escape pauses a race, for both players if there are two, with the same count-in afterwards | A race needs some way out, and this reuses the pause Jim asked for |
 | "Quit race" on the reconnecting screen needs a mouse click or Escape, not space | Players tap space all the time, and one tap would have ended the race |

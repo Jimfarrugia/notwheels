@@ -11,7 +11,7 @@ A garage of 66 × 52 × 26 units, with the big door open at the front and low su
 3. It weaves through the mess on the bench: through a cardboard box with its ends cut out, between paint tins, under a saw lying across the track, and past the vice.
 4. It leaves the end of the bench and goes down round an oil drum, two and a quarter turns, then back to the door.
 
-No vertical loop and no animal: Jim doesn't need them here.
+No vertical loop and no animal: Jim doesn't need them here. Since 1 January 2027 he does want something to get in the way: see "Still to do".
 
 **The circle on the way up is there for fairness.** Lanes are only the same length if the track turns left as much as right, so it cancels out the spiral. Changing one means changing the other.
 
@@ -73,3 +73,7 @@ t.finish(lanes, 10 if lanes < 3 else 20)
 
 - **Try it on the laptop and Dad's PC,** and time how long it takes to load there. Other PCs wait 30 seconds for one that is loading a level (`Link.PATIENCE`).
 - **Time four cars here.**
+- [ ] **A spanner gets in the way** (1 January 2027), in the eleventh round. It slides off the pegboard, clatters on the bench and bounces across the track. Jim asked for a falling tool or debris on the workbench, and chose this from Claude's suggestions.
+  - `combination_wrench` and `adjustable_wrench` are in the project already. The clatter needs a sound: made by `tools/build_sounds.py`, or a download to ask about.
+  - The Garage has no animal, so the spanner can take that place: see [adding.md](adding.md#adding-a-level).
+  - Claude suggests: a car that hits it flies off, as with the dog's ball. Keep it where the replay camera can see it, as the box hides some of the bench.

@@ -15,6 +15,8 @@ Cars differ in looks only. The rules and the collision box are the same for all.
 
 Everything about a level hangs on its id, such as `garage`.
 
+**Every level needs something of its own that gets in the players' way and suits its theme** (Jim, 1 January 2027), like the Attic's spider and the Back Yard's dog. Plan it with the sketch. So far each has a warning that can be heard, is the same for every lane, and follows from the race clock, so that all PCs and the replay agree.
+
 1. **Layout:** a `..._layout.gd` like `scripts/garage_layout.gd`, with what that one has: `track(lanes)` for 1 to 4 lanes, `menu_view()`, `SHOW_CAR`, `WHOLE_ROOM_FROM`, `WHOLE_ROOM_AT`, `BLASTS` (where Low tries out explosions as it gets ready: one or more, anywhere cars might land) and `STILLS` (views for `tools/track_shots.gd`).
 2. **Room:** a script like `tools/build_garage.gd`, which extends `build_living_room.gd` and replaces only what differs. It saves `environments/<id>.scn`, which git ignores. It needs the parts in `Level.PARTS`, by those names. Whatever belongs to one track goes in a holder with `lanes` metadata. The plastic's shapes go on the `Racer.TRACK` layer and the rest on `Racer.ROOM`. What a flying car explodes on is in the group `floor`. It takes `--bake=N`: copy `_initialize()`.
 3. **Entry:** a line in `Level.all`. Its prizes are already in `scripts/unlocks.gd`, by id. An animal is optional. The order is the menu's, and the network sends a level's place in it.
