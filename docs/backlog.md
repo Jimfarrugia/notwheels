@@ -20,7 +20,7 @@ All PCs need the same version. **All three have the fifth round's version, with 
   - The rest of Jim's notes from playing the fifth round, also below.
   - **The next two levels:** Baggage Claim and the Park are built, and Jim played both on 1 January 2027: "They're great. No complaints." What's left is on their pages.
 - [ ] **After the sixth round** (order suggested by Claude, 29 December 2026):
-  - **The seventh, begun on 1 January 2027.** The Developer menu, "Watch Replay", 1 lap only for developers the van's door and the Ice Cream Van are in `master`. Left: the trophies with the Collection's tabs, on their own branch until Jim approves them. As planned: **the Developer menu, then the trophies,** see Jim's notes of the evening of 29 December, and the Kind Man Van's door, see section 6.
+  - **The seventh is finished** (1 January 2027): see [history.md](history.md#the-seventh-round). Jim said on that day not to start the eighth yet.
   - **The eighth: Race, Time Trial and Free Ride,** with best times, medals and the ghost: see section 7. Opus. Jim swapped it with the Recording Studio on 1 January 2027.
   - **The ninth: the Theme Park and the Clown Car. The tenth: the Server Room and KITT. The eleventh: the Recording Studio and the Tour Bus.** See sections 5 and 6. Each level from a sketch first. Opus.
   - **Jim's notes of 1 January 2027 fit in like this** (suggested by Claude, not agreed yet):
@@ -57,16 +57,10 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 - [x] **Bug: a car could fly off the track with Sticky Tyres on** (fixed 1 January 2027): see [history.md](history.md#the-sixth-round). Jim hasn't tried the ridge again yet. The recording `docs/images/sticky-tyres-fail.webp`, only on Jim's PC, can go once he has.
 - [x] **The reward screen's shadow, Settings and Next Song in the pause menu, Now Playing, and Difficulty before a race** (1 January 2027): see [history.md](history.md#the-sixth-round).
   - Jim's songs have corrected titles on his PC only. Dad's PC and the laptop get those files together with the new songs Jim wants to add later.
-- [ ] **Trophies for beating the bot on every level: Bronze on Easy, Silver on Normal, Gold on Hard.** Settled with Jim on 29 December 2026.
-  - **Each level keeps the best cup won on it.** A small one beside each level's name in "Choose a Map" shows it, so it's clear what's left to beat. A win on Hard gives Silver and Bronze as well, and one on Normal gives Bronze.
-  - **A trophy is won once every level then in the game has that cup or a better one. It's saved by itself and never taken away.** A new level only adds an empty cup. So trophies can be won at any time, however many levels are added.
-  - **In the Collection,** the car stands on a turntable of bronze, silver or gold, for the best trophy won, with the trophies in the background. **The turntable turns the car, and the camera stands still.** What the scene is gets decided when we come to it: Jim isn't attached to the living room's floor.
-    - Now the camera circles a car that stands still, on the floor of whichever level is loaded (`SHOW_CAR` in each layout), with what's behind it out of focus: `_show_car()` in `game.gd`. Choosing a car for a race uses the same view.
-    - Before the first trophy the turntable is plain black plastic.
-  - **Wins from before the trophies don't count.** Jim prefers a fresh start, to try the game as a new player would, and thinks Dad would too, with a clear way up that starts out easy. When the trophies arrive, the cars, abilities and levels already won are locked again too (Jim). **Ask before clearing it on each PC.**
-  - The game doesn't remember which difficulty a level was won on, only that it was won (`levels`, see `scripts/unlocks.gd`). `Unlocks.win()` returns early for a level that was won before, so save the cup ahead of that.
-  - Everything there is to win now still comes with a win on any difficulty: see [decisions.md](decisions.md).
-  - **Perhaps later, once the trophies are in** (tentative): a small plaque at the foot of each trophy with a subtle engraving, such as "Defeated 6/7 vs Hard".
+- [x] **Trophies for beating the bot on every level** (1 January 2027): see [history.md](history.md#the-seventh-round). Still open:
+  - **The fresh start:** wins from before the trophies give no cup, and Jim wants the cars, abilities and levels already won locked again. "Reset Progress" in the Developer menu does that. **Ask before clearing it on each PC.**
+  - **Perhaps later** (tentative): a small plaque at the foot of each trophy with a subtle engraving, such as "Defeated 6/7 vs Hard". Each plinth has a flat front for it.
+  - Not timed on the laptop or Dad's PC, and the prize screens were only looked at in the living room.
 
 - [x] **Developer options in the game** (1 January 2027): type "garage" on the main menu. See [history.md](history.md#the-seventh-round).
 
@@ -301,10 +295,7 @@ For the twelfth round, after the trophies, and after the Garage, Roof and Laundr
   - Landing back on the track after leaving it. Only possible on the Roof now, about 1 time in 14 with space held, but Jim plans jumps on later levels. It needn't be hidden or rare (Jim). A jump that is meant to land, as in the Theme Park, shouldn't count.
 - [ ] **Hidden ones,** for rare things not worth chasing, such as staying at top speed for 5 seconds, or as long as can be done. Measure what each level allows.
 - [ ] **A clip of the moment it was earned,** to watch again from the achievements. Saved as places of the cars, not as video: see the ghost above. Jim says "maybe".
-- [ ] **Tabs in the Collection:** Vehicles, Achievements and so on. Jim says "maybe".
-  - Abilities are apart from the cars already, and would get a tab.
-  - The turntable and the trophies behind it stay as agreed, in the tab for cars. Claude suggests building the tabs together with them, in the seventh round, so the Collection is only rebuilt once.
-  - Each tab must be reachable without a mouse, with the keys the menus use now.
+- [x] **Tabs in the Collection** (1 January 2027): "Vehicles" and "Abilities", changed with left and right. Achievements still need theirs: `TABS` in `scripts/menu.gd`.
 - Claude suggests: "Reset Progress" clears achievements, medals, best times and ghosts as well, and "Unlock Everything" gives none of them.
 
 ### Challenge Mode

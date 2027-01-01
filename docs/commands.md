@@ -75,6 +75,12 @@ LEVEL=Low tools/test_two_pcs.py speed
 # Test the menus. No GPU, about 2 seconds
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_menu.gd
 
+# Test the cups, trophies and tabs. No GPU, about 20 seconds
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_trophies.gd
+
+# Model the trophies and the turntable again. No GPU. Then import
+~/.local/opt/blender-5.2.2-linux-x64/blender -b --factory-startup -P blender/trophy.py
+
 # Test holding space in the Collection. No GPU, about 3 seconds
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --fixed-fps 60 --path . -s tools/test_collection.gd
 
