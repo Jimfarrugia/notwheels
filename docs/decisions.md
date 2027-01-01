@@ -220,6 +220,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The crash cymbal comes in half of the laps, and the front of the Recording Studio has a door, a sofa and flight cases | Jim, 2 January 2027: "keep it", "yes" |
 | The Server Room's door is one rack further along than in the sketch, as a car couldn't stop before it | Jim, 2 January 2027: "I agree" |
 | Uluru unlocks the Ute, a dusty white pickup with an aerial on a spring. It may come later. **Replaces** Claude's idea of a car with a magpie | Jim, 2 January 2027. His description is under "New cars" in the backlog |
+| Uluru's magpie stays as it is, and the landing's slam is right | Jim, 2 January 2027: "keep it", "yes" |
 | Jim gives a clip to start from for every new sound effect. Claude cuts and fits it, and doesn't make new ones from scratch | Jim, 2 January 2027: "You're no good with the sound effects" |
 | The slam after a jump uses Jim's own clip, which he made with AI and owns. The rest of the landing stays as it was in the Jump Test | Jim, 2 January 2027: "Jump Test looks great but needs the slam sound replaced" |
 | The suds' new look, like wet foam. **Replaces** "too much like snow" above | Jim, 2 January 2027, from stills |

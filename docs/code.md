@@ -84,6 +84,8 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `tools/build_studio_prints.py` | Draws the posters, pedals, rugs and cloth there, into `assets/recording_studio/`. Needs Pillow |
 | `scripts/crash_cymbal.gd`, `tools/test_crash_cymbal.gd` | The Recording Studio's crash cymbal, and its headless test |
 | `scripts/server_room_layout.gd`, `tools/build_server_room.gd`, `blender/server_room.py` | The same for the Server Room, from the Garage's |
+| `scripts/drop_ring.gd`, `tools/test_drop_ring.gd` | The Theme Park's drop tower ring, and its headless test |
+| `scripts/magpie.gd`, `tools/test_magpie.gd` | Uluru's magpie, and its headless test |
 | `scripts/rack_door.gd`, `tools/test_rack_door.gd` | The person who opens a rack door across the track there, and their headless test |
 | `effects/blink.gdshader`, `typing_code.gdshader`, `tools/draw_code.py` | Its blinking lamps, and the code typed on its monitor |
 | `scripts/theme_park_layout.gd`, `tools/build_theme_park.gd`, `blender/theme_park.py` | The same for the Theme Park, from the Back Yard's. The trestles and torn gaps are made in the build script |
@@ -205,7 +207,7 @@ The room is lit by one real-time sun with shadows. Bounced light is baked. Small
 | Furniture, textures, sky | [Poly Haven](https://polyhaven.com), CC0 |
 | Explosions and crashes | [USC Optical Sound Effects Library](https://archive.org/details/Red_Library_Explosions), CC0: old film studio recordings |
 | Engine, tyre squeal, backfire, lightning, meow and bark | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, [tyres](https://freesound.org/s/71739/) by audible-edge, a [car with antilag](https://freesound.org/s/797835/) by modusmogulus, [sparks](https://freesound.org/s/396470/) by kev_durr, a [meow](https://freesound.org/s/156643/) by Yoyodaman234, and a [bark](https://freesound.org/s/530604/) by _natiKatz. Wheels, the spider's rustle, the swing's creaks, the football's thud, the spanner's clatter, the washer's spin, the baggage belt's buzzer and beeps, the rack door's handle and shutting, and the crash cymbal with its kicks are made by `tools/build_sounds.py` |
-| The slam of a landing after a jump, and the Server Room's door | Jim's own clips, the slam made with AI, in `tools/recordings/`. Cut by `tools/build_sounds.py` |
+| The slam of a landing after a jump, the Server Room's door, the magpie, the drop tower and the sparks at the gaps | Jim's own clips, the slam made with AI, in `tools/recordings/`. Cut by `tools/build_sounds.py` |
 | Cat and dog | "Ginger Cat (rigged with IK)" and "German Shepherd" by Paweł Wałasiewicz, from [Blendkit](https://www.blendkit.com), royalty-free. **Not in the repository:** the licence doesn't allow sharing the models |
 | Person | "Male Hoodie Standing" by OverseerThuror, from [BlenderKit](https://www.blenderkit.com), CC0 according to the uploader |
 | Toy car | [Khronos ToyCar](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ToyCar), CC0, by Guido Odendahl and Eric Chadwick. The blue car is a recoloured copy |

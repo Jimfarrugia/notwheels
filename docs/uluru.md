@@ -2,7 +2,7 @@
 
 **Built on 2 January 2027.** Jim approved the layout from [this sketch](uluru_sketch.jpg), and then the look, from stills. Id `uluru`, twelfth in the list. It gives its cup and medals only, until the Ute is built.
 
-**The magpie is still to come.** It's what will get in the way.
+**A magpie swoops across the track:** see below.
 
 ## The lap
 
@@ -41,26 +41,24 @@ With the game's own `Track`, `RaceCar` and `Autopilot`:
 | Bot, 3 laps, with 1, 2 and 4 lanes | 48.1, 49.4 and 51.3 seconds |
 | Careful driver's lap | about 18 to 20 seconds |
 | Lanes differ by | 0.12 at most |
-| Medal times | 57.0, 53.0 and 49.4 seconds |
+| Medal times | 58.0, 54.0 and 50.4 seconds |
 
-## The magpie's place
+## The magpie
 
-For whoever builds it. Distances are along the track from its zero, as `Track.pose()` takes them, with 2 lanes.
+`scripts/magpie.gd`, made in code. Jim, 2 January 2027: "keep it".
 
 | | |
 |---|---|
-| Crosses at | 222, at (-44.8, 0.4, 22.5), just as the bend round the oak begins. **Not at about 203 as in the sketch:** once a car is past 150, it can't stop before 212 |
-| `SEEN_FROM` | 44. A car then stops between 213 and 219, within 4.7 seconds. With 36 it stops as late as 221.6 |
-| Seen from | 178 and before: the camera looks over open sand at the oak |
-| Speed there | Bot about 22 to 24, careful driver 18 to 23 |
-| Flies | Across all lanes from the outside of the bend, where the oaks at (-60, 2) and (-68, -8) are a good place to sit, to the inside, over the oak at (-42, 30) |
-| Free height | The track leans 14 degrees there. Overhead is free: the climb crosses 11 units before |
-| Call | Starts about 2.5 to 3 seconds before it swoops, and carries 45 units: `unit_size` 25, as the swing's |
-| First lap | 222 is far round the lap, so it can come in any lap |
+| What it does | It calls from the oak outside the bend, takes off after 1.4 seconds, is down by the lanes at 2.8, and flaps low across all of them until 4.4. It lands on the inside oak, and flies home high up later. Once or twice in 3 laps |
+| A car that hits it | Is knocked off the track, as by the cat |
+| Crosses at | 222 along the track, just as the bend round the oak begins. **Not at about 203 as in the sketch:** once a car is past 150, it can't stop before 212 |
+| `SEEN_FROM` | 44. A car then stops between 213 and 219. With 36 it stops as late as 221.6 |
+| Its call | Jim's clip, with two calls: on the perch, and as it dives. The sitting bird is out of the racing camera's view, so the call is the first warning |
+| Medal times | 1 second more for it: it costs a careful driver about half a second each time |
 
 ## Still to do
 
-- **The magpie and its call.** Jim gives a clip to start from for every new sound. The level's entry in `Level.all` has no animal yet.
+- **Not heard or driven yet:** the magpie's call, and how the swoop feels.
 - **The light isn't baked:** that's for the eleventh round. `environment_custom_energy` is the Roof's 0.9. The rock, dune and near sand have their light maps laid out, and the far plain, plants and oaks stay out.
 - Not tried: the laptop, Dad's PC, Medium, four cars over the network, the abilities by hand, and how a crash on the rock looks. Timings on Jim's PC are in [performance.md](performance.md).
 

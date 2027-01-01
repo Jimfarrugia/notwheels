@@ -4,7 +4,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Start here
 
-**Nine rounds are merged, and the tenth's work is built: twelve levels and fifteen cars.** Two levels still lack something in the way: the [Theme Park's drop tower ring](theme_park.md#the-drop-towers-ring) and [Uluru's magpie](uluru.md#the-magpies-place), both still to come. The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
+**Nine rounds are merged, and the tenth's work is built: twelve levels and fifteen cars.** Every level has something in the way. The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
 **The ninth round's batch is settled** (Jim, 2 January 2027). He has played its build: the suds, spanner, football and the three new sounds are "all tested and good". The four layouts, three cars and the achievements are approved, and the medal times and the blue plate under the loop stay as they are. What he decided is in [decisions.md](decisions.md).
 
@@ -159,11 +159,11 @@ Jim's two newer ones, 29 December 2026. They open after the Server Room, the Rec
   - **Layout approved by Jim** (2 January 2027), and then the look. What's left, the light bake among it, is in [recording_studio.md](recording_studio.md#still-to-do).
   - **In the way: a crash cymbal,** chosen by Jim. Four quick kicks count it in, then it rocks down onto the track.
 - [x] **Theme Park** (2 January 2027): a long track like a roller coaster at a travelling fair, with loops, bridges over itself and two gaps to jump. A car too slow for a gap falls through and explodes. Unlocks the Clown Car. See [theme_park.md](theme_park.md).
-  - [ ] **The drop tower's ring of seats,** which gets in the way.
+  - [x] **The drop tower's ring of seats,** which gets in the way.
 
 Grass and plants are the hardest on older cards.
 
-**Every level has something of its own that gets in the players' way and suits its theme** (Jim's core principle, 1 January 2027), like the Attic's spider and the Back Yard's dog. How to build one is in [adding.md](adding.md#adding-a-level). All have theirs but the Theme Park and Uluru. These three came in the ninth round:
+**Every level has something of its own that gets in the players' way and suits its theme** (Jim's core principle, 1 January 2027), like the Attic's spider and the Back Yard's dog. How to build one is in [adding.md](adding.md#adding-a-level). All twelve have theirs. These three came in the ninth round:
 
 - [x] **Garage: a spanner** falls and bounces across the track. See [garage.md](garage.md#the-spanner).
 - [x] **Roof: the football** lands on the roof and rolls across the track. See [roof.md](roof.md#the-football).
@@ -173,7 +173,7 @@ Jim's two levels of 1 January 2027. The Server Room opens after the Park (Jim). 
 
 - [x] **Server Room** (2 January 2027): round a server room and its programmer's desk. The person gets up and opens a rack door across the track. Unlocks KITT. See [server_room.md](server_room.md).
 - [x] **Uluru** (2 January 2027): from the top of the rock, over a sand dune, through a loop and back up. See [uluru.md](uluru.md).
-  - [ ] **The magpie,** which swoops across the track.
+  - [x] **The magpie,** which swoops across the track.
   - **It unlocks the [Ute](#new-cars)** (Jim, 2 January 2027). Until that's built, a win gives only the cup and medals.
   - **It's the real Uluru** (Jim): as an Australian it's sacred to him too, and the level is there to celebrate it. So treat it with care.
 

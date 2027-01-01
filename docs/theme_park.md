@@ -2,7 +2,7 @@
 
 **Built on 2 January 2027.** Jim approved the layout from [this sketch](theme_park_sketch.jpg), and then the look, from stills. Id `theme_park`, eleventh in the list. It unlocks the Clown Car.
 
-**The drop tower's ring of seats is still to come.** It's what will get in the way. The tower stands.
+**The drop tower's ring of seats comes down over the track:** see below.
 
 ## The lap
 
@@ -32,14 +32,14 @@ How jumps work is in [code.md](code.md#jumps). Jim wants the broken ends like to
 
 - The broken ends are made in `tools/build_theme_park.gd` for each number of lanes: each lane buckles and tears by itself, with bare steel at the edges, buckled blue legs, and pieces on the ground. They bend at random, and the script tries again until nothing is where cars fly.
 - None of it is solid. A car that's too slow falls through and explodes on the ground. Solid wreckage would catch a slower car.
-- Sparks fly off one corner at each gap (`effects/sparks.gdshader`): one small mesh, moved by its shader. They have no sound.
+- Sparks fly off one corner at each gap (`effects/sparks.gdshader`): one small mesh, moved by its shader. They crackle when you're close.
 
 ## Measured
 
 | | |
 |---|---|
 | Lap | 622.3 units, 623.9 with four lanes |
-| Medal times | 97.5, 93.5 and 88.8 seconds. The ring may cost more |
+| Medal times | 99.0, 95.0 and 90.3 seconds |
 
 ## The room
 
@@ -53,19 +53,22 @@ How jumps work is in [code.md](code.md#jumps). Jim wants the broken ends like to
 
 ## The drop tower's ring
 
-For whoever builds it.
+`scripts/drop_ring.gd`. Twelve empty seats. `tools/build_theme_park.gd` puts it in the room, in the group "moves".
 
-- The tower is at x -20, z 5.6 (`ThemeParkLayout.TOWER`). The sketch's ring: radius 6.1, tube 0.3, twelve seats facing out, its foot at 0.75 when it's down. It runs inside on a second ring of radius 1.9.
-- The tower's frame is 1.4 square with bulbs out to 1.06 from its middle, its foot is 1.8 wide and 0.5 high, and its head starts at 27 up and is 1.95 wide. So the ring can go from 0.75 to about 25. Nothing else is in its way.
-- **It's over the track from 21.7 to 32.4 along,** with 2 lanes and 4. At the start of a race the cars get there after 1.4 seconds. On the start line of lap 1 there's no time to warn anyone.
-- **It can be seen from about 90 units before,** 3.7 seconds at 24 units a second. The last 61 units before it are straight, and before that comes a bend of 240 degrees.
-- A car it stops still clears the first gap: 60 units lie between, and it needs 12.
-- It needs the group "moves" and the metadata "still", as things that move do. `Turning` is only for what is in nobody's way.
+| | |
+|---|---|
+| What it does | It climbs for 2.4 seconds with a clacking, hangs for 0.6, drops in 0.6 over every lane, stays down for 1.4 and rises again. Once or twice in 3 laps, and in every race of two laps or more |
+| Never in the first lap | The start is only 19 units before it, too close for a warning |
+| A car that hits it | The same as with the Park's swing |
+| Under it | 21.7 to 32.4 along the track |
+| Comes down to | Just above the rails. The sketch's height would pass over the cars |
+| Medal times | 1.5 seconds more for it |
+
+**At the top it's out of the driver's sight** from 30 before it, and at the edge of the picture or hidden at 60. So the clacking is the warning. If that's unfair, lower `TOP` to about 14.
 
 ## Still to do
 
-- **The drop tower's ring**, with its sounds. The level's entry in `Level.all` has no animal yet.
-- **Ask Jim:** should the ring stay up in the first lap, as the swing does? Claude suggests yes, and never in a race of one lap. Should the sparks crackle as a car comes near? Claude suggests quietly.
+- **Ask Jim, once he has played it:** is the ring's warning fair, is it right that it stays up in the first lap, and are the wreckage and sparks wild enough?
 - **The light isn't baked:** that's for the eleventh round.
 - **Time it on the laptop first.** From above it draws 652,000 triangles against the Park's 374,000. If the menu or replay is slow: fewer bulbs on the wheel and merry-go-round, and simpler horses.
 - Not tried: Dad's PC, Medium, a first run with empty shader caches, a race between PCs, and how it drives by hand. Timings on Jim's PC are in [performance.md](performance.md).
