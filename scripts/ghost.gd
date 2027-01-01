@@ -62,7 +62,7 @@ func show_at(clock: float) -> void:
 		return
 	var jumped := absf(clock - _clock) > 2.0 / Engine.physics_ticks_per_second
 	_clock = clock
-	var at := maxf(clock, 0) * Engine.physics_ticks_per_second
+	var at := snappedf(maxf(clock, 0) * Engine.physics_ticks_per_second, 0.001)   # or a whole tick can come out a hair short, as the one before
 	var end := _places.size() - 1
 	var tick := mini(int(at), end)
 	var late := (at - end) / Engine.physics_ticks_per_second   # above zero once the run is over
