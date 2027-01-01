@@ -64,6 +64,19 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 
 - [x] **Developer options in the game** (1 January 2027): type "garage" on the main menu. See [history.md](history.md#the-seventh-round).
 
+### Jim's notes from playing the eighth round
+
+2 January 2027, on his PC. Built and tested without graphics, not yet seen in real renders or in an app he can play:
+
+- [x] A locked map says which race opens it, in orange beside its name.
+- [x] A car just won stands alone, without the trophies.
+- [x] The engine winds down when a car leaves the track.
+- [x] The Attic's two slopes are on the track map, so the dots stay on its line.
+- [x] A car that hits the bag in Baggage Claim explodes.
+- [x] The choices after a race come sooner, and tapping space no longer holds them up for ever.
+- [ ] **The Roof's turntable on top of the chimney,** instead of on the drive. The new place is in `scripts/roof_layout.gd`, not committed: Jim wants to see stills first. Check the light there, as it may need a new bake.
+- [ ] Look at the hint, a car just won and the crash at the bag on High and Low.
+
 ### Rules for tasks running together
 
 - Only one may use the graphics card at a time. `tools/offscreen.sh` and `tools/bake.sh` queue by themselves. A bake needs Jim's yes only if the PC is busy.

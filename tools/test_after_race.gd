@@ -52,9 +52,15 @@ func _next_level() -> void:
 	_check(game.hud._offer.position.x + game.hud._offer.get_combined_minimum_size().x <= 1920 - Style.EDGE / 2, "and all five fit on the screen")
 	game._line_up()
 	await _race_and_win(true)
-	for i in 60:
+	while game.race.clock < 1.5 + game.PATIENCE or game.race.stage != Race.Stage.FINISHED:   # the clock starts again at the finish
 		await _tap()
-	_check(game.race.stage == Race.Stage.FINISHED and _offered().size() == 5 and game.patience > 0, "someone who keeps tapping space chooses nothing")
+	_check(game.race.stage == Race.Stage.FINISHED and _offered().size() == 5 and game.patience > 0, "someone who keeps tapping space chooses nothing at first")
+	var tapping := Time.get_ticks_msec()
+	while game.race.stage == Race.Stage.FINISHED and Time.get_ticks_msec() < tapping + 3000:
+		await _tap()
+	_check(game.race.stage != Race.Stage.FINISHED, "but doesn't have to wait for ever (%.1f s more)" % ((Time.get_ticks_msec() - tapping) / 1000.0))
+	game.menu.level = 0
+	game._line_up()
 	_check(await _finish(true) == ["Next Level", "Race Again", "Change Car", "Watch Replay", "Main Menu"], "winning a level again also leads on")
 	var lit := []
 	for key: Key in [KEY_RIGHT, KEY_DOWN, KEY_RIGHT, KEY_DOWN, KEY_RIGHT, KEY_LEFT, KEY_UP, KEY_LEFT, KEY_UP, KEY_LEFT]:

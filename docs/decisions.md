@@ -485,7 +485,7 @@ Made by Claude on 28 December 2026. Jim has won all four levels with it.
 | Solo races on a locked level are locked too | Jim agreed to "locked in single player" |
 | A locked car is a grey shape with a question mark and the map to win it on. It can't be chosen | As locked abilities already looked |
 | Locked levels keep their name, with a padlock | You can see what's next |
-| A prize shows for at least 1.5 seconds | Someone still tapping space shouldn't skip it |
+| A prize shows for at least 1 second (1.5 until 2 January 2027) | Someone still tapping space shouldn't skip it |
 | A win is saved as the player crosses the line | Quitting before the prize shows loses nothing |
 | Where a level gives two cars, the robot drives either at random | You see both what you're racing for |
 
@@ -515,7 +515,7 @@ Made by Claude on 28 December 2026. Jim hasn't tried them yet.
 | On Easy the bot is as fast as on Normal between its crashes, and never crashes at a ridge | There it might land and drive on |
 | A win unlocks things on any difficulty | Dad should be able to win everything |
 | "Next Level" shows only after a win against the bot, and not after a random level | Random already picks the next one |
-| The choices after a race are faint for 1.5 seconds and need 0.6 without a tap | Someone still tapping space shouldn't choose by accident |
+| The choices after a race are faint for 1 second. A tap meanwhile makes that up to 1.6, and no more | Someone still tapping space shouldn't choose by accident. It was 1.5 seconds, and every tap began 0.6 more without a limit, so an impatient player waited for ever (Jim, 2 January 2027) |
 | "Restart race" keeps the song, and the level if it was a random one | It's the same race |
 | The Roof's first ridge stays as it was | It's a harder, lower jump and feels different |
 

@@ -8,8 +8,8 @@ extends Node3D
 ## By where a key is, not what it types, so the number pad works with Num Lock off too.
 const ABILITY_KEYS := {KEY_1: RaceCar.Ability.BOOST, KEY_2: RaceCar.Ability.STICKY, KEY_3: RaceCar.Ability.OIL,
 	KEY_KP_1: RaceCar.Ability.BOOST, KEY_KP_2: RaceCar.Ability.STICKY, KEY_KP_3: RaceCar.Ability.OIL}
-const PATIENCE := 1.5     # seconds before space can carry on from a prize, or choose what to do after a race...
-const QUIET := 0.6        # ...and at least this long after anyone who was still tapping it
+const PATIENCE := 1.0     # seconds before space can carry on from a prize, or choose what to do after a race...
+const QUIET := 0.6        # ...and at least this long after anyone who was still tapping it. Taps later than PATIENCE no longer count, or an impatient player would wait for ever
 const VOICES := [1.0, 0.93, 1.07, 0.87]   # so cars side by side don't sound like one
 const RIDE_PLAN := 10      # laps of a Free Ride that the animal plans at a time
 
@@ -58,6 +58,7 @@ var shake := 0.0
 var gas := false
 var unseen := 0.0       # how long something has hidden a crashing car
 var prizes := []        # what this race has won, still to be shown before its replay
+var waited := 0.0       # how long that has lasted
 var patience := 0.0     # seconds until space counts again, so someone still tapping it doesn't skip a prize or start another race
 var watching := false   # after a race, with everything hidden but a hint, to watch the replay...
 var planned := 0        # in a Free Ride, how many times the animal has planned ahead
@@ -404,6 +405,7 @@ func _lay_track(count: int, wide: int) -> void:
 ## `again` if this is the same race, started over.
 func _start_race(again := false) -> void:
 	race.start()
+	waited = 0
 	patience = 0.0 if link else PATIENCE   # between PCs, space may say at once that you're ready
 	abilities = [] if _in_trial() else Menu.earned_abilities()   # one may have been won in the last race
 	if not link and racers.size() > 1:
@@ -623,10 +625,11 @@ func _physics_process(delta: float) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if menu.visible or (replaying and not link and not watching) else Input.MOUSE_MODE_HIDDEN
 	if replaying:
 		patience = maxf(0, patience - delta)
+		waited = waited + delta if patience > 0 else 0.0
 		if Input.is_action_just_pressed("ui_accept"):
-			if patience > 0:
+			if patience > 0 and waited < PATIENCE:
 				patience = maxf(patience, QUIET)
-			elif watching:
+			elif watching and patience <= 0:
 				_stop_watching()
 		if prizes:
 			_show_prize()
