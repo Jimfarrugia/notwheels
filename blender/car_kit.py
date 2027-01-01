@@ -503,10 +503,11 @@ def _normals(at, height, solid):
     return (n * 0.5 + 0.5).astype(np.float32)
 
 
-def finish(car, wheels, detail=None):
+def finish(car, wheels, detail=None, loose=()):
     """Lay every part out on one set of textures, paint them, and export.
     Each of `wheels` is a wheel modelled round the origin with its outside towards +X, then every place its hub goes on
-    the right-hand side. The game turns every object called Wheel... `detail` gives named parts more than their share of texels."""
+    the right-hand side. The game turns every object called Wheel... `detail` gives named parts more than their share of texels.
+    The `loose` parts are ones that open: no shade falls between them and the rest."""
     hubs = {ob.name: places for ob, *places in wheels}
     wheels = [ob for ob, *_ in wheels]
     unique = sorted(scene.objects, key=lambda o: o.name)
@@ -541,11 +542,13 @@ def finish(car, wheels, detail=None):
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.use_denoising = False
-    where = _bake("at", wheels, body)
+    apart = wheels + [ob for ob in body if ob.name in loose]
+    fixed = [ob for ob in body if ob not in apart]
+    where = _bake("at", apart, fixed)
     solid = where[..., 3] > 0.5
     at = where[..., :3] * 2 - 1
-    facing = _bake("facing", wheels, body)[..., :3] * 2 - 1
-    other = _bake("other", wheels, body)
+    facing = _bake("facing", apart, fixed)[..., :3] * 2 - 1
+    other = _bake("other", apart, fixed)
     color = np.zeros((SIZE, SIZE, 3), np.float32)
     orm = np.zeros((SIZE, SIZE, 3), np.float32)
     height = np.zeros((SIZE, SIZE), np.float32)

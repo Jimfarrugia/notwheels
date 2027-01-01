@@ -42,6 +42,7 @@ func _initialize() -> void:
 	_effects()
 	_backfire()
 	_cables()
+	_door()
 	print("FAILED" if failed else "All car checks passed")
 	quit(1 if failed else 0)
 
@@ -150,6 +151,8 @@ func _effects() -> void:
 		_check(effect.strength <= 1 and (effect.strength > 0.1 or effect is SpeedEffect.Wheelie), "%s's effect works in a boost" % who)
 		if effect is SpeedEffect.Jaws:
 			_check(moved.keys() == ["Jaw", "TeethBottom"] and gape > 0.2, "its jaw and teeth move together, and nothing else")
+		elif effect is SpeedEffect.LooseDoor:
+			_check(moved.keys() == ["DoorLeft"], "its left rear door moves, and nothing else")
 		elif effect is SpeedEffect.Bubbles:
 			_check(moved.size() == 4 and moved.keys().all(func(p: String) -> bool: return p.begins_with("Screw")), "its four propellers spin, and nothing else")
 		else:
@@ -214,6 +217,42 @@ func _cables() -> void:
 	cars[0].roll(36)
 	cars[0].settle()
 	_check(glow.call(cars[0]) == 0, "settle() puts them out")
+	for car: ToyCar in cars:
+		car.free()
+
+
+## The Kind Man Van's door stays shut until it's near top speed, then flaps about without reaching past the van's side, and bangs shut again.
+func _door() -> void:
+	var cars := [ToyCar.create(), ToyCar.create()]
+	for car: ToyCar in cars:
+		root.add_child(car)
+		car.wear(ToyCar.PAINTS.keys().find("Kind Man Van"))
+	var door: MeshInstance3D = cars[0]._model.get_node("DoorLeft")
+	var shut := door.transform
+	var side: float = cars[0]._model.get_node("Body").get_aabb().size.x / 2
+	# How far it was open in each of so many ticks at one speed, in degrees
+	var drive := func(speed: float, ticks: int) -> Array:
+		var angles := []
+		for tick in ticks:
+			for car: ToyCar in cars:
+				car.roll(speed)
+			angles.append(rad_to_deg(-door.basis.get_euler().y))
+		return angles
+	_check(drive.call(0, 30).max() == 0 and drive.call(17, 60).max() == 0 and door.transform.is_equal_approx(shut), "the van's door is shut at rest and at speed 17")
+	var flaps: Array = drive.call(22, 300).slice(60)
+	_check(flaps.min() > 40 and flaps.max() - flaps.min() > 5, "it's open near top speed, flapping between %.0f and %.0f degrees" % [flaps.min(), flaps.max()])
+	var reach := INF
+	for tick in 120:
+		drive.call(36, 1)
+		for v: Vector3 in door.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			reach = minf(reach, (door.transform * v).x)
+	_check(-reach < side, "nor sticks out past the van's side, also in a boost: %.3f of %.3f" % [-reach, side])
+	_check(door.transform == cars[1]._model.get_node("DoorLeft").transform, "two vans that drive the same flap the same")
+	var closing: Array = drive.call(12, 90)
+	_check(closing.slice(60).max() == 0, "it's shut again %d ticks after slowing down" % closing.find(0.0))
+	drive.call(22, 60)
+	cars[0].settle()
+	_check(door.transform.is_equal_approx(shut), "and after a crash")
 	for car: ToyCar in cars:
 		car.free()
 

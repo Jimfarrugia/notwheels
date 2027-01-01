@@ -30,6 +30,7 @@ static func of(look: String, model: Node3D) -> SpeedEffect:
 		"snub_nose": return Wheelie.new(model)
 		"firebird": return JetFlame.new()
 		"chomper": return Jaws.new(model)
+		"kind_man_van": return LooseDoor.new(model)
 	return null
 
 
@@ -391,3 +392,44 @@ class Jaws extends SpeedEffect:
 		var turn := Basis(Vector3.RIGHT, -WIDEST * strength * smoothstep(0, 0.6, t) * (1 - smoothstep(0.7, 0.9, t)))
 		for part: Node3D in _parts:
 			part.transform = Transform3D(turn, HINGE + turn * (_parts[part] - HINGE))
+
+
+## The Kind Man Van's left rear door has a bad latch: it flies open, flaps in the wind, and bangs shut as the van slows down.
+class LooseDoor extends SpeedEffect:
+	const HINGE := Vector3(-0.140, 0, 0.374)    # as in blender/kind_man_van.py
+	const WIDEST := deg_to_rad(82)      # any wider and its edge cuts into the barrier in a hard right bend, further than the van itself does
+	const RESTS := deg_to_rad(72)       # where the wind holds it, more or less
+	const WIND := 100.0                 # how hard it's blown open...
+	const LATCH := 35.0                 # ...and falls shut
+	const DRAG := 3.5
+	const BOUNCE := 0.45                # how much of its speed is left when it hits something
+
+	var _door: Node3D
+	var _place: Vector3     # where it belongs
+	var _open := 0.0        # how far, as an angle...
+	var _swing := 0.0       # ...and how fast that grows, each second
+	var _gone := 0.0        # how far the van has driven, for the gusts
+
+	func _init(model: Node3D) -> void:
+		_door = model.find_child("DoorLeft", true, false)
+		_place = _door.position
+
+	func follow(speed: float, grip: float) -> void:
+		super(speed, grip)
+		var tick := 1.0 / Engine.physics_ticks_per_second
+		_gone += speed * tick
+		var gust := 0.10 * sin(_gone * 0.37) + 0.14 * sin(_gone * 0.91)
+		var push := (RESTS + gust - _open) * WIND if strength > 0.5 else (-0.2 - _open) * LATCH   # past shut, so it stays shut
+		_swing += (push - _swing * DRAG) * tick
+		_open += _swing * tick
+		if _open < 0 or _open > WIDEST:
+			_open = clampf(_open, 0, WIDEST)
+			_swing *= -BOUNCE if absf(_swing) > 1 else 0.0      # or it would rattle for ever
+		var turn := Basis(Vector3.UP, -_open)
+		_door.transform = Transform3D(turn, HINGE + turn * (_place - HINGE))
+
+	func stop() -> void:
+		_open = 0
+		_swing = 0
+		_gone = 0
+		super()
