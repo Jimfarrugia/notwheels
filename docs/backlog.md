@@ -156,7 +156,7 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
   - **Layout approved by Jim** (1 January 2027): "they're great", and then the look: "Yes, looks good". What's left is in [baggage_claim.md](baggage_claim.md#still-to-do).
   - **In the way** (Jim, 1 January 2027): a person pulls a bag off the conveyor belt, and the bag has to be avoided. The person is seen whole, in a cap and mostly turned away (agreed by Jim). The Server Room needs a person too, so make one that serves both. A free one under 1 GB may be downloaded without asking.
 
-All four levels below are sketched (2 January 2027) and wait for Jim's yes. Nothing of them is built.
+All four levels below are sketched, and Jim approved their layouts on 2 January 2027. They're being built in the tenth round.
 
 Jim's two newer ones, 29 December 2026. They open after the Server Room, the Recording Studio first (Jim). **The Recording Studio has nothing in the way yet:** see the rule below, and the sketch has a suggestion.
 
