@@ -454,7 +454,7 @@ func _shell(_model := "") -> void:
 	stone = rock.generate_triangle_mesh()
 	_mesh(rock, Transform3D.IDENTITY, shell, "Rock", true, mats.rock).layers = ToyCar.VISUAL_LAYER   # no scorch marks on Uluru
 	_mesh(_dune(), Transform3D.IDENTITY, shell, "Dune", true, mats.sand)
-	_mesh(_ground_ring(0.01, NEAR, 36, 0.06), Transform3D.IDENTITY, shell, "Sand", true, mats.sand)
+	_mesh(_ground_ring(0.01, NEAR, 36, 0.08), Transform3D.IDENTITY, shell, "Sand", true, mats.sand)
 	_mesh(_ground_ring(NEAR - 2, 1500, 20, 0.007), Transform3D.IDENTITY, shell, "Plain", false, mats.plain)
 	rock.lightmap_size_hint = Vector2i(820, 180)
 	shell.get_node("Dune").mesh.lightmap_size_hint = Vector2i(272, 124)
