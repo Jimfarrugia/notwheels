@@ -14,6 +14,9 @@ RATE = 44100
 SLAM = ROOT / "tools" / "recordings" / "car-jump-slam.flac"     # made by Jim with AI, his to share
 MAGPIE = ROOT / "tools" / "recordings" / "magpie.flac"    # from Jim, who says it may be shared
 DOOR = ROOT / "tools" / "recordings" / "server-door.flac"       # from Jim
+# Jim's too, and may be shared
+THEME_PARK = {name: ROOT / "tools" / "recordings" / f"{file}.flac" for name, file in
+              [("tower_climb", "drop-tower-climb"), ("tower_drop", "drop-tower-drop"), ("gap_sparks", "sparks")]}
 HORN = CACHE / "party_horn_from_jim.mp3"    # licence unknown, so neither it nor the sound made from it is in git
 ARCHIVE = "https://archive.org/download/"      # USC Optical Sound Effects Library, CC0
 FREESOUND = "https://cdn.freesound.org/previews/"   # each is CC0. The page is freesound.org/s/ and the first number
@@ -40,6 +43,8 @@ def recording(name):
         return MAGPIE
     if name == "door":
         return DOOR
+    if name in THEME_PARK:
+        return THEME_PARK[name]
     url, sha1 = RECORDINGS[name]
     path = CACHE / url.rsplit("/", 1)[1]
     if not path.exists():
@@ -449,6 +454,11 @@ ONCE = {
 
 if HORN.exists():
     ONCE["party_horn"] = party_horn
+for name, make in {"tower_climb": lambda: cut("tower_climb", 0, 3.0, 0.05),
+                   "tower_drop": lambda: [s * 0.5 for s in cut("tower_drop", 0.15, 2.85, 0.5)],   # from where it starts. Jim's is very loud
+                   "sparks": lambda: [s * 0.2 for s in cut("gap_sparks", 0, 3.0, 0.02)]}.items():   # goes round and round
+    if THEME_PARK.get(name, THEME_PARK["gap_sparks"]).exists():
+        ONCE[name] = make
 
 
 def write(name):
@@ -463,7 +473,7 @@ def write(name):
         (OUT / f"{name}.wav").write_bytes(b"RIFF" + struct.pack("<I", len(body)) + body)
     else:
         sound = ONCE[name]()
-        quiet = name in ("move", "choose", "count", "go")
+        quiet = name in ("move", "choose", "count", "go", "tower_drop", "sparks")   # keep the level they were made at
         data = array.array("f", sound if quiet else loud(sound, 0.9)).tobytes()
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-c:a", "libvorbis", "-q:a", "5",
                         "-fflags", "+bitexact", "-flags:a", "+bitexact", OUT / f"{name}.ogg"], input=data, check=True)

@@ -1,4 +1,4 @@
-"""Models the theme park: paving and lawn, merry-go-round, big wheel, the drop tower without its ring of seats, carnival games, tents, strings
+"""Models the theme park: paving and lawn, merry-go-round, big wheel, the drop tower and its ring of seats, carnival games, tents, strings
 of bulbs, a popcorn cart, a ticket booth and trees. The torn ends of the track follow it, so tools/build_theme_park.gd makes them.
 Exports assets/theme_park/theme_park.glb. Leaves are cut from the Back Yard's picture. The horses start from Poly Haven's horse_statue_01 (CC0).
 Run: blender -b --factory-startup -P blender/theme_park.py
@@ -431,7 +431,7 @@ for k in range(10):
 source.free()
 body.done()
 
-# --- the drop tower. Its ring of seats isn't here ---
+# --- the drop tower ---
 TX, TZ = TOWER
 steel = Part("TowerFrame", "paint")
 steel.turned(TX, TZ, [(0, .5), (1.55, .5), (1.7, .42), (1.8, .1), (1.8, 0)], lambda i, k: GOLD if i == 1 else VIOLET, 32)
@@ -457,6 +457,28 @@ for a, b in posts:
     for y in range(18):
         bulbs.bulb((TX + a * 1.3, 1.9 + y * 1.4, TZ + b * 1.3), .15, chase=1, along=-y / 4)
 bulbs.bulb((TX, T0 + 3.35, TZ), .34, (1, .05, .03), chase=2)
+
+# --- its ring of seats. scripts/drop_ring.gd moves it, so its underside is at height 0 here. Only the tube it ends in comes down to the cars ---
+RING, TUBE = 6.1, .3                                 # as in scripts/drop_ring.gd
+seats = Part("RingSeats", "gloss", (TX, 0, TZ))
+seats.tube(ring(TX, TUBE, TZ, RING, 72), TUBE, VIOLET, sides=10, closed=True)
+seats.tube(ring(TX, 1.9, TZ, 1.9, 32), .18, STEEL, sides=8, closed=True)
+glint = Part("RingBulbs", "bulb", (TX, 0, TZ))
+for k in range(12):
+    a = TAU * k / 12
+    out, side = Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a)))
+    at = lambda r, y, s=0.0: tuple(Vector((TX, y, TZ)) + out * r + side * s)
+    seats.box(at(RING + .15, .78), (1.3, .18, .9), (RED, GOLD, TEAL)[k % 3], x=side)
+    seats.box(at(RING - .35, 1.45), (1.3, 1.5, .2), (RED, GOLD, TEAL)[k % 3], x=side)
+    for s in (-.4, .4):
+        seats.tube([at(RING - .25, 2.0, s), at(RING + .3, 1.85, s), at(RING + .42, 1.05, s)], .08, DARK, sides=6)
+    seats.tube([at(RING, TUBE, 0), at(RING - .25, .75, 0)], .1, STEEL, sides=6)
+    seats.tube([at(RING - .45, 1.9), at(1.9, 1.9)], .09, STEEL, sides=6, caps=False)
+    glint.bulb(at(RING - .35, 2.38), .15, chase=1, along=k / 2)
+for k, p in enumerate(ring(TX, TUBE, TZ, RING + TUBE, 48)):
+    glint.bulb(p, .1, chase=1, along=k / 3)
+seats.done()
+glint.done()
 
 # --- carnival games along the back ---
 fixed.done()

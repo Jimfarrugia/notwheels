@@ -21,7 +21,7 @@ static var all: Array[Level] = [
 	Level.new("park", "Park", ParkLayout, Swing),
 	Level.new("server_room", "Server Room", ServerRoomLayout, RackDoor),
 	Level.new("recording_studio", "Recording Studio", RecordingStudioLayout, CrashCymbal),
-	Level.new("theme_park", "Theme Park", ThemeParkLayout),
+	Level.new("theme_park", "Theme Park", ThemeParkLayout, DropRing),
 	Level.new("uluru", "Uluru", UluruLayout, Magpie),
 ]
 
