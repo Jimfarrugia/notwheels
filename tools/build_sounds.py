@@ -215,6 +215,14 @@ def rustle():
     return mix((loud(taps, 1), 1, 0), (loud(band(scrape, 3600, 0.9, loop=False), 1), 0.22, 0))
 
 
+def buzzer():
+    """A baggage belt about to start: two rasping blasts of an electric horn."""
+    def blast(t):
+        return sum(math.copysign(1, math.sin(math.tau * f * t)) * level for f, level in ((311, 0.6), (313.5, 0.5), (622, 0.25))) * min(1, t / 0.012, max(0, 0.34 - t) / 0.03)
+    raw = [blast(i / RATE) if i / RATE < 0.34 else blast(i / RATE - 0.46) if 0.46 < i / RATE < 0.8 else 0.0 for i in range(int(0.95 * RATE))]
+    return mix((loud(band(raw, 900, 0.8, loop=False), 1), 1, 0), (loud(band(raw, 2100, 2, loop=False), 1), 0.5, 0))
+
+
 def boom(recorded, crunch_at):
     """A recorded blast with a deep thud under it and the car's metal tearing on top."""
     thud = beep(85, 0.9, 0.35)
@@ -239,6 +247,7 @@ ONCE = {
     "backfire_1": lambda: backfire(1.572), "backfire_2": lambda: backfire(2.172), "backfire_3": lambda: backfire(5.272),
     "meow": lambda: cut("cat", 0, 0.86, 0.05),
     "bark": lambda: cut("dog", 5.17, 0.98, 0.15),   # twice
+    "buzzer": buzzer,
     "rustle": rustle,
     "move": lambda: [s * 0.1 for s in loud(click([(2300, 1), (3900, 0.4)], 0.03), 1)],
     "choose": lambda: [s * 0.25 for s in loud(click([(950, 1), (2100, 0.6)], 0.08, 0.6), 1)],

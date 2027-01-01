@@ -19,19 +19,19 @@ const CLIMB_X := -40.0     # the straight over the row of bags
 const CHUTE_X := -12.0     # and the one down the chute
 const GRAB_Z := -8.0       # where a bag is pulled off, across the straight at CAROUSEL.x + 12
 const SHOW_CAR := Vector3(-2, 0.005, 27)   # where the menu shows one car from all round
-const WHOLE_ROOM_FROM := Vector3(0, 40, 72)
+const WHOLE_ROOM_FROM := Vector3(0, 38, 66)
 const WHOLE_ROOM_AT := Vector3(1, 0, 3)
 const BLASTS := [Vector3(-30, 0, 40), Vector3(44, 0, 6), Vector3(-20, 0, -33), Vector3(0, 0, 10)]   # off the first bend, off the carousel, behind the wall, and in the hall
 const STILLS := {   # for tools/track_shots.gd, as in LivingRoomLayout
 	"whole_room": [12.0, WHOLE_ROOM_FROM, WHOLE_ROOM_AT, 62.0],
-	"menu": [12.0, Vector3(4, 36, 68), Vector3(-2, 0, 2), 62.0],
+	"menu": [12.0, Vector3(-6, 38, 68), Vector3(-10, 0, 2), 62.0],
 	"start": [10.0, Vector3(26, 2.6, 41), Vector3(10, 0.6, 32), 60.0],
 	"bags": [97.0, Vector3(-27, 9, 16), Vector3(-41, 2.5, -2), 62.0],
 	"behind": [150.0, Vector3(-35, 10.5, -19), Vector3(-4, 3.5, -32), 62.0],
 	"carousel": [203.0, Vector3(20, 15, 22), Vector3(25, 4, -5), 62.0],
 	"grab": [224.0, Vector3(27, 11, 9), Vector3(38, 5.5, -9), 58.0],
 	"over": [290.0, Vector3(-30, 15, -40), Vector3(-6, 6, -30), 62.0],
-	"chute": [332.0, Vector3(-24, 10, 16), Vector3(-11, 3, -5), 60.0],
+	"chute": [332.0, Vector3(-1, 10, 17), Vector3(-13, 3, -8), 60.0],
 	"chase_start": [6.0], "chase_bags": [95.0], "chase_flaps": [108.0], "chase_behind": [146.0], "chase_out": [173.0], "chase_carousel": [200.0],
 	"chase_grab": [222.0], "chase_back_in": [239.0], "chase_over": [284.0], "chase_chute": [318.0], "chase_down": [334.0], "chase_last": [385.0],
 }

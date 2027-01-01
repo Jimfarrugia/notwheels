@@ -261,7 +261,7 @@ boxes("SignBoard", "board", ((CX, 13.2, -11), (16, 7.4, 0.8)), bevel=0.12)
 boxes("SignBand", "yellow", ((CX, 18.6, -10.56), (15.6, 1.8, 0.1)), bevel=0.02)
 text("SignTitle", "board", "3  BAGGAGE CLAIM", (CX - 7.2, 18.95, -10.48), 1.5)
 for k, words in enumerate(("NW 007  MARTINI BAY    LAST BAG", "NW 088  HILL VALLEY      DELAYED", "NW 404  BAGS NOT FOUND")):
-    text(f"SignLine{k}", "glow", words, (CX - 7.2, 17.0 - 1.5 * k, -10.55), 1.08)
+    text(f"SignLine{k}", "glow", words, (CX - 7.2, 17.0 - 1.5 * k, -10.55), 0.98)
 boxes("BeaconFoot", "black", ((27.6, 5.2, -2), (1.5, 0.3, 1.5)), bevel=0.05)
 
 # --- behind the wall ---
