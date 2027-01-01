@@ -30,7 +30,7 @@ func _lane(offset: float) -> void:
 	var car := RaceCar.new(track, offset)
 	var driver := Autopilot.new(track)
 	var time := 0.0
-	while car.state == RaceCar.State.DRIVING and car.dist < track.length and time < 60:
+	while _is_on(car) and car.dist < track.length and time < 60:
 		car.step(DT, driver.gas(car))
 		time += DT
 	_check(car.dist >= track.length, "a careful driver completes a lap (%.1f s, got to %.0f of %.0f)" % [time, car.dist, track.length])
@@ -81,7 +81,7 @@ func _loop(offset: float) -> void:
 		var stalled := car.state == RaceCar.State.DRIVING and car.dist < beyond
 		stalls += int(stalled)
 		_run(car, false, 8)
-		while car.state == RaceCar.State.DRIVING and car.speed >= 0 and car.dist < beyond:
+		while _is_on(car) and car.speed >= 0 and car.dist < beyond:
 			car.step(DT, true)
 		if stalled and car.dist >= beyond:
 			recovered += 1
@@ -102,7 +102,7 @@ func _loop(offset: float) -> void:
 		car.step(DT, false)
 	print("      finding a restart took %.1f ms" % ((Time.get_ticks_usec() - began) / 1000.0))
 	var from := car.dist
-	while car.state == RaceCar.State.DRIVING and car.dist < beyond:
+	while _is_on(car) and car.dist < beyond:
 		car.step(DT, true)
 	_check(car.dist >= beyond, "it returns far enough back (at %.0f) to clear the loop" % from)
 
@@ -245,6 +245,11 @@ func _solo_with_a_pause() -> void:
 	race.stage = Race.Stage.RACING
 	race.pause()
 	_check(race.hold == Race.COUNTDOWN, "a pause while racing holds it for another countdown")
+
+
+## On the track, or sure to land on it beyond a gap.
+func _is_on(car: RaceCar) -> bool:
+	return car.state in [RaceCar.State.DRIVING, RaceCar.State.JUMPING]
 
 
 func _run(car: RaceCar, gas: bool, seconds: float) -> void:

@@ -54,13 +54,15 @@ func _sticky(track: Track, lanes: int) -> void:
 		var held := 0
 		var tried := 0
 		for from in range(0, int(track.length), 8):
+			if track.gap_at(from):
+				continue
 			for boosted: bool in [false, true]:
 				var car := _car(track, from, 24, Track.lane_offset(lanes, lane))
 				car.sticky = true
 				car.boosted = boosted
 				_run(car, true, 3)
 				tried += 1
-				held += int(car.state == RaceCar.State.DRIVING and car.tip == 0)
+				held += int(car.state in [RaceCar.State.DRIVING, RaceCar.State.JUMPING] and car.tip == 0)
 		_check(held == tried, "%d lanes, lane %d: a sticky car can't come off anywhere, even with a boost (%d of %d)" % [lanes, lane + 1, held, tried])
 	var car := _car(track, 10, 20)
 	car.sticky = true
@@ -385,11 +387,13 @@ func _car(track: Track, at: float, speed: float, offset := 0.0) -> RaceCar:
 	return car
 
 
-## Where the least curved 20 units of the track begin.
+## Where the least curved 20 units of the track begin, without a gap in them.
 func _straightest(track: Track) -> float:
 	var best := 0.0
 	var least := INF
 	for from in range(0, int(track.length), 2):
+		if not track.is_whole(from + 10, 10):
+			continue
 		var most := 0.0
 		for i in 40:
 			most = maxf(most, track.bend_at(from + i * 0.5).length())
@@ -401,7 +405,7 @@ func _straightest(track: Track) -> float:
 
 func _run(car: RaceCar, gas: bool, seconds: float) -> void:
 	for i in roundi(seconds / DT):
-		if car.state == RaceCar.State.DRIVING:
+		if car.state in [RaceCar.State.DRIVING, RaceCar.State.JUMPING]:
 			car.step(DT, gas)
 
 

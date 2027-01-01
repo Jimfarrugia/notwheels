@@ -44,13 +44,15 @@ func arc(cx: float, cz: float, r: float, a0: float, a1: float, y0: float, y1: fl
 		_add(Vector3(cx + cos(a) * r, lerpf(y0, y1, smoothstep(0, 1, t)), cz + sin(a) * r), Vector3.UP, deg_to_rad(bank))
 
 
-## Vertical loop for a car travelling along +X, drifting sideways by shift so the exit clears the entry.
-func loop(entry: Vector3, r: float, shift: float) -> void:
+## Vertical loop for a car travelling `ahead`, drifting to the right by shift so the exit clears the entry, and coming out this much lower.
+func loop(entry: Vector3, r: float, shift: float, lower := 0.0, ahead := Vector3.RIGHT) -> void:
 	var n := roundi(TAU * r / STEP)
+	var right := ahead.cross(Vector3.UP)
 	for i in n:
 		var t := float(i) / n
 		var a := t * TAU
-		_add(entry + Vector3(sin(a) * r, (1 - cos(a)) * r, smoothstep(0, 1, t) * shift), Vector3(-sin(a), cos(a), 0), 0.0)
+		var gone := smoothstep(0, 1, t)
+		_add(entry + ahead * (sin(a) * r) + Vector3.UP * ((1 - cos(a)) * r - gone * lower) + right * (gone * shift), ahead * -sin(a) + Vector3.UP * cos(a), 0.0)
 
 
 ## A jump, straight ahead from a to b: a ramp this long and high that gets steeper up to its edge, a gap this long, and from the
