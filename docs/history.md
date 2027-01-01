@@ -4,7 +4,7 @@ Moved here from the [backlog](backlog.md) to keep that short. Newest round first
 
 ## The seventh round
 
-Begun on 1 January 2027. None of it is on Dad's PC or the laptop.
+Begun and finished on 1 January 2027. None of it is on Dad's PC or the laptop.
 
 - [x] **The Developer menu** (1 January 2027): typing "garage" on the main menu adds "Developer" to Settings on that PC, with "Reset Progress", which asks first, "Unlock Everything" and "Hide This Menu". Checked by key press in headless tests and in stills on High and Low.
 - [x] **1 lap only for developers** (1 January 2027). Everyone else has 3, 5 or 10.

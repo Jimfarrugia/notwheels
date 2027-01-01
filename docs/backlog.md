@@ -4,9 +4,9 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Start here
 
-**Six rounds are finished. There are eight levels, the newest Baggage Claim and the Park.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
+**Seven rounds are finished. There are eight levels, the newest Baggage Claim and the Park, and twelve cars.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
-All PCs need the same version. **All three have the fifth round's version, with the new rocket flame and backfires** (29 December 2026). Ask Jim before touching Dad's PC or the laptop. **Updating the other machines to the sixth round waits:** Dad can't playtest for quite a while (Jim, 1 January 2027). `build/NotWheels` has the sixth round.
+All PCs need the same version. **All three have the fifth round's version, with the new rocket flame and backfires** (29 December 2026). Ask Jim before touching Dad's PC or the laptop. **Updating the other machines to the sixth and seventh rounds waits:** Dad can't playtest for quite a while (Jim, 1 January 2027). `build/NotWheels` has the seventh round.
 
 ### What comes next
 
