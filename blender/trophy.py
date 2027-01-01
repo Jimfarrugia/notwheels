@@ -32,12 +32,11 @@ def turned(bm, outline, around, looks={}, lobes={}):
     return list({v for ring in rings for v in ring})
 
 
-def tube(bm, path, wide, thins=False):
+def tube(bm, path, wide, thins=False, side=Vector((0, 1, 0))):
     """A round bar along a path, a little flattened. Thickest in the middle, or thinning out towards its end."""
     rings = []
     for i, p in enumerate(path):
         along = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
-        side = Vector((0, 1, 0))
         out = along.cross(side)
         t = i / (len(path) - 1)
         r = wide * (1 - 0.5 * t if thins else 0.8 + 0.5 * math.sin(math.pi * t))
@@ -150,33 +149,215 @@ def put_on(made, outline, z, turn, lift=0.0):
         v.co = Vector((r * math.cos(a), r * math.sin(a), h)) + Vector((math.cos(a), math.sin(a), -steep)).normalized() * out
 
 
-def racer(bm, at, long, fine=False):
-    """A little old racing car for the lid, a cigar with open wheels. Its nose is to the left, and a little to the front.
-    A fine one has a grille, exhaust pipes, spokes, a tail fin and an enamel helmet."""
-    body = turned(bm, [(0, -0.50), (0.075, -0.50), (0.088, -0.485), (0.088, -0.47), (0.105, -0.40), (0.128, -0.25), (0.138, -0.05), (0.135, 0.10), (0.115, 0.25), (0.075, 0.38), (0.035, 0.46), (0, 0.49)], 20, {0: DARK} if fine else {})
+def racer(bm, at, long):
+    """A little old racing car for the lid, a cigar with open wheels. Its nose is to the left, and a little to the front."""
+    body = turned(bm, [(0, -0.50), (0.075, -0.50), (0.088, -0.485), (0.088, -0.47), (0.105, -0.40), (0.128, -0.25), (0.138, -0.05), (0.135, 0.10), (0.115, 0.25), (0.075, 0.38), (0.035, 0.46), (0, 0.49)], 20)
     for v in body:
         v.co = Vector((v.co.z, v.co.y, v.co.x * 0.92 + 0.19))
     for size, by in [((0.13, 0.12, 0.13), (0.06, 0, 0.325)), ((0.34, 0.13, 0.14), (0.24, 0, 0.275)), ((0.03, 0.17, 0.12), (-0.04, 0, 0.305))]:   # helmet, headrest, windscreen
-        body += ball(bm, by, [s / 2 for s in size], ENAMEL if fine and by[0] == 0.06 else METAL, (16, 10))
-    if fine:
-        before = set(bm.verts)
-        for side in (-1, 1):
-            tube(bm, [Vector((x, side * y, z)) for x, y, z in [(-0.24, 0.10, 0.24), (-0.19, 0.155, 0.235), (-0.10, 0.165, 0.215), (0.20, 0.155, 0.20), (0.42, 0.13, 0.20), (0.50, 0.13, 0.225)]], 0.021)
-        fin = blade(bm, (0.20, 0.24), 30, 0.30, 0.16, 0.02, -45, True)
-        for v in fin:
-            v.co = Vector((v.co.x, v.co.z, v.co.y))
-        body += [v for v in bm.verts if v not in before]
+        body += ball(bm, by, [s / 2 for s in size], METAL, (16, 10))
     for x, r in ((-0.32, 0.135), (0.27, 0.15)):
         for side in (-1, 1):
             turn = Matrix.Translation((x, side * 0.235, r)) @ Matrix.Rotation(-side * math.pi / 2, 4, "X") @ Matrix.Translation((0, 0, -0.045))
-            wheel = turned(bm, [(0, 0), (r - 0.02, 0), (r, 0.02), (r, 0.07), (r - 0.02, 0.09), (r - 0.045, 0.09), (r - 0.055, 0.075), (0.03, 0.075), (0.025, 0.095), (0, 0.095)], 24, {**dict.fromkeys(range(5), DARK), **({6: lambda a: DARK if a % 4 < 2 else METAL} if fine else {})})
+            wheel = turned(bm, [(0, 0), (r - 0.02, 0), (r, 0.02), (r, 0.07), (r - 0.02, 0.09), (r - 0.045, 0.09), (r - 0.055, 0.075), (0.03, 0.075), (0.025, 0.095), (0, 0.095)], 24, dict.fromkeys(range(5), DARK))
             for v in wheel:
                 v.co = turn @ v.co
             body += wheel
         body += bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=0.022, radius2=0.022, depth=0.47, matrix=Matrix.Translation((x, 0, r)) @ Matrix.Rotation(math.pi / 2, 4, "X"))["verts"]
-    place = Matrix.Translation(at) @ Matrix.Rotation(math.radians(14), 4, "Z") @ Matrix.Scale(long, 4)
+    place = on_lid(at, long)
     for v in body:
         v.co = place @ v.co
+
+
+def on_lid(at, long):
+    """Where a car 1 long with its nose at x = -0.5 goes: nose to the left, and a little to the front."""
+    return Matrix.Translation(at) @ Matrix.Rotation(math.radians(14), 4, "Z") @ Matrix.Scale(long, 4)
+
+
+def park(bm, car, at, long):
+    """Put a car from a bmesh of its own on the lid."""
+    bmesh.ops.recalc_face_normals(car, faces=car.faces)
+    car.transform(on_lid(at, long))
+    me = bpy.data.meshes.new("car")
+    car.to_mesh(me)
+    car.free()
+    bm.from_mesh(me)
+
+
+def loft(bm, rings, front=METAL):
+    """A skin over closed rings of points, from the nose back. Gives back its faces, by ring and by place in the ring."""
+    rings = [[bm.verts.new(p) for p in ring] for ring in rings]
+    bm.faces.new(rings[0]).material_index = front
+    bm.faces.new(rings[-1])
+    return [[bm.faces.new([a[k], a[(k + 1) % len(a)], b[(k + 1) % len(a)], b[k]]) for k in range(len(a))] for a, b in zip(rings, rings[1:])]
+
+
+def hoop(x, y, z, wide, high, square=0.75, count=16):
+    """A ring for a loft: an oval across the car with this half width and half height, squarer the smaller `square` is."""
+    bent = lambda c: math.copysign(abs(c) ** square, c)
+    return [Vector((x, y + wide * bent(math.cos(a * math.tau / count)), z + high * bent(math.sin(a * math.tau / count)))) for a in range(count)]
+
+
+def block(bm, at, size, look=METAL, tilt=0):
+    """A box. `tilt` in degrees lifts its back."""
+    made = bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation(at) @ Matrix.Rotation(-math.radians(tilt), 4, "Y") @ Matrix.Diagonal((*size, 1)))["verts"]
+    for face in {f for v in made for f in v.link_faces}:
+        face.material_index = look
+
+
+def rod(bm, a, b, r, look=METAL, count=8):
+    a, b = Vector(a), Vector(b)
+    made = bmesh.ops.create_cone(bm, cap_ends=True, segments=count, radius1=r, radius2=r, depth=(b - a).length, matrix=Matrix.Translation((a + b) / 2) @ (b - a).to_track_quat("Z", "Y").to_matrix().to_4x4())["verts"]
+    for face in {f for v in made for f in v.link_faces}:
+        face.material_index = look
+
+
+def side_plate(bm, points, y, thick, look=METAL):
+    """A plate that stands along the car, from points (x, z)."""
+    made = slab(bm, points, thick)
+    for v in made:
+        v.co = Vector((v.co.x, y - thick / 2 + v.co.z, v.co.y))
+    for face in {f for v in made for f in v.link_faces}:
+        face.material_index = look
+
+
+def wheel(bm, x, y, r, wide, rim, spokes, stripe=False):
+    """A wheel on both sides, `y` at the middle of its tyre, with a dark dish in a metal rim. `spokes` is (how many, half as wide at the hub, and at the rim)."""
+    half, soft = wide / 2, 0.012
+    line = [(r - soft * 1.5, half), (r - soft * 2.3, half)] if stripe else []     # a metal line round a slick tyre
+    outline = [(0, -half), (r - soft, -half), (r, soft - half), (r, half - soft), (r - soft, half), *line, (rim + 0.004, half), (rim, half + 0.004), (rim - 0.008, half + 0.002), (rim - 0.012, half - 0.016), (0, half - 0.016)]
+    last = len(outline) - 1
+    looks = {**dict.fromkeys(range(last), DARK), **({5: METAL} if stripe else {}), last - 4: METAL, last - 3: METAL, last - 2: METAL}
+    count, hub, tip = spokes
+    for side in (-1, 1):
+        made = turned(bm, outline, 32, looks)
+        for k in range(count):
+            turn = Matrix.Rotation(k * math.tau / count + math.pi / 2, 4, "Z")
+            spoke = slab(bm, [(0, -hub), (rim - 0.008, -tip), (rim - 0.008, tip), (0, hub)], 0.014)
+            for v in spoke:
+                v.co = turn @ v.co + Vector((0, 0, half - 0.014))
+            made += spoke
+        made += turned(bm, [(0, half - 0.016), (rim * 0.24, half - 0.016), (rim * 0.22, half + 0.005), (0, half + 0.006)], 12)
+        turn = Matrix.Translation((x, side * y, r)) @ Matrix.Rotation(-side * math.pi / 2, 4, "X")
+        for v in made:
+            v.co = turn @ v.co
+
+
+def carve(bm, cutter):
+    """Take one bmesh out of another. What it leaves has the cutter's looks. Gives back a new bmesh."""
+    things = []
+    for part in (bm, cutter):
+        bmesh.ops.recalc_face_normals(part, faces=part.faces)
+        me = bpy.data.meshes.new("carve")
+        for look in LOOKS:
+            me.materials.append(look)
+        part.to_mesh(me)
+        part.free()
+        things.append(bpy.data.objects.new("carve", me))
+        bpy.context.scene.collection.objects.link(things[-1])
+    how = things[0].modifiers.new("carve", "BOOLEAN")
+    how.operation, how.solver, how.object = "DIFFERENCE", "EXACT", things[1]
+    bm = bmesh.new()
+    bm.from_mesh(things[0].evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh())
+    for thing in things:
+        bpy.data.objects.remove(thing)
+    return bm
+
+
+FRONT, BACK, TYRE = -0.295, 0.305, 0.084       # the sports car's wheels
+
+
+def sports_car():
+    """A low, wide wedge with its engine in the middle. Half a cross-section each row: x, how far its middle is swept forward, then (y, z) for
+    the sill, the crease along the side, the shoulder and the edge of the roof or the bonnet, and the height in the middle."""
+    rows = [(-0.500, 0.055, (0.130, 0.048), (0.170, 0.064), (0.160, 0.084), (0.090, 0.092), 0.092),
+            (-0.465, 0.060, (0.180, 0.032), (0.205, 0.075), (0.190, 0.116), (0.100, 0.110), 0.110),
+            (-0.385, 0.035, (0.195, 0.030), (0.216, 0.090), (0.200, 0.179), (0.128, 0.163), 0.150),
+            (-0.290, 0.030, (0.195, 0.030), (0.219, 0.100), (0.201, 0.194), (0.140, 0.184), 0.172),
+            (-0.205, 0.030, (0.174, 0.030), (0.212, 0.100), (0.190, 0.198), (0.146, 0.199), 0.200),
+            (-0.100, 0.035, (0.172, 0.030), (0.207, 0.100), (0.186, 0.198), (0.144, 0.234), 0.240),
+            (0.015, 0.030, (0.172, 0.030), (0.207, 0.102), (0.186, 0.203), (0.130, 0.271), 0.279),
+            (0.100, 0.010, (0.175, 0.030), (0.212, 0.106), (0.192, 0.209), (0.126, 0.273), 0.282),
+            (0.200, 0.000, (0.205, 0.030), (0.226, 0.112), (0.207, 0.215), (0.118, 0.257), 0.266),
+            (0.305, 0.000, (0.212, 0.030), (0.236, 0.116), (0.216, 0.219), (0.110, 0.236), 0.242),
+            (0.420, 0.000, (0.208, 0.034), (0.232, 0.120), (0.208, 0.217), (0.112, 0.219), 0.222),
+            (0.480, 0.015, (0.195, 0.052), (0.220, 0.124), (0.200, 0.216), (0.116, 0.221), 0.223),
+            (0.500, 0.020, (0.180, 0.070), (0.205, 0.124), (0.190, 0.203), (0.112, 0.208), 0.210)]
+    car = bmesh.new()
+    rings = []
+    for x, sweep, *half, top in rows:
+        at = lambda y, z: Vector((x + sweep * (y / 0.2) ** 2 * (1 if x < 0.4 else -1), y, z))
+        rings.append([at(0, half[0][1])] + [at(y, z) for y, z in half] + [at(0, top)] + [at(-y, z) for y, z in half[::-1]])
+    skin = loft(car, rings)
+    glass = [[skin[i][k] for i in (4, 5) for k in (4, 5)], [skin[i][k] for i in (8, 9) for k in (4, 5)]]      # the windscreen, and over the engine
+    for k in (3, 6):
+        glass += [[skin[i][k] for i in (4, 5, 6)], [skin[7][k]], [skin[1][k]]]      # side windows, and a headlight
+    for faces in glass:
+        for face in bmesh.ops.inset_region(car, faces=faces, thickness=0.007, depth=-0.004, use_even_offset=True)["faces"]:
+            face.material_index = METAL
+        for face in faces:
+            face.material_index = DARK
+    cut = bmesh.new()
+    for side in (-1, 1):
+        for x in (FRONT, BACK):
+            rod(cut, (x, side * 0.158, TYRE), (x, side * 0.30, TYRE), TYRE + 0.009, DARK, 40)
+        side_plate(cut, [(0.085, 0.118), (0.178, 0.150), (0.196, 0.205), (0.150, 0.196)], side * 0.245, 0.10, DARK)     # behind the door
+        block(cut, (-0.52, side * 0.110, 0.061), (0.15, 0.105, 0.030), DARK)                 # under the nose
+        block(cut, (0.52, side * 0.110, 0.168), (0.10, 0.130, 0.032), DARK)                  # lights
+    block(cut, (0.52, 0, 0.105), (0.10, 0.28, 0.034), DARK)
+    car = carve(car, cut)
+    for k in range(6):        # slats over the engine
+        block(car, (0.222 + 0.035 * k, 0, 0.260 - 0.0078 * k), (0.021, 0.205, 0.008), METAL, 4)
+    for side in (-1, 1):
+        ball(car, (-0.085, side * 0.214, 0.216), (0.021, 0.022, 0.013), METAL, (12, 8))      # mirrors
+        rod(car, (-0.090, side * 0.180, 0.198), (-0.088, side * 0.212, 0.212), 0.007)
+        for y in (0.055, 0.085):
+            rod(car, (0.44, side * y, 0.085), (0.515, side * y, 0.085), 0.013, METAL, 12)      # exhausts
+    for x in (FRONT, BACK):
+        wheel(car, x, 0.192, TYRE, 0.060, 0.063, (5, 0.015, 0.008))
+    return car
+
+
+def formula_one():
+    """Long and thin with open wheels, and a wing at each end."""
+    car = bmesh.new()
+    loft(car, [hoop(*ring) for ring in [(-0.485, 0, 0.058, 0.016, 0.008), (-0.45, 0, 0.066, 0.024, 0.014), (-0.33, 0, 0.090, 0.032, 0.024), (-0.22, 0, 0.112, 0.042, 0.036), (-0.12, 0, 0.122, 0.054, 0.046),
+                                       (-0.05, 0, 0.122, 0.060, 0.050), (0.06, 0, 0.118, 0.060, 0.056), (0.20, 0, 0.100, 0.045, 0.050), (0.34, 0, 0.090, 0.030, 0.035), (0.43, 0, 0.088, 0.018, 0.020)]])
+    loft(car, [hoop(*ring) for ring in [(0.030, 0, 0.212, 0.030, 0.027), (0.050, 0, 0.212, 0.034, 0.031), (0.055, 0, 0.180, 0.038, 0.066), (0.12, 0, 0.165, 0.042, 0.076), (0.22, 0, 0.140, 0.034, 0.072), (0.34, 0, 0.115, 0.018, 0.050), (0.42, 0, 0.100, 0.008, 0.028)]])
+    ball(car, (0.027, 0, 0.212), (0.008, 0.023, 0.020), DARK, (14, 8))         # the air intake over his head
+    ball(car, (-0.030, 0, 0.160), (0.066, 0.040, 0.016), DARK, (16, 8))        # the cockpit
+    ball(car, (-0.012, 0, 0.192), (0.032, 0.028, 0.031), ENAMEL, (16, 10))
+    ball(car, (-0.021, 0, 0.196), (0.0265, 0.0245, 0.010), DARK, (16, 8))       # his visor
+    for side in (-1, 1):
+        loft(car, [hoop(x, side * y, *ring) for x, y, *ring in [(-0.035, 0.100, 0.096, 0.040, 0.042), (0.00, 0.100, 0.092, 0.046, 0.050), (0.10, 0.092, 0.087, 0.046, 0.049), (0.20, 0.070, 0.078, 0.038, 0.040), (0.33, 0.038, 0.064, 0.022, 0.026)]], DARK)
+        # the halo
+        tube(car, [Vector((-0.088 + 0.118 * (1 - math.cos(a)), side * 0.052 * math.sin(a) ** 0.8, 0.208 + 0.004 * (1 - math.cos(a)))) for a in (k * math.pi / 2 / 8 for k in range(9))], 0.0075, side=Vector((0, 0, 1)))
+        rod(car, (0.028, side * 0.052, 0.212), (0.045, side * 0.045, 0.165), 0.008)
+        # the front wing, the floor, and the rear wing
+        block(car, (-0.455, side * 0.098, 0.030), (0.060, 0.190, 0.007), METAL, 4)
+        block(car, (-0.420, side * 0.112, 0.045), (0.042, 0.158, 0.006), METAL, 18)
+        block(car, (-0.392, side * 0.120, 0.062), (0.034, 0.142, 0.006), METAL, 32)
+        side_plate(car, [(-0.495, 0.018), (-0.375, 0.018), (-0.368, 0.090), (-0.400, 0.092), (-0.490, 0.046)], side * 0.193, 0.008)
+        side_plate(car, [(0.395, 0.120), (0.470, 0.120), (0.500, 0.175), (0.505, 0.278), (0.385, 0.278), (0.385, 0.170)], side * 0.138, 0.008)
+        side_plate(car, [(0.385, 0.090), (0.425, 0.090), (0.455, 0.225), (0.425, 0.225)], side * 0.022, 0.008)
+        for y in (0.035, 0.095):
+            side_plate(car, [(0.340, 0.022), (0.460, 0.022), (0.460, 0.075)], side * y, 0.005, DARK)
+        # the arms of the suspension, and their wheels
+        for x, by, hub, high in ((-0.305, 0.032, 0.135, 0.082), (0.330, 0.030, 0.125, 0.086)):
+            for z, rise in ((high - 0.026, -0.004), (high + 0.026, 0.006)):
+                for lean in (-0.060, 0.045):
+                    rod(car, (x + lean, side * by, z + 0.012 - rise), (x, side * hub, z), 0.0058)
+        rod(car, (-0.095, side * 0.050, 0.160), (-0.100, side * 0.088, 0.172), 0.004)
+        ball(car, (-0.100, side * 0.096, 0.174), (0.008, 0.018, 0.011), METAL, (10, 6))       # mirrors
+    for v in slab(car, [(-0.13, -0.05), (-0.06, -0.14), (0.10, -0.155), (0.22, -0.145), (0.25, -0.085), (0.345, -0.085), (0.345, 0.085), (0.25, 0.085), (0.22, 0.145), (0.10, 0.155), (-0.06, 0.14), (-0.13, 0.05)], 0.010):
+        v.co.z += 0.034
+    block(car, (0.400, 0, 0.046), (0.125, 0.215, 0.007), METAL, 24)                     # the diffuser
+    block(car, (0.425, 0, 0.246), (0.066, 0.276, 0.008), METAL, 8)
+    block(car, (0.476, 0, 0.264), (0.044, 0.276, 0.007), METAL, 32)
+    block(car, (0.425, 0, 0.135), (0.045, 0.276, 0.007), METAL, 14)
+    wheel(car, -0.305, 0.160, 0.082, 0.062, 0.050, (10, 0.007, 0.007), True)
+    wheel(car, 0.330, 0.157, 0.086, 0.082, 0.050, (10, 0.007, 0.007), True)
+    return car
 
 
 def finish(bm, name, sharp=35):
@@ -227,7 +408,7 @@ finish(bm, "CupBronze")
 STAND = 0.165
 finish(plinth([(0.180, 0, 0.032, DARK), (0.168, 0.032, 0.041, METAL), (0.152, 0.041, 0.118, DARK), (0.158, 0.118, 0.126, METAL), (0.134, 0.126, STAND - 0.007, DARK), (0.122, STAND - 0.007, STAND, METAL)]), "PlinthSilver")
 
-# --- its cup: lobes on the foot, the bowl and the lid, rows of beads, laurel round a star, and handles that end in scrolls ---
+# --- its cup: lobes on the foot, the bowl and the lid, rows of beads, laurel round a star, handles that end in scrolls, and a sports car ---
 bm = bmesh.new()
 outline = [(0, 0), (0.108, 0), (0.113, 0.005), (0.113, 0.015), (0.102, 0.022), (0.098, 0.024), (0.074, 0.034), (0.048, 0.046), (0.032, 0.064), (0.025, 0.084),
            (0.031, 0.089), (0.043, 0.098), (0.046, 0.108), (0.043, 0.118), (0.031, 0.127), (0.026, 0.132), (0.034, 0.138), (0.034, 0.143),
@@ -257,7 +438,7 @@ for side in (-1, 1):
             v.co = Vector((side * v.co.x, v.co.z, v.co.y))
 curl(bm, 0.251, STAND + 0.306, 0.021, 190, 1.35, 0.0080)
 curl(bm, 0.206, STAND + 0.180, 0.023, 120, 1.35, 0.0080)
-racer(bm, (0, 0, STAND + 0.486), 0.285)
+park(bm, sports_car(), (0, 0, STAND + 0.4865), 0.355)
 finish(bm, "CupSilver")
 
 # --- gold: a tall plinth in tiers with gold edges, and a ball on each corner ---
@@ -271,7 +452,7 @@ for x in (-0.158, 0.158):
             v.co += Vector((x, y, 0))
 finish(bm, "PlinthGold")
 
-# --- its cup: all of that and wings, a red medal with a 1 on it, red stones, crossed flags and a finer car ---
+# --- its cup: all of that and wings, a red medal with a 1 on it, red stones, crossed flags and a Formula One car ---
 bm = bmesh.new()
 outline = [(0, 0), (0.122, 0), (0.128, 0.006), (0.128, 0.017), (0.116, 0.025), (0.111, 0.028), (0.084, 0.041), (0.055, 0.055), (0.037, 0.075), (0.029, 0.098),
            (0.033, 0.103), (0.048, 0.112), (0.053, 0.124), (0.048, 0.136), (0.033, 0.145), (0.029, 0.150), (0.039, 0.156), (0.039, 0.162),
@@ -312,14 +493,14 @@ ear = curve([(0.122, 0.205), (0.158, 0.204), (0.184, 0.232), (0.194, 0.282), (0.
 for side in (-1, 1):
     tube(bm, [Vector((p.x * side, 0, p.z + STAND)) for p in ear], 0.0135)
 curl(bm, 0.204, STAND + 0.214, 0.028, 140, 1.4, 0.0100)
-for side in (-1, 1):     # the flags, crossed behind the car
+for side in (-1, 1):     # the flags, crossed behind the car and flying clear of it
     lean = math.radians(33)
-    along, out = Vector((side * math.sin(lean), 0, math.cos(lean))), Vector((side * math.cos(lean), 0, -math.sin(lean)))
-    foot = Vector((-side * 0.030, 0.062 + side * 0.006, STAND + 0.560))
+    along, out = Vector((side * math.sin(lean), 0, math.cos(lean))), Vector((side, 0, 0.10))
+    foot = Vector((-side * 0.030, 0.118 + side * 0.006, STAND + 0.560))
     tube(bm, [foot + along * 0.235 * k / 4 for k in range(5)], 0.0042)
     ball(bm, foot + along * 0.240, (0.0095,) * 3)
     COLS, ROWS = 12, 4
-    sheets = [[[bm.verts.new(foot + along * (0.225 - 0.095 * r / ROWS) + out * 0.145 * c / COLS + Vector((0, y + 0.010 * math.sin(c / COLS * 7) * min(1, c / 3), -0.012 * math.sin(c / COLS * 5)))) for c in range(COLS + 1)] for r in range(ROWS + 1)] for y in (-0.002, 0.002)]
+    sheets = [[[bm.verts.new(foot + along * (0.230 - 0.090 * r / ROWS) + out * 0.145 * c / COLS + Vector((0, y + 0.010 * math.sin(c / COLS * 7) * min(1, c / 3), -0.012 * math.sin(c / COLS * 5)))) for c in range(COLS + 1)] for r in range(ROWS + 1)] for y in (-0.002, 0.002)]
     for sheet in sheets:
         for r in range(ROWS):
             for c in range(COLS):
@@ -327,7 +508,7 @@ for side in (-1, 1):     # the flags, crossed behind the car
     edge = [(0, c) for c in range(COLS)] + [(r, COLS) for r in range(ROWS)] + [(ROWS, c) for c in range(COLS, 0, -1)] + [(r, 0) for r in range(ROWS, 0, -1)]
     for (r, c), (r2, c2) in zip(edge, edge[1:] + edge[:1]):
         bm.faces.new([sheets[0][r][c], sheets[0][r2][c2], sheets[1][r2][c2], sheets[1][r][c]])
-racer(bm, (0, -0.015, STAND + 0.561), 0.345, True)
+park(bm, formula_one(), (0, -0.015, STAND + 0.5615), 0.43)
 finish(bm, "CupGold")
 
 # --- the turntable: a wooden lazy Susan on a dark foot, glued from five boards and turned to a rounded edge with two grooves ---
