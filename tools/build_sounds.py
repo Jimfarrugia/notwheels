@@ -17,7 +17,7 @@ RECORDINGS = {
     "crisp": (ARCHIVE + "Red_Library_Explosions/R30-06-Big Crisp Explosions.flac", "3d3aab8594aebc805aa936a7bc4b785377cf45a9"),
     "vehicle": (ARCHIVE + "Red_Library_Crashes/R29-28-Large Metal Vehicle Crashes.flac", "feca4b226f6ed29a6ce4ddae144a3e599f4a2a14"),
     "thump": (ARCHIVE + "Red_Library_Metal/R16-35-Metal Thump.flac", "b359216caf45993d547b12587e6f4f9da84fe36e"),
-    "supra": (FREESOUND + "496/496171_1784475-hq.ogg", "5e6b999bcbaa546b7bf562543ad64a19490cf6b1"),       # Toyota Supra on a dyno, editboy23
+    "supra": (FREESOUND + "496/496171_1784475-hq.ogg", "005b1ddd531888aa0b4219068606b5fb60a9dafa"),       # Toyota Supra on a dyno, editboy23
     "maserati": (FREESOUND + "585/585215_1252192-hq.ogg", "0b6a6601fb0960ecaffe08e0a54f703099c6616f"),    # Maserati V8 idling, myeclecticself
     "tyres": (FREESOUND + "71/71739_995351-hq.ogg", "9bc99d09c52a295c4ef5265403a747b79f89cfab"),          # car circling the microphone, audible-edge
     "cat": (FREESOUND + "156/156643_2792951-hq.mp3", "424958b0e0cf87f586e521d0f57d3e91ab5b861b"),           # a cat longing for sun, Yoyodaman234
