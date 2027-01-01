@@ -152,9 +152,9 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The game won't stop at eight levels. The Recording Studio and then the Theme Park open after the Park (**since 1 January 2027** the Server Room comes between, see below), with the Tour Bus and the Clown Car, and Jim will probably add others over time. Trophies must allow for that, and still be possible to win at any time | Jim, 29 December 2026 |
 | The Sticky Tyres fix, the pause menu, Now Playing and the reward screen's shadow go into the sixth round, and the trophies into a seventh | Jim left it to Claude. The sixth is large already |
 | Abilities can't be used once the car has left the track | Jim, 29 December 2026. It was built that way already |
-| **Every level has something of its own that gets in the players' way and suits its theme.** Not built yet on the Garage, Roof and Laundry | Jim's core principle, 1 January 2027, after the Attic's spider and the Back Yard's dog. **Replaces** that the Garage needs nothing like an animal |
-| On the Roof, the football lands during the race, rolls across the track and gets stuck by the gutter, instead of lying there from the start. In Baggage Claim, a person pulls a bag off the belt. Neither is built yet | Jim's request, 1 January 2027 |
-| In the Park a swing sweeps across the track, in the Garage a spanner falls and bounces across it, and in the Laundry the washer spills slippery suds. Not built yet | Suggested by Claude, chosen by Jim, 1 January 2027 |
+| **Every level has something of its own that gets in the players' way and suits its theme.** Built on all eight | Jim's core principle, 1 January 2027, after the Attic's spider and the Back Yard's dog. **Replaces** that the Garage needs nothing like an animal |
+| On the Roof, the football lands during the race, rolls across the track and gets stuck by the gutter, instead of lying there from the start. In Baggage Claim, a person pulls a bag off the belt | Jim's request, 1 January 2027 |
+| In the Park a swing sweeps across the track, in the Garage a spanner falls and bounces across it, and in the Laundry the washer spills slippery suds | Suggested by Claude, chosen by Jim, 1 January 2027 |
 | The Theme Park has a ramp, a gap, a loop, a ramp and a gap. **A car too slow for a gap falls through and explodes,** the only exception to "stalling never causes a crash". It comes back before the ramp. The broken ends look like torn steel, but orange. Not built yet: see the backlog | Jim, 1 January 2027. The exception was suggested by Claude, agreed by Jim |
 | After a race, "Watch Replay" in the row of choices hides everything but a hint, and space or Escape brings it back | Jim wanted a way to hide it, 1 January 2027. A choice instead of a new key was suggested by Claude, agreed by Jim |
 | 1 lap is only for developers. Everyone else has 3, 5 or 10, and 3 is the default | Jim's request, 1 January 2027 |
@@ -206,6 +206,10 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | A Time Trial shows the time so far at the bottom right, where a race has its abilities. It stops at the total | Jim, 2 January 2027 |
 | On the Roof, a car is shown in the front gutter, past the end of the track, with the slates and the neighbours' house behind it. **Replaces** the top of the chimney, and the drive before that | Jim, 2 January 2027, from stills of both: "Use the gutter". The chimney was "acceptable" |
 | While Jim is away, work goes on without a limit on handovers until he says he's back. Then he gets a breakdown: what was done, what needs him, what's next. Before he leaves he's warned if bakes are likely | Jim, 1 January 2027. Any wording counts, for leaving, coming back and pausing. See [away.md](away.md) |
+| The look of the Clown Car and the Tour Bus | Jim, from stills, 2 January 2027 |
+| The load on the Tour Bus's roof is a jumble, and similar things needn't be together | Jim, 2 January 2027: the first was too well organised and symmetrical |
+| The Clown Car's effect sounds like a party blower. If he doesn't like it, perhaps the cartoon slip on a banana peel, which was his first idea | Jim, 2 January 2027 |
+| In the Server Room the track runs through the patch cabinets, with cables all round. Neither may get in the way of the track and cars during the race. In the replay that's fine | Jim, 2 January 2027 |
 
 ### Godot or Unreal
 
@@ -562,6 +566,22 @@ By Claude, 1 January 2027. What was done to Low is under the graphics levels.
 | With no songs, "Now Playing" isn't shown. A very long title is cut off with "...". A file's name loses its underscores and track number | Jim hadn't said |
 | A long line at the bottom never covers the lap count: it moves to the right of it after the finish, and takes two lines during a race | It did with three or four players, and "Your opponent wins! Finish your race" touched it too |
 | The living room's sky on Low is corrected by less than the other levels' (`low_gamma` 0.65) | The full correction washed out the view beside High |
+
+## Choices made while building the ninth round
+
+By Claude, 2 January 2027. **Jim hasn't judged any of them yet.**
+
+| Decision | Why |
+|---|---|
+| The spanner and the football come once in every race, on any lap. A car that hits one flies off | So that no race goes without |
+| In a Free Ride, the spanner and suds come once in 10 laps | The spanner has to be back on its hook |
+| The football crosses on the back of the roof, and the robot lets go for it from 36 units, before the ridge | On the front it couldn't reach a gutter. Past the ridge a car can't stop |
+| Suds fizz away within a lap, unlike the web, and make a car slip for 2 seconds, not oil's 4 | So nobody meets them twice, and it's over before the washer's door |
+| Every bot eases off for suds. Easy and Normal still don't notice a player's oil | Otherwise suds would change them a lot |
+| A jump has no chance in it: a car that is fast enough at the edge always lands | The Theme Park needs a landing that always works |
+| Sticky Tyres don't hold a car down at a gap, nothing can be used in the air, and a car rolling backwards stops at the far edge | |
+| The bot lets go for the Attic's spider from 30 units, not 20 | The Hard bot crashed there. It costs about 0.1 seconds a race, and 2 where it used to slip past |
+| The clips under the joints have rounded corners, bevels and a groove. The blue plate under the living room's loop stays a plain box | It's a foot, not a joint |
 
 ## Proposed, not agreed or built
 
