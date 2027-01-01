@@ -9,11 +9,14 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | File | What it does |
 |---|---|
 | `game.gd`, `game.tscn` | The game, and the main scene: puts together the menu, the race, the other PCs, cameras and the replay, and has the `--shots` and `--perf` tools. `--abilities` after the `--` lends you all three abilities for that run. `--perf` then uses them |
-| `scripts/menu.gd` | The main menu, every choice before a race, and the screens over a paused one, with "Now Playing". Holds what was chosen |
+| `scripts/menu.gd` | The main menu, every choice before a race, and the screens over a paused one, with "Now Playing". Holds what was chosen. `mode` tells Race, Time Trial and Free Ride apart (between PCs it's always Race), and `laps` is 0 in a Free Ride |
 | `scripts/link.gd` | The other PCs: finds them on the home network and swaps reports with each of them. See "How two to four PCs race" below |
 | `scripts/race_car.gd` | **The racing rules for one car, with nothing drawn**, so tests can run it. Speed, grip, tipping, loops, wrecks, returns, and on the Roof flying off the ridge and landing. All the driving numbers to tune are at the top |
 | `scripts/race.gd` | The race rules, also with nothing drawn: countdown, laps, pauses and their count-in, winner, rematch, and in `uses` every use of an ability, in `slips` when each car last ran over oil, and in `webs` when it last ran into the spider's web |
 | `scripts/replay.gd` | Records every car's position and speed 60 times a second during a race, and plays it back |
+| `scripts/run.gd` | One car's places through a race or part of one, which can be kept in a file, and shown in another lane |
+| `scripts/ghost.gd`, `effects/ghost.gdshader` | The see-through car that drives a `Run` again. It isn't one of `racers`, so no animal looks at it |
+| `scripts/medals.gd`, `assets/medal_*.svg`, `effects/medal_glow.gdshader`, `effects/medal_sheen.gdshader` | The times for the medals, their pictures, and the glow and gleam of the large ones (`MedalPicture` in `scripts/hud.gd`). **New times are needed when a track or the driving changes:** `tools/test_medals.gd` says when |
 | `scripts/graphics.gd` | The graphics levels: picks one on the first run, and changes the room to suit it |
 | `scripts/style.gd` | The look of everything written on the screen: font, colours, text, prompts with the drawn space bar, and the dark fades. **Build menus from it** |
 | `scripts/showcase.gd`, `effects/halo.gdshader`, `effects/glint.gdshader`, `blender/trophy.py` | The turntable a car is looked at on, and the trophies with their glow and sparkles. **Edit the script, not the model** |
@@ -46,6 +49,8 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `tools/test_collection.gd`, `tools/collection_shots.gd` | Headless test of holding space in the Collection, and stills of each car's effect there with its longest frames |
 | `tools/test_unlocks.gd`, `tools/unlock_shots.gd` | Headless test of Single Player from an empty settings file, and stills of what is locked and of each prize |
 | `tools/test_trophies.gd` | Headless test of cups, trophies, the turntable and the tabs |
+| `tools/test_free_ride.gd`, `tools/test_medals.gd`, `tools/test_ghost.gd` | Headless tests of an endless ride, of the medal times with a simulated driver, and of saved runs and the ghost |
+| `tools/test_time_trial.gd`, `tools/time_trial_shots.gd`, `tools/ghost_shots.gd` | Headless test of Time Trial from the menu to the results, and stills of it and of any car's ghost |
 | `tools/test_after_race.gd` | Headless test of Race Again, Next Level, Change Car, Restart, Random, the crash counts, and an ability that was just won |
 | `tools/test_bot.gd` | Headless test of the bot on every level: its crashes on Easy, and Hard against a careful player |
 | `tools/test_graphics.gd` | Headless test of which level a PC gets, and what the button in Settings does and saves |
@@ -102,10 +107,11 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 
 ## Unlocking
 
-- A win over 3 laps or more against a level's robot opens the next level and earns its prizes, listed in `PRIZES` in `scripts/unlocks.gd` for all eight levels. Solo races, multiplayer and robots at the player's wheel (`--perf`, `--shots`, tests) earn nothing.
+- A win over 3 laps or more against a level's robot opens the next level and earns its prizes, listed in `PRIZES` in `scripts/unlocks.gd` for all eight levels. Time Trial, Free Ride, multiplayer and robots at the player's wheel (`--perf`, `--shots`, tests) earn nothing.
 - A car is locked only if the level that gives it is in `Level.all` and hasn't been won. So **adding a level locks its cars and the level itself** with no other change. Abilities are always locked until earned.
 - Levels open in the order of `PRIZES`, not of `Level.all`. In multiplayer every level is open, but each player only has their own cars and abilities.
-- It's kept on each PC in the `unlocked` section of `user://settings.cfg`: `levels`, `abilities`, `cups` (the best metal by level id), `trophies`, and `song_next` until the Great Scoot's song has played. "Reset Progress" in the Developer menu erases that section (`Unlocks.reset()`), and "Unlock Everything" fills it. That menu shows once `on` in the section `developer` is true.
+- It's kept on each PC in the `unlocked` section of `user://settings.cfg`: `levels`, `abilities`, `cups` (the best metal by level id), `trophies`, `medals` (the same for Time Trial), and `song_next` until the Great Scoot's song has played. "Reset Progress" in the Developer menu erases that section and the best runs (`Unlocks.reset()`), and "Unlock Everything" fills it. That menu shows once `on` in the section `developer` is true.
+- The best run on each level is in `user://best/<level id>.run`, and the best time is the one in there. A run driven on a changed track no longer counts. Tests have a folder of their own.
 - The robot drives a car that can be won on that level, never the player's own.
 
 ## Sound and music

@@ -97,6 +97,15 @@ LIMIT=110 tools/offscreen.sh -s tools/collection_shots.gd -- /absolute/existing/
 # Stills of what is locked, of each prize, Settings, the pause menu and the choices after a race, on a hidden display
 LIMIT=150 tools/offscreen.sh -s tools/unlock_shots.gd -- /absolute/existing/folder
 
+# Test Free Ride, the medal times, saved runs with the ghost, and Time Trial. No GPU, up to 30 seconds each
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_free_ride.gd
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_medals.gd
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_ghost.gd
+~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_time_trial.gd
+
+# Stills of Time Trial, on a hidden display. For Low, see the top of the file. "--time" instead names slow frames
+LIMIT=170 tools/offscreen.sh -s tools/time_trial_shots.gd -- /absolute/existing/folder --graphics=High
+
 # Test the graphics levels. No GPU, about 2 seconds
 ~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64 --headless --path . -s tools/test_graphics.gd
 

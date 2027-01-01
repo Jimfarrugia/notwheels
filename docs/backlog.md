@@ -4,9 +4,9 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Start here
 
-**Seven rounds are finished. There are eight levels, the newest Baggage Claim and the Park, and twelve cars.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
+**Eight rounds are finished. There are eight levels, the newest Baggage Claim and the Park, and twelve cars.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
-All PCs need the same version. **All three have the fifth round's version, with the new rocket flame and backfires** (29 December 2026). Ask Jim before touching Dad's PC or the laptop. **Updating the other machines to the sixth and seventh rounds waits:** Dad can't playtest for quite a while (Jim, 1 January 2027). `build/NotWheels` has the seventh round.
+All PCs need the same version. **All three have the fifth round's version, with the new rocket flame and backfires** (29 December 2026). Ask Jim before touching Dad's PC or the laptop. **Updating the other machines to the sixth, seventh and eighth rounds waits:** Dad can't playtest for quite a while (Jim, 1 January 2027). `build/NotWheels` has the eighth round.
 
 ### What comes next
 
@@ -20,8 +20,8 @@ All PCs need the same version. **All three have the fifth round's version, with 
   - The rest of Jim's notes from playing the fifth round, also below.
   - **The next two levels:** Baggage Claim and the Park are built, and Jim played both on 1 January 2027: "They're great. No complaints." What's left is on their pages.
 - [ ] **After the sixth round** (order suggested by Claude, 29 December 2026):
-  - **The seventh is finished** (1 January 2027): see [history.md](history.md#the-seventh-round). Jim started the eighth later that day.
-  - **The eighth: Race, Time Trial and Free Ride,** with best times, medals and the ghost: see section 7. Opus. Jim swapped it with the Recording Studio on 1 January 2027.
+  - **The seventh is finished** (1 January 2027): see [history.md](history.md#the-seventh-round).
+  - **The eighth is finished** (1 January 2027): see [history.md](history.md#the-eighth-round). What's left to try is in section 7.
   - **The ninth: the Theme Park and the Clown Car. The tenth: the Server Room and KITT. The eleventh: the Recording Studio and the Tour Bus.** See sections 5 and 6. Each level from a sketch first. Opus.
   - **Jim's notes of 1 January 2027 fit in like this** (suggested by Claude, not agreed yet):
     - **The seventh, as well:** "Watch Replay" after a race, and 1 lap only for developers, which needs the Developer menu. Both are small, and written down well enough for Sonnet: see section 1. Opus: the Collection's tabs, since the trophies rebuild that view anyway: see section 7. And the Ice Cream Van, so the Park has something to win when everyone starts afresh: see section 6.
@@ -97,7 +97,7 @@ From Jim's notes of 1 January 2027, both for the seventh round:
 
 - [x] **"Watch Replay" after a race** (1 January 2027): see [history.md](history.md#the-seventh-round). Between three or four PCs, the hint doesn't say when only some are ready, and neither do the results.
 - [x] **1 lap only for developers** (1 January 2027): see [history.md](history.md#the-seventh-round).
-- [ ] **Simulated races between four PCs fail now and then on a busy PC,** in `tools/test_two_pcs.py`. On 1 January 2027, five such scenarios at once failed in 2 of 4 runs on `master`, while `host_gone_for_good` alone passed 20 of 20. The players stop at their own limit of 38 seconds (`limit` in `tools/two_pcs_player.gd`), which is probably too short then. Claude suggests a longer one.
+- [x] **Simulated races between four PCs had too little time on a busy PC** (1 January 2027): the players now wait twice as long. `rematch` still ran out of time once in a full run, and then passed every time.
 
 ## 2. The cat
 
@@ -266,25 +266,16 @@ The older ones, and what's left for them:
 
 ## 7. Reasons to play again
 
-Jim's notes, 1 January 2027, some of them starting from ChatGPT's suggestions. Nothing here is built.
+Jim's notes, 1 January 2027, some of them starting from ChatGPT's suggestions.
 
 ### Race, Time Trial and Free Ride
 
-For the eighth round. "Single Player" gets three choices:
+Built in the eighth round: see [history.md](history.md#the-eighth-round). Still open:
 
-- [ ] **Race:** "Race the Bot" under a new name. The "Difficulty" menu of the sixth round follows it, as planned.
-- [ ] **Free Ride replaces "Race Solo":** endless driving, with no laps to choose, no finish and no results. Leave through the pause menu. Abilities work.
-  - To check: a race records every tick for its replay (`scripts/replay.gd`), which must not grow for ever here.
-- [ ] **Time Trial:** always 3 laps, no abilities, and the total time counts.
-  - **Three times to beat on each level: a bronze, a silver and a gold medal.** Medals look different from the cups and trophies for beating the bot, and only show in Time Trial. Claude suggests setting the times from the simulated careful driver, then having Jim try them.
-  - **The best time on each level is kept and shown after the race,** with something special for a new best.
-  - **Always on the two-lane track, always with the ghost** (Jim), so every time is set on the same track.
-  - Only on levels that are already open, as agreed for "Race Solo". Claude suggests showing the best single lap too.
-- [ ] **The ghost:** a see-through copy of the car from the player's best run, in the second lane. It's always there in Time Trial, with no setting for it, and shows none of the cars' effects, such as flames.
-  - Claude suggests: until there's a best run on a level, the second lane is empty.
-  - **Needs a run that can be saved to a file.** `Replay` already holds every car's place for each tick, but only in memory. Save places, not key presses, so that later changes to the driving don't spoil old runs. A changed track does, so note which version of it a run belongs to. The achievements' clips need the same thing: build it once.
-  - See-through cars must be tried on Low too.
-- [ ] **Racing against friends' times** (Jim likes it, but isn't sure how). Claude suggests: PCs that meet on the home network swap their best runs, and then Dad's ghost can be chosen as well. It needs no internet, which the game does without so far. Only after the ghost works.
+- [ ] **Try the medal times** (Jim). They're from simulated drivers with nothing in the way, and waiting for the cat can cost a medal by a fraction of a second. `TIMES` in `scripts/medals.gd`.
+- [ ] **Watch a Free Ride past 10 laps.** The animal plans 10 laps at a time, half a lap away from the car. Only tested headless.
+- [ ] **Time the ghost on the laptop and Dad's PC.** On Jim's PC it costs next to nothing.
+- [ ] **Racing against friends' times** (Jim likes it, but isn't sure how). Claude suggests: PCs that meet on the home network swap their best runs, and then Dad's ghost can be chosen as well. It needs no internet, which the game does without so far.
 
 ### Achievements
 
@@ -300,9 +291,9 @@ For the twelfth round, after the trophies, and after the Garage, Roof and Laundr
   - **The one on Hard is meant to be the hardest in the game,** because the new Hard bot is nearly unbeatable without abilities. If it turns out to be impossible, it goes (Jim). **Simulated on 1 January 2027:** a careful player with abilities who uses none loses every race, by 0.9 seconds at the least (Roof, with Rocket Boost only) and 5.6 at the most (Roof, with all three). A faster or luckier player wasn't tried, so whether it's possible isn't known yet.
   - Landing back on the track after leaving it. Only possible on the Roof now, about 1 time in 14 with space held, but Jim plans jumps on later levels. It needn't be hidden or rare (Jim). A jump that is meant to land, as in the Theme Park, shouldn't count.
 - [ ] **Hidden ones,** for rare things not worth chasing, such as staying at top speed for 5 seconds, or as long as can be done. Measure what each level allows.
-- [ ] **A clip of the moment it was earned,** to watch again from the achievements. Saved as places of the cars, not as video: see the ghost above. Jim says "maybe".
+- [ ] **A clip of the moment it was earned,** to watch again from the achievements. Saved as places of the cars, not as video: `Run` in `scripts/run.gd` can already hold any part of a race for one car, but not its soft shadow, oil or web. Jim says "maybe".
 - [x] **Tabs in the Collection** (1 January 2027): "Vehicles" and "Abilities", changed with left and right. Achievements still need theirs: `TABS` in `scripts/menu.gd`.
-- Claude suggests: "Reset Progress" clears achievements, medals, best times and ghosts as well, and "Unlock Everything" gives none of them.
+- Claude suggests: "Reset Progress" clears achievements as well, as it does medals and best runs, and "Unlock Everything" gives none.
 
 ### Challenge Mode
 

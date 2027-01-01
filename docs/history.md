@@ -2,6 +2,16 @@
 
 Moved here from the [backlog](backlog.md) to keep that short. Newest round first.
 
+## The eighth round
+
+Begun and finished on 1 January 2027. None of it is on Dad's PC or the laptop.
+
+- [x] **Race and Free Ride** (1 January 2027). "Race the Bot" is now "Race", and Free Ride replaces "Race Solo": a map, a car, and endless driving with abilities. Nothing is recorded, so it doesn't grow. Checked headless for 40 laps on each level, and in stills.
+- [x] **Time Trial** (1 January 2027): 3 laps without abilities on the two-lane track, against the ghost of your best run. The results show the laps, the best time, the medal and the time for the next one. Checked headless and in stills of the living room on High and Low. Nobody has played it yet.
+- [x] **The ghost** (1 January 2027). A run of 3 laps is a file of about 20 KB. On Low, in the living room on Jim's PC, no frame of a lap with it took over 22 ms.
+- [x] **Medals** (1 January 2027) for each level, with times from simulated drivers. Jim chose their look in several steps.
+- [x] **Twice as long for the simulated races between PCs** (1 January 2027), which failed on a busy PC.
+
 ## The seventh round
 
 Begun and finished on 1 January 2027. None of it is on Dad's PC or the laptop.
