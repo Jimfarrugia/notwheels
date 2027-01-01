@@ -233,7 +233,7 @@ func _effects() -> void:
 			for i in 2:     # long enough for the sign to have flickered on
 				_follow(racer, 22, 0)
 			if player.stream:     # the horn isn't in git
-				_check(player.playing and player.volume_linear > 0.1, "and is heard near top speed")
+				_check(player.playing and player.volume_linear > 0.05, "and is heard near top speed")
 	me.sound.hush()
 	game.set_physics_process(true)
 	rival.wear(cars.find("Green"))

@@ -372,43 +372,27 @@ def neon():
 
 
 def chatter():
-    """A heartless robot, for KITT: flat beeps and boops that snap on and off, all on a strict grid of time, with a pattern like data
-    being read out and a few quick chirps. It starts and ends in silence, so it loops without a click."""
-    step = 0.075                # the grid. 96 of them make the loop
-    out = [0.0] * int(96 * step * RATE)
+    """A heartless robot, for KITT: two quick chirps, a run of flat beeps like data being read out, and a pip, with no pauses. Jim chose every part
+    of it by ear. Each tone starts and ends at nothing, so it loops without a click."""
+    out = []
 
-    def tone(at, steps, freq, to=None):
-        """On the grid from step `at`, ending a little early so the next one is apart. With `to`, a quick chirp."""
-        length = 0.04 if to else steps * step - 0.022
-        first, phase = round(at * step * RATE), 0.0
-        for i in range(int(length * RATE)):
+    def tone(length, freq, to=None):
+        """With `to`, a chirp."""
+        phase = 0.0
+        for i in range(round(length * RATE)):
             t = i / RATE
             now = freq * (to / freq) ** (t / length) if to else freq
             phase += math.tau * now / RATE
             # The first few odd harmonics: most of a square wave's cold buzz, without its edge
             wave = sum(math.sin(k * phase) * level for k, level in ((1, 1), (3, 0.28), (5, 0.12)) if k * now < 6000)
-            out[first + i] = wave * min(1, t / 0.003, (length - t) / 0.003)
+            out.append(wave * min(1, t / 0.003, (length - t) / 0.003))
 
-    def read_out(at):
-        for i, freq in enumerate((1200, 800, 1200, 1200, 600, 800) * 2):
-            tone(at + i, 1, freq)
-
-    for at in (1, 3, 5):
-        tone(at, 2, 880)
-    tone(7, 4, 330)
-    read_out(16)
-    tone(32, 3, 260)
-    tone(35, 4, 220)
-    tone(42, 1, 1600)
-    tone(46, 1, 700, 1500)
-    tone(47, 1, 700, 1500)
-    read_out(52)
-    tone(68, 3, 392)
-    for at in (72, 74, 76, 78):
-        tone(at, 2, 990)
-    tone(82, 1, 1500, 600)
-    tone(84, 1, 2200)
-    tone(86, 5, 260)
+    tone(0.107, 700, 1500)
+    tone(0.107, 700, 1500)
+    for freq in (1200, 800, 1200, 1200, 600, 800) * 2:
+        tone(0.14, freq)
+    tone(0.107, 1500, 600)
+    tone(0.14, 2200)
     return out
 
 
