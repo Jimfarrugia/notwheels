@@ -5,8 +5,10 @@ Jim wants work to go on by itself while he sleeps or is out, until he says he's 
 | He says something like | It means |
 |---|---|
 | "I'm going afk", "off to bed", "back in a few hours" | [He's leaving](#when-he-leaves) |
-| "I'm back", "morning", or simply starts talking about the work again | [He's back](#when-hes-back) |
+| "I'm back", "morning", "I'm home" | [He's back](#when-hes-back) |
 | "pause", "stop", "hold up", "wait" | [Pause everything](#when-he-says-pause) |
+
+**He's away until he says he's back.** Answering a question, giving feedback or asking for something in between doesn't end it: act on it, note it in the log, and carry on (Jim, 1 January 2027).
 
 If it's plainly about one thing ("stop that test"), it means only that. If you can't tell, do the more careful thing and ask.
 
@@ -39,7 +41,7 @@ Then, without waiting for an answer:
 
 There's no limit on the number of handovers.
 
-**Not tried yet.** Jim wants the handover and the scheduled restart tested with the seventh round. Until both have worked once, tell him so when he leaves.
+**Not tried yet.** Jim wants the handover and the scheduled restart tested with the seventh round. Until both have worked once, tell him so when he leaves. The first time a session tried to create the restart, on 1 January 2027, auto mode's check refused it. Don't work around that: say that no restart is set.
 
 - **At about 200,000 tokens** the orchestrator finishes its step, writes a handoff in `build/orchestrator/` and starts the next one with `start_session` (Opus, "fresh", `use_worktree` false). Jim's leaving is his request for that. The new one puts its own id in the log, and the old one does nothing more.
 - **Detach every new orchestrator as soon as it has started** (Jim, 1 January 2027), whether he's away or not: the old one calls `detach_session` with its id. Then it stands at the top level, isn't archived with the old one, and doesn't keep waking it. Sessions that build something stay nested, because their orchestrator has to hear when they finish.
