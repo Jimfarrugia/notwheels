@@ -530,10 +530,10 @@ class Confetti extends SpeedEffect:
 	const HORN := Vector3(0.060, 0.069, 0.365)      # the mouth of the right one, as in blender/clown_car.py
 	const NECKS := {"ClownTop": Vector3(0.004, 0.351, 0.027), "ClownBack": Vector3(0.004, 0.244, 0.242),
 		"ClownLeft": Vector3(-0.120, 0.255, -0.012), "ClownRight": Vector3(0.120, 0.254, 0.046)}
-	const WIDEST := deg_to_rad(13)      # how far a head leans
+	const WIDEST := deg_to_rad(16)      # how far a head leans
 	const EASE := 0.08      # how soon the heads follow the car. Lower is slower
 	const LASTS := 1.2
-	const COUNT := 360      # more than are in the air at once
+	const COUNT := 560      # more than are in the air at once
 	const AGAIN := 2.0      # seconds from one puff to the next, at least
 	const BLOWS := 0.5      # how long one lasts
 
@@ -563,10 +563,10 @@ class Confetti extends SpeedEffect:
 		var moved := now.origin - _was.origin
 		if moved.length() < 2:      # further is a jump, such as a return to the track
 			for side: int in [-1, 1]:
-				for i in floori(strength * (0.35 + 5 * puff) + randf()):
+				for i in floori(strength * (0.7 + 7 * puff) + randf()):
 					var t := randf()
 					var at := _was.interpolate_with(now, t) * (HORN * Vector3(side, 1, 1))
-					var blown := now.basis * Vector3(randf_range(-1.3, 1.3) + side * 0.5, randf_range(0.6, 3.2), randf_range(0.5, 5.0) * (0.4 + puff))
+					var blown := now.basis * Vector3(randf_range(-2.2, 2.2) + side * 0.5, randf_range(0.5, 4.2), randf_range(0.5, 4.0))
 					_leave(Transform3D(Vector3.RIGHT, Vector3.UP, moved / tick + blown, at), clock + t * tick, randf_range(0.010, 0.019))
 		_was = now
 		_wobble = lerpf(_wobble, strength, EASE) if strength > 0 or _wobble > 0.001 else 0.0
@@ -598,10 +598,18 @@ class NeonSign extends SpeedEffect:
 
 	func _init(model: Node3D) -> void:
 		_shine(Color(1.0, 0.22, 0.55), Vector3(0, 0.25, 0.56))
-		_tubes = _glow({"clamped": false, "core": Vector3(5.0, 2.6, 3.9), "edge": Vector3(3.4, 0.12, 1.5)})
-		_halo = _glow({"clamped": false, "grow": 0.006, "cover": 0.0, "core": Vector3(0.55, 0.03, 0.24), "edge": Vector3(0.2, 0.0, 0.08)})
+		_light.light_specular = 0       # or it's a purple spot on the track
+		_tubes = _glow({"clamped": false, "core": Vector3(3.6, 0.95, 2.2), "edge": Vector3(2.6, 0.06, 1.0)})
+		var bright := 1.0 if RenderingServer.get_current_rendering_method() == Graphics.SIMPLE else 0.15     # the others have a glow of their own
+		_halo = _glow({"clamped": false, "grow": 0.004, "cover": 0.0, "core": Vector3(0.55, 0.03, 0.24) * bright, "edge": Vector3(0.2, 0.0, 0.08) * bright})
 		_tubes.next_pass = _halo
-		(model.find_child("Neon", true, false) as MeshInstance3D).material_overlay = _tubes     # on this bus only: its paint is shared
+		var letters: MeshInstance3D = model.find_child("Neon", true, false)
+		letters.material_overlay = _tubes     # on this bus only: its paint is shared
+		# The tubes are so thin that some of their paint came out as black, shiny specks. They're one colour, so they need none
+		var glass := StandardMaterial3D.new()
+		glass.albedo_color = Color("5c4047")
+		glass.roughness = 0.1
+		letters.material_override = glass
 
 	func follow(speed: float, grip: float) -> void:
 		super(speed, grip)
@@ -612,7 +620,7 @@ class NeonSign extends SpeedEffect:
 		_tubes.set_shader_parameter("lit", lit)
 		_halo.set_shader_parameter("lit", lit)
 		_light.visible = lit > 0 and Graphics.effects_shine()
-		_light.light_energy = lit * 0.9
+		_light.light_energy = lit * 0.35
 
 	func stop() -> void:
 		_along = 0

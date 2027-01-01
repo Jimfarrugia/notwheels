@@ -7,8 +7,14 @@ uniform float clock = 0.0;      // from the script, so the paper holds still in 
 uniform float lasts = 1.2;      // seconds, for the longest-lived
 uniform vec4 platform = vec4(0.0);   // where the turntable of a car on show is, and how far it reaches. 0 on the track
 
-const float SLOWS = 6.0;        // how quickly the air stops it
+const float SLOWS = 4.0;        // how quickly the air stops it
 const float FALLS = 0.5;        // how fast it sinks then
+// High and Medium make bright things paler than Low does
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+const float DIM = 1.0;
+#else
+const float DIM = 0.55;
+#endif
 const vec3 PAPERS[6] = {vec3(0.95, 0.05, 0.08), vec3(1.0, 0.72, 0.02), vec3(0.06, 0.28, 0.95), vec3(0.05, 0.72, 0.25), vec3(0.95, 0.12, 0.62), vec3(0.95, 0.95, 0.92)};
 
 varying flat vec3 paper;
@@ -29,7 +35,7 @@ void vertex() {
 	vec3 across = cos(a) * vec3(-along.z, 0.0, along.x) + vec3(0.0, sin(a), 0.0);
 	float size = INSTANCE_CUSTOM.y * step(0.004, there) * smoothstep(0.0, 0.06, seconds);
 	vec3 facing = cross(along, across);
-	paper = PAPERS[int(fract(seed * 31.0) * 5.99)] * (0.55 + 0.6 * abs(facing.y));      // lit from above, so it glitters as it turns
+	paper = PAPERS[int(fract(seed * 31.0) * 5.99)] * (0.55 + 0.6 * abs(facing.y)) * DIM;      // lit from above, so it glitters as it turns
 	if (platform.w > 0.0) {     // on show, where nothing may reach past the edge
 		there *= 1.0 - smoothstep(platform.w - 0.15, platform.w, length(at.xz - platform.xz));
 	}

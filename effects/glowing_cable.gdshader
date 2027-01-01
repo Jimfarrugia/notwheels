@@ -28,7 +28,8 @@ void fragment() {
 		}
 	}
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	float body = bare * lit * smoothstep(0.0, 0.9, facing);
+	float rim = clamped || cover == 0.0 ? 0.0 : 0.55;   // the sign's strokes meet end to end, and would have dark seams there
+	float body = bare * lit * mix(rim, 1.0, smoothstep(0.0, 0.9, facing));
 	ALBEDO = mix(edge, core, facing * facing) * body;
 	ALPHA = body * cover;
 }
