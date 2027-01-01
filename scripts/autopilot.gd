@@ -98,7 +98,7 @@ func _gas_on_hard(car: RaceCar) -> bool:
 		return _safe(car.track, car.speed, car.dist, _left[RaceCar.Ability.STICKY], slows, false)
 	if car.boosted:
 		return car.speed < _at(_rocket, car.track, car.dist) and _safe(car.track, car.speed, car.dist, _left[RaceCar.Ability.BOOST], slows, false)
-	if car.oily:
+	if car.oily and _left[RaceCar.Ability.OIL] > 0:   # or it hasn't noticed
 		return _safe(car.track, car.speed, car.dist, _left[RaceCar.Ability.OIL], slows, true)
 	return car.speed < _at(_fast if car.speed > RaceCar.TOP_SPEED else limit, car.track, car.dist)
 
@@ -136,12 +136,12 @@ func _let_go(track: Track, speed: float, dist: float, slows: float, seconds: flo
 
 
 ## The fastest a car can run over oil here and still get round what follows. Never less than a crawl.
-func _through_oil(track: Track, at: float) -> float:
+func _through_oil(track: Track, at: float, seconds: float = RaceCar.LASTS[RaceCar.Ability.OIL]) -> float:
 	var slow := CRAWL
 	var fast := RaceCar.TOP_SPEED
 	for i in 6:
 		var middle := (slow + fast) / 2
-		if _safe(track, middle, at, RaceCar.LASTS[RaceCar.Ability.OIL], RaceCar.OILY, true):
+		if _safe(track, middle, at, seconds, RaceCar.OILY, true):
 			slow = middle
 		else:
 			fast = middle
@@ -289,7 +289,8 @@ func _try(car: RaceCar, to: float, using: Array, web: float, usual: Array) -> fl
 
 
 ## Call on every tick before gas(). Uses each ability when its moment has come, and looks out for oil. `wait`: not now.
-func use_abilities(race: Race, lane: int, wait := false) -> void:
+## `suds`: where the washer's lie, if they do. Every bot looks out for those, but on Easy and Normal not for oil.
+func use_abilities(race: Race, lane: int, wait := false, suds := -INF) -> void:
 	if _fast.is_empty():   # it doesn't know how
 		return
 	var car := race.cars[lane]
@@ -304,9 +305,13 @@ func use_abilities(race: Race, lane: int, wait := false) -> void:
 			plan.erase(ability)
 	for ability: RaceCar.Ability in [RaceCar.Ability.BOOST, RaceCar.Ability.STICKY]:
 		_left[ability] = Race.left_of(race.last_use(lane, ability), ability, race.clock) * RaceCar.LASTS[ability]
-	_left[RaceCar.Ability.OIL] = Race.left_of(race.slips[lane], RaceCar.Ability.OIL, race.clock) * RaceCar.LASTS[RaceCar.Ability.OIL]
-	var places := race.oil(race.clock).filter(func(i: int) -> bool: return race.uses[i].x != lane).map(func(i: int) -> float: return race.uses[i].w)
+	var sees_oil: bool = care >= CARE["Hard"]
+	_left[RaceCar.Ability.OIL] = maxf(race.suds[lane] + RaceCar.SUDS_LAST - race.clock,
+		Race.left_of(race.slips[lane], RaceCar.Ability.OIL, race.clock) * RaceCar.LASTS[RaceCar.Ability.OIL] if sees_oil else 0.0)
+	var places := race.oil(race.clock).filter(func(i: int) -> bool: return sees_oil and race.uses[i].x != lane).map(func(i: int) -> float: return race.uses[i].w)
+	if suds > -INF:
+		places.append(suds)
 	if places != _puddles.keys():
 		_puddles = {}
 		for at: float in places:
-			_puddles[at] = _through_oil(car.track, at)
+			_puddles[at] = _through_oil(car.track, at, RaceCar.SUDS_LAST) if at == suds else _through_oil(car.track, at)

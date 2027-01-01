@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, clatter, thud,
+"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, clatter, thud, spin,
 chimes and beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
 The recordings (8 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game."""
 import array, hashlib, itertools, math, multiprocessing, operator, random, struct, subprocess, urllib.parse, urllib.request
@@ -260,6 +260,30 @@ def clatter():
     return out
 
 
+def spin():
+    """A washer in its spin cycle: the motor winds up to a whine and down again, and the drum's lopsided load knocks the
+    machine against its feet, faster and faster. As long as Suds.SHAKES."""
+    rng = random.Random(9)
+    long = 6.5
+    n = int(long * RATE)
+    whine, knocks, rush = [0.0] * n, [0.0] * n, [0.0] * n
+    motor = turn = 0.0
+    thud = [math.sin(math.tau * 72 * i / RATE) * math.exp(-i / (0.045 * RATE)) + 0.35 * rng.uniform(-1, 1) * math.exp(-i / (0.006 * RATE)) for i in range(int(0.2 * RATE))]
+    for i in range(n):
+        t = i / RATE
+        fast = min(1, t / 2.2) ** 0.7 * min(1, (long - t) / 1.6) ** 0.6
+        motor += math.tau * (90 + 330 * fast) / RATE
+        whine[i] = (math.sin(motor) + 0.5 * math.sin(2 * motor + 0.4) + 0.3 * math.sin(5 * motor)) * (0.25 + 0.75 * fast) * (1 + 0.25 * math.sin(math.tau * turn))
+        rush[i] = rng.uniform(-1, 1) * fast
+        before, turn = turn, turn + (1.8 + 5.2 * fast) / RATE
+        if int(turn) > int(before):
+            level = (0.4 + 0.6 * fast) * rng.uniform(0.75, 1)
+            for k, x in enumerate(thud[:n - i], i):
+                knocks[k] += x * level
+    sound = mix((loud(whine, 1), 0.3, 0), (loud(band(rush, 340, 0.7, loop=False), 1), 0.45, 0), (loud(knocks, 1), 1, 0), (loud(band(knocks, 480, 4, loop=False), 1), 0.35, 0))
+    return [math.tanh(1.5 * x) * min(1, i / (0.05 * RATE)) * min(1, (n - i) / (0.4 * RATE)) for i, x in enumerate(loud(sound, 1))]
+
+
 NOTES = {"B4": 71, "C#5": 73, "D5": 74, "D#5": 75, "E5": 76, "F#5": 78, "G5": 79, "A5": 81, "B5": 83, "C#6": 85, "D6": 86}
 # "Greensleeves", the traditional tune: notes and how many quavers each lasts, a bar of six to each part. The last note of some bars leads into the next
 VERSE = ("G5 2 A5 1 B5 1.5 C#6 .5 B5 1", "A5 2 F#5 1 D5 1.5 E5 .5 F#5 1", "G5 2 E5 1 E5 1.5 D#5 .5 E5 1", "F#5 2 D#5 1 B4 2 E5 1",
@@ -329,6 +353,7 @@ ONCE = {
     "thud": thud,
     "clatter": clatter,
     "chimes": chimes,       # goes round and round, but as a WAV it would be ten times the size. Its .import says loop=true
+    "spin": spin,
     "rustle": rustle, "creak_1": lambda: creak(5, 0.5, 0.8), "creak_2": lambda: creak(6, 1.8, 1.05),   # away from the track, and towards it
     "move": lambda: [s * 0.1 for s in loud(click([(2300, 1), (3900, 0.4)], 0.03), 1)],
     "choose": lambda: [s * 0.25 for s in loud(click([(950, 1), (2100, 0.6)], 0.08, 0.6), 1)],

@@ -15,7 +15,7 @@ static var all: Array[Level] = [
 	Level.new("garage", "Garage", GarageLayout, Spanner),
 	Level.new("back_yard", "Back Yard", BackYardLayout, Dog),
 	Level.new("roof", "Roof", RoofLayout, Football),
-	Level.new("laundry", "Laundry", LaundryLayout),
+	Level.new("laundry", "Laundry", LaundryLayout, Suds),
 	Level.new("attic", "Attic", AtticLayout, Spider),
 	Level.new("baggage_claim", "Baggage Claim", BaggageClaimLayout, BagGrab),
 	Level.new("park", "Park", ParkLayout, Swing),

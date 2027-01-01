@@ -26,6 +26,7 @@ const STRAIGHT := 20.0     # ...or be turned away from the way its lane goes...
 const ASIDE := 0.12        # ...or how far from the middle of its lane: a wheel may be up on the rail
 const OILY := 0.35         # share of the usual slowing left when coasting on oily tyres
 const SHORT := 0.85        # share of its speed left to a car too slow for a gap. With all of it, one that only just misses would slide on across the other side
+const SUDS_LAST := 2.0     # seconds the washer's suds make it slip for after it ran through them: round the next bend, but not into the barrel
 const WEB_SPEED := 8.0     # a car caught in the spider's web is dragged down to this...
 const WEB_PULL := 4.0      # ...by this share of what it has too much, each second...
 const WEB_LASTS := 2.0     # ...for this long after it ran in
@@ -47,6 +48,7 @@ var boosted := false       # which abilities are at work on it. Race sets these
 var sticky := false
 var oily := false
 var webbed := false        # threads of web hang from it
+var sudsy := false         # it slips on suds. Then it's oily too, as they work the same
 
 
 func _init(on: Track, lane_offset: float) -> void:
