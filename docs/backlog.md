@@ -252,7 +252,7 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
   - **Chomper:** jaws that snap near top speed. Its own driver only sees them in the replay. Jim is fine with that.
 - [ ] **Clown Car** (Jim, 29 December 2026, and his notes of 1 January 2027): won in the Theme Park.
   - **Something unique,** inspired by `clown-car-inspiration-1` to `-5` in `docs/images/`, not a copy of any of them.
-  - **High speed effect:** confetti shoots out of the back, with a sound like the classic cartoon one for slipping on a banana peel.
+  - **High speed effect:** confetti shoots out of the back, with the sound of a party blower, the toy that unrolls when you blow into it (Jim, 2 January 2027). If Jim doesn't like how it turns out, he may go back to his first idea: the classic cartoon sound for slipping on a banana peel.
   - Clowns poking out of the car are up to Claude. If there are any, their heads wobble during the effect.
 - [ ] **Tour Bus** (Jim, 29 December 2026, and his notes of 1 January 2027): won in the Recording Studio.
   - **Something unique,** inspired by `tour-bus-inspiration-1` and `-2` in `docs/images/`, not a copy of either. A 70s vibe, and a size between the VW van and the bus in those pictures.
