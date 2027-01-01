@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, clatter, thud, spin,
+"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, clatter, thud, slam, spin,
 chimes, neon, KITT's chatter and beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
 The recordings (8 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game.
 The Clown Car's party horn is a recording Jim picked, put in .sounds/ by hand. Without it, that sound is skipped."""
@@ -251,6 +251,25 @@ def thud():
     return mix((loud(beep(95, 0.4, 0.55), 1), 1, 0), (tiles, 0.45, 0), (tiles, 0.15, 0.09))
 
 
+def slam():
+    """The rear of a toy car slamming down on a hard plastic track after a jump: a slap and a short, solid thump, the track humming
+    under it, then the body knocking on its springs and its loose plastic rattling out. The slap is right at the start."""
+    rng = random.Random(21)
+    n = int(0.55 * RATE)
+    out = [0.0] * n
+    turn = 0.0
+    for i in range(n):
+        t = i / RATE
+        turn += math.tau * (62 + 95 * math.exp(-t / 0.018)) / RATE     # drops as it hits, which makes it heavy
+        out[i] = math.sin(turn) * math.exp(-t / 0.075) + 0.3 * math.sin(math.tau * 196 * t) * math.exp(-t / 0.04)
+    hit = loud(click([(430, 1), (910, 0.8), (1730, 0.45), (2900, 0.2)], 0.12), 1)
+    layers = [(loud(out, 1), 1, 0), (hit, 0.6, 0)]
+    for when, level in ((0.07, 0.22), (0.105, 0.3), (0.15, 0.17), (0.18, 0.2), (0.225, 0.11), (0.265, 0.08), (0.315, 0.05)):
+        high = rng.uniform(0.85, 1.2)
+        layers.append((loud(click([(780 * high, 1), (1560 * high, 0.7), (3150 * high, 0.35)], 0.05), 1), level, when))
+    return [math.tanh(1.5 * s) for s in mix(*layers)]
+
+
 def clatter():
     """A steel spanner coming off its hook and bouncing on a workbench: dull knocks with a bar's clashing rings. The times are
     those in scripts/spanner.gd."""
@@ -393,7 +412,7 @@ ONCE = {
     "meow": lambda: cut("cat", 0, 0.86, 0.05),
     "bark": lambda: cut("dog", 5.17, 0.98, 0.15),   # twice
     "buzzer": buzzer,
-    "thud": thud,
+    "thud": thud, "slam": slam,
     "clatter": clatter,
     "chimes": chimes,       # goes round and round, but as a WAV it would be ten times the size. Its .import says loop=true
     "spin": spin,

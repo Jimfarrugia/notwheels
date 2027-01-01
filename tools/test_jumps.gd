@@ -28,6 +28,7 @@ func _initialize() -> void:
 		_oil()
 	track = JumpLevel.track(4)
 	await _in_the_air()
+	await _slam()
 	await _through_the_gap()
 	print("FAILED" if failed else "All jump checks passed")
 	quit(1 if failed else 0)
@@ -281,6 +282,103 @@ func _in_the_air() -> void:
 		_check(run._makes_sense() and range(was.size()).all(func(i: int) -> bool: return shown[i].origin.distance_to(was[i].origin) < 0.01), "and a saved run does too")
 	here.free()
 	there.free()
+
+
+## Every car comes down on its front, then its rear slams down, sinks and comes back up, and none of it is ever in the plastic.
+func _slam() -> void:
+	var gap := track.gaps[0]
+	var here := Racer.new(track, 0)
+	var there := Racer.new(track, 0)
+	root.add_child(here)
+	root.add_child(there)
+	await physics_frame
+	for model in ToyCar.PAINTS.size():
+		here.wear(model)
+		there.wear(model)
+		var low := _underside(here.car)
+		var steady := true
+		var front := true
+		var in_air := INF    # the lowest any of it gets above the plastic until its rear is down...
+		var sunk := INF      # ...and after that
+		var sinks := []
+		var same := true
+		var shown := true
+		for speed: float in [gap.slowest + 0.5, 19.0, 21.5, RaceCar.TOP_SPEED, RaceCar.BOOST_SPEED]:
+			var run := Run.new(Level.all[0], here)
+			var alone := RaceCar.new(track, 0)   # the rules, with nothing drawn
+			for rules: RaceCar in [here.rules, alone]:
+				rules.put_at(gap.from - 1)
+				rules.speed = speed
+			here.appear()
+			there.appear()
+			var tilt := INF
+			var was := here.rules.state
+			var deepest := 0.0
+			var looks := []
+			while here.rules.dist < gap.from + 40:
+				here.drive(DT, true)
+				alone.step(DT, true)
+				same = same and alone.dist == here.rules.dist and alone.speed == here.rules.speed and alone.state == here.rules.state
+				run.record(here)
+				looks.append(here.snapshot())
+				there.mirror({"state": here.rules.state, "speed": here.rules.speed, "strain": here.rules.strain, "tip": here.rules.tip, "dist": here.rules.dist, "at": here.transform, "velocity": Vector3.ZERO}, 0)
+				shown = shown and there.transform.is_equal_approx(here.transform) and there.car.transform.is_equal_approx(here.car.transform)
+				var down := here.rules.state == RaceCar.State.DRIVING and here._landing.tilt() == 0
+				if here.rules.state == RaceCar.State.JUMPING:
+					steady = steady and Racer.slope(here.transform) < tilt
+					tilt = Racer.slope(here.transform)
+				elif was == RaceCar.State.JUMPING:
+					var wheel := here.car._axle.z if here.car._wheels.size() != 2 else 0.0
+					front = front and _above(here, Vector3(0, 0, 0.3)) > 0.06 and absf(_above(here, Vector3(0, 0, wheel))) < 0.05
+				was = here.rules.state
+				for at: Vector3 in low:
+					if down:
+						sunk = minf(sunk, (here.car.transform * at).y)   # as on a straight, because any car touches at the bottom of a loop
+					else:
+						in_air = minf(in_air, _above(here, at))
+				deepest = maxf(deepest, here.car.sunk())
+			sinks.append(snappedf(deepest, 0.01))
+			var ghost := Ghost.new(run, track, 0)
+			root.add_child(ghost)
+			for tick in looks.size():
+				ghost.show_at(tick * DT)
+				shown = shown and ghost.transform.origin.distance_to(looks[tick][0].origin) < 0.01 and absf(ghost.car.sunk() - looks[tick][4]) < 0.02
+			ghost.free()
+			var rest: bool = here.car.transform == Transform3D.IDENTITY and here.transform == track.pose(here.rules.dist, 0)
+			for part: Node3D in here.car._on_ground:
+				rest = rest and part.position == here.car._on_ground[part]
+			_check(rest and here.car.sunk() == 0, "")
+		print("      %s: lowest %.3f in the air, %.3f when it sinks, by %s of what it can" % [ToyCar.PAINTS.keys()[model], in_air, sunk, sinks])
+		_check(steady and front, "it tilts forward all the way and lands on its front")
+		_check(in_air > -0.005 and sunk > -0.012, "with nothing in the plastic")
+		_check(sinks[0] > 0.4 and sinks[0] < sinks[2] and sinks[2] < sinks[3], "its rear sinks, further after a harder landing")
+		_check(same, "the rules don't notice")
+		_check(shown, "and another PC and the ghost show the same")
+	here.free()
+	there.free()
+
+
+## The lowest points of a car's body, 1 mm apart from front to back. Its wheels stay on the ground, so they don't count, unless they're part of it.
+func _underside(car: ToyCar) -> Array:
+	var low := {}
+	for part: MeshInstance3D in car._model.get_children() if car._model else [car.get_child(0)]:
+		if part in car._on_ground:
+			continue
+		for v: Vector3 in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var at := part.transform * v
+			var slot := roundi(at.z * 100)
+			if slot not in low or at.y < low[slot].y:
+				low[slot] = at
+	return low.values()
+
+
+## How high a point of the car is above the plastic there.
+func _above(racer: Racer, point: Vector3) -> float:
+	var at := racer.transform * point
+	var s := racer.rules.dist - point.z
+	for i in 2:
+		s -= (track.pose(s).affine_inverse() * at).z
+	return INF if track.gap_at(s) else (track.pose(s).affine_inverse() * at).y
 
 
 ## With the physics engine: a car that's too slow drops through and explodes on the floor, in every lane.
