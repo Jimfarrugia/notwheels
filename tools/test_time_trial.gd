@@ -70,6 +70,7 @@ func _menus() -> void:
 
 
 func _first_run() -> void:
+	game.cat_plan = []   # waiting for the cat can cost this driver the medal
 	game.race.clock = 0
 	await _ticks(3)
 	await _press(KEY_1)
