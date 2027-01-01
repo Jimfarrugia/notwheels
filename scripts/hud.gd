@@ -492,6 +492,7 @@ class Results extends Control:
 	const PLACE := 50.0                              # height of the line with everyone's place, if there are more than two
 	const SAYS := 560.0                              # after a Time Trial, where what is said about a time starts...
 	const MEDAL := Rect2(995, -735, 260, 260)         # ...and the medal, or after a race the cup
+	const SMALL := [preload("res://assets/medal_bronze.svg"), preload("res://assets/medal_silver.svg"), preload("res://assets/medal_gold.svg")]   # kept, or they come out white
 	var _medal := MedalPicture.new()
 	var _race: Race
 	var _trial := {}
@@ -583,7 +584,7 @@ class Results extends Control:
 			var reached: bool = Medals.shown(_race.total_time(0)) <= Medals.shown(_trial.times[i])
 			var middle := MEDAL.get_center().x
 			var y := -318.0 + i * 54
-			draw_texture_rect(load("res://assets/medal_%s.svg" % Unlocks.CUPS[i].to_lower()), Rect2(middle - 165, y - 36, 46, 46), false, Color(1, 1, 1, 1.0 if reached else 0.4))
+			draw_texture_rect(SMALL[i], Rect2(middle - 165, y - 36, 46, 46), false, Color(1, 1, 1, 1.0 if reached else 0.4))
 			for part: Array in [[Unlocks.CUPS[i], HORIZONTAL_ALIGNMENT_LEFT], [_clock(_trial.times[i]), HORIZONTAL_ALIGNMENT_RIGHT]]:
 				var at := Vector2(middle - 100, y)
 				draw_string_outline(_plain, at, part[0], part[1], 265, 40, 12, Color(Style.FADE, 0.6))
