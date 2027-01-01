@@ -35,7 +35,7 @@ All PCs need the same version. **All three have the fifth round's version, with 
     - **The ninth, as well:** the Theme Park's jumps. They need new driving rules, so build and test those before the level's room.
     - **The tenth: Race, Time Trial and Free Ride,** with best times, medals and the ghost: section 7. Opus. It doesn't wait for the new levels, so it can come before the eighth if Jim would rather have it sooner.
     - **The eleventh: something that gets in the way on the Garage, Roof and Laundry, then the achievements.** In that order, because some achievements may be about those. Opus for the first, and for saving clips.
-    - **The twelfth: the computer room and KITT. The thirteenth: Uluru.** Each level from a sketch first. Opus.
+    - **The twelfth: the Server Room and KITT. The thirteenth: Uluru.** Each level from a sketch first. Opus.
     - **No round yet:** the levels in "Only ideas so far" (section 5), Challenge Mode and shared challenges (section 7).
 - [ ] **Once all the tracks are finished:** perhaps lessen how much slopes speed cars up and slow them down. Jim finds it fine for now, but maybe slightly too strong. He'll decide then.
 
@@ -192,7 +192,7 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
 - [x] **Attic** (29 December 2026): a medium-length track. In the first lap a spider crawls across the track and leaves some web across all lanes. It slows cars that cross it for a while. Checked with headless tests, races between simulated PCs, stills and speed on Jim's PC. What's left is in [attic.md](attic.md#still-to-do).
 - [x] **Laundry** (29 December 2026): a short track round a washer and dryer. It goes into the front-loading washing machine and loops round the inside of the barrel twice before coming out. Checked as the Attic was. What's left is in [laundry.md](laundry.md#still-to-do).
 - [ ] **Baggage Claim:** a long track through the baggage claim area of an airport. At some point it runs along the conveyor belt, including the covered part.
-  - **In the way** (Jim, 1 January 2027): a person pulls a bag off the conveyor belt, and the bag has to be avoided. To settle with the sketch: how much of the person is seen, and where they come from. The computer room needs a person too, so make one that serves both. A downloaded one needs Jim's yes.
+  - **In the way** (Jim, 1 January 2027): a person pulls a bag off the conveyor belt, and the bag has to be avoided. To settle with the sketch: how much of the person is seen, and where they come from. The Server Room needs a person too, so make one that serves both. A downloaded one needs Jim's yes.
 
 Jim's two newer ones, 29 December 2026. Neither has a sketch yet. They open after the Park, the Recording Studio first (Jim): **The Recording Studio has nothing in the way yet:** see the rule below.
 
@@ -200,7 +200,7 @@ Jim's two newer ones, 29 December 2026. Neither has a sketch yet. They open afte
 - [ ] **Theme Park:** a long track like a roller coaster, with several loops and several places where it bridges over itself. A merry-go-round and carnival games in the background. Unlocks the Clown Car.
   - **One stretch Jim wants** (1 January 2027): a ramp, a gap to jump, a loop, then another ramp and another gap.
   - **A car that is too slow falls through the gap and explodes,** and comes back before the ramp with room for a run-up. This is the only exception to "stalling never causes a crash" (Jim).
-  - **The broken ends look like steel wreckage,** torn and twisted as metal would be if something had fallen straight through, but in the track's own orange, perhaps with pieces of the blue supports in it. Sparks fly off one corner. Over the top, "like it's straight out of a child's imagination", yet balanced with the realistic track. Claude takes "one corner" to mean a corner of the wreckage, not a bend: ask with the sketch.
+  - **The broken ends look like steel wreckage,** torn and twisted as metal would be if something had fallen straight through, but in the track's own orange, perhaps with pieces of the blue supports in it. Sparks fly off one corner of the wreckage. Over the top, "like it's straight out of a child's imagination", yet balanced with the realistic track.
   - **What the jumps need that the game doesn't have:**
     - A track with a hole in it. `Track` is one closed line with plastic all along it.
     - A landing that always works when the car is fast enough. Now only humps in `Track.ridges` throw cars, and about 1 in 14 lands: see [roof.md](roof.md#flying-off-the-ridge).
@@ -215,10 +215,10 @@ Grass and plants are the hardest on older cards.
 - [ ] **Roof: the football** lands on the roof and rolls across the track. See [roof.md](roof.md#still-to-do).
 - [ ] **Laundry: suds** spill onto the track. See [laundry.md](laundry.md#still-to-do).
 
-Jim's two levels of 1 January 2027. No sketches yet, and where they open and what they unlock isn't settled. Claude suggests after the Theme Park:
+Jim's two levels of 1 January 2027. No sketches yet, and where they open isn't settled. Claude suggests after the Theme Park. What Uluru unlocks isn't settled either:
 
-- [ ] **A computer room or server room.** It has no name yet. Claude suggests "Server Room".
-  - **The lap:** counter-clockwise round the room. Gain some speed, then up to the computer desk, round the back of the desktop PC, and back to the front between monitor and keyboard. Wires come out of the PC above the track, but aren't obstacles. Then down past a server rack full of patch cables and blinking lights, and across to the other side of the room, past a row of server racks on the right of the track. The notes say "down ... to the before before curving": Claude reads that as the floor.
+- [ ] **Server Room.** Unlocks KITT.
+  - **The lap:** counter-clockwise round the room. Gain some speed, then up to the computer desk, round the back of the desktop PC, and back to the front between monitor and keyboard. Wires come out of the PC above the track, but aren't obstacles. Then down to the floor past a server rack full of patch cables and blinking lights, and across to the other side of the room, past a row of server racks on the right of the track.
   - **In the way:** a person opens the door of one rack in the row for a moment.
   - **The person** only has to be seen while doing that, perhaps just from below the knee. Jim would like them to sit at a desktop PC and type the rest of the time, if it isn't too expensive. See Baggage Claim, which needs a person first.
   - **Mind the lanes:** they're only the same length if the track turns left as much as right. Counter-clockwise all the way round doesn't do that, so it has to cross itself once or circle something the other way, as the Garage does.
@@ -226,7 +226,7 @@ Jim's two levels of 1 January 2027. No sketches yet, and where they open and wha
   - **The lap:** it starts on top of the rock, runs over a smaller rock, into a loop, then through four or five hard S-bends in a row ("SSSS"), and downhill to the ground at the foot.
   - **In the way:** perhaps a kangaroo, or a magpie or kookaburra, which Jim thinks may make more sense. Claude suggests a magpie that swoops across the track, with its call as the warning.
   - **To settle:** how the track gets back up to the start, since it's a closed lap. And how fast cars get on such a long way down: see the note on slopes under "What comes next".
-  - **For Jim to think about** (Claude): Uluru is sacred to the Anangu, its owners, and climbing it has been closed since October 2019. This repository is public. A made-up red rock in the outback would play the same.
+  - **It's the real Uluru** (Jim): as an Australian it's sacred to him too, and the level is there to celebrate it. So make it recognisable, and treat it with care.
 
 **Only ideas so far** (Jim, 1 January 2027). They need fleshing out with him before anyone sketches them:
 
@@ -299,7 +299,7 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
   - **Chomper:** jaws that snap near top speed. Its own driver only sees them in the replay. Jim is fine with that.
 - [ ] **Clown Car** (Jim, 29 December 2026): confetti shoots out of the back near top speed. Won in the Theme Park. Ask Jim for a picture or a description.
 - [ ] **Tour Bus** (Jim, 29 December 2026): won in the Recording Studio. No effect named yet. Ask Jim for a picture or a description.
-- [ ] **KITT** (Jim, 1 January 2027): the black car from *Knight Rider*. His pictures are in `docs/images/KITT/`, only on his PC. Claude suggests winning it in the computer room, and building it together with that level.
+- [ ] **KITT** (Jim, 1 January 2027): the black car from *Knight Rider*. His pictures are in `docs/images/KITT/`, only on his PC. Won in the Server Room, and built together with that level.
   - **Near top speed, its rear window shows graphics like those in `dash.png`:** the red voice bars, and lit panels such as "AUTO CRUISE" and "PURSUIT". They must move and change, not be one picture that pops in and out. The player sees this one from behind.
   - **The red light bar on its nose sweeps smoothly from side to side.** Like Chomper's jaws, its own driver only sees that in the replay and the Collection.
   - As with every effect, it has to follow from the car's speed and place alone, so the replay and other PCs show it too: `scripts/speed_effect.gd`. The window has to be a part of its own in the model.
@@ -329,11 +329,10 @@ For the tenth round. "Single Player" gets three choices:
 - [ ] **Time Trial:** always 3 laps, no abilities, and the total time counts.
   - **Three times to beat on each level: a bronze, a silver and a gold medal.** Medals look different from the cups and trophies for beating the bot, and only show in Time Trial. Claude suggests setting the times from the simulated careful driver, then having Jim try them.
   - **The best time on each level is kept and shown after the race,** with something special for a new best.
-  - It's on the one-lane track, unless there's a ghost.
+  - **Always on the two-lane track, always with the ghost** (Jim), so every time is set on the same track.
   - Only on levels that are already open, as agreed for "Race Solo". Claude suggests showing the best single lap too.
-- [ ] **The ghost:** a see-through copy of the car from the player's best run, which can be switched on or off. It shows none of the cars' effects, such as flames.
-  - **It drives in the second lane of the two-lane track.** Claude had suggested the player's own lane, so that every time is set on the same track. Jim: two lanes look better and feel more like racing someone.
-  - **Still open: are times on one and two lanes comparable?** Nearly, by design: the one-lane track follows the middle of the two-lane one. But the lanes sit to either side of that, so bends differ a little. Measure it with the simulated careful driver on every level first. If the difference matters, Claude suggests running every Time Trial on the two-lane track, with the second lane empty when the ghost is off.
+- [ ] **The ghost:** a see-through copy of the car from the player's best run, in the second lane. It's always there in Time Trial, with no setting for it, and shows none of the cars' effects, such as flames.
+  - Claude suggests: until there's a best run on a level, the second lane is empty.
   - **Needs a run that can be saved to a file.** `Replay` already holds every car's place for each tick, but only in memory. Save places, not key presses, so that later changes to the driving don't spoil old runs. A changed track does, so note which version of it a run belongs to. The achievements' clips need the same thing: build it once.
   - See-through cars must be tried on Low too.
 - [ ] **Racing against friends' times** (Jim likes it, but isn't sure how). Claude suggests: PCs that meet on the home network swap their best runs, and then Dad's ghost can be chosen as well. It needs no internet, which the game does without so far. Only after the ghost works.
@@ -350,10 +349,8 @@ For the eleventh round, after the trophies, and after the Garage, Roof and Laund
   - The rest have to be thought up: three for every level, with Jim.
 - [ ] **General ones:** unlock every car, unlock every level, and beat every level without using an ability, with one each for Easy, Normal and Hard.
   - **The one on Hard is meant to be the hardest in the game,** because the new Hard bot is nearly unbeatable without abilities. If it turns out to be impossible, it goes (Jim). Check with a simulated race once that bot is built.
-  - Jim's sentence in the notes breaks off after "or", so there may be more.
-- [ ] **Hidden ones,** for rare things not worth chasing. Jim's examples, with what Claude noticed:
-  - Landing back on the track after leaving it. That can only happen on the Roof, where it's about 1 in 14 with space held, so it isn't very rare.
-  - Staying at top speed for 5 seconds, or as long as can be done. Measure what each level allows.
+  - Landing back on the track after leaving it. Only possible on the Roof now, about 1 time in 14 with space held, but Jim plans jumps on later levels. It needn't be hidden or rare (Jim). A jump that is meant to land, as in the Theme Park, shouldn't count.
+- [ ] **Hidden ones,** for rare things not worth chasing, such as staying at top speed for 5 seconds, or as long as can be done. Measure what each level allows.
 - [ ] **A clip of the moment it was earned,** to watch again from the achievements. Saved as places of the cars, not as video: see the ghost above. Jim says "maybe".
 - [ ] **Tabs in the Collection:** Vehicles, Achievements and so on. Jim says "maybe".
   - Abilities are apart from the cars already, and would get a tab.

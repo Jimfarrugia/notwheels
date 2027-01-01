@@ -154,9 +154,11 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | 1 lap is only for developers. Everyone else has 3, 5 or 10, and 3 is the default. Not built yet: it needs the Developer menu | Jim's request, 1 January 2027 |
 | Single Player becomes Race, Time Trial and Free Ride. Race is "Race the Bot" renamed. Free Ride **replaces** "Race Solo", and is endless, without laps or results. Not built yet | Jim's request, 1 January 2027. What Free Ride is was suggested by Claude, agreed by Jim |
 | Time Trial is always 3 laps without abilities, and the total counts. It gives bronze, silver and gold **medals**, which are apart from the cups and trophies for beating the bot. The best time is kept. Not built yet | Jim's idea, 1 January 2027. The laps, abilities and medals were suggested by Claude, agreed by Jim |
-| The ghost in Time Trial drives in the second lane of the two-lane track. It's see-through, without effects, and can be switched off. Not built yet | Jim, 1 January 2027: in one lane, two cars and their effects would be too much in a small space, and two lanes feel more like racing someone. Claude had suggested one lane, to keep times comparable |
+| Time Trial is always on the two-lane track, and the ghost of the player's best run is always in the second lane. It's see-through and without effects. **Replaces** a ghost that can be switched off, and one lane without it. Not built yet | Jim, 1 January 2027: two lanes feel more like racing someone than a ghost in his own lane. One kind of track keeps every time comparable |
 | Achievements: three for each level (Normal or harder, Hard, and a silly one with no difficulty), general ones and hidden ones. Laps never matter for them. Not built yet: see the backlog | Jim's idea, 1 January 2027, after *StarCraft II* |
 | Beating every level without abilities is an achievement on Easy, on Normal and on Hard. The one on Hard is the hardest in the game, and goes if it proves impossible. The Hard bot stays as agreed | Jim, 1 January 2027 |
+| The level on Uluru is the real Uluru. Claude had suggested a made-up rock | Jim, 1 January 2027: it's sacred to him too as an Australian, and he wants to celebrate it in his game |
+| The computer room level is called Server Room, and unlocks KITT | Suggested by Claude, agreed by Jim, 1 January 2027 |
 | The look test, its stills and nine unused pieces of art are deleted | Jim, 29 December 2026: remove files we won't need any more |
 
 ### Godot or Unreal
