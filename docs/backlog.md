@@ -6,15 +6,11 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 **Nine rounds are merged. There are eight levels and twelve cars, and every level now has something in the way.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
-**Next is one batch for Jim to judge,** and he hasn't played the ninth round yet. If `build/NotWheels` is older than the round's merges, build it first (`tools/build_app.sh`).
+**The ninth round's batch is settled** (Jim, 2 January 2027). He has played its build: the suds, spanner, football and the three new sounds are "all tested and good". The four layouts, three cars and the achievements are approved, and the medal times and the blue plate under the loop stay as they are. What he decided is in [decisions.md](decisions.md).
 
-1. **The sketches** of the Server Room, Recording Studio, Uluru and Theme Park, with their questions: `build/orchestrator/round_9/sketches/`, and `build/orchestrator/notes/round_9_sketches.md`.
-2. [x] **KITT's look:** approved by Jim on 2 January 2027.
-3. **The draft list of achievements,** with five questions (`build/orchestrator/notes/round_9_achievements.md`).
-4. **To try:** the spanner's clatter and the football's thud by ear. The suds, which are mild and look a bit like snow: is that all right? Whether the plain blue plate on the floor under the living room's loop is fine. The jumps, on their test track (`tools/drive_jumps.gd`).
-5. [x] **Medal times** stay as they are for now, without extra time for the spanner and football (Jim, 2 January 2027). Stopping costs about 0.5 and 2.4 seconds.
+- [ ] **Jim still has to try the jumps,** before the Theme Park is built on them. They're in no level yet, only on a test track: `tools/drive_jumps.gd`, then the map "Jump Test".
 
-Then the tenth round. The costs table and the draft policy are also still to be written: see "Make the way of working a policy" below. All of `build/orchestrator/` is only on Jim's PC.
+The tenth round has started (2 January 2027): the cars' effects first, then each level once Jim has approved its layout. All of `build/orchestrator/` is only on Jim's PC.
 
 All PCs need the same version. **Dad's PC and the laptop have the fifth round's version** (29 December 2026). Jim's own has the eighth's with his notes from playing it (2 January 2027). Ask Jim before touching Dad's PC or the laptop. **Updating the other machines to the sixth, seventh and eighth rounds waits:** Dad can't playtest for quite a while (Jim, 1 January 2027). `build/NotWheels` is the same as his.
 
@@ -40,6 +36,7 @@ All PCs need the same version. **Dad's PC and the laptop have the fifth round's 
   - **Each level's design gets a session of its own,** never several in one, as Jim is likely to steer and refine it (Jim, 2 January 2027).
   - [ ] **Make the way of working a policy** (Jim, 2 January 2027): once these rounds have shown what uses the least, for all new features, levels and cars. The steps, agreed with him:
     1. In the ninth and tenth, note for each piece: the model, what it cost, whether it was redone, and how often it needed Jim. `build/orchestrator/usage.py` gives the cost (only on his PC).
+    - **Keep an eye on what Sonnet costs** now that it gets more: count what correcting its mistakes uses, in case that eats the saving. "It's yet to be tried" (Jim, 2 January 2027).
     2. After the ninth, draft the policy. The tenth follows the draft, which tries it on whole levels.
     3. After the tenth, keep what worked. Count the cost of a finished piece, with its fixes. Say how many sessions to run at once in a normal week, without double usage. Jim approves the wording.
     4. A few firm rules go in `CLAUDE.md`, in place of "Which model does what" and "Keeping usage low". The recipes for a level, a car and a feature go on a page of their own.
@@ -303,7 +300,7 @@ Built in the eighth round: see [history.md](history.md#the-eighth-round). Still 
 
 ### Achievements
 
-For the eleventh round. Like those in *StarCraft II*. **A draft list exists and waits for Jim** (2 January 2027): see "Start here".
+For the eleventh round. Like those in *StarCraft II*. **The list is settled** (2 January 2027): `build/orchestrator/notes/round_9_achievements.md`, only on Jim's PC. What he decided is in [decisions.md](decisions.md).
 
 - [ ] **Three for each level:**
   - One on Normal or harder, such as "Tidy Up!" in the Living Room: win without crashing once.
