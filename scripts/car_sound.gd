@@ -27,7 +27,7 @@ var _squeal := _player("squeal", 4.0)
 var _lightning := _player("lightning", 4.0)
 var _chimes := _add(load("res://assets/sounds/chimes.ogg"), 4.0)
 var _neon := _player("neon", 3.0)
-var _scanner := _player("scanner", 4.0)
+var _chatter := _player("chatter", 4.0)
 var _horn := _add(load(HORN) if ResourceLoader.exists(HORN) else null, 5.0)
 var _knock := _shots("crash", 5.0)
 var _backfire := _shots("backfire", 5.0)
@@ -85,7 +85,7 @@ func play_on(bus: String) -> void:
 ## Silent and back to idling, until the next follow().
 func hush() -> void:
 	play_on(home)
-	for p: AudioStreamPlayer3D in _engine + [_wheels, _squeal, _lightning, _chimes, _neon, _scanner, _horn, _backfire]:
+	for p: AudioStreamPlayer3D in _engine + [_wheels, _squeal, _lightning, _chimes, _neon, _chatter, _horn, _backfire]:
 		p.stop()
 	gear = 0
 	revs = IDLE
@@ -131,7 +131,7 @@ func follow(car: RaceCar, velocity: Vector3) -> void:
 	if effect is SpeedEffect.NeonSign:
 		_play(_neon, effect.lit * 0.16, 1)
 	elif effect is SpeedEffect.Dashboard:
-		_play(_scanner, effect.strength * 0.3, 1)
+		_play(_chatter, effect.strength * 0.12, 1)
 	elif effect is SpeedEffect.Confetti and can_process():
 		_blow(effect.puff)
 	elif effect is SpeedEffect.TimeTravel:

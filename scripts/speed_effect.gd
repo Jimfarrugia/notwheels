@@ -628,7 +628,7 @@ class NeonSign extends SpeedEffect:
 
 
 ## KITT's rear window shows its dashboard: voice bars that talk, and panels that light up in turn as it gets faster. The red light on its nose sweeps
-## from side to side. CarSound makes that whoosh.
+## from side to side. CarSound lets it chatter in bleeps meanwhile.
 class Dashboard extends SpeedEffect:
 	func _init(model: Node3D) -> void:
 		for part: String in ["RearWindow", "Scanner"]:

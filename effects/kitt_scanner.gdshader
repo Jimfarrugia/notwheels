@@ -7,7 +7,7 @@ uniform float clock = 0.0;
 uniform float strength = 0.0;
 
 const float HALF = 0.046;       // how far from the middle it turns back
-const float SWEEPS = 5.0;       // there and back, in the clock's 8 seconds. The sound in tools/build_sounds.py keeps time with it
+const float SWEEPS = 5.0;       // there and back, in the clock's 8 seconds
 const float LAMP = 0.013;       // from one to the next
 
 varying vec3 at;

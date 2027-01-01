@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, clatter, thud, spin,
-chimes, neon, KITT's scanner and beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
+chimes, neon, KITT's chatter and beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
 The recordings (8 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game.
 The Clown Car's party horn is Jim's own recording, put in .sounds/ by hand. Without it, that sound is skipped."""
 import array, hashlib, itertools, math, multiprocessing, operator, random, struct, subprocess, urllib.parse, urllib.request
@@ -341,16 +341,29 @@ def neon():
     return mix((loud(hum, 1), 0.6, 0), (loud(band(fizz, 3300, 0.9), 1), 0.5, 0))
 
 
-def scanner():
-    """Soft air going past, once for each way KITT's light sweeps: 1.6 seconds there and back, as in effects/kitt_scanner.gdshader."""
-    rng = random.Random(31)
-    n = int(1.6 * RATE)
-    air = [rng.uniform(-1, 1) for _ in range(n)]
-    low, high = loud(band(air, 420, 1.4), 1), loud(band(air, 1100, 1.8), 1)
-    out = []
-    for i in range(n):
-        near = math.sin(math.tau * i / n) ** 2      # as it passes the middle
-        out.append(low[i] * (0.12 + 0.6 * near) + high[i] * 0.5 * near ** 3 + 0.16 * near * math.sin(math.tau * 110 * i / RATE))
+def chatter():
+    """A small robot talking to itself, for KITT: phrases of chirps, warbles and slides with little gaps, and a pause after each.
+    It starts and ends in silence, so it loops without a click."""
+    out = [0.0] * int(7.2 * RATE)
+
+    def say(at, notes):
+        """Each note: quiet before it, how long, from and to in Hz, and how fast and how far (in octaves) it warbles."""
+        for gap, length, start, end, wobble, depth in notes:
+            at += gap
+            first, phase = int(at * RATE), 0.0
+            for i in range(int(length * RATE)):
+                t = i / RATE
+                phase += math.tau * start * (end / start) ** (t / length) * 2 ** (depth * math.sin(math.tau * wobble * t)) / RATE
+                shape = min(1, t / 0.008, (length - t) / 0.015)
+                out[first + i] = shape * (math.sin(phase) + 0.15 * math.sin(2 * phase))
+            at += length
+
+    say(0.10, ((0, 0.09, 900, 1500, 0, 0), (0.04, 0.07, 1900, 1900, 0, 0), (0.03, 0.07, 1250, 1250, 0, 0), (0.06, 0.28, 700, 2100, 0, 0)))
+    say(1.35, ((0, 0.45, 1100, 850, 11, 0.3), (0.08, 0.11, 2300, 1200, 0, 0), (0.05, 0.16, 520, 520, 0, 0)))
+    say(2.85, ((0, 0.06, 1600, 1600, 0, 0), (0.03, 0.06, 2400, 2400, 0, 0), (0.03, 0.06, 1050, 1050, 0, 0), (0.03, 0.06, 2000, 2000, 0, 0),
+               (0.03, 0.06, 780, 780, 0, 0), (0.12, 0.35, 2600, 450, 0, 0)))
+    say(4.35, ((0, 0.18, 400, 650, 0, 0), (0.05, 0.18, 380, 900, 0, 0), (0.15, 0.55, 1300, 1700, 7, 0.4)))
+    say(5.95, ((0, 0.08, 1400, 2800, 0, 0), (0.05, 0.08, 1400, 2800, 0, 0), (0.09, 0.30, 1800, 600, 18, 0.15), (0.06, 0.08, 950, 950, 0, 0)))
     return out
 
 
@@ -369,7 +382,7 @@ LOOPS = {
     "engine_1000": (engine, "maserati", 2.0, 850, 1000, 1.6), "engine_3300": (engine, "supra", 14.0, 3330, 3300, 1.2),
     "engine_5000": (engine, "supra", 20.3, 4150, 5000, 1.2), "engine_7200": (engine, "supra", 23.75, 7000, 7200, 0.8),
     "squeal": (squeal,), "lightning": (lightning,), "wheels": (wheels,),
-    "neon": (neon,), "scanner": (scanner,),
+    "neon": (neon,), "chatter": (chatter,),
 }
 ONCE = {
     "crash_1": lambda: crash(0.68, 7.98), "crash_2": lambda: crash(1.24, 16.64), "crash_3": lambda: crash(1.80, 17.52),
