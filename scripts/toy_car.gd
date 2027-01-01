@@ -11,16 +11,16 @@ const PAINTS := {"Green": null, "Blue": preload("res://assets/models/toy_car/pai
 	"Batmobile": "batmobile", "007": "double_o_seven", "Snub Nose": "snub_nose", "Firebird": "firebird", "Chomper": "chomper",
 	"Ice Cream Van": "ice_cream_van", "Clown Car": "clown_car", "Tour Bus": "tour_bus", "KITT": "kitt"}
 const SHADOW := 0.006      # how high above the track its soft shadow lies
-const RISE := 2.0          # degrees a rear may bounce above its usual place
+const RISE := 3.0          # degrees a rear may bounce above its usual place
 const TURN := 0.55         # most a wheel turns in a tick. Any more and its spokes would seem to stand still or run backwards
 ## What differs for cars of an unusual shape: how high they are, their soft shadow's share of the usual length, and TURN for wheels with more spokes.
 const ODD := {"snub_nose": [0.265, 0.5, 0.3], "chomper": [0.473, 0.85, 0.3], "ice_cream_van": [0.511, 0.9, TURN], "clown_car": [0.483, 0.95, 0.3], "tour_bus": [0.487, 1.07, TURN]}
 ## How each comes down from a jump: where along it the front touches the track first, how many degrees forward it may tilt until then with
-## nothing in the track, and how many its rear can sink on its springs. tools/test_jumps.gd measures the models for this.
+## nothing in the track, and how many its rear can sink on its springs until it touches the track. tools/test_jumps.gd measures the models for this.
 ## It's the front wheels that touch, but the Batmobile's wings are lower. The cars without wheels of their own have no springs and hardly sink.
-const LANDS := {"not_rod": [-0.318, 18, 1.8], "great_scoot": [-0.243, 15, 3.3], "kind_man_van": [-0.252, 16, 2.4], "match_box": [-0.262, 18, 6],
-	"batmobile": [-0.39, 14, 1.9], "double_o_seven": [-0.25, 18, 2.5], "snub_nose": [0.0, 12, 10], "firebird": [-0.186, 15, 2.8],
-	"chomper": [-0.17, 18, 6], "ice_cream_van": [-0.226, 18, 3.5], "clown_car": [-0.2, 11, 3.5], "tour_bus": [-0.222, 17, 3.5], "kitt": [-0.212, 12, 4]}
+const LANDS := {"not_rod": [-0.318, 18, 2.6], "great_scoot": [-0.243, 15, 4.3], "kind_man_van": [-0.252, 16, 2.9], "match_box": [-0.262, 18, 6],
+	"batmobile": [-0.39, 14, 2.9], "double_o_seven": [-0.25, 18, 4], "snub_nose": [0.0, 12, 10], "firebird": [-0.186, 15, 3.7],
+	"chomper": [-0.17, 18, 6], "ice_cream_van": [-0.226, 18, 4.1], "clown_car": [-0.2, 11, 4.5], "tour_bus": [-0.222, 17, 4.0], "kitt": [-0.212, 12, 5]}
 const ONE_PIECE := [-0.285, 15, 1]   # the same for the die-cast car
 
 static var _pieces := []   # of the die-cast car
