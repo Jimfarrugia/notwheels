@@ -203,10 +203,10 @@ func _watch() -> void:
 			" ".join(others.map(func(lane: int) -> String: return "%.2f" % race.cars[lane].dist))])
 		if now.contains("reconnecting"):
 			_snap("reconnecting")
-		if opts.carry and now.contains("reconnecting") and game.menu._list.get_child_count() == 3:
+		if opts.carry and now.contains("reconnecting") and game.menu._list.get_child_count() == 2:
 			create_timer(opts.carry).timeout.connect(func() -> void:
 				if game.menu.title.contains("reconnecting"):
-					game.menu._list.get_child(1).pressed.emit())
+					game.menu._list.get_child(0).pressed.emit())
 	if not game.racing:
 		return
 	_use_abilities()

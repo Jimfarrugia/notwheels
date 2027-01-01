@@ -21,7 +21,7 @@ func _initialize() -> void:
 	menu._collection()
 	for i in ToyCar.PAINTS.size():
 		var who: String = ToyCar.PAINTS.keys()[i]
-		menu._list.get_child(1 + i).grab_focus()
+		menu._list.get_child(i).grab_focus()
 		var chosen: float = await _slowest(0.4)
 		Input.action_press("ui_accept")
 		var held: float = await _slowest(2.5)
