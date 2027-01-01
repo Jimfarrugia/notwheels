@@ -9,7 +9,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | File | What it does |
 |---|---|
 | `game.gd`, `game.tscn` | The game, and the main scene: puts together the menu, the race, the other PCs, cameras and the replay, and has the `--shots` and `--perf` tools. `--abilities` after the `--` lends you all three abilities for that run. `--perf` then uses them |
-| `scripts/menu.gd` | The main menu, every choice before a race, and the screens over a paused one. Holds what was chosen |
+| `scripts/menu.gd` | The main menu, every choice before a race, and the screens over a paused one, with "Now Playing". Holds what was chosen |
 | `scripts/link.gd` | The other PCs: finds them on the home network and swaps reports with each of them. See "How two to four PCs race" below |
 | `scripts/race_car.gd` | **The racing rules for one car, with nothing drawn**, so tests can run it. Speed, grip, tipping, loops, wrecks, returns, and on the Roof flying off the ridge and landing. All the driving numbers to tune are at the top |
 | `scripts/race.gd` | The race rules, also with nothing drawn: countdown, laps, pauses and their count-in, winner, rematch, and in `uses` every use of an ability, in `slips` when each car last ran over oil, and in `webs` when it last ran into the spider's web |
@@ -27,9 +27,9 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `blender/cat.py` | Turns the downloaded cat into `assets/models/cat/cat.glb`. See "The cat" below |
 | `scripts/explosion.gd`, `effects/puff.gdshader` | The explosion. One shader draws both fire and smoke |
 | `scripts/car_sound.gd` | What one car sounds like: engine with gears, wheels, tyre squeal, and knocks in a crash, plus backfire or lightning if its `SpeedEffect` shows any. Worked out from its `RaceCar`, so it needs nothing extra from the other PC |
-| `scripts/music.gd` | Plays the players' own songs from a folder on each PC. See "Sound and music" below |
+| `scripts/music.gd` | Plays the players' own songs from a folder on each PC, and `title()` names the one playing. See "Sound and music" below |
 | `default_bus_layout.tres` | The mixer: "Cars" goes into "Sound", beside "Music". `game.gd` mutes "Cars" whenever there's no race going on |
-| `scripts/autopilot.gd` | The bot: the rival in Single Player, the cars behind the main menu, and the driver in tests and speed measurements. `CARE` is how hard it pushes on each Bot Difficulty, and `plan_blunders()` picks its crashes on Easy |
+| `scripts/autopilot.gd` | The bot: the rival in Single Player, the cars behind the main menu, and the driver in tests and speed measurements. `CARE` is how hard it pushes on each Bot Difficulty, and `plan_blunders()` picks its crashes on Easy. On Hard, `plan_abilities()` chooses before the race where to use each ability, `use_abilities()` does it, and `ARMED` is how hard it pushes once the player has some |
 | `tools/test_driving.gd` | Headless test of the speed, corner, loop and race rules, in every lane of every track of every level |
 | `tools/test_tracks.gd` | Headless test of every level's built room: lanes of equal length, and nothing in a car's way |
 | `tools/test_levels.gd` | Headless test of choosing a level and changing to another. `tools/stand_in_level.gd` is a second level that only the tests see |

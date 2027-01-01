@@ -102,7 +102,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | After a win in single player: "Next Level", with the same car and laps. "Restart race" in the pause menu. An ability just won works in the next race | Jim's requests after playing |
 | "Random" is the first choice of level. "Race again" then picks another one | Jim's request |
 | The robot is called the bot | Jim's request |
-| Bot Difficulty in Settings (**to be replaced:** a choice before each race, see the end of this table). Normal is as before, Easy crashes once or twice a race, and ~~Hard must be beatable without abilities~~ (**replaced** on 29 December 2026, see the end of this table) | Jim's request |
+| Bot Difficulty in Settings (**replaced** by a choice before each race, see the end of this table). Normal is as before, Easy crashes once or twice a race, and ~~Hard must be beatable without abilities~~ (**replaced** on 29 December 2026, see the end of this table) | Jim's request |
 | The Roof's straight climb is a launch ramp, less steep than the roof, and clean landings are mainly for it | Jim's request after playing |
 | How strongly slopes speed cars up and slow them down stays as it is until every track is finished | Jim: fine for now, but maybe slightly too strong |
 | An ability can be used again 30 seconds after it was used. **Replaces** once per race. While it waits, its picture fills from the bottom up at 50 to 70% opacity over a used-up one at about 25%. Those two and a ready one at full must be easy to tell apart | Jim's request |
@@ -125,7 +125,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The Attic's layout, from a sketch: over a leaning table-tennis table, down through the hatch, up a mattress and along the big beam | Jim: "I like it". The plan is in [attic.md](attic.md) |
 | The Attic's art (40 MB) may be downloaded from Poly Haven | Jim approved the list from pictures |
 | The look of the Laundry and of the Attic with its spider | Jim, from stills: "Looks right, go on" and "Looks great" |
-| The Hard bot uses each ability once in every race, at sensible moments, and only those the player has unlocked. It should be extremely difficult to beat without using abilities well. Before the player has any, it stays about as hard as it is now. Not built yet: see the backlog | Jim, 29 December 2026, after playing: "Hard difficulty feels too easy" |
+| The Hard bot uses each ability once in every race, at sensible moments, and only those the player has unlocked. It should be extremely difficult to beat without using abilities well. Before the player has any, it stays as hard as it was | Jim, 29 December 2026, after playing: "Hard difficulty feels too easy" |
 | The results show each car's number of crashes, beneath the total times | Jim's request, 29 December 2026 |
 | "Change Car" is one of the choices after a race, in multiplayer too, including cars just unlocked. Between PCs, one press of space still means ready, and after that you can't change car until the next race is over. Going back out of the list keeps the old car | Jim's request, 29 December 2026: he had won 007 and wanted it for the next level |
 | The Firebird's flame is blue and shoots straight out of the back. **Replaces** the orange one. On Low it's shorter and lighter | Jim, 29 December 2026: from behind it often looks like a flame standing still and pointing up |
@@ -137,12 +137,12 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | **Low keeps its edge smoothing (MSAA).** To reach 60 FPS on the laptop, give up reflections and lighting first | Jim, 29 December 2026, after watching the laptop run without it: "I don't like the jagged edges" |
 | On Low, 58% resolution without the room's shine and fine surface detail, rather than 50% with them | Jim, 29 December 2026, from the laptop's own pictures. What stood out most to him was the patchy shadows on the sides of the track |
 | **Low runs at up to 60 FPS everywhere, the menu and replay too. Replaces** the cap of 30, though it dips to about 50 there. Low may look worse for it | Jim, 29 December 2026: the 30 FPS cap is what he notices most, and Low looks "much better than I would expect". He chose 60 everywhere on 1 January 2027, after trying it on the laptop |
-| The pause menu gets "Settings", with only Full Screen, Sound, Music and Back, and "Next Song". While paused, the top right corner shows "Now Playing: Fuel - Metallica": without the artist if that's unknown, and the file's name if the title is too. When one player pauses a race between PCs, it shows on the other screens too. Not built yet: see the backlog | Jim's request, 29 December 2026 |
+| The pause menu gets "Settings", with only Full Screen, Sound, Music and Back, and "Next Song". While paused, the top right corner shows "Now Playing: Fuel - Metallica": without the artist if that's unknown, and the file's name if the title is too. When one player pauses a race between PCs, it shows on the other screens too | Jim's request, 29 December 2026 |
 | Beating the bot on every level gives a trophy: Bronze on Easy, Silver on Normal, Gold on Hard. A win on Hard gives the other two cups as well. A small cup beside each level in "Choose a Map" shows the best one won there. A trophy takes that cup or better on every level then in the game, and is never taken away when levels are added. Not built yet: see the backlog | Jim, 29 December 2026. The trophies are his idea, and the rest was suggested by Claude, agreed by Jim |
 | In the Collection, a turntable of bronze, silver or gold turns the car, the camera stands still, and the trophies are in the background. Before the first trophy the turntable is plain black plastic. **Replaces** the camera going round the car. The scene needn't be the living room's floor. Not built yet | The turntable was suggested by Claude. Jim, 29 December 2026: "I still want the trophies to be visible in the background" |
 | When the trophies arrive, everyone starts afresh: no earlier win counts, and cars, abilities and levels are locked again | Jim, 29 December 2026: he wants to try the game as a new player would, and Dad would probably like a clear way up that starts out easy |
 | Typing a word on the main menu adds a hidden "Developer" menu to Settings on that PC, with "Reset Progress" and "Unlock Everything", which gives no trophies. No separate build, and no launch option to remember. Not built yet | Jim asked for developer options, 29 December 2026, and thought of cheats. How it works was suggested by Claude, agreed by Jim |
-| "Difficulty" is the first choice after "Single Player" and "Race the Bot". **Replaces** Bot Difficulty in Settings. Not built yet | Jim's request, 29 December 2026 |
+| "Difficulty" is the first choice after "Single Player" and "Race the Bot". **Replaces** Bot Difficulty in Settings | Jim's request, 29 December 2026 |
 | The game won't stop at eight levels. The Recording Studio and then the Theme Park open after the Park, with the Tour Bus and the Clown Car, and Jim will probably add others over time. Trophies must allow for that, and still be possible to win at any time | Jim, 29 December 2026 |
 | The Sticky Tyres fix, the pause menu, Now Playing and the reward screen's shadow go into the sixth round, and the trophies into a seventh | Jim left it to Claude. The sixth is large already |
 | Abilities can't be used once the car has left the track | Jim, 29 December 2026. It was built that way already |
@@ -502,6 +502,20 @@ Made by Claude on 28 December 2026. Jim has seen stills of the menus and abiliti
 | The washer is a NOT DIRTY and the dryer a NOT WET | A joke on the game's name |
 | The web drags a car towards a speed of 8 for 2 seconds, a boost tears through and Sticky Tyres don't help. **Replaced in part:** see Jim's decisions. A held rocket keeps its full flame and its extra grip | It costs about 0.75 seconds each time, the same for everyone |
 | The Attic has three skylights the sketch didn't | One small window left it too dark |
+
+## Choices made while building the sixth round
+
+By Claude, 1 January 2027. What was done to Low is under the graphics levels.
+
+| Decision | Why |
+|---|---|
+| Before a race, the Hard bot tries its abilities all round the lap in simulation, and uses them where they gain most. The lap is random for Rocket Boost and Sticky Tyres, and the first for oil | New levels need nothing set by hand, and it isn't the same every race |
+| It never leaves oil where a player who reacts a tenth of a second late would be bound to crash | Losing to that would feel unfair |
+| It waits while an animal is about to cross, and uses no rocket in the web or on oil | It would be wasted |
+| Pause menu: Continue, Restart Race, Next Song, Settings, Quit Race. Between PCs there's no Restart Race | The most used first |
+| With no songs, "Now Playing" isn't shown. A very long title is cut off with "...". A file's name loses its underscores and track number | Jim hadn't said |
+| A long line at the bottom never covers the lap count: it moves to the right of it after the finish, and takes two lines during a race | It did with three or four players, and "Your opponent wins! Finish your race" touched it too |
+| The living room's sky on Low is corrected by less than the other levels' (`low_gamma` 0.65) | The full correction washed out the view beside High |
 
 ## Proposed, not agreed or built
 

@@ -11,22 +11,14 @@ All PCs need the same version. **All three have the fifth round's version, with 
 ### What comes next
 
 - [x] **Housekeeping** (29 December 2026): old working copies, branches and builds deleted, the look test and unused art removed from the repository, and test scripts no longer fill the memory. The docs every session loads are down from about 39,000 tokens to 3,000, and `CLAUDE.md` says which work goes to Sonnet and how to keep usage low.
-- [ ] **Jim's notes from playing the fourth round.** See the next section.
+- [x] **Jim's notes from playing the fourth round.** What's still open about the Hard bot is in the next section.
 - [x] **Dad's PC and the laptop updated** to the fifth round's version (29 December 2026).
 - [ ] **Time the newer levels** on Dad's PC, on Medium. The laptop is done: see [performance.md](performance.md). A first run on Low with the Great Scoot isn't timed yet.
 - [x] **Shrink the app** (29 December 2026): from 1.64 GB to 1.50, and the packed copy from 1.12 GB to 0.99. What else could go, and what Jim turned down, is in [decisions.md](decisions.md).
 - [ ] **The sixth round,** agreed with Jim on 29 December 2026. Begun on 1 January 2027:
-  - **Finished and in `master`:** the Sticky Tyres bug, the laptop's speed and the gaps in the track on Low. No PC has the new version yet.
-  - The Hard bot: see Jim's notes below. Opus.
+  - **Finished and in `master`:** the Sticky Tyres bug, the laptop's speed, the gaps in the track on Low, the Hard bot, the new menus and the small fixes. **Jim hasn't played these last three yet,** and Dad's PC and the laptop don't have them: see [history.md](history.md#the-sixth-round).
   - The rest of Jim's notes from playing the fifth round, also below.
   - **The next two levels,** Baggage Claim and the Park, each from a sketch first: see section 5. Opus.
-  - A batch of small fixes, on Sonnet:
-    - From Jim's notes of the evening of 29 December, below: the reward screen's shadow, the pause menu's Settings and Next Song, Now Playing, and choosing the Difficulty before a race.
-    - "You win! Waiting for Player 3 and Player 4" is written over the lap count: section 1.
-    - The sky through the living room's windows on Low, and the book under its climb: section 3.
-    - In the results, "Total" nearly touches your own time when that is over a minute (about 3 pixels). `Results` in `scripts/hud.gd`.
-    - Make `land_on_the_roof` in `tools/test_two_pcs.py` land every time: see the rules for tasks running together.
-    - In the Back Yard, the ground pokes slightly through the trowel near the house (Jim, 29 December 2026). It lies at a height of 0.45, set by hand in `tools/build_back_yard.gd` (line 114).
 - [ ] **After the sixth round** (order suggested by Claude, 29 December 2026):
   - **The seventh: the Developer menu, then the trophies,** see Jim's notes of the evening of 29 December, and the Kind Man Van's door, see section 6.
   - **The eighth: the Recording Studio and the Tour Bus. The ninth: the Theme Park and the Clown Car.** See sections 5 and 6. Each level from a sketch first. Opus.
@@ -41,21 +33,13 @@ All PCs need the same version. **All three have the fifth round's version, with 
 
 ### Jim's notes of 29 December 2026
 
-From playing the fourth round. **Still to do: the Hard bot.** Jim put it off until the week's usage resets, on 31 December 2026 at 20:00 UTC. The crashes, "Change Car", the Firebird's flame and the Great Scoot's fire and cables are finished: see [history.md](history.md#the-fifth-round). 
+From playing the fourth round. The crashes, "Change Car", the Firebird's flame and the Great Scoot's fire and cables are finished: see [history.md](history.md#the-fifth-round). 
 
-- [ ] **A much harder Hard bot, which uses abilities.** Jim: "Hard difficulty feels too easy." It should be extremely difficult to beat without using your own abilities effectively.
-  - It uses each ability once in every race, and only those the player has unlocked (`Unlocks.abilities()`).
-  - It chooses its moments: no Rocket Boost straight into a hard turn unless Sticky Tyres are also active, no Sticky Tyres at the start of a long straight, and so on.
-  - `scripts/autopilot.gd` knows the fastest safe speed all round the lap (`limit`), which is what it needs to pick them. `Race.use()` takes any car.
-  - Hard uses 60% of the grip in bends (`CARE`). More makes it faster, but at 65% the Roof was barely winnable.
-  - **Before the player has any abilities,** it should be about as hard as now (Jim).
-  - **Why Hard seemed worse than Normal: Jim's oil.** Jim: it "would often drive recklessly". In the Laundry he needed over 10 tries to beat Normal and fewer than 3 for Hard, though he had practised by then. Measured on 29 December 2026, in simulated races of 3 laps:
-    - On a clear track Hard never crashes, and is faster than Normal on every level. But only by 1.4 to 3 seconds: 25.3 against 26.7 in the Laundry.
-    - With one patch of oil in its lane, both crash in 7 of 16 races in the Laundry, depending on where it lies. A crash costs 3 to 4 seconds, so one good patch outweighs Hard's whole lead. In the Living Room and on the Roof, oil makes Hard crash more often than Normal.
-    - Jim did use Oil Slick in the Laundry races he won: "That must be it." **The bot doesn't notice that it's on oil.** A Hard bot that eases off while `oily` would cure most of it. The web and the animals weren't measured. The script is `build/orchestrator/oil_bot.gd`, only on Jim's PC: add `-- 4` for the Laundry.
-  - `tools/test_bot.gd` demands that a careful player beats Hard without abilities. Keep that for a bot without abilities. For a bot with them, such a player should nearly always lose, and one who uses abilities well should be able to win, on every level.
-  - **Boosts and the web** (measured on 29 December 2026 in the Attic, with Hard's care): one catch costs an ordinary car about 1 second and a boosted one 2.3 to 2.5. Once the web is there, a boost lit from about 17 before it (235 on the lap) until it lets go is mostly wasted. It's worth most lit at 24 to 48: about 2 seconds. Holding space for a whole boost crashes if it's lit at 72 to 78, or at 114 to about 230. The full table is in `build/orchestrator/notes/round_5_web.md`, only on Jim's PC.
-  - Easy and Normal stay as they are.
+- [x] **A much harder Hard bot, which uses abilities** (1 January 2027): see [history.md](history.md#the-sixth-round). Still open:
+  - **How hard it feels** is for Jim to say. `ARMED` in `scripts/autopilot.gd` tunes it once the player has abilities, and `CARE["Hard"]` before that. At 0.63 to 0.64 instead of 0.65, the Garage was nearly a tie for a player who uses none.
+  - **The pause before a race on Hard,** while it plans, takes 0.1 to 0.3 seconds on Jim's PC. Not timed on the laptop or Dad's PC. If it stutters there, plan on a thread.
+  - It crashed twice in 54 races in the game, both where the Attic's spider crosses. Cause not looked into.
+  - Good oil in the Laundry still makes it crash, in 5 of 16 places, all round the barrel.
 
 ### Jim's notes from playing the fifth round
 
@@ -74,21 +58,8 @@ From playing the fourth round. **Still to do: the Hard bot.** Jim put it off unt
 Jim left the choice of round to Claude: everything is in the sixth, except the Developer menu and the trophies.
 
 - [x] **Bug: a car could fly off the track with Sticky Tyres on** (fixed 1 January 2027): see [history.md](history.md#the-sixth-round). Jim hasn't tried the ridge again yet. The recording `docs/images/sticky-tyres-fail.webp`, only on Jim's PC, can go once he has.
-- [ ] **A drop shadow on the reward screen's text,** to make it easier to read. It's `Prize` in `scripts/hud.gd`: "You won the Not Rod!", and an ability's sentence. The countdown, `_count` in the same file, already has a soft one.
-- [ ] **"Settings" in the pause menu,** with Full Screen, Sound, Music and Back. Back goes to the pause menu. Graphics stays in the main menu's Settings only.
-  - The pause menu is `pause()` in `scripts/menu.gd`, and there's one list for single player and one for races between PCs. The three settings are in `_settings()`, but each one opens the full Settings again when it's changed.
-  - `_open()` sets `pausing` to false, and `_held()` in `game.gd` then closes the menu. So the new menu must set it to true again, as `pause()` does.
-- [ ] **"Next Song" in the pause menu** skips to the next song. `_next()` in `scripts/music.gd` does that already, and leaves out the Great Scoot's song when another car is driven.
-- [ ] **"Now Playing" in the top right corner while the game is paused,** such as "Now Playing: Fuel - Metallica".
-  - Behind it a subtle gradient from dark to transparent, like the pause menu's, but only as large as the text needs. `Style.fade()` makes those.
-  - Without an artist, only the title: "Now Playing: Fuel". With neither, the file's name without its extension, tidied up if needed.
-  - Godot 4.8 reads the title and artist of OGG and WAV files (`tags` on the stream, checked with one of Jim's songs), but has no `tags` for MP3. All of Jim's songs are OGG. All eleven have both since 29 December 2026, on Jim's PC only. Dad's PC and the laptop get the corrected files together with the new songs Jim wants to add later.
-  - **When one player pauses a race between PCs, it shows on the other screens too** (Jim). Each PC plays its own songs, so each shows its own. The others see `wait()` in `scripts/menu.gd`, not `pause()`.
-  - Jim hasn't said what happens with no title but an artist, or with no songs at all.
-- [ ] **Choose the difficulty before the race, not in Settings.** After "Single Player" and "Race the Bot", the first choice is a menu called "Difficulty": Easy, Normal or Hard. "Choose a Map" follows. "Bot Difficulty" goes from Settings.
-  - In `scripts/menu.gd`, `_choose_rival()` goes straight to `_choose_map()` now, and Back in there goes to `_single`. With the bot it should go back to "Difficulty". "Race Solo" and Multiplayer don't change.
-  - Start on the difficulty chosen last, which is saved already. Graphics moves up a line in Settings, and `_switch_graphics()` names its line by number.
-  - `tools/test_bot.gd` calls `_switch_difficulty()`, and `tools/test_menu.gd` checks the way back from every menu.
+- [x] **The reward screen's shadow, Settings and Next Song in the pause menu, Now Playing, and Difficulty before a race** (1 January 2027): see [history.md](history.md#the-sixth-round).
+  - Jim's songs have corrected titles on his PC only. Dad's PC and the laptop get those files together with the new songs Jim wants to add later.
 - [ ] **Trophies for beating the bot on every level: Bronze on Easy, Silver on Normal, Gold on Hard.** Settled with Jim on 29 December 2026.
   - **Each level keeps the best cup won on it.** A small one beside each level's name in "Choose a Map" shows it, so it's clear what's left to beat. A win on Hard gives Silver and Bronze as well, and one on Normal gives Bronze.
   - **A trophy is won once every level then in the game has that cup or a better one. It's saved by itself and never taken away.** A new level only adds an empty cup. So trophies can be won at any time, however many levels are added.
@@ -110,7 +81,7 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 
 - Only one may use the graphics card at a time. `tools/offscreen.sh` and `tools/bake.sh` queue by themselves. Ask Jim before every bake.
 - Only one may run `tools/test_two_pcs.py` at a time. Don't put it under a memory cap: it chooses how many copies to run from the PC's free memory, and at 8 GB it's killed without a word.
-- **A full run of `tools/test_two_pcs.py` crowds even an idle PC,** and then a scenario or two may fail that shouldn't. Repeat what failed by name, a few times. **`land_on_the_roof` misses its landing by itself too,** in 2 of 9 runs, both before and after the newest change (29 December 2026). Probably because each take-off gets a random swerve, before the test straightens the car. It's the test, not the game. Making it steady is one of the small fixes above.
+- **A full run of `tools/test_two_pcs.py` crowds even an idle PC,** and then a scenario or two may fail that shouldn't. Repeat what failed by name, a few times.
 - **Branches that merge without a conflict can still break each other.** In the second round one session changed how a flame is set up, and another used the old way. Merge in a scratch checkout and run the tests there first.
 - **`tools/offscreen.sh` and `tools/bake.sh` used to leave three or four KDE helpers running after every use.** By 28 December 2026 there were over 1,300 of them, holding about 8 GB, which probably helped the PC run out of memory. Both scripts stop them now.
 - A new checkout lacks what git ignores: `.godot`, every `environments/*.scn`, `assets/models/cat/`, `assets/models/dog/` and Jim's photos in `docs/images/`. Copy them from the main checkout.
@@ -125,7 +96,6 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 - [x] **High froze just after GO in its very first race,** for up to 1.3 seconds, and again at the first explosion (28 December 2026). Now 0.1 at worst. See "High and Medium set off two explosions" in [performance.md](performance.md).
 - [ ] **On Low, the Garage's first replay hitches once** for about 0.13 seconds, in the very first run. It was 0.09 before unlocking came in.
 
-- [ ] **With four players, "You win! Waiting for Player 3 and Player 4" is written over the lap count** in the corner. From before the fourth round.
 - [ ] **The game crashed once on Dad's PC,** on 29 December 2026 at 10:32, as the Laundry opened for a race against the bot, on Medium. It was his first time in the Laundry, and about a minute after starting the new version. It didn't happen the second time.
   - **It crashed inside the graphics driver** (`libvulkan_radeon.so`, segmentation fault), in one of 12 of Godot's worker threads that were all building pipelines (`vkCreate...Pipelines`, judging by the pattern) at that moment. No script of ours was at fault as far as the report shows. The card itself reported nothing.
   - So the likely cause is a fault in the driver's shader compiler, met only while something is built for the first time. That would explain why it went well the second time: much was kept on disk. **Not proven, and not repeated.** It could come back in the first visit to a level after an update of the game or the driver.
@@ -155,8 +125,6 @@ Jim: "The cat is fine". If it ever needs tuning: how often it crosses (`think_ah
 - [ ] **Uneven motion on the 100 Hz monitor.** 60 FPS doesn't divide evenly into 100 Hz, so it may look slightly jerky there. Consider a frame rate option, or run at 60 Hz.
 - [ ] **Thin bright line along the foot of the bookshelf.** Finer light samples shrank it from about half the height of the plinth to a sliver, but didn't remove it. Only worth another go when the room is next baked. In the Laundry, the same kind of line came from a rounded edge thinner than a light sample: see "When a bake comes out too dark or too bright" in [adding.md](adding.md#adding-a-level).
 - [ ] **The sun may shine through the living room's window wall,** as it did in the Laundry, because a one-sided sheet only throws a shadow from its front. Not checked. Jim approved the look as it is, and curing it would mean baking again.
-- [ ] **One book under the dual track's climb** reaches 2 to 5 mm into the plastic at its edge, 52 along the lap. Moving that pile a little would fix it. No bake needed.
-- [ ] **The sky through the windows is probably too dark on Low.** The Garage corrects it with `low_gamma` in `environments/window_sky.gdshader`. The living room doesn't yet.
 - [ ] **Blue joint on the loop** is a plain rectangle. Give it a moulded shape.
 
 ## 4. After the base game
@@ -333,7 +301,7 @@ For the eleventh round, after the trophies, and after the Garage, Roof and Laund
   - **The number of laps never matters.**
   - The rest have to be thought up: three for every level, with Jim.
 - [ ] **General ones:** unlock every car, unlock every level, and beat every level without using an ability, with one each for Easy, Normal and Hard.
-  - **The one on Hard is meant to be the hardest in the game,** because the new Hard bot is nearly unbeatable without abilities. If it turns out to be impossible, it goes (Jim). Check with a simulated race once that bot is built.
+  - **The one on Hard is meant to be the hardest in the game,** because the new Hard bot is nearly unbeatable without abilities. If it turns out to be impossible, it goes (Jim). **Simulated on 1 January 2027:** a careful player with abilities who uses none loses every race, by 0.9 seconds at the least (Roof, with Rocket Boost only) and 5.6 at the most (Roof, with all three). A faster or luckier player wasn't tried, so whether it's possible isn't known yet.
   - Landing back on the track after leaving it. Only possible on the Roof now, about 1 time in 14 with space held, but Jim plans jumps on later levels. It needn't be hidden or rare (Jim). A jump that is meant to land, as in the Theme Park, shouldn't count.
 - [ ] **Hidden ones,** for rare things not worth chasing, such as staying at top speed for 5 seconds, or as long as can be done. Measure what each level allows.
 - [ ] **A clip of the moment it was earned,** to watch again from the achievements. Saved as places of the cars, not as video: see the ghost above. Jim says "maybe".
