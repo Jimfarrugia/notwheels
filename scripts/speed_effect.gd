@@ -5,7 +5,9 @@ extends Node3D
 
 const FROM := 18.0          # the speed it starts at...
 const FULL := 21.0          # ...and is at its strongest
+const TRAIL := 0.25         # how fast a trail slides away behind a car on show, next to the car's speed. Any faster and it's too long to see at once
 
+var shows_at := RaceCar.TOP_SPEED   # the speed that shows it best
 var strength := 0.0
 var clock := 0.0            # goes round every 8 seconds, because the graphics card keeps it with few digits
 var _looks: Array[ShaderMaterial] = []
@@ -14,6 +16,7 @@ var _lit: MultiMesh         # for those that leave things to burn out by themsel
 var _lasts := 0.0           # how long those take, in seconds...
 var _idle := INF            # ...and how long ago the last one was lit
 var _next := 0
+var _trail: MultiMeshInstance3D   # what is left behind in the room, if anything
 
 
 ## The effect a car has, or null. `model` holds the car's parts, for those that move them.
@@ -62,7 +65,22 @@ func _burn(how_strongly: float) -> void:
 ## Put everything out and back at once, for a car that is being moved or shown standing still.
 func stop() -> void:
 	_put_away()
+	if _trail:
+		slide(-_trail.position)
+		_trail.reset_physics_interpolation()
 	follow(0, 0)
+
+
+## For a car shown on the spot: move what it has left behind, instead of the car. Call before follow().
+func slide(by: Vector3) -> void:
+	if _trail:
+		_trail.position += by
+		_trail.custom_aabb.position -= by   # still round the room
+
+
+## Where the car is, as its trail sees it.
+func _from_trail() -> Transform3D:
+	return Transform3D(global_basis, global_position - _trail.position)
 
 
 ## Leave one of a swarm to burn out by itself, in place of the oldest.
@@ -83,6 +101,7 @@ func _put_away() -> void:
 
 ## Let a swarm stay where it was lit, anywhere in the room, instead of moving with the car.
 func _stay(swarm: MultiMeshInstance3D) -> void:
+	_trail = swarm
 	swarm.top_level = true
 	swarm.custom_aabb = AABB(Vector3(-90, -5, -90), Vector3(180, 50, 180))
 
@@ -169,7 +188,7 @@ class TimeTravel extends SpeedEffect:
 		_cables.set_shader_parameter("lit", lit)
 		_halo.set_shader_parameter("lit", lit)
 		var tick := 1.0 / Engine.physics_ticks_per_second
-		var now := global_transform
+		var now := _from_trail()
 		var moved := _was.origin.distance_to(now.origin)
 		var gap := GAP * maxf(1, speed / RaceCar.TOP_SPEED)     # or a boost would need more flames than there are
 		if strength > 0.01 and moved < 2:   # further is a jump, such as a return to the track
@@ -303,7 +322,7 @@ class Bubbles extends SpeedEffect:
 	func follow(speed: float, grip: float) -> void:
 		_burn(smoothstep(SLOWEST, MOST, speed) * grip)
 		var tick := 1.0 / Engine.physics_ticks_per_second
-		var now := global_transform
+		var now := _from_trail()
 		var moved := now.origin - _was.origin
 		for screw: Node3D in _screws:
 			screw.rotate_z(-SPIN * clampf(speed / 10, -1, 1))
@@ -337,6 +356,7 @@ class Wheelie extends SpeedEffect:
 
 	func _init(model: Node3D) -> void:
 		_model = model
+		shows_at = 8    # where its nose stays up
 
 	func follow(speed: float, grip: float) -> void:
 		var pulling := speed > 0.5 and not CarSound.is_coasting(speed, _was, global_basis)
