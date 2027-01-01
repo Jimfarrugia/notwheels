@@ -131,7 +131,7 @@ func follow(car: RaceCar, velocity: Vector3) -> void:
 	if effect is SpeedEffect.NeonSign:
 		_play(_neon, effect.lit * 0.16, 1)
 	elif effect is SpeedEffect.Dashboard:
-		_play(_chatter, effect.strength * 0.12, 1)
+		_play(_chatter, effect.strength * 0.085, 1)
 	elif effect is SpeedEffect.Confetti and can_process():
 		_blow(effect.puff)
 	elif effect is SpeedEffect.TimeTravel:
