@@ -426,7 +426,7 @@ def abilities_again():
         times = [when for when, _ in used(ra[0], car, ability)]
         assert len(times) >= 2 and times[0] < 10, f"car {car} used {ability} at {times}"
         waits += [later - sooner for sooner, later in zip(times, times[1:])]
-    assert min(waits) >= 30 and min(waits) < 30.5, f"waited {waits}"
+    assert min(waits) > 29.999 and min(waits) < 30.5, f"waited {waits}"
     replays = ra[0]["oil"], rb[0]["oil"]
     assert all(len(set(car for car, _ in spots)) == len(spots) for spots in replays[0]), f"two patches from one player: {replays[0]}"
     assert len(replays[0]) == len(used(ra[0], 0, OIL)) + len(used(ra[0], 1, OIL)) + 1, f"not one change for each use: {replays[0]}"

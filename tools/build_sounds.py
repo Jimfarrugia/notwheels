@@ -215,17 +215,18 @@ def rustle():
     return mix((loud(taps, 1), 1, 0), (loud(band(scrape, 3600, 0.9, loop=False), 1), 0.22, 0))
 
 
-def creak():
-    """A swing's chains under load: a dry hook sticking and slipping in its eye, faster and slower again, ringing like steel."""
-    rng = random.Random(5)
+def creak(seed, late, pitch):
+    """A swing's chains under load: a dry hook sticking and slipping in its eye, faster and slower again, ringing like steel.
+    Above 1, `late` puts the fastest part near the end, so it rises. Below 1 it falls."""
+    rng = random.Random(seed)
     n = int(0.95 * RATE)
     slips = [0.0] * n
     at = 0.01
     while at < 0.85:
         t = at / 0.85
         slips[int(at * RATE)] = rng.uniform(0.6, 1) * math.sin(math.pi * t) ** 0.6
-        at += rng.uniform(0.93, 1.07) / (70 + 190 * math.sin(math.pi * t ** 0.7) ** 2)
-    ring = mix(*((loud(band(slips, freq, sharp, loop=False), 1), level, 0) for freq, sharp, level in ((780, 9, 1), (1650, 12, 0.8), (2900, 10, 0.45), (4700, 8, 0.2))))
+        at += rng.uniform(0.93, 1.07) / (70 + 190 * math.sin(math.pi * t ** late) ** 2) / pitch
+    ring = mix(*((loud(band(slips, freq * pitch, sharp, loop=False), 1), level, 0) for freq, sharp, level in ((780, 9, 1), (1650, 12, 0.8), (2900, 10, 0.45), (4700, 8, 0.2))))
     return [x * min(1, (n - i) / (0.15 * n)) for i, x in enumerate(ring)]
 
 
@@ -253,7 +254,7 @@ ONCE = {
     "backfire_1": lambda: backfire(1.572), "backfire_2": lambda: backfire(2.172), "backfire_3": lambda: backfire(5.272),
     "meow": lambda: cut("cat", 0, 0.86, 0.05),
     "bark": lambda: cut("dog", 5.17, 0.98, 0.15),   # twice
-    "rustle": rustle, "creak": creak,
+    "rustle": rustle, "creak_1": lambda: creak(5, 0.5, 0.8), "creak_2": lambda: creak(6, 1.8, 1.05),   # away from the track, and towards it
     "move": lambda: [s * 0.1 for s in loud(click([(2300, 1), (3900, 0.4)], 0.03), 1)],
     "choose": lambda: [s * 0.25 for s in loud(click([(950, 1), (2100, 0.6)], 0.08, 0.6), 1)],
     "count": lambda: [s * 0.22 for s in beep(587, 0.22)], "go": lambda: [s * 0.22 for s in beep(1175, 0.7)],

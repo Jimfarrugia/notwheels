@@ -4,7 +4,7 @@ extends Node3D
 ## dies down. Like the cat, where it is depends only on the race clock and when it set off. tools/build_park.gd puts its chains
 ## and seat in the room, in the group "moves", together with those of the swing beside it. This only says how they hang.
 
-const CREAK := "res://assets/sounds/creak.ogg"
+const CREAKS := ["res://assets/sounds/creak_1.ogg", "res://assets/sounds/creak_2.ogg"]   # as it swings away from the track, and towards it
 const SEEN_FROM := 30.0    # how far off a careful driver lets go: enough to stop from top speed
 const TURN := 4.3          # seconds to swing out and back
 const TIMES := 3           # how often it sweeps across the track
@@ -31,8 +31,7 @@ func _init() -> void:
 	_voice.unit_size = 25   # heard right across the play area, or it wouldn't be a warning
 	_voice.max_db = 0
 	_voice.process_mode = PROCESS_MODE_PAUSABLE
-	if ResourceLoader.exists(CREAK):
-		_voice.stream = load(CREAK)
+	_voice.stream = load(CREAKS[0])
 	add_child(_voice)
 
 
@@ -144,6 +143,7 @@ func show_at(clock: float, _watching: Vector3, _delta := INF) -> void:
 		creaks = 1 + maxi(0, floori((p.since - TURN / 4) / (TURN / 2)) + 1)
 		late = p.since if creaks == 1 else fposmod(p.since - TURN / 4, TURN / 2)
 	var heard := Vector2i(p.number, creaks)
-	if creaks and heard != _creaked and late < 0.8 and _voice.stream:   # the other PC may hear of it a little late
+	if creaks and heard != _creaked and late < 0.8:   # the other PC may hear of it a little late
+		_voice.stream = load(CREAKS[(creaks + 1) % 2])   # the first is as it swings away
 		_voice.play()
 	_creaked = heard
