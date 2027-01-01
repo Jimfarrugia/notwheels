@@ -12,8 +12,8 @@ const BOW := 0.28          # how far its edge lies below its middle
 const BEAT := 0.45         # seconds between the clicks
 const CRASHES := 4 * BEAT  # from the first click
 const ROCKS := 3.0         # from the crash until it no longer comes down to the cars
-const TURN := 1.2          # seconds to rock there and back
-const TILT := 0.357        # how far it tips, in radians: its edge just clears the rails
+const TURN := 1.5          # seconds to rock there and back
+const TILT := 0.3488       # how far it tips, in radians: its edge just clears the rails
 const DIES := 3.0          # from then until it hangs still again
 const AGAIN := 12.0        # the soonest it counts in once more
 
@@ -89,27 +89,30 @@ static func _hits(cymbal: Transform3D, point: Vector3) -> bool:
 	return out < 1 and from.y > -BOW * out * out - 0.03 and from.y < 0.6
 
 
-## Should a careful driver let go, this far before the cymbal and at this speed? Only if holding space would take the car there just
-## as an edge comes down. So it goes while the near edge is up, and is past before the far one drops.
+## Should a careful driver let go, this far before the cymbal and at this speed? Only if the car would come there just as an edge is
+## down, whether it speeds up from here or keeps its speed for the bend to come. So it goes while the near edge is up.
 func catches(clock: float, gap: float, speed: float) -> bool:
+	return _meets(clock, gap, speed, 1.0) or _meets(clock, gap, speed, 0.0)
+
+
+func _meets(clock: float, gap: float, speed: float, gas: float) -> bool:
 	const TICK := 0.04
 	const MARGIN := 0.3
+	var long := ToyCar.LENGTH + 2 * MARGIN
 	var since: float = _progress(clock).since
-	var later := 0.0
-	while gap > -RADIUS - MARGIN - ToyCar.LENGTH / 2:
-		if gap < RADIUS + MARGIN + ToyCar.LENGTH / 2 and since + later < crossing_time():
-			var cymbal := pose(_angle(since + later))
-			for k: float in [-0.5, 0.0, 0.5]:
-				var z := PLACE.z - gap + k * (ToyCar.LENGTH + 2 * MARGIN)
-				if absf(z) < RADIUS and _hits(cymbal, Vector3(PLACE.x, RecordingStudioLayout.HI + ToyCar.SIZE.y + 0.12, z)):
+	while gap > -RADIUS - long / 2 and since < crossing_time():
+		if gap < RADIUS + long / 2:
+			var cymbal := pose(_angle(since))
+			for k in 7:
+				if _hits(cymbal, Vector3(PLACE.x, RecordingStudioLayout.HI + ToyCar.SIZE.y + 0.12, PLACE.z - gap + (k / 6.0 - 0.5) * long)):
 					return true
-		speed = maxf(speed, minf(speed + RaceCar.ENGINE * (1 - speed / RaceCar.TOP_SPEED) * TICK, RaceCar.TOP_SPEED))
-		gap -= speed * TICK
-		later += TICK
+		speed = maxf(speed, minf(speed + gas * RaceCar.ENGINE * (1 - speed / RaceCar.TOP_SPEED) * TICK, RaceCar.TOP_SPEED))
+		gap -= maxf(speed, 2) * TICK
+		since += TICK
 	return false
 
 
-## Call on the PC that decides, every tick of a race. The count begins when a car is some three seconds away, so it's rocking as
+## Call on the PC that decides, every tick of a race. The count begins when a car is three to six seconds away, so it's rocking, or has just stopped, as
 ## the car arrives. `plan` comes from think_ahead().
 func decide(clock: float, plan: Array, racers: Array[Racer]) -> void:
 	for lap: Array in plan:
@@ -124,7 +127,7 @@ static func think_ahead(track: Track, laps: int) -> Array:
 	var which := range(laps)
 	which.shuffle()
 	return which.slice(0, maxi(1, int(laps / 2.0 + randf()))).map(func(lap: int) -> Array:
-		return [place_on(track) + lap * track.length - randf_range(40, 72), randi() % 4])
+		return [place_on(track) + lap * track.length - randf_range(40, 100), randi() % 4])
 
 
 ## Is a car here about to be knocked off by an edge?
@@ -133,7 +136,7 @@ func trips(clock: float, car: Transform3D) -> bool:
 	if since < CRASHES or since > crossing_time():
 		return false
 	var cymbal := pose(_angle(since))
-	return [-0.5, 0.0, 0.5].any(func(k: float) -> bool: return _hits(cymbal, car * Vector3(0, ToyCar.SIZE.y, k * ToyCar.LENGTH)))
+	return range(13).any(func(k: int) -> bool: return _hits(cymbal, car * Vector3(0, ToyCar.SIZE.y, (k / 12.0 - 0.5) * ToyCar.LENGTH)))   # only the edge comes so low, so look closely
 
 
 # --- how it looks ---

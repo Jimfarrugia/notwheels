@@ -284,7 +284,7 @@ def drum(middle, r, h, way=(0, 1, 0), lugs=6, hoops="chrome", front=None):
             lathe([(r * 1.01, s * (t - 0.28)), (r * 1.055, s * (t - 0.28)), (r * 1.055, s * (t + 0.07)), (r * 1.01, s * (t + 0.07)), (r * 1.01, s * (t - 0.28))], hoops, 56, closed=False)
             head = [(0, s * t), (r * 1.015, s * t), (r * 1.015, s * (t - 0.1)), (0, s * (t - 0.1))]   # with a back, or its faces don't know which way is out
             if front and s == 1:
-                lathe(head, front, 56, uv=lambda p: ((1600 + 300 * p.x / r) / 1920, 1 - (1232 - 300 * p.z / r) / 1824))
+                lathe(head, front, 56, uv=lambda p: ((1600 + 300 * p.x / r) / 1920, 1 - (1232 + 300 * p.z / r) / 1824))
             else:
                 lathe(head, "head", 56)
         for k in range(lugs):

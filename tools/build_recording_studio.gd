@@ -19,8 +19,8 @@ func _materials() -> void:
 	mats.wall = _pbr("painted_plaster_wall", 0.3, 1.0, Color(0.44, 0.40, 0.41), 0.4)
 	mats.wall.albedo_texture = null
 	mats.felt = _flat(Color(0.035, 0.03, 0.03), 1.0)
-	mats.slat = _pbr("wood_floor", 0.6, 0.8, Color(0.92, 0.74, 0.60), 0.6)
-	mats.wood = _pbr("wood_floor", 0.6, 0.7, Color(0.80, 0.60, 0.44), 0.6)
+	mats.slat = _pbr("wood_floor", 0.6, 0.8, Color(1.35, 1.10, 0.86), 0.6)
+	mats.wood = _pbr("wood_floor", 0.6, 0.7, Color(1.0, 0.80, 0.60), 0.6)
 	mats.door = _flat(Color(0.16, 0.19, 0.22), 0.45)
 	mats.trim = _flat(Color(0.10, 0.09, 0.09), 0.5)
 	mats.ceiling = _flat(Color(0.30, 0.29, 0.30), 0.95)
