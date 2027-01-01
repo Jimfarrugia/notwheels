@@ -39,7 +39,8 @@ TEXTURES_2K = ("herringbone_parquet poly_wool_herringbone "
                "terrazzo_tiles").split()   # the baggage claim
 TEXTURES_1K = ("terry_cloth waffle_pique_cotton gingham_check denim_fabric rough_wood "   # the laundry's washing, and the attic
                "rubber_tiles "   # the baggage claim's belts
-               "playground_sand rubberized_track gravel_concrete_03 granular_concrete").split()   # the park
+               "playground_sand rubberized_track gravel_concrete_03 granular_concrete "   # the park
+               "red_sand worn_rock_natural_01").split()   # Uluru
 HDRIS = {"suburban_garden": "2k"}
 TOY_CAR = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/ToyCar/glTF-Binary/ToyCar.glb"
 
