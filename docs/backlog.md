@@ -68,7 +68,8 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 
 2 January 2027, on his PC. All built: see [history.md](history.md#jims-notes-from-playing-the-eighth-round). Seen in stills on High and Low. Still open:
 
-- [ ] **Jim has to play the new version.** Tested on 2 January 2027: the quieter rivals and the engine winding down ("good"), the bag going back onto the belt, and rolling into it slowly (both "good"). Left: the medal times on the other levels, and the Roof's turntable on the chimney.
+- [ ] **Jim has to play the new version.** Tested on 2 January 2027 and good: the sounds, the bag and rolling into it slowly, the race results, the timer, the ghost's dot, the medal times on the results, and the Attic's map. Left: the medal times on the other levels, and bronze's glow and the yellow Snub Nose in motion.
+- [ ] **Where the 007 is won on the Roof:** the chimney is "acceptable", but Jim wanted to see it at the gutter. Stills sent on 2 January 2027. The spot is `Vector3(-42.2, -0.3, 35.2)`, seen from -100, for `SHOW_CAR` and `SHOW_FROM` in `scripts/roof_layout.gd`. It moves every car shown there, not only the 007.
 - [ ] **Jim tries gold at 90% of the grip,** on every level (2 January 2027). The Living Room "felt excellent", all three medals. The others are left.
 - **If Silver feels too easy on a longer level:** simulated at gold's pace, one crash still gives silver in the Garage, Baggage Claim and the Park, and often in the Back Yard, Roof and Attic. In the Laundry, one crash at 80% of the grip mostly gives nothing. Only the times may change for this: crashes never rule out a medal (Jim, 2 January 2027).
 - [ ] Not timed: the timer, the ghost's dot and the larger cups, on the laptop or Dad's PC.
@@ -237,7 +238,7 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
 
 - [x] **Batmobile** (28 December 2026), from *Batman Returns*.
 - [x] **007** (28 December 2026): the white Lotus Esprit from the James Bond film, in underwater mode. It hovers 1.8 mm above the track.
-- [x] **Snub Nose** (28 December 2026): Dad likes this one. An orange Lotus Elise, cut very short over one huge wheel on each side.
+- [x] **Snub Nose** (28 December 2026): Dad likes this one. A yellow Lotus Elise, cut very short over one huge wheel on each side.
 - [x] **Firebird** (28 December 2026): the Firebird I, General Motors' jet car from the 1950s.
 - [x] **Chomper** (28 December 2026): a blue shark on monster truck wheels, twice as tall as the others.
 
@@ -282,7 +283,7 @@ Jim's notes, 1 January 2027, some of them starting from ChatGPT's suggestions.
 Built in the eighth round: see [history.md](history.md#the-eighth-round). Still open:
 
 - [ ] **Try the harder medal times** (Jim). Made harder on 2 January 2027, after his 35.08 in the Living Room with a crash, which was gold. The other levels' come from simulated drivers only. Waiting for an animal can cost a medal. His gold from the old times stays until a "Reset Progress". `TIMES` in `scripts/medals.gd`.
-- [ ] **Watch a Free Ride past 10 laps.** The cat is right: Jim saw it cross 3 times in the first 10 laps, and again in lap 13 (2 January 2027). Left to watch, no hurry (Jim): in the Attic, the web goes halfway through lap 10, while the car is on the other side of the track. Tested headless only.
+- [x] **Watch a Free Ride past 10 laps** (2 January 2027). The cat crossed 3 times in the first 10 laps, and again in lap 13. In the Attic, the old web goes in the middle of lap 11, and the spider lays a new one near the end of it. Jim saw the second part.
 - [ ] **Time the ghost on the laptop and Dad's PC.** On Jim's PC it costs next to nothing.
 - [ ] **Racing against friends' times** (Jim likes it, but isn't sure how). Claude suggests: PCs that meet on the home network swap their best runs, and then Dad's ghost can be chosen as well. It needs no internet, which the game does without so far.
 

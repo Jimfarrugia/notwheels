@@ -1,4 +1,4 @@
-"""Models the Snub Nose: an orange Lotus Elise with most of its length cut out, on one huge wheel a side.
+"""Models the Snub Nose: a yellow Lotus Elise with most of its length cut out, on one huge wheel a side.
 Run: blender -b --factory-startup -P blender/snub_nose.py     (about a minute, on the processor)"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -33,8 +33,8 @@ def lamps(s, color, rough, metal, height):
 
 
 def paint(s):
-    """Chrome orange, with its panel gaps."""
-    color, rough, metal, height = s.coat((0.84, 0.265, 0.010), 0.10)
+    """Yellow, so it stands out from the orange track, with its panel gaps."""
+    color, rough, metal, height = s.coat((0.93, 0.76, 0.020), 0.10)
     gap, ink = np.full(s.n, 1.0), np.zeros(s.n)
     x = np.abs(s.x)
     side = (np.abs(s.facing[:, 0]) > 0.5) & (s.z < 0.2)
@@ -51,7 +51,7 @@ def paint(s):
     grille = behind & (x < 0.088) & (s.y > -0.130)
     ink[grille] = np.maximum(ink[grille], step(0.35, 0.55, np.abs((s.y[grille] / 0.0078) % 1 - 0.5) * 2))
     line = step(0.0010, 0.0004, gap)
-    color = mix(mix(color, (0.10, 0.025, 0.004), line), (0.015, 0.015, 0.017), ink)
+    color = mix(mix(color, (0.10, 0.075, 0.004), line), (0.015, 0.015, 0.017), ink)
     height -= 0.0010 * step(0.0014, 0.0002, gap) + 0.0014 * ink
     rough += 0.4 * ink
     lamps(s, color, rough, metal, height)

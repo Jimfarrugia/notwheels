@@ -410,9 +410,9 @@ class Timed extends Control:
 		draw_string(_font, at, _now, HORIZONTAL_ALIGNMENT_RIGHT, 500, 84, Style.TEXT)
 
 
-## A large medal or cup, by its name in Unlocks.CUPS, or "" for its empty place. It gleams now and then, and silver and gold glow as their trophies do.
+## A large medal or cup, by its name in Unlocks.CUPS, or "" for its empty place. It gleams now and then, and glows as its trophy does.
 class MedalPicture extends TextureRect:
-	const GLOWS := {"Silver": Color(0.42, 0.56, 0.74), "Gold": Color(1.0, 0.62, 0.2)}
+	const GLOWS := {"Bronze": Color(0.80, 0.58, 0.42), "Silver": Color(0.42, 0.56, 0.74), "Gold": Color(1.0, 0.62, 0.2)}
 	const WIDE := 2.3   # how many times the medal's own width the glow is
 	var _glow := ColorRect.new()
 	var _sheen := ShaderMaterial.new()

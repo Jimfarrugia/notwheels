@@ -183,6 +183,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The Ice Cream Van: a pale cone with a pink lattice, as in Jim's picture, and "Greensleeves" from a speed of about 19, which carries on from the same note after a dip. Its dot on the map is peach | Suggested by Claude. Jim approved it from stills, 1 January 2027: "Van looks good" |
 | The platform in the Collection always looks like a wooden lazy Susan, whatever has been won. It's at most twice as wide as the first one (built: 1.4 times). Effects turn with it and are clipped at its edge | Jim, 1 January 2027: "no more metal colors for it". "clip the effects to the platform rather than grow the platform to the effect's size" |
 | Silver is larger and fancier than bronze, with a subtle glow. Gold is larger again and "absolutely glorious - all the bells and whistles", with a warm glow. Once gold is won, silver doesn't glow. Silver's glow has rays like gold's, but is fainter. The rays turn clockwise, once in 36 seconds, and so do the medals' | Jim, 1 January 2027. The first glows were "too intense", so both are at less than half |
+| Bronze glows too, more softly than silver: the cup on the results, the trophy and the large medal. Its glow is paler than its metal. Only the best trophy won glows, as before | Jim, 2 January 2027: on the results, the bronze cup "doesn't stand out enough from the background". The medal and the strength are Claude's choice |
 | In the Collection, bronze stands on the left, gold in the middle and silver on the right | Jim, 1 January 2027: silver stood partly behind the dark fade of the menu |
 | On the lid: a sports car like a Lamborghini Gallardo on silver, a Formula One car on gold, and the old racing car on bronze | Jim, 1 January 2027 |
 | A trophy not won yet is an empty black plinth of its own size. One just won turns on the platform, several at once one by one. In the list of maps, a locked one shows only its lock | Chosen by Claude |
@@ -452,7 +453,7 @@ Made by Claude on 28 December 2026. Jim approved all five from renders.
 | The Batmobile's black is painted as a dark metal | It reflects about three times as much as black paint, and reflections are what show its shape |
 | The backs of the Batmobile, 007, Snub Nose and Chomper are partly invented | The photos don't show them |
 | 007 hovers 1.8 mm up | Jim: it mustn't look like it's flying |
-| Snub Nose is a deeper orange than in the photo | The game's sun turned the original shade yellow |
+| ~~Snub Nose is a deeper orange than in the photo~~ **Replaced:** it's yellow | Jim, 2 January 2027: its orange was "too similar to the track color" |
 | The Firebird keeps the real car's proportions, but with a thicker fin and slightly darker pearl | The fin shows from behind, and the shape doesn't wash out in the sun |
 | Chomper is twice as tall as the other cars | Otherwise it would be tiny. It has at least 16 cm to spare on every track, even as it tips |
 | Dots on the map: violet, lime, bronze, pink and teal | Black and white cars would disappear or look like others |

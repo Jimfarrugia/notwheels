@@ -39,7 +39,7 @@ func _initialize() -> void:
 	_check(game.racer.visible and game.showcase.visible and _shown() == [] and _glow() == "", "the car stands on the turntable, and doesn't give away the trophy")
 	_check(_standing() == [], "with no trophy or empty plinth behind it")
 	await _next_prize()
-	_check("You won the Bronze Trophy!" in _words() and "You beat the bot on every level, on Easy or harder" in _words() and _shown() == ["Bronze"] and _glow() == "" and not game.racer.visible and game.showcase._trophies["Bronze"].position.y > 0, "then the trophy stands there itself")
+	_check("You won the Bronze Trophy!" in _words() and "You beat the bot on every level, on Easy or harder" in _words() and _shown() == ["Bronze"] and _glow() == "Bronze" and not game.racer.visible and game.showcase._trophies["Bronze"].position.y > 0, "then the trophy stands there itself")
 	_check(_standing() == Unlocks.CUPS, "with the other plinths behind it")
 	var facing: float = game.showcase._trophies["Bronze"].rotation.y
 	var eye: Transform3D = game.cam.transform
@@ -171,7 +171,7 @@ func _glows() -> void:
 	var looks := func() -> Array: return range(game.showcase._table.mesh.get_surface_count()).map(game.showcase._table.get_active_material)
 	var wood: Array = looks.call()
 	_check(wood.any(func(look: StandardMaterial3D) -> bool: return look.albedo_texture != null), "the turntable is made of wood")
-	for want: Array in [[[], ""], [["Bronze"], ""], [["Silver"], "Silver"], [["Bronze", "Silver"], "Silver"], [["Gold"], "Gold"], [Unlocks.CUPS, "Gold"]]:
+	for want: Array in [[[], ""], [["Bronze"], "Bronze"], [["Silver"], "Silver"], [["Bronze", "Silver"], "Silver"], [["Gold"], "Gold"], [Unlocks.CUPS, "Gold"]]:
 		for on_it: String in [""] + want[0]:
 			game.showcase.set_out(game.level, want[0], on_it)
 			_check(_glow() == want[1] and _shown() == want[0] and looks.call() == wood, "with %s won%s, %s glows, on the same turntable" % [want[0], ", and %s on it" % on_it if on_it else "", want[1] if want[1] else "none"])
