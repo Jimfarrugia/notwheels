@@ -366,6 +366,7 @@ func _lights() -> void:
 	var pano := ShaderMaterial.new()
 	pano.shader = load("res://environments/window_sky.gdshader")
 	pano.set_shader_parameter("panorama", load("res://assets/hdri/suburban_garden.hdr"))
+	pano.set_shader_parameter("low_gamma", 0.65)   # the full correction washes it out beside High
 	sky.sky_material = pano
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
