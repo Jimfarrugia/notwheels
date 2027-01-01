@@ -4,9 +4,6 @@ environments/*.scn
 __pycache__/
 # The Clown Car's horn: a recording Jim picked, of unknown licence. The recording goes in .sounds/. See tools/build_sounds.py
 assets/sounds/party_horn*
-# The magpie's call, until Jim says whether it may be public
-tools/recordings/magpie.flac
-assets/sounds/magpie.ogg*
 # Made by tools/build_app.sh
 build/
 # Recordings that tools/build_sounds.py cuts from

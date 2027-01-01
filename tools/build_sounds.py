@@ -12,7 +12,7 @@ OUT = ROOT / "assets" / "sounds"
 CACHE = ROOT / ".sounds"
 RATE = 44100
 SLAM = ROOT / "tools" / "recordings" / "car-jump-slam.flac"     # made by Jim with AI, his to share
-MAGPIE = ROOT / "tools" / "recordings" / "magpie.flac"    # from Jim. Not known yet whether it may be shared, so neither it nor the sound is in git
+MAGPIE = ROOT / "tools" / "recordings" / "magpie.flac"    # from Jim, who says it may be shared
 HORN = CACHE / "party_horn_from_jim.mp3"    # licence unknown, so neither it nor the sound made from it is in git
 ARCHIVE = "https://archive.org/download/"      # USC Optical Sound Effects Library, CC0
 FREESOUND = "https://cdn.freesound.org/previews/"   # each is CC0. The page is freesound.org/s/ and the first number
@@ -439,6 +439,7 @@ ONCE = {
     "backfire_1": lambda: backfire(1.572), "backfire_2": lambda: backfire(2.172), "backfire_3": lambda: backfire(5.272),
     "meow": lambda: cut("cat", 0, 0.86, 0.05),
     "bark": lambda: cut("dog", 5.17, 0.98, 0.15),   # twice
+    "magpie": lambda: cut("magpie", 0, 3.0, 0.15),   # two calls: on its perch, and as it dives
     "buzzer": buzzer, "latch": latch, "shut": shut,
     "thud": thud,
     "slam": lambda: cut("slam", 0.536, 0.5, 0.2),   # from the hit on, as the rear touches right then
@@ -454,8 +455,6 @@ ONCE = {
 
 if HORN.exists():
     ONCE["party_horn"] = party_horn
-if MAGPIE.exists():
-    ONCE["magpie"] = lambda: cut("magpie", 0, 3.0, 0.15)   # two calls: on its perch, and as it dives
 
 
 def write(name):
