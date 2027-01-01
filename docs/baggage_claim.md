@@ -26,7 +26,7 @@ Jim, 1 January 2027: a person pulls a bag off the belt, and it has to be avoided
 | | |
 |---|---|
 | When | In half of the laps, by chance, and at least once: once or twice in a race of 3, 1.5 times on average (Jim, 2 January 2027; once in a race before that). It begins when a car is 46 to 66 units away |
-| Every second time | The person heaves the bag back onto the belt, by the same moves the other way round, so that it can come again. Claude's idea; Jim hasn't seen it |
+| Every second time | The person heaves the bag back onto the belt, by the same moves the other way round, so that it can come again. Claude's idea, which Jim likes. He hasn't seen it move yet |
 | The warning | A buzzer and a flashing lamp, suggested by Claude. Jim, after playing on 1 January 2027: "No complaints" |
 | The bag | In the way from about 2.6 to 3.8 seconds after the buzzer, or 3.0 to 4.2 on its way back. It blocks each lane for about a second |
 | A car that hits it | Explodes on the spot, even with Sticky Tyres on. Under half of top speed it only stops there (Jim, 2 January 2027) |

@@ -75,12 +75,17 @@ func _first_run() -> void:
 	await _ticks(3)
 	await _press(KEY_1)
 	_check(game.abilities.is_empty() and game.hud._abilities._slots.is_empty() and game.race.uses.is_empty(), "no abilities, though all of them are earned")
+	var timer: Hud.Timed = game.hud._timer
+	_check(timer.is_visible_in_tree() and absf(float(timer._now) - game.race.clock) < 0.05, "the time so far is in their place (%s)" % timer._now)
 	_drive_it()
 	var total: float = game.race.total_time(0)
 	_check(total > 25 and _saved_best() == total, "the first run (%.2f s) is saved at once" % total)
 	_check(game.trial.new and Unlocks.medal(home) == Medals.best(home, total) and Unlocks.medal(home) != "", "and wins its medal: " + Unlocks.medal(home))
 	_check(absi(game.run.states.size() - roundi(total * 60)) <= 2, "it's as long as the race")
+	await _ticks(2)
+	_check(timer.is_visible_in_tree() and timer._now == Hud.Results._clock(total), "it stops at the total (%s)" % timer._now)
 	await _until(func() -> bool: return game.hud._prize.visible)
+	_check(not timer.visible, "and makes way for the medal")
 	_check(_prize() == "You won the %s Medal!" % Unlocks.medal(home), "the medal gets its own moment")
 	await _to_results()
 	_check(game.hud._results.visible and game.ghost == null and _offers() == ["Race Again", "Change Car", "Watch Replay", "Main Menu"], "then the results, still without a ghost")
@@ -116,6 +121,7 @@ func _slower() -> void:
 	_check(_file() == kept, "and throws the run away")
 	await _run_in(Medals.TIMES[home.id][0] + 5)
 	_check(_file() == kept and not game.trial.new and game.trial.medal == "" and game.prizes.is_empty() and Unlocks.medal(home) == medal, "a slower run changes nothing, and the medal stays")
+	_check(game.trial.times == Medals.TIMES[home.id], "the results have all three times without a medal too")
 	await _to_results()
 	var followed := true
 	for i in 30:
@@ -131,7 +137,7 @@ func _faster() -> void:
 	game._start_race()
 	await _run_in(Medals.TIMES[home.id][2] - 1)
 	_check(_file() != kept and _saved_best() == game.race.total_time(0) and game.trial.new, "a faster run takes its place")
-	_check(Unlocks.medal(home) == "Gold" and game.trial.next == "", "with a gold medal, and none to come")
+	_check(Unlocks.medal(home) == "Gold" and game.trial.times == Medals.TIMES[home.id], "with a gold medal, and all three times to show")
 	_check(game.prizes == (["Gold Medal"] if game.trial.before > Medals.TIMES[home.id][2] else []), "shown if it's better than the one before")
 	await _to_results()
 	_check(game.ghost == old, "the replay still has the ghost that was raced")
@@ -186,6 +192,8 @@ func _other_modes() -> void:
 	_check(_icon(home) == "cup_none", "but a race shows the cup")
 	menu.laps = 3
 	game._line_up()
+	await _ticks(2)
+	_check(not game.hud._timer.visible, "a race has no timer")
 	_check(game.ghost == null and game.run == null and game.racers.size() == 2 and game.abilities.size() == 3, "a race has the bot and the abilities, and no ghost")
 	game.race.clock = 0
 	await _race_and_win(true)

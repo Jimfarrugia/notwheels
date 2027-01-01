@@ -175,7 +175,7 @@ func _warm_up() -> void:
 	showcase.set_out(level, Unlocks.CUPS)
 	showcase.light.hide()   # what's near it must be drawn without. The flashes below stand in for it
 	hud.show()
-	hud.show_race(race)
+	hud.show_race(race, true)
 	hud.say("Hold {space} to go", "3")
 	racer.rules.put_at(Race.START)
 	racer.appear()
@@ -474,9 +474,7 @@ func _judge_run() -> void:
 		best = run   # the ghost of the next race. This one's stays for the replay
 	if not driver:
 		prizes.append_array(Unlocks.win_medal(level, total))
-	var next := Unlocks.CUPS.find(Unlocks.medal(level)) + 1
-	trial.next = Unlocks.CUPS[next] if next < Unlocks.CUPS.size() else ""
-	trial.needs = Medals.TIMES[level.id][next] if trial.next and level.id in Medals.TIMES else INF
+	trial.times = Medals.TIMES.get(level.id, [])
 
 
 ## From the pause menu.
@@ -1202,10 +1200,10 @@ func _show_messages() -> void:
 			hud.show_players(_players())
 			hud.say(_invitation("Press {space} to race") + " | {esc} Main Menu")
 		Race.Stage.COUNTDOWN:
-			hud.show_race(race)
+			hud.show_race(race, _in_trial())
 			hud.say("Hold {space} to go", str(ceili(race.clock)))
 		Race.Stage.RACING:
-			hud.show_race(race)
+			hud.show_race(race, _in_trial())
 			var stopped := driving and not gas and absf(racer.rules.speed) < 0.5
 			var text := ""
 			if race.finished(me) and not solo:
@@ -1234,6 +1232,8 @@ func _show_messages() -> void:
 				hud.say((_invitation("") + " | {esc} Main Menu").trim_prefix(" | ") if link else "")
 				hud.offer(_what_next(), patience <= 0)
 			else:
+				if _in_trial():
+					hud.show_race(race, true)   # its time stops at exactly the total
 				hud.say(("New best time!" if trial.get("new") else "Finished!") if solo else hud.verdict(race).trim_suffix("!") + "!")
 
 

@@ -16,6 +16,7 @@ var _prompt: HBoxContainer
 var _corner := RaceCorner.new()
 var _results := Results.new()
 var _abilities := Abilities.new()
+var _timer := Timed.new()
 var _players := Players.new()
 var _prize := Prize.new()
 var _offer := HBoxContainer.new()
@@ -27,7 +28,7 @@ var _tags := Tags.new()
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	for part: Control in [_tags, _low, _side, _corner, _abilities, _results, _players, _prize, _offer, _count]:
+	for part: Control in [_tags, _low, _side, _corner, _abilities, _timer, _results, _players, _prize, _offer, _count]:
 		add_child(part)
 	_low.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
 	_low.offset_top = -430
@@ -40,6 +41,7 @@ func _ready() -> void:
 	_count.position.y -= 300   # above the cars
 	_corner.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
 	_abilities.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
+	_timer.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
 	_results.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
 	_players.set_anchors_and_offsets_preset(PRESET_CENTER_LEFT)
 	_prize.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -94,8 +96,11 @@ func show_players(rows: Array) -> void:
 		_players.queue_redraw()
 
 
-func show_race(race: Race) -> void:
+## `timed` in a Time Trial, which has no abilities: the time is in their place, and stops at the finish.
+func show_race(race: Race, timed := false) -> void:
 	_show(_corner)
+	_timer.visible = timed
+	_timer.show_race(race, me)
 	_corner.show_race(race, me)
 	_abilities.visible = not race.finished(me)   # they're no use after that, and what is said then can be long
 	_abilities.show_race(race, me)
@@ -191,7 +196,7 @@ func tag(racers: Array[Racer], mine_too: bool) -> void:
 
 ## Which part to show, if any.
 func _show(part: Control) -> void:
-	for each: Control in [_corner, _abilities, _results, _players, _prize]:
+	for each: Control in [_corner, _abilities, _timer, _results, _players, _prize]:
 		each.visible = each == part
 	if part != _results:
 		_offer.hide()
@@ -382,6 +387,22 @@ class Abilities extends Control:
 					draw_texture_rect_region(picture, Rect2(at + part.position * SIZE, part.size * SIZE), Rect2(part.position * all, part.size * all), Color(1, 1, 1, band[2]))
 
 
+## The time so far, which the medals go by.
+class Timed extends Control:
+	var _font := Style.font(800, 1)
+	var _now := ""
+
+	func show_race(race: Race, me: int) -> void:
+		var seconds := race.total_time(me) if race.finished(me) else race.clock if race.stage == Race.Stage.RACING else 0.0
+		_now = Results._clock(seconds)
+		queue_redraw()
+
+	func _draw() -> void:
+		var at := Vector2(-Style.EDGE - 500, -66)
+		draw_string_outline(_font, at, _now, HORIZONTAL_ALIGNMENT_RIGHT, 500, 84, 14, Color(Style.FADE, 0.6))
+		draw_string(_font, at, _now, HORIZONTAL_ALIGNMENT_RIGHT, 500, 84, Style.TEXT)
+
+
 ## A large medal or cup, by its name in Unlocks.CUPS, or "" for its empty place. It gleams now and then, and silver and gold glow as their trophies do.
 class MedalPicture extends TextureRect:
 	const GLOWS := {"Silver": Color(0.42, 0.56, 0.74), "Gold": Color(1.0, 0.62, 0.2)}
@@ -477,6 +498,7 @@ class Results extends Control:
 	var _total := Style.font(800, 1)
 
 	func _init() -> void:
+		texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # for the small medals
 		_medal.position = MEDAL.position
 		_medal.size = MEDAL.size
 		add_child(_medal)
@@ -550,8 +572,15 @@ class Results extends Control:
 			draw_string(_plain, Vector2(left, -265), "Best Time", HORIZONTAL_ALIGNMENT_LEFT, -1, 48, Style.QUIET)
 			_right(_plain, _clock(_trial.best), edge, -265, 48, Style.TEXT)
 		_under_medal(_trial.medal + " Medal" if _trial.medal else "No Medal This Time", -385, 52, 800)
-		if _trial.needs < INF:
-			_under_medal("%s Medal: %s or less" % [_trial.next, _clock(_trial.needs)], -320, 40, 500)
+		for i: int in _trial.times.size():   # all three, with those this run was too slow for faint
+			var reached: bool = Medals.shown(_race.total_time(0)) <= Medals.shown(_trial.times[i])
+			var middle := MEDAL.get_center().x
+			var y := -318.0 + i * 54
+			draw_texture_rect(load("res://assets/medal_%s.svg" % Unlocks.CUPS[i].to_lower()), Rect2(middle - 165, y - 36, 46, 46), false, Color(1, 1, 1, 1.0 if reached else 0.4))
+			for part: Array in [[Unlocks.CUPS[i], HORIZONTAL_ALIGNMENT_LEFT], [_clock(_trial.times[i]), HORIZONTAL_ALIGNMENT_RIGHT]]:
+				var at := Vector2(middle - 100, y)
+				draw_string_outline(_plain, at, part[0], part[1], 265, 40, 12, Color(Style.FADE, 0.6))
+				draw_string(_plain, at, part[0], part[1], 265, 40, Style.TEXT if reached else Color(Style.TEXT, 0.6))
 
 	func _say(text: String, at: Vector2) -> void:   # it can be over the track, which is just as orange
 		draw_string_outline(_total, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, 12, Color(Style.FADE, 0.8))
