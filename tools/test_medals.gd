@@ -1,10 +1,9 @@
 extends SceneTree
-## Checks the Time Trial medals: every level has its three times, and a careful player still earns gold. No GPU, a few seconds.
+## Checks the Time Trial medals: every level has its three times, and the simulated drivers they come from earn them. No GPU, a few seconds.
 ## Run: godot --headless --path . -s tools/test_medals.gd
 
 const DT := 1.0 / 60
-const PLAYER := 0.65     # the careful player of tools/test_bot.gd
-const REACTS := 6        # ...and how many ticks late they do everything
+const DRIVERS := {"Bronze": 0.55, "Silver": 0.7, "Gold": 0.95}   # the share of the grip each uses in bends
 var failed := false
 
 
@@ -21,26 +20,25 @@ func _initialize() -> void:
 				if Medals.best(level, each[0]) != each[1]:
 					wrong.append("%.3f gives '%s'" % [each[0], Medals.best(level, each[0])])
 		_check(wrong.is_empty(), "%s: a time on a limit or under it earns that medal, and a hundredth over it doesn't %s" % [level.title, wrong])
-		var time := _drive(level.track(2))
-		_check(Medals.best(level, time) == "Gold", "%s: a careful player earns gold, with %.1f s" % [level.title, time])
+		for metal: String in DRIVERS:
+			var time := _drive(level.track(2), DRIVERS[metal])
+			_check(Medals.best(level, time) == metal, "%s: a clean %s run takes %.2f s" % [level.title, metal, time])
 	print("FAILED" if failed else "All medal checks passed")
 	quit(1 if failed else 0)
 
 
-## The total time of the careful player, alone in the first lane.
-func _drive(track: Track) -> float:
+## The total time of a driver alone in the first lane, with nothing in the way.
+func _drive(track: Track, grip: float) -> float:
 	var cars: Array[RaceCar] = [RaceCar.new(track, Track.lane_offset(2, 0))]
 	var race := Race.new(cars, 3)
 	race.start()
 	race.stage = Race.Stage.RACING
 	race.clock = 0
-	var pilot := Autopilot.new(track, PLAYER)
-	var asked := []
+	var pilot := Autopilot.new(track, grip)
 	var air := 0.0
 	while not race.finished(0) and race.clock < 300:
-		asked.append(pilot.gas(cars[0]))
 		var before := cars[0].state
-		cars[0].step(DT, asked.pop_front() if asked.size() > REACTS else true)
+		cars[0].step(DT, pilot.gas(cars[0]))
 		if cars[0].state == RaceCar.State.FLYING:
 			air = 0.0 if before == RaceCar.State.DRIVING else air + DT
 			if air > 0.9:

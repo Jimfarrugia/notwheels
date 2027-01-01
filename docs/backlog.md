@@ -291,7 +291,7 @@ Jim's notes, 1 January 2027, some of them starting from ChatGPT's suggestions.
 
 Built in the eighth round: see [history.md](history.md#the-eighth-round). Still open:
 
-- [ ] **Try the medal times** (Jim). They're from simulated drivers with nothing in the way, and waiting for the cat can cost a medal by a fraction of a second. `TIMES` in `scripts/medals.gd`.
+- [ ] **Try the harder medal times** (Jim). Made harder on 2 January 2027, after his 35.08 in the Living Room with a crash, which was gold. The other levels' come from simulated drivers only. Waiting for an animal can cost a medal. His gold from the old times stays until a "Reset Progress". `TIMES` in `scripts/medals.gd`.
 - [ ] **Watch a Free Ride past 10 laps.** The cat is right: Jim saw it cross 3 times in the first 10 laps, and again in lap 13 (2 January 2027). Left to watch, no hurry (Jim): in the Attic, the web goes halfway through lap 10, while the car is on the other side of the track. Tested headless only.
 - [ ] **Time the ghost on the laptop and Dad's PC.** On Jim's PC it costs next to nothing.
 - [ ] **Racing against friends' times** (Jim likes it, but isn't sure how). Claude suggests: PCs that meet on the home network swap their best runs, and then Dad's ghost can be chosen as well. It needs no internet, which the game does without so far.

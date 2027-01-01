@@ -5,18 +5,18 @@ extends RefCounted
 const LAPS := 3
 
 ## Each level's times in seconds for its medals, in the order of Unlocks.CUPS. A new level or a changed track needs new ones, and
-## tools/test_medals.gd says when. They come from simulated drivers, who use a share of the grip in bends and react 6 ticks late.
-## Gold: the careful one (0.65) plus 1%, up to a tenth. Silver: a slower one (0.5) plus 1%, up to a half second.
-## Bronze: silver plus what one crash costs there, up to a whole second.
+## tools/test_medals.gd says when. They come from simulated drivers who don't crash, and use a share of the grip in bends.
+## Jim's own pace in the Living Room is that of 0.88, and a crash costs about 3 seconds.
+## Gold: 0.95, up to a tenth, which is nearly perfect. Silver: 0.7, up to a half second. Bronze: 0.55, up to a half second, which leaves Jim one crash.
 const TIMES := {
-	"living_room": [41.0, 37.5, 35.1],
-	"garage": [61.0, 57.5, 53.3],
-	"back_yard": [65.0, 62.0, 58.8],
-	"roof": [61.0, 57.5, 53.8],
-	"laundry": [30.0, 27.0, 24.8],   # the slower one stalls in the loop here, so its silver is from one that doesn't react late
-	"attic": [49.0, 46.0, 43.1],
-	"baggage_claim": [73.0, 69.5, 65.5],
-	"park": [78.0, 74.5, 69.7],
+	"living_room": [37.0, 35.0, 32.2],
+	"garage": [56.5, 52.5, 47.6],
+	"back_yard": [60.5, 58.0, 54.9],
+	"roof": [56.0, 53.0, 49.5],
+	"laundry": [26.0, 24.5, 22.5],
+	"attic": [45.0, 42.5, 39.5],
+	"baggage_claim": [69.5, 65.5, 61.3],   # 1.5 more than that, as the bag comes in every race
+	"park": [73.0, 68.5, 63.5],
 }
 
 

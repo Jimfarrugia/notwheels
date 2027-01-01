@@ -233,7 +233,7 @@ func _reset() -> void:
 
 ## A whole race with the space bar, tick by tick but without waiting for each.
 func _drive_it() -> void:
-	var pilot := Autopilot.new(game.track, 0.5)   # slow enough not to win gold
+	var pilot := Autopilot.new(game.track, 0.6)   # slow enough not to win gold
 	game.set_physics_process(false)
 	while game.race.stage != Race.Stage.FINISHED:
 		if pilot.gas(game.racer.rules) and not game._cat_ahead(game.racer.rules):
