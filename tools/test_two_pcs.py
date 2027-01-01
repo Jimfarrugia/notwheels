@@ -14,6 +14,7 @@ import json, os, pathlib, re, shutil, subprocess, sys, tempfile, threading, time
 GODOT = os.environ.get("GODOT", os.path.expanduser("~/.local/opt/godot-4.8/Godot_v4.8-stable_linux.x86_64"))
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
 WIFI = "delay 15ms 10ms loss 8%"
+PATIENCE = 2   # every wait for a player is this many times longer than a quiet PC needs. The same in two_pcs_player.gd
 SPARE = int(re.search(r"MemAvailable: +(\d+)", open("/proc/meminfo").read())[1]) / 1e6 - 4   # GB, leaving some for everything else
 MOST_AT_ONCE = max(5, min(2 * os.cpu_count(), int(SPARE / 0.45)))   # copies of the game, each about 0.4 GB and a quarter of a processor core
 PCS = []
@@ -60,7 +61,7 @@ class PC:
             self.lines.append(line.rstrip())
 
     def wait_for(self, text, limit=45, after=""):
-        end = time.time() + limit
+        end = time.time() + limit * PATIENCE
         while time.time() < end:
             lines = list(self.lines)
             for line in lines[lines.index(after) if after else 0:]:
@@ -71,7 +72,7 @@ class PC:
         raise AssertionError(f"never saw '{text}'")
 
     def wait_past(self, dist):
-        end = time.time() + 45
+        end = time.time() + 45 * PATIENCE
         while time.time() < end:
             if any(line.startswith("> AT") and float(line.split()[2]) > dist for line in self.lines):
                 return
@@ -79,7 +80,7 @@ class PC:
         raise AssertionError(f"never got past {dist}")
 
     def results(self):
-        self.game.wait(110)
+        self.game.wait(110 * PATIENCE)
         time.sleep(0.1)
         return [json.loads(line.split("RESULT ", 1)[1]) for line in self.lines if "RESULT" in line]
 
@@ -201,7 +202,7 @@ def quit_and_return(role="join", **where):
     b.play(role="join", quit=80, **where)
     b.wait_for("QUIT")
     a.wait_for("SCREEN Opponent is reconnecting")
-    b.game.wait(10)
+    b.game.wait(10 * PATIENCE)
     b.play(role=role, **where)
     back = b.wait_for("REJOINED")
     a.wait_for("SCREEN count-in")
@@ -221,7 +222,7 @@ def host_quits():
     b.play(role="join")
     a.wait_for("QUIT")
     b.wait_for("SCREEN Opponent is reconnecting")
-    a.game.wait(10)
+    a.game.wait(10 * PATIENCE)
     a.play(role="host")
     a.wait_for("REJOINED")
     agree(a, b)
@@ -276,7 +277,7 @@ def come_back(quitters, count=4):
     join(pcs, quit=[80 if i in quitters else 0 for i in range(count)])
     for i in quitters:
         pcs[i].wait_for("QUIT")
-        pcs[i].game.wait(10)
+        pcs[i].game.wait(10 * PATIENCE)
     stayed = [pc for i, pc in enumerate(pcs) if i not in quitters]
     for pc in stayed:
         pc.wait_for("reconnecting")
@@ -398,7 +399,7 @@ def abilities():
     b.play(role="join", boost=30, quit=80, laps=3)
     b.wait_for("QUIT")
     a.wait_for("SCREEN Opponent is reconnecting")
-    b.game.wait(10)
+    b.game.wait(10 * PATIENCE)
     b.play(role="join", boost=30, limit=60)
     b.wait_for("REJOINED")
     ra, _, _ = agree(a, b)
@@ -417,7 +418,7 @@ def abilities_again():
     b.play(role="join", boost=30, oil=50, again=1, quit=80, laps=5)
     b.wait_for("QUIT")
     a.wait_for("SCREEN Opponent is reconnecting")
-    b.game.wait(10)
+    b.game.wait(10 * PATIENCE)
     b.play(role="join", boost=30, oil=50, again=1, limit=100)
     b.wait_for("REJOINED")
     ra, rb, _ = agree(a, b)
@@ -484,7 +485,7 @@ def crash_counts():
     b.play(role="join", crash=1, quit=80)
     b.wait_for("QUIT")
     a.wait_for("SCREEN Opponent is reconnecting")
-    b.game.wait(10)
+    b.game.wait(10 * PATIENCE)
     b.play(role="join", crash=1, races=2, skip=150, full=1, limit=70)
     b.wait_for("REJOINED")
     ra, rb, _ = agree(a, b, races=2)
