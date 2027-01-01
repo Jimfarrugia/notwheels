@@ -232,7 +232,7 @@ static func heap(lane_count: int, track_y: float) -> ArrayMesh:
 				high += 0.55 * exp(-(z - FROM_Z) / 0.3)   # up to the sill of its door
 				high += 0.06 * exp(-maxf(0, absf(z - AT.y) - half) / 0.15)   # and it piles up against the track
 			points.append(Vector3(AT.x + x, row[1], z))
-			tops.append(Vector3(AT.x + x, row[1] + high * smoothstep(0, 0.75, foam), z))
+			tops.append(Vector3(AT.x + x, high * smoothstep(0, 0.75, foam), z))   # without the ground's own steps, or the rails' sides show zigzags
 			foams.append(Vector2(foam, high))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -243,7 +243,7 @@ static func heap(lane_count: int, track_y: float) -> ArrayMesh:
 			var ahead := tops[mini(j + 1, rows.size() - 1) * n + i] - tops[maxi(j - 1, 0) * n + i]
 			var p := points[j * n + i]
 			st.set_normal(ahead.cross(right).normalized())
-			st.set_uv(Vector2(p.x, p.z))
+			st.set_uv(Vector2(p.x, p.z + p.y))
 			st.set_uv2(foams[j * n + i])
 			st.add_vertex(p)
 	for j in rows.size() - 1:
