@@ -43,7 +43,7 @@ func _right_way_out(room: Node3D) -> void:
 	_check(wrong.is_empty(), "the pillars are the right way out" + _where(wrong))
 
 
-## A solo race runs down the middle of the single lane, and everything else on the dual track.
+## A Free Ride runs down the middle of the single lane, and everything else on the dual track.
 func _in_the_game() -> void:
 	print("--- in the game")
 	var game: Node = (load("res://game.tscn") as PackedScene).instantiate()
@@ -52,13 +52,14 @@ func _in_the_game() -> void:
 		game.menu.level = i
 		for solo: bool in [true, false, true]:
 			game.menu.robot = not solo
+			game.menu.laps = 0 if solo else 3
 			game._line_up()
 			await physics_frame
 			var shown: Array = game.room.get_children().filter(func(part: Node) -> bool: return part.name.begins_with("Track") and part.visible).map(func(part: Node) -> String: return part.name)
 			var middle: Vector3 = game.track.pose(Race.START).origin
 			var aside: float = game.racer.position.distance_to(middle)
 			_check(shown == (["Track1"] if solo else ["Track2"]) and absf(aside - (0.0 if solo else 0.285)) < 0.01,
-				"%s, %s: %s, with the car %.2f from its middle" % [Level.all[i].title, "solo" if solo else "against the robot", shown, aside])
+				"%s, %s: %s, with the car %.2f from its middle" % [Level.all[i].title, "Free Ride" if solo else "against the robot", shown, aside])
 			game._to_menu()
 			_check(game.room.get_node("Track2").visible, "back on the dual track behind the menu")
 	game.free()

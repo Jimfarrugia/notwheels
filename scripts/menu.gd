@@ -25,7 +25,7 @@ var multiplayer_race := false
 var robot := true
 var level := 0              # its place in Level.all. The host's, if we joined
 var random := false         # each race is on another level, picked by chance
-var laps := 3
+var laps := 3               # 0 in a Free Ride
 var car := 0                # never one that is still locked, unless a dev tool sets it
 
 var difficulty := "Normal"  # the bot's: one of Autopilot.CARE
@@ -134,9 +134,10 @@ func main() -> void:
 
 ## Over a paused race. The race carries on when this closes.
 func pause() -> void:
-	var choices := [["Continue", close], ["Next Song", func() -> void: music._next()], ["Settings", _settings], ["Quit Race", leave.emit]]
+	var what := "Race" if laps else "Ride"
+	var choices := [["Continue", close], ["Next Song", func() -> void: music._next()], ["Settings", _settings], ["Quit " + what, leave.emit]]
 	if not multiplayer_race:
-		choices.insert(1, ["Restart Race", restart.emit])
+		choices.insert(1, ["Restart " + what, restart.emit])
 	_open("Paused", choices, close)
 	pausing = true
 
@@ -160,7 +161,7 @@ func close() -> void:
 
 func _single() -> void:
 	multiplayer_race = false
-	_open("Single Player", [["Race the Bot", _choose_rival.bind(true)], ["Race Solo", _choose_rival.bind(false)]], main, 0 if robot else 1)
+	_open("Single Player", [["Race", _choose_rival.bind(true)], ["Free Ride", _choose_rival.bind(false)]], main, 0 if robot else 1)
 
 
 func _choose_rival(with_robot: bool) -> void:
@@ -185,6 +186,7 @@ func _pick_difficulty(chosen: String) -> void:
 func _multi() -> void:
 	offline.emit()
 	multiplayer_race = true
+	laps = laps if laps else 3   # not left over from a Free Ride
 	_open("Multiplayer", [["Host a Race", _host], ["Join a Race", _join]], main)
 
 
@@ -206,11 +208,11 @@ func _choose_map() -> void:
 			if i in open:
 				level = i
 				random = false
-				_choose_laps()])
+				_after_map()])
 	choices.push_front(["Random", func() -> void:
 		random = true
 		roll()
-		_choose_laps()])
+		_after_map()])
 	_open("Choose a Map", choices, _multi if multiplayer_race else _choose_difficulty if robot else _single, 0 if random else 1 + (level if level in open else 0))
 	if not multiplayer_race:   # the best cup won on each
 		for i in Level.all.size():
@@ -220,6 +222,15 @@ func _choose_map() -> void:
 			_lock(1 + i)   # under Random
 	if open.size() < Level.all.size():
 		_note("Beat the bot on a map to open the next one")
+
+
+## A Free Ride has no laps to choose.
+func _after_map() -> void:
+	if robot or multiplayer_race:
+		_choose_laps()
+	else:
+		laps = 0
+		_choose_car()
 
 
 ## Those that can be raced on, by their place in Level.all.
@@ -247,7 +258,7 @@ func _choose_laps() -> void:
 
 
 func _choose_car() -> void:
-	_open_cars("Choose Your Car", ready_to_race.emit, _multi if looking else _choose_laps, "{space} Choose | {esc} Back")
+	_open_cars("Choose Your Car", ready_to_race.emit, _multi if looking else _choose_laps if laps else _choose_map, "{space} Choose | {esc} Back")
 
 
 ## From the choices after a race. Going back keeps the car they raced.

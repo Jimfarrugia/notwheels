@@ -11,7 +11,7 @@ const AGAIN := 30.0        # seconds from using an ability until it can be used 
 const LINE := 3.9          # where a car is when its nose reaches the finish line
 
 var cars: Array[RaceCar] = []
-var laps := 3
+var laps := 3              # 0 is a Free Ride: it never ends, and keeps nothing for results or a replay
 var reported := []         # the cars driven on other PCs, which time their own laps
 var out := []              # cars whose player left for good. It doesn't count if they had already finished
 var stage := Stage.READY
@@ -58,6 +58,10 @@ func _clear_abilities() -> void:
 func use(car: int, ability: RaceCar.Ability) -> bool:
 	if not can_drive(car) or cars[car].state != RaceCar.State.DRIVING or charge(car, ability) < 1:
 		return false
+	if not laps:   # with no replay, only the last use of each matters
+		for i in range(uses.size() - 1, -1, -1):
+			if uses[i].x == car and uses[i].y == ability:
+				uses.remove_at(i)
 	uses.append(Vector4(car, ability, clock, fposmod(cars[car].dist, cars[car].track.length)))
 	apply_abilities(clock)   # now, not after the car has moved again
 	return true
@@ -155,7 +159,7 @@ func step(delta: float) -> void:
 			clock += delta
 			_look_for_oil()
 			for i in cars.size():
-				if i not in reported and not finished(i) and laps_done(i) > crossings[i].size():
+				if laps and i not in reported and not finished(i) and laps_done(i) > crossings[i].size():
 					var past := cars[i].dist - LINE - laps_done(i) * cars[i].track.length
 					crossings[i].append(clock - past / cars[i].speed)   # to better than a tick
 			var home := range(cars.size()).filter(finished)
@@ -174,7 +178,7 @@ func can_drive(car: int) -> bool:
 
 
 func finished(car: int) -> bool:
-	return crossings[car].size() == laps
+	return laps > 0 and crossings[car].size() == laps
 
 
 func laps_done(car: int) -> int:
