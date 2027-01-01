@@ -7,6 +7,7 @@ var level: Level = Level.all.filter(func(l: Level) -> bool: return l.layout == L
 var room := Node3D.new()
 var showing := 2             # which track is visible. Hidden ones are left out of a bake
 var mats := {}
+var grain := 0.05          # size of a light sample on the track. Nearly all of a bake is this
 
 
 func _initialize() -> void:
@@ -249,7 +250,7 @@ func _track(lanes: int) -> void:
 	var holder := _holder("Track%d" % lanes, lanes)
 	var lit := lanes == showing or ResourceLoader.exists(level.light_data(lanes))
 	for m in track.pieces(lanes):
-		m.lightmap_unwrap(Transform3D.IDENTITY, 0.05)
+		m.lightmap_unwrap(Transform3D.IDENTITY, grain)
 		_mesh(m, Transform3D.IDENTITY, holder, "Piece", lit, mats.orange)
 	for m in track.joints(lanes):
 		_mesh(m, Transform3D.IDENTITY, holder, "Clip", false, mats.clip)
