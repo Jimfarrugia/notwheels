@@ -158,6 +158,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | Achievements: three for each level (Normal or harder, Hard, and a silly one with no difficulty), general ones and hidden ones. Laps never matter for them. Not built yet: see the backlog | Jim's idea, 1 January 2027, after *StarCraft II* |
 | Beating every level without abilities is an achievement on Easy, on Normal and on Hard. The one on Hard is the hardest in the game, and goes if it proves impossible. The Hard bot stays as agreed | Jim, 1 January 2027 |
 | The level on Uluru is the real Uluru. Claude had suggested a made-up rock | Jim, 1 January 2027: it's sacred to him too as an Australian, and he wants to celebrate it in his game |
+| Race, Time Trial and Free Ride are the eighth round, and the Recording Studio with the Tour Bus the tenth. The Theme Park stays the ninth | Jim swapped the two, 1 January 2027 |
 | The computer room level is called Server Room, and unlocks KITT | Suggested by Claude, agreed by Jim, 1 January 2027 |
 | The look test, its stills and nine unused pieces of art are deleted | Jim, 29 December 2026: remove files we won't need any more |
 

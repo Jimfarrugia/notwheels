@@ -29,11 +29,11 @@ All PCs need the same version. **All three have the fifth round's version, with 
     - In the Back Yard, the ground pokes slightly through the trowel near the house (Jim, 29 December 2026). It lies at a height of 0.45, set by hand in `tools/build_back_yard.gd` (line 114).
 - [ ] **After the sixth round** (order suggested by Claude, 29 December 2026):
   - **The seventh: the Developer menu, then the trophies,** see Jim's notes of the evening of 29 December, and the Kind Man Van's door, see section 6.
-  - **The eighth: the Recording Studio and the Tour Bus. The ninth: the Theme Park and the Clown Car.** See sections 5 and 6. Each level from a sketch first. Opus.
+  - **The eighth: Race, Time Trial and Free Ride,** with best times, medals and the ghost: see section 7. Opus. Jim swapped it with the Recording Studio on 1 January 2027.
+  - **The ninth: the Theme Park and the Clown Car. The tenth: the Recording Studio and the Tour Bus.** See sections 5 and 6. Each level from a sketch first. Opus.
   - **Jim's notes of 1 January 2027 fit in like this** (suggested by Claude, not agreed yet):
     - **The seventh, as well:** "Watch Replay" after a race, and 1 lap only for developers, which needs the Developer menu. Both are small, and written down well enough for Sonnet: see section 1. Opus: the Collection's tabs, since the trophies rebuild that view anyway: see section 7.
     - **The ninth, as well:** the Theme Park's jumps. They need new driving rules, so build and test those before the level's room.
-    - **The tenth: Race, Time Trial and Free Ride,** with best times, medals and the ghost: section 7. Opus. It doesn't wait for the new levels, so it can come before the eighth if Jim would rather have it sooner.
     - **The eleventh: something that gets in the way on the Garage, Roof and Laundry, then the achievements.** In that order, because some achievements may be about those. Opus for the first, and for saving clips.
     - **The twelfth: the Server Room and KITT. The thirteenth: Uluru.** Each level from a sketch first. Opus.
     - **No round yet:** the levels in "Only ideas so far" (section 5), Challenge Mode and shared challenges (section 7).
@@ -306,7 +306,7 @@ Jim's notes, 1 January 2027, some of them starting from ChatGPT's suggestions. N
 
 ### Race, Time Trial and Free Ride
 
-For the tenth round. "Single Player" gets three choices:
+For the eighth round. "Single Player" gets three choices:
 
 - [ ] **Race:** "Race the Bot" under a new name. The "Difficulty" menu of the sixth round follows it, as planned.
 - [ ] **Free Ride replaces "Race Solo":** endless driving, with no laps to choose, no finish and no results. Leave through the pause menu. Abilities work.
