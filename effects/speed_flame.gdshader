@@ -14,6 +14,7 @@ uniform bool jet = false;       // blows straight back from wherever it's seen, 
 uniform vec2 shape = vec2(1.0); // how wide and tall it is, next to the size it was lit at
 uniform vec2 shift = vec2(0.0); // how far it leans to the right of the picture, and how high up it starts
 uniform float calm = 0.0;       // 1 is a smooth band without tongues, for flames that stand in a row
+uniform vec4 platform = vec4(0.0);   // where the turntable of a car on show is, and how far it reaches. 0 on the track
 uniform vec3 core = vec3(1.0);  // light, not paint: these can go above 1
 uniform vec3 edge = vec3(1.0);
 
@@ -56,6 +57,10 @@ void fragment() {
 	wide = mix(wide, 0.9, calm);
 	float solid = wide - abs(p.x) + (lick + fine) * 0.7 * p.y;
 	float body = smoothstep(0.0, 0.45, solid) * smoothstep(0.0, 0.14, p.y) * smoothstep(1.0, 0.8, p.y) * (1.0 - age * age) * power;
+	if (platform.w > 0.0) {     // on show, where nothing may reach past the edge
+		vec3 here = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		body *= 1.0 - smoothstep(platform.w - 0.15, platform.w, length(here.xz - platform.xz));
+	}
 	float hot = smoothstep(0.25, 0.75, solid * (1.25 - p.y));
 	ALBEDO = mix(edge, core, hot) * body;
 	ALPHA = min(body * cover, 1.0);

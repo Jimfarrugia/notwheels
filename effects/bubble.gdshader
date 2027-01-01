@@ -6,6 +6,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 uniform float clock = 0.0;      // from the script, so bubbles hold still in a pause
 uniform float lasts = 1.1;      // seconds, for the longest-lived
+uniform vec4 platform = vec4(0.0);   // where the turntable of a car on show is, and how far it reaches. 0 on the track
 
 const float SLOWS = 7.0;        // how quickly the air stops it
 
@@ -37,6 +38,10 @@ void fragment() {
 	float window = 1.0 - smoothstep(0.16, 0.24, length((p - vec2(-0.38, 0.42)) * vec2(1.0, 1.3)));
 	float glint = 1.0 - smoothstep(0.06, 0.13, length(p - vec2(0.42, -0.45)));
 	float there = disc * clear * (1.0 - smoothstep(0.94, 1.0, age));
+	if (platform.w > 0.0) {     // on show, where nothing may reach past the edge
+		vec3 here = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		there *= 1.0 - smoothstep(platform.w - 0.15, platform.w, length(here.xz - platform.xz));
+	}
 	ALBEDO = (mix(vec3(0.75, 0.92, 1.0), film, 0.45) * (0.06 + 0.8 * rim) + vec3(1.5) * window + vec3(0.7) * glint) * there;
 	ALPHA = clamp(0.08 + 0.5 * rim + 0.8 * window + 0.4 * glint, 0.0, 1.0) * there;
 }

@@ -49,13 +49,13 @@ func _initialize() -> void:
 
 	for earned: Array in [[], ["Sticky Tyres"], Menu.ABILITIES.keys()]:
 		menu._save("unlocked", "abilities", earned)
-		menu._collection()
+		menu._collection(1)
 		await process_frame
 		var words := menu._shelf.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
 		var told := Menu.ABILITIES.keys().filter(func(a: String) -> bool: return a in words and Menu.ABILITIES[a] in words)
 		_check(told == earned and words.count("?") == Menu.ABILITIES.size() - earned.size(), "with %d abilities earned, only those are explained" % earned.size())
-		var column: Control = menu._shelf.get_child(0)
-		_check(column.get_rect().end.y <= 1080, "and they all fit on the screen (down to %.0f)" % column.get_rect().end.y)
+		var row: Control = menu._shelf.get_child(0)
+		_check(row.get_rect().end.x <= 1920 and row.get_rect().end.y < menu._keys.position.y and row.position.x > menu._menu.get_global_rect().end.x, "and they all fit on the screen, beside the menu (%s)" % row.get_rect())
 	menu.main()
 	_check(menu._shelf == null, "they go away with the Collection")
 	DirAccess.remove_absolute(Menu.settings)

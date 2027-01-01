@@ -15,6 +15,10 @@ const PRIZES := {
 	"baggage_claim": ["Firebird"],
 	"park": ["Ice Cream Van"],
 }
+## The cup for beating a level's bot, by how hard it was: in the order of Autopilot.CARE, from the least to the best.
+## With the same one or better on every level there is, its trophy is won for good, whatever levels come later.
+const CUPS := ["Bronze", "Silver", "Gold"]
+const TROPHY := " Trophy"    # after the cup's name, what it's called as a prize
 const FEWEST_LAPS := 3       # a shorter race wins nothing
 const SINGER := "Great Scoot"   # comes with a song. See Music
 
@@ -28,6 +32,18 @@ static func won() -> Array:
 static func abilities() -> Array:
 	var earned := _list("abilities")
 	return Menu.ABILITIES.keys().filter(func(ability: String) -> bool: return ability in earned)
+
+
+## The best cup won on a level, or "" if there is none. Levels won before there were cups have none.
+static func cup(level: Level) -> String:
+	var saved: Variant = _cups().get(level.id)
+	return saved if saved in CUPS else ""
+
+
+## The trophies won, in the order of CUPS.
+static func trophies() -> Array:
+	var earned := _list("trophies")
+	return CUPS.filter(func(metal: String) -> bool: return metal in earned)
 
 
 static func has_car(paint: String) -> bool:
@@ -70,11 +86,13 @@ static func cars_on(level: Level) -> Array:
 	return range(ToyCar.PAINTS.size()).filter(func(car: int) -> bool: return ToyCar.PAINTS.keys()[car] in PRIZES.get(level.id, []))
 
 
-## Save a win against a level's robot. Gives back what it earned, by name: nothing if the level was won before.
-static func win(level: Level) -> Array:
+## Save a win against a level's robot, and the cup for it. Gives back what it earned, by name: what the level has to give if it
+## wasn't won before, and then any trophies.
+static func win(level: Level, difficulty: String) -> Array:
+	var earned := _win_cup(level, CUPS[Autopilot.CARE.keys().find(difficulty)])
 	var levels := won()
 	if level.id in levels:
-		return []
+		return earned
 	var prizes: Array = PRIZES.get(level.id, [])
 	var file := ConfigFile.new()
 	file.load(Menu.settings)   # or the other settings would be lost
@@ -83,7 +101,21 @@ static func win(level: Level) -> Array:
 	if SINGER in prizes:
 		file.set_value("unlocked", "song_next", true)
 	file.save(Menu.settings)
-	return prizes
+	return prizes + earned
+
+
+## Keep the better of this cup and the one won there before. Gives back the trophies it completes.
+static func _win_cup(level: Level, metal: String) -> Array:
+	if CUPS.find(metal) > CUPS.find(cup(level)):
+		var cups := _cups()
+		cups[level.id] = metal
+		Menu._save("unlocked", "cups", cups)
+	var had := trophies()
+	var new := CUPS.filter(func(each: String) -> bool:
+		return each not in had and Level.all.all(func(other: Level) -> bool: return CUPS.find(cup(other)) >= CUPS.find(each)))
+	if new:
+		Menu._save("unlocked", "trophies", had + new)
+	return new.map(func(each: String) -> String: return each + TROPHY)
 
 
 ## Lock everything that was won again. The other settings stay.
@@ -95,7 +127,7 @@ static func reset() -> void:
 		file.save(Menu.settings)
 
 
-## For developers: every level there is counts as won, and every ability as earned.
+## For developers: every level there is counts as won, and every ability as earned. Cups and trophies stay as they are.
 static func unlock_all() -> void:
 	var file := ConfigFile.new()
 	file.load(Menu.settings)   # or the other settings would be lost
@@ -116,6 +148,11 @@ static func take_song() -> bool:
 static func _list(key: String) -> Array:
 	var saved: Variant = _saved(key)
 	return saved if saved is Array else []
+
+
+static func _cups() -> Dictionary:
+	var saved: Variant = _saved("cups")
+	return saved if saved is Dictionary else {}
 
 
 static func _saved(key: String) -> Variant:

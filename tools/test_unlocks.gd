@@ -56,7 +56,7 @@ func _table() -> void:
 	for i in Unlocks.PRIZES.size():
 		var open := Level.all.filter(Unlocks.is_open).map(func(level: Level) -> String: return level.id)
 		_check(open.size() == i + 1 and Unlocks.PRIZES.keys()[i] in open, "with %d levels won, %d are open" % [i, i + 1])
-		Unlocks.win(Level.all.filter(func(level: Level) -> bool: return level.id == Unlocks.PRIZES.keys()[i])[0])
+		Unlocks.win(Level.all.filter(func(level: Level) -> bool: return level.id == Unlocks.PRIZES.keys()[i])[0], "Normal")
 	_check(cars.all(Unlocks.has_car) and Unlocks.abilities() == Menu.ABILITIES.keys(), "winning them all earns everything")
 	Level.all.assign(before)
 	DirAccess.remove_absolute(Menu.settings)
@@ -71,7 +71,7 @@ func _odd_files() -> void:
 		file.save(Menu.settings)
 		Unlocks.take_song()
 		var fresh: bool = not Unlocks.has_car("Not Rod") and Unlocks.abilities().is_empty()
-		Unlocks.win(Level.all[0])
+		Unlocks.win(Level.all[0], "Normal")
 		file.load(Menu.settings)
 		_check(fresh and Unlocks.has_car("Not Rod") and file.get_value("volume", "Music") == 75, "%s in the file earns nothing, breaks nothing and loses nothing" % [value])
 	DirAccess.remove_absolute(Menu.settings)
@@ -96,7 +96,7 @@ func _nothing_won() -> void:
 	menu._single()
 	await _tap()   # Race the robot
 	await _tap()   # Normal
-	_check(menu.title == "Choose a Map" and _line("Garage").icon != null and _line("Living Room").icon == null and _choices()[0] == "Random", "only the first level is open")
+	_check(menu.title == "Choose a Map" and _locked("Garage") and not _locked("Living Room") and _choices()[0] == "Random", "only the first level is open")
 	_line("Garage").pressed.emit()
 	_check(menu.title == "Choose a Map" and menu.level == 0, "choosing a locked one does nothing")
 	menu.level = 1   # as after hosting a race there
@@ -104,10 +104,10 @@ func _nothing_won() -> void:
 	_check(root.gui_get_focus_owner().text == "Living Room", "a locked level doesn't start lit up either")
 	menu.level = 0
 	menu._choose_rival(false)
-	_check(_line("Garage").icon != null, "it's locked for solo races too")
+	_check(_locked("Garage"), "it's locked for solo races too")
 	menu.multiplayer_race = true
 	menu._choose_map()
-	_check(_line("Garage").icon == null, "but not for races against each other")
+	_check(not _locked("Garage"), "but not for races against each other")
 	menu._single()
 	menu._choose_rival(true)
 	menu._choose_map()   # past "Difficulty"
@@ -161,7 +161,7 @@ func _living_room() -> void:
 	game._to_menu()
 	menu._choose_rival(true)
 	menu._choose_map()   # past "Difficulty"
-	_check(_line("Garage").icon == null and "Not Rod" not in _choices(), "the Garage is open")
+	_check(not _locked("Garage") and "Not Rod" not in _choices(), "the Garage is open")
 	menu._collection()
 	_check("Not Rod" in _choices() and "Kind Man Van" in _choices() and _choices().count("?") == ToyCar.PAINTS.keys().filter(func(paint: String) -> bool: return not Unlocks.has_car(paint)).size(), "and both cars are in the Collection")
 	var file := ConfigFile.new()
@@ -281,6 +281,10 @@ func _words() -> Array:
 
 func _line(text: String) -> Button:
 	return menu._list.get_children().filter(func(b: Node) -> bool: return b is Button and b.text == text)[0]
+
+
+func _locked(text: String) -> bool:
+	return _line(text).icon == load("res://assets/lock.svg")
 
 
 func _choices() -> Array:
