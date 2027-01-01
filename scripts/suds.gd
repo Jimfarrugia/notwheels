@@ -54,6 +54,9 @@ func use_track(track: Track, lane_count: int) -> void:
 	_place = place_on(track)
 	_long = track.length
 	_foam.mesh = heap(lanes, track.pose(_place).origin.y)
+	var box := _foam.mesh.get_aabb()
+	box.size.y = 3   # it gets its light from the middle of this box. Any lower, and it's nearly black in the shade
+	_foam.custom_aabb = box
 
 
 ## How far round the track they lie.
@@ -168,13 +171,18 @@ static func look() -> ShaderMaterial:
 ## The suds at their most, over the floor and a track this high: a heap under the washer's door, a low sheet, and a bed of foam in
 ## each lane. UV2 has how much foam there is at each point, and how high that can be.
 static func heap(lane_count: int, track_y: float) -> ArrayMesh:
-	const GRAIN := 0.08
+	const GRAIN := 0.06
 	var half := Track.half_width(lane_count)
 	var end := AT.y + half + PAST
-	var lumps := FastNoiseLite.new()
-	lumps.seed = 3
-	lumps.frequency = 0.9
-	lumps.fractal_octaves = 3
+	var patchy := FastNoiseLite.new()
+	patchy.seed = 3
+	patchy.frequency = 0.5
+	patchy.fractal_octaves = 2
+	var lumps := FastNoiseLite.new()   # round ones, side by side
+	lumps.noise_type = FastNoiseLite.TYPE_CELLULAR
+	lumps.cellular_return_type = FastNoiseLite.RETURN_DISTANCE
+	lumps.fractal_type = FastNoiseLite.FRACTAL_NONE
+	lumps.frequency = 1.4
 	# Rows across the track's edges fall just beside them, so that the foam follows each rail and doesn't cut through it
 	var rows := []   # z, and the ground's height there
 	var z := FROM_Z
@@ -190,8 +198,8 @@ static func heap(lane_count: int, track_y: float) -> ArrayMesh:
 			var both := [[edge + side * 0.004, below], [edge - side * 0.004, track_y + Track.RAIL_H]]
 			rows.append_array(both if side < 0 else [both[1], both[0]])
 		if rail < lane_count:
-			for i in range(1, 7):
-				rows.append([middle + Track.RAIL / 2 + Track.LANE * i / 7, track_y])
+			for i in range(1, 8):
+				rows.append([middle + Track.RAIL / 2 + Track.LANE * i / 8, track_y])
 	z = AT.y + half + GRAIN
 	while z < end:
 		rows.append([z, 0.0])
@@ -204,18 +212,21 @@ static func heap(lane_count: int, track_y: float) -> ArrayMesh:
 	for row: Array in rows:
 		z = row[0]
 		var on_track := absf(z - AT.y) < half
-		var reach := lerpf(1.5, LONG / 2 + 0.35, smoothstep(0.3, AT.y - half, z)) * sqrt(maxf(0.02, 1 - smoothstep(AT.y + half, end, z)))
+		var reach := lerpf(1.5, LONG / 2 + 0.35, smoothstep(0.3, AT.y - half, z))
 		for i in across + 1:
 			var x := lerpf(-wide, wide, float(i) / across)
-			var foam := 1.1 - 1.1 * (absf(x) / reach) ** 3 + lumps.get_noise_2d(x, z) * 0.75
-			var high := 0.24 + 0.16 * lumps.get_noise_2d(x * 2 + 40, z * 2)
-			if on_track:   # low enough to see the lanes, and the cars in them
-				high = 0.075 if row[1] > track_y else 0.085 + 0.05 * lumps.get_noise_2d(x * 2 + 40, z * 2)
+			var foam := 1.15 - 1.15 * (absf(x) / reach) ** 2 + patchy.get_noise_2d(x, z) * 0.8 - 1.9 * smoothstep(AT.y + half + 0.2, end, z)
+			var lump := 1 - clampf(lumps.get_noise_2d(x, z) + 1, 0, 1) ** 2
+			var high := 0.06 + 0.30 * lump
+			if on_track:   # low and thin enough to see the lanes, and the cars in them
+				var on_rail: bool = row[1] > track_y
+				foam -= 0.55 if on_rail else 0.1
+				high = 0.03 if on_rail else 0.03 + 0.06 * lump
 			else:
 				high += 0.55 * exp(-(z - FROM_Z) / 0.3)   # up to the sill of its door
-				high += 0.12 * exp(-maxf(0, absf(z - AT.y) - half) / 0.15)   # and it piles up against the track
+				high += 0.06 * exp(-maxf(0, absf(z - AT.y) - half) / 0.15)   # and it piles up against the track
 			points.append(Vector3(AT.x + x, row[1], z))
-			tops.append(Vector3(AT.x + x, row[1] + high * sqrt(clampf(foam, 0, 1.3)), z))
+			tops.append(Vector3(AT.x + x, row[1] + high * smoothstep(0, 0.75, foam), z))
 			foams.append(Vector2(foam, high))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -226,7 +237,7 @@ static func heap(lane_count: int, track_y: float) -> ArrayMesh:
 			var ahead := tops[mini(j + 1, rows.size() - 1) * n + i] - tops[maxi(j - 1, 0) * n + i]
 			var p := points[j * n + i]
 			st.set_normal(ahead.cross(right).normalized())
-			st.set_uv(Vector2(p.x, p.z + p.y))
+			st.set_uv(Vector2(p.x, p.z))
 			st.set_uv2(foams[j * n + i])
 			st.add_vertex(p)
 	for j in rows.size() - 1:

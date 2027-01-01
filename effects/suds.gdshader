@@ -12,19 +12,21 @@ varying float foam;   // how much there is here. Below 0 is none
 void vertex() {
 	float z = (MODEL_MATRIX * vec4(VERTEX, 1.0)).z;
 	foam = UV2.x - 1.8 * smoothstep(laid - 1.3, laid, z) - 1.8 * gone;
-	VERTEX.y += UV2.y * sqrt(clamp(foam, 0.0, 1.3));
+	float high = UV2.y * smoothstep(0.0, 0.75, foam);   // as in Suds.heap()
+	VERTEX.y += high;
+	UV -= NORMAL.xz * high * 0.6;   // so that bubbles on a slope aren't drawn out into threads
 }
 
 void fragment() {
 	vec4 big = texture(bubbles, UV * 0.8);
 	vec4 small = texture(bubbles, UV * 2.3 + 0.37);
 	float high = big.a * 0.6 + small.a * 0.4;
-	if (foam + (high - 0.6) * 0.3 < 0.04) {
+	if (foam + (high - 0.6) * 0.4 < 0.1) {
 		discard;
 	}
-	vec2 lean = (big.xy - 0.5) * 1.1 + (small.xy - 0.5) * 0.8;
+	vec2 lean = (big.xy - 0.5) * 1.8 + (small.xy - 0.5) * 1.2;
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(lean.x, 0.0, lean.y, 0.0)).xyz);
-	ALBEDO = mix(vec3(0.62, 0.74, 0.86), vec3(0.95, 0.97, 0.99), smoothstep(0.1, 0.65, high));
+	ALBEDO = mix(vec3(0.52, 0.64, 0.76), vec3(0.84, 0.87, 0.90), smoothstep(0.1, 0.65, high));
 	ROUGHNESS = 0.3;
 	SPECULAR = 0.45;
 	BACKLIGHT = vec3(0.25, 0.27, 0.3);
