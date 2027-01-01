@@ -271,7 +271,7 @@ func _choices() -> Array:
 
 
 func _notes() -> Array:
-	return menu._list.get_children().filter(func(b: Node) -> bool: return b is Label).map(func(l: Label) -> String: return l.text)
+	return menu._menu.get_children().filter(func(b: Node) -> bool: return b is Label).map(func(l: Label) -> String: return l.text)
 
 
 func _tap() -> void:

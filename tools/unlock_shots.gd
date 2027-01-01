@@ -30,10 +30,10 @@ func _initialize() -> void:
 	menu._choose_laps()
 	await _still("2_laps")
 	menu._choose_car()
-	menu._list.get_child(3).grab_focus()
+	menu._list.get_child(2).grab_focus()
 	await _still("3_choose_locked_car")
 	menu._collection()
-	menu._list.get_child(5).grab_focus()
+	menu._list.get_child(4).grab_focus()
 	await _still("4_collection_locked_car")
 	for level: int in [0, 1]:
 		menu.level = level
@@ -66,7 +66,7 @@ func _initialize() -> void:
 		menu.car_changed.emit()
 		game._to_menu()
 	menu._collection()
-	menu._list.get_child(4).grab_focus()
+	menu._list.get_child(3).grab_focus()
 	await _still("7_collection_won")
 	DirAccess.remove_absolute(Menu.settings)
 	print("SHOTS done")

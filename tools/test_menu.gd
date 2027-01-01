@@ -35,12 +35,13 @@ func _initialize() -> void:
 	_check(root.gui_get_focus_owner().text == "3 Laps", "the choice of laps starts on 3, whatever was chosen last")
 
 	_difficulty(menu)
+	await _long_map_list(menu)
 	await _pause_menu(game, menu)
 
 	for open: Callable in [menu._choose_car, menu._collection]:
 		open.call()
 		await process_frame
-		var list := menu._list.get_global_rect()
+		var list := menu._menu.get_global_rect()
 		_check(list.position.y >= 0 and list.end.y < menu._keys.position.y, "all %d cars fit between the top and the prompt (%.0f to %.0f)" % [ToyCar.PAINTS.size(), list.position.y, list.end.y])
 
 	for earned: Array in [[], ["Sticky Tyres"], Menu.ABILITIES.keys()]:
@@ -88,6 +89,81 @@ func _difficulty(menu: Menu) -> void:
 	_check(_choices(menu).any(func(c: String) -> bool: return c.begins_with("Graphics")) and not _choices(menu).any(func(c: String) -> bool: return "Difficulty" in c), "Settings has Graphics and no difficulty")
 
 
+## Up to eight maps the list is whole. With more, ten lines show and the rest scroll, and nothing else moves.
+func _long_map_list(menu: Menu) -> void:
+	var real := Level.all.duplicate()
+	Level.all.resize(8)
+	menu.random = false
+	menu.level = 0
+	menu._choose_map()
+	await process_frame
+	var still := _still_parts(menu)
+	var bar := menu._scroll.get_v_scroll_bar()
+	_check(not bar.visible and _in_sight(menu).size() == 10, "with eight maps nothing scrolls")
+	while Level.all.size() < 14:
+		Level.all.append(Level.all[Level.all.size() % 8])
+	menu._choose_map()
+	await process_frame
+	_check(bar.visible and bar.focus_mode == Control.FOCUS_NONE and _in_sight(menu).size() == 10, "with fourteen, ten lines show beside a bar")
+	_check(_still_parts(menu) == still, "and the heading, note and keys don't move %s %s" % [still, _still_parts(menu)])
+	var lines := menu._list.get_child_count()
+	var seen := true
+	for action: String in ["ui_down", "ui_up"]:
+		for i in lines - (2 if action == "ui_down" else 1):   # it opens on the second line
+			await _tap(action)
+			seen = seen and root.gui_get_focus_owner().get_index() in _in_sight(menu) and not _cut(menu)
+		_check(seen and root.gui_get_focus_owner() == menu._list.get_child(lines - 1 if action == "ui_down" else 0), "%s reaches the end, with the lit line in sight and none cut off" % action)
+	for i in 3:
+		await _wheel(menu, MOUSE_BUTTON_WHEEL_DOWN)
+	_check(_in_sight(menu)[0] == 3 and not _cut(menu) and root.gui_get_focus_owner().get_index() in _in_sight(menu), "the wheel scrolls by whole lines, and the lit line stays in sight (%s)" % [_in_sight(menu)])
+	menu.level = 13
+	menu.multiplayer_race = true   # or it would be locked
+	menu._choose_map()
+	await process_frame
+	_check(root.gui_get_focus_owner() == menu._list.get_child(14) and 14 in _in_sight(menu) and not _cut(menu), "it opens on the last map with it in sight %s" % [_in_sight(menu)])
+	menu._choose_laps()
+	_check(not bar.visible, "and other lists don't scroll")
+	menu.multiplayer_race = false
+	menu.level = 0
+	Level.all.assign(real)
+
+
+func _still_parts(menu: Menu) -> Array:
+	return [menu._menu.get_child(0).get_global_position(), menu._menu.get_child(2).get_global_position(), menu._keys.position]
+
+
+## The lines that are wholly in the list's window.
+func _in_sight(menu: Menu) -> Array:
+	var window := menu._scroll.get_global_rect().grow(1)
+	return range(menu._list.get_child_count()).filter(func(i: int) -> bool: return window.encloses(menu._list.get_child(i).get_global_rect()))
+
+
+## Is any line partly in the window?
+func _cut(menu: Menu) -> bool:
+	var window := menu._scroll.get_global_rect()
+	return menu._list.get_children().any(func(line: Button) -> bool:
+		return window.grow(-1).intersects(line.get_global_rect()) and not window.grow(1).encloses(line.get_global_rect()))
+
+
+func _tap(action: String) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventAction.new()
+		e.action = action
+		e.pressed = down
+		Input.parse_input_event(e)
+		await process_frame
+
+
+func _wheel(menu: Menu, button: MouseButton) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = button
+	e.position = menu._scroll.get_global_rect().get_center()
+	e.pressed = true
+	e.factor = 1
+	root.push_input(e, true)
+	await process_frame
+
+
 func _pause_menu(game: Node, menu: Menu) -> void:
 	for players: int in [1, 2]:
 		menu.multiplayer_race = players == 2
@@ -96,9 +172,9 @@ func _pause_menu(game: Node, menu: Menu) -> void:
 		_press(menu, "Settings")
 		_check(_choices(menu).size() == 4 and _choices(menu)[0].begins_with("Full Screen") and _choices(menu)[1].begins_with("Sound") and _choices(menu)[2].begins_with("Music") and menu.pausing, "its Settings has no Graphics, and the race stays paused")
 		for i in 3:
-			var line: Button = menu._list.get_child(i + 1)
+			var line: Button = menu._list.get_child(i)
 			line.pressed.emit()
-			_check(menu.title == "Settings" and menu.pausing and _choices(menu).size() == 4 and root.gui_get_focus_owner() == menu._list.get_child(i + 1), "changing line %d stays in it" % i)
+			_check(menu.title == "Settings" and menu.pausing and _choices(menu).size() == 4 and root.gui_get_focus_owner() == menu._list.get_child(i), "changing line %d stays in it" % i)
 		_press(menu, "Back")
 		_check(menu.title == "Paused" and menu.pausing, "and Back goes to the pause menu")
 		_press(menu, "Settings")

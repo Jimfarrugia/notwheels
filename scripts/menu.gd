@@ -13,6 +13,7 @@ signal car_changed             # after a race, or the player kept the one they h
 const LAPS := [1, 3, 5, 10]
 static var settings := "user://settings.cfg"   # tests use their own
 const VOLUMES := [100, 75, 50, 25, 0]
+const LINES := 10   # of maps at a time. More of them scroll
 ## Every ability, and what it does. Unlocks says where each is won. In the order of RaceCar.Ability. Their pictures are in assets/abilities/.
 const ABILITIES := {"Rocket Boost": "A short burst of super speed.", "Sticky Tyres": "For a few seconds, nothing can throw you off the track.",
 	"Oil Slick": "Oils rivals' lanes, so letting go barely slows them."}
@@ -37,7 +38,9 @@ var music: Music            # for "Next Song" and "Now Playing"
 var _playing := Control.new()   # "Now Playing", top right
 var _song := Style.label("", 36, 600)
 var _back := Callable()
-var _list := VBoxContainer.new()
+var _menu := VBoxContainer.new()   # the heading, the lines and what is under them
+var _scroll := ScrollContainer.new()
+var _list := VBoxContainer.new()   # the lines
 var _logo := TextureRect.new()
 var _keys: HBoxContainer
 var _shelf: Control         # the abilities, beside the cars in the Collection
@@ -62,8 +65,14 @@ func _ready() -> void:
 	_secret.add_child(_centred("?", 190, 800))
 	_secret.add_child(_outlined(_centred("", 40, 700)))
 	add_child(_secret)
-	add_child(_list)
+	add_child(_menu)
+	_menu.add_theme_constant_override("separation", 14)
 	_list.add_theme_constant_override("separation", 14)
+	_scroll.follow_focus = true
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.add_child(_list)
+	_menu.add_child(_scroll)
+	_style_bar(_scroll.get_v_scroll_bar())
 	var saved := ConfigFile.new()
 	saved.load(settings)
 	_full_screen(saved.get_value("screen", "full", true))
@@ -134,7 +143,7 @@ func wait(why: String, missing := "", carry_on := Callable()) -> void:
 	var choices := [["Quit Race", leave.emit]]
 	if missing:
 		choices.push_front(["Continue Without " + missing, carry_on])
-	if title != why or not visible or _list.get_child_count() != choices.size() + 1:
+	if title != why or not visible or _list.get_child_count() != choices.size():
 		_open(why, choices, leave.emit, -1, "{esc} Quit Race")
 	waiting = true
 
@@ -201,7 +210,7 @@ func _choose_map() -> void:
 	_open("Choose a Map", choices, _multi if multiplayer_race else _choose_difficulty if robot else _single, 0 if random else 1 + (level if level in open else 0))
 	for i in Level.all.size():
 		if i not in open:
-			_lock(1 + i)
+			_lock(1 + i)   # under Random
 	if open.size() < Level.all.size():
 		_note("Beat the bot on a map to open the next one")
 
@@ -321,12 +330,12 @@ func hides_car() -> bool:
 
 ## Is space held on a car in the Collection that the player has?
 func revs_car() -> bool:
-	return title == "Collection" and not hides_car() and Input.is_action_pressed("ui_accept") and get_viewport().gui_get_focus_owner() == _list.get_child(shown + 1)
+	return title == "Collection" and not hides_car() and Input.is_action_pressed("ui_accept") and get_viewport().gui_get_focus_owner() == _list.get_child(shown)
 
 
 ## Mark a line of the list as one that can't be chosen yet.
 func _lock(at: int) -> void:
-	var line: Button = _list.get_child(at + 1)   # under the heading
+	var line: Button = _list.get_child(at)
 	line.icon = load("res://assets/lock.svg")
 	line.add_theme_constant_override("h_separation", 24)
 	line.modulate.a = 0.6
@@ -334,7 +343,7 @@ func _lock(at: int) -> void:
 
 ## A smaller line under the choices.
 func _note(text: String) -> void:
-	_list.add_child(_outlined(Style.label(text, 40, 600)))
+	_menu.add_child(_outlined(Style.label(text, 40, 600)))
 	_place()
 
 
@@ -420,11 +429,12 @@ func _open(heading: String, choices: Array, back: Callable, at := 0, keys := "{s
 	_logo.visible = heading == ""
 	if at >= 0 and not choices.any(func(choice: Array) -> bool: return choice[1] == back):
 		choices = choices + [["Back", back]]
-	for old in _list.get_children():
-		_list.remove_child(old)
+	for old in _list.get_children() + _menu.get_children().filter(func(part: Node) -> bool: return part != _scroll):
+		old.get_parent().remove_child(old)
 		old.queue_free()
 	if heading:
-		_list.add_child(Style.label(heading, 92 if heading.length() < 30 else 52, 800, 3))
+		_menu.add_child(Style.label(heading, 92 if heading.length() < 30 else 52, 800, 3))
+		_menu.move_child(_scroll, -1)
 	for choice: Array in choices:
 		var button := Style.choice(choice[0])
 		if choice[1].is_valid():
@@ -436,11 +446,21 @@ func _open(heading: String, choices: Array, back: Callable, at := 0, keys := "{s
 			button.focus_mode = FOCUS_NONE
 		_list.add_child(button)
 	show()
+	# Only the maps scroll. The cars shrink instead
+	var long := heading == "Choose a Map" and choices.size() > LINES
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if long else ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_horizontal = SIZE_SHRINK_BEGIN if long else SIZE_FILL   # the bar stands beside the lines
+	_scroll.scroll_vertical = 0
+	_scroll.custom_minimum_size.y = 0
+	if long:
+		var line := (_list.get_child(0) as Button).get_combined_minimum_size().y + 14
+		_scroll.custom_minimum_size.y = LINES * line - 14
+		_scroll.get_v_scroll_bar().step = line   # so it only ever stops on a whole line
+	_place()
 	if at >= 0:
-		(_list.get_child(at + (1 if heading else 0)) as Button).grab_focus()
+		(_list.get_child(at) as Button).grab_focus()
 		for button in _list.get_children():
-			if button is Button:
-				button.focus_entered.connect(blip.bind("move"))   # not for the one that starts lit up
+			button.focus_entered.connect(blip.bind("move"))   # not for the one that starts lit up
 	if _shelf:
 		_shelf.queue_free()
 		_shelf = null
@@ -449,15 +469,35 @@ func _open(heading: String, choices: Array, back: Callable, at := 0, keys := "{s
 	_keys = Style.prompt(keys)
 	add_child(_keys)
 	_keys.position = Vector2(Style.EDGE, 1080 - Style.EDGE - 70)
-	_place()
 
 
 ## Below the logo, or in the middle of the screen's height. The list of cars shrinks to stay clear of the prompt under it.
 func _place() -> void:
-	_list.reset_size()
-	var high := _list.get_combined_minimum_size().y
-	_list.scale = Vector2.ONE * minf(1, 860 / high)
-	_list.position = Vector2(Style.EDGE, 445 if _logo.visible else 500 - high * _list.scale.y / 2)
+	_menu.reset_size()
+	var high := _menu.get_combined_minimum_size().y
+	_menu.scale = Vector2.ONE * minf(1, 860 / high)
+	_menu.position = Vector2(Style.EDGE, 445 if _logo.visible else 500 - high * _menu.scale.y / 2)
+	for box: Container in [_menu, _scroll, _list]:   # laid out now, so the line that starts lit up can be scrolled to
+		box.notification(Container.NOTIFICATION_SORT_CHILDREN)
+
+
+## A thin, quiet bar. When the wheel or a drag moves the lines under it, the lit-up one stays in sight.
+func _style_bar(bar: VScrollBar) -> void:
+	bar.focus_mode = FOCUS_NONE
+	for part: String in ["scroll", "scroll_focus", "grabber", "grabber_highlight", "grabber_pressed"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(Style.TEXT, 0.18) if part.begins_with("scroll") else Color(Style.TEXT, 0.55)
+		box.set_corner_radius_all(4)
+		box.content_margin_left = 4
+		box.content_margin_right = 4
+		bar.add_theme_stylebox_override(part, box)
+	bar.value_changed.connect(func(value: float) -> void:
+		var lit := get_viewport().gui_get_focus_owner()
+		if lit and lit.get_parent() == _list:
+			var top := roundi(value / bar.step)
+			var at := clampi(lit.get_index(), top, top + LINES - 1)
+			if at != lit.get_index():
+				(_list.get_child(at) as Button).grab_focus())
 
 
 func _unhandled_key_input(e: InputEvent) -> void:

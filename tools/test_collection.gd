@@ -17,7 +17,7 @@ func _initialize() -> void:
 	var me: Racer = game.racer
 	var cars := ToyCar.PAINTS.keys()
 	menu._collection()
-	menu._list.get_child(1 + cars.find("Not Rod")).grab_focus()
+	menu._list.get_child(cars.find("Not Rod")).grab_focus()
 	await _ticks(5)
 	Input.action_press("ui_accept")
 	await _ticks(60)
@@ -30,18 +30,18 @@ func _initialize() -> void:
 		await _one_car(i)
 
 	# Change car with space still held, then go to Back, then leave
-	menu._list.get_child(1 + cars.find("Great Scoot")).grab_focus()
+	menu._list.get_child(cars.find("Great Scoot")).grab_focus()
 	Input.action_press("ui_accept")
 	await _ticks(120)
-	menu._list.get_child(1 + cars.find("007")).grab_focus()
+	menu._list.get_child(cars.find("007")).grab_focus()
 	await _ticks(2)
 	_check(me.rules.speed < 2 and not me.sound._lightning.playing, "the next car starts from a standstill, without the last one's sounds")
 	await _ticks(100)
 	_check(me.car._effect.strength > 0.9, "and shows its own effect")
-	menu._list.get_child(1 + cars.size()).grab_focus()
+	menu._list.get_child(cars.size()).grab_focus()
 	await _ticks(120)
 	_check(me.rules.speed == 0 and not _heard(me), "holding space on Back does nothing")
-	menu._list.get_child(1 + cars.find("Great Scoot")).grab_focus()
+	menu._list.get_child(cars.find("Great Scoot")).grab_focus()
 	await _ticks(120)
 	menu._back.call()
 	await _ticks(2)
@@ -49,7 +49,7 @@ func _initialize() -> void:
 	_check(me.sound.get_children().all(func(p: Node) -> bool: return p.bus == "Cars"), "and the cars behind the menu are silent again")
 
 	menu._choose_car()
-	menu._list.get_child(1 + cars.find("Great Scoot")).grab_focus()
+	menu._list.get_child(cars.find("Great Scoot")).grab_focus()
 	await _ticks(60)
 	_check(me.rules.speed == 0 and not _heard(me), "choosing a car for a race isn't the place for it")
 	Input.action_release("ui_accept")
@@ -61,7 +61,7 @@ func _initialize() -> void:
 func _one_car(i: int) -> void:
 	var me: Racer = game.racer
 	var who: String = ToyCar.PAINTS.keys()[i]
-	menu._list.get_child(1 + i).grab_focus()
+	menu._list.get_child(i).grab_focus()
 	await _ticks(3)
 	_check(me.rules.model == i and me.rules.speed == 0 and not _heard(me), "%s stands still at first" % who)
 	var spot := me.position
