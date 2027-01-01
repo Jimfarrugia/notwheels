@@ -252,8 +252,10 @@ func _track(lanes: int) -> void:
 	for m in track.pieces(lanes):
 		m.lightmap_unwrap(Transform3D.IDENTITY, grain)
 		_mesh(m, Transform3D.IDENTITY, holder, "Piece", lit, mats.orange)
-	for m in track.joints(lanes):
-		_mesh(m, Transform3D.IDENTITY, holder, "Clip", false, mats.clip)
+	var clips := track.joints(lanes)
+	for i in clips.size():
+		if track.has_joint(track.length * i / clips.size()):
+			_mesh(clips[i], Transform3D.IDENTITY, holder, "Clip", false, mats.clip)
 	var shade := _mesh(track.shade(lanes), Transform3D.IDENTITY, holder, "Shade", false)
 	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	shade.hide()   # only for Low
@@ -263,7 +265,7 @@ func _supports(lanes: int) -> void:
 	var track := level.track(lanes)
 	var holder := _holder("Supports%d" % lanes, lanes)
 	var n := roundi(track.length / Track.PIECE)
-	for i in n:
+	for i in range(n).filter(func(at: int) -> bool: return track.has_joint(track.length * at / n)):
 		for side: float in [[0.0], [0.0], [-0.43, 0.43], [-0.57, 0.57]][lanes - 1]:   # a wide track stands on pairs
 			var p := track.pose(track.length * i / n, side)
 			var g: float = level.layout.ground(p.origin.x, p.origin.z)

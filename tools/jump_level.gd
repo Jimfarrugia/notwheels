@@ -19,6 +19,9 @@ static func track(lanes := 2) -> Track:
 	var shift := 1.8 if lanes < 3 else 2.8   # the loop comes out this far beside where it went in
 	var near := -10.0
 	var out := near + shift
+	var back := out + 20
+	t.line(Vector3(20, Y, back), Vector3(-42, Y, back))   # the finish is here, so that a car that rolls on after it stops before the first gap
+	t.arc(-42, (back + near) / 2, (back - near) / 2, 90, 270, Y, Y, 12)
 	t.line(Vector3(-42, Y, near), Vector3(-28, Y, near))
 	t.jump(Vector3(-28, Y, near), Vector3(-6, Y, near), 6, 1.4, 4)
 	t.line(Vector3(-6, Y, near), Vector3(2, Y, near))
@@ -27,8 +30,7 @@ static func track(lanes := 2) -> Track:
 	t.jump(Vector3(11, Y, out), Vector3(33, Y, out), 6, 1.4, 4)
 	t.line(Vector3(33, Y, out), Vector3(42, Y, out))
 	t.arc(42, out + 10, 10, -90, 90, Y, Y, 12)
-	t.line(Vector3(42, Y, out + 20), Vector3(-42, Y, out + 20))
-	t.arc(-42, (out + 20 + near) / 2, (out + 20 - near) / 2, 90, 270, Y, Y, 12)
+	t.line(Vector3(42, Y, back), Vector3(20, Y, back))
 	t.finish(lanes)
 	return t
 

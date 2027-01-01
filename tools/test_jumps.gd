@@ -22,6 +22,7 @@ func _initialize() -> void:
 				for lane in lanes:
 					_jump(gap, Track.lane_offset(lanes, lane))
 			_drivers(Track.lane_offset(lanes, lanes - 1))
+			_after_the_finish()
 		track = level.track(2)
 		_hard()
 		_oil()
@@ -164,7 +165,22 @@ func _drivers(offset: float) -> void:
 	_check(lost.is_empty(), "and the bot gets round from a standstill anywhere a car may be put back %s" % [lost])
 
 
-## The Hard bot with all abilities and the web's worth of oil in its way, and the Easy one that means to crash.
+## Nobody can hold space any more once they're home, so the first gap has to be far enough from the line.
+func _after_the_finish() -> void:
+	var fell := []
+	for speed in range(4, int(RaceCar.BOOST_SPEED) + 1, 2):
+		var car := RaceCar.new(track, 0)
+		car.put_at(Race.LINE)
+		car.speed = speed
+		for tick in 1200:
+			if car.state in [RaceCar.State.DRIVING, RaceCar.State.JUMPING]:
+				car.step(DT, false)
+		if car.fell:
+			fell.append(speed)
+	_check(fell.is_empty(), "a car that rolls on after the finish doesn't end in a gap %s" % [fell])
+
+
+## The Hard bot with all its abilities, and the Easy one that means to crash.
 func _hard() -> void:
 	var offset := Track.lane_offset(2, 1)
 	var crashes := 0
