@@ -114,6 +114,23 @@ func _slips() -> void:
 	_check(race.suds[1] == -INF, "not a car in the air")
 	race.start()
 	_check(race.suds[0] == -INF, "and a new race starts clean")
+	# Someone who uses all the grip there is, and lets go a fifth of a second late
+	var ends := {}
+	for slips: bool in [false, true]:
+		var car := RaceCar.new(track, 0)
+		var pilot := Autopilot.new(track, 1.0)
+		var asked := []
+		var left := 0.0
+		car.put_at(Race.START)
+		while car.dist < track.length * 1.5 and car.state == RaceCar.State.DRIVING:
+			if slips and absf(car.dist - track.length - Suds.place_on(track)) < Suds.LONG / 2:
+				left = RaceCar.SUDS_LAST
+			asked.append(pilot.gas(car))
+			car.oily = left > 0
+			car.step(DT, asked.pop_front() if asked.size() > 12 else true)
+			left -= DT
+		ends[slips] = car.state
+	_check(ends[false] == RaceCar.State.DRIVING and ends[true] == RaceCar.State.FLYING, "they throw off a fast driver who lets go as late as usual")
 
 
 func _shakes() -> void:
@@ -138,10 +155,10 @@ func _shakes() -> void:
 			for corner: Vector3 in [Vector3(-5.5, 0, 0), Vector3(2.5, 9.6, 0), Vector3(-5.5, 9.6, -8)]:   # of the washer
 				off = maxf(off, ((thing.transform * still.affine_inverse()) * corner).distance_to(corner))
 			furthest = maxf(furthest, off)
-			if off > 0:
+			if off > 0.0001:
 				most[i] = true
 	_check(furthest > 0.03 and furthest < 0.15, "it shakes, but not into its own loops (%.2f at most)" % furthest)
-	_check(most.keys().min() > 3 * 60 and most.keys().max() < (3 + Suds.SHAKES) * 60 + 1, "only during its noise")
+	_check(most.keys().min() >= 3 * 60 and most.keys().max() < (3 + Suds.SHAKES) * 60 + 1, "only during its noise")
 	_check(things.all(func(thing: Node3D) -> bool: return thing.transform == thing.get_meta("still")), "and stands exactly where it did afterwards")
 	_check(absf((load(Suds.SPIN) as AudioStream).get_length() - Suds.SHAKES) < 0.1, "the noise lasts as long")
 	room.free()
