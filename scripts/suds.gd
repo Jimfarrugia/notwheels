@@ -6,12 +6,13 @@ extends Node3D
 ## the group "moves".
 
 const SPIN := "res://assets/sounds/spin.ogg"
-const SEEN_FROM := 0.0     # nobody has to stop for them. The bot goes by Autopilot.suds instead
+const SEEN_FROM := 0.0     # nobody has to stop for them. The bot goes by like_oil() instead
 const SHAKES := 6.5        # seconds, as long as its noise
 const SPILLS := 1.3        # when the first suds come out
 const FLOW := 2.7          # how fast they creep
 const FIZZES := 9.8        # when they begin to go...
-const GONE := 11.3         # ...and the last are gone
+const CLEAR := 10.3        # ...when what is left no longer makes a car slip...
+const GONE := 11.3         # ...and when the last are gone
 const LONG := 3.0          # how much of the track they cover
 const AT := Vector2(LaundryLayout.WASHER.x, LaundryLayout.FRONT)   # the middle of that, x/z
 const FROM_Z := 0.18       # the washer's front
@@ -83,7 +84,12 @@ func _progress(clock: float) -> Dictionary:
 
 ## Do suds lie on the track, or will they soon? Then the bot eases off, and saves its abilities.
 func in_the_way(clock: float) -> bool:
-	return _progress(clock).since < FIZZES
+	return _progress(clock).since < CLEAR
+
+
+## Where they lie, as if they were a patch of oil that begins in the same place. For the bot. -INF if there are none.
+func like_oil(clock: float) -> float:
+	return _place - (LONG - Race.PATCH) / 2 if in_the_way(clock) else -INF
 
 
 ## Nobody trips over foam.
@@ -113,7 +119,7 @@ static func _laid(since: float) -> float:
 ## Do they lie in this lane now?
 func lies(clock: float, lane: int) -> bool:
 	var since: float = _progress(clock).since
-	return since < FIZZES + 0.5 and _laid(since) > AT.y - Track.lane_offset(lanes, lane) + Track.LANE
+	return since < CLEAR and _laid(since) > AT.y - Track.lane_offset(lanes, lane) + Track.LANE
 
 
 ## Is this car, in this lane, running through them?
