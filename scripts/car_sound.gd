@@ -22,9 +22,12 @@ var _engine: Array[AudioStreamPlayer3D] = []
 var _wheels := _player("wheels", 3.0)
 var _squeal := _player("squeal", 4.0)
 var _lightning := _player("lightning", 4.0)
+var _chimes := _add(load("res://assets/sounds/chimes.ogg"), 4.0)
 var _knock := _shots("crash", 5.0)
 var _backfire := _shots("backfire", 5.0)
 var _flames := 0.0         # how strongly it was backfiring last tick
+var _ringing := 0.0        # how loud the chimes are, from 0 to 1...
+var _tune := 0.0           # ...and where in the tune they fell silent
 
 
 func _init(voice: float) -> void:
@@ -75,13 +78,15 @@ func play_on(bus: String) -> void:
 ## Silent and back to idling, until the next follow().
 func hush() -> void:
 	play_on("Cars")
-	for p: AudioStreamPlayer3D in _engine + [_wheels, _squeal, _lightning, _backfire]:
+	for p: AudioStreamPlayer3D in _engine + [_wheels, _squeal, _lightning, _chimes, _backfire]:
 		p.stop()
 	gear = 0
 	revs = IDLE
 	throttle = 0
 	squeal = 0
 	_flames = 0
+	_ringing = 0
+	_tune = 0
 	_was = 0
 	_flying = false
 
@@ -116,6 +121,8 @@ func follow(car: RaceCar, velocity: Vector3) -> void:
 		_play(_lightning, effect.strength * 0.3, 1)
 	elif effect is SpeedEffect.Backfire and can_process():
 		_bang(effect.strength, DEEP if ToyCar.PAINTS.keys()[car.model] == "Batmobile" else 1.0)
+	elif effect is SpeedEffect.SpinningCone and can_process():
+		_ring(effect.strength > (0.0 if _ringing > 0 else 0.3), delta)     # once it plays, it goes on a little longer
 
 
 func _play(p: AudioStreamPlayer3D, volume: float, pitch: float) -> void:
@@ -134,6 +141,18 @@ func _bang(flames: float, pitch: float) -> void:
 		_backfire.pitch_scale = pitch
 		_backfire.play()
 	_flames = flames
+
+
+## The chimes fade in and out, and carry on from the same note when the car has only slowed down for a moment.
+func _ring(on: bool, delta: float) -> void:
+	_ringing = move_toward(_ringing, float(on), delta / 0.4)
+	_chimes.volume_linear = _ringing * 0.36
+	_chimes.max_db = _chimes.volume_db
+	if _ringing > 0 and not _chimes.playing:
+		_chimes.play(_tune)
+	elif _ringing == 0 and _chimes.playing:
+		_tune = _chimes.get_playback_position()
+		_chimes.stop()
 
 
 ## Gravity and the odd lost report only ever pull a flying car down, so any other jolt is something it hit.

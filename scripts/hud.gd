@@ -133,6 +133,8 @@ func offer(choices: Array, ready: bool) -> void:
 		button.add_theme_font_size_override("font_size", 46)
 		button.add_theme_color_override("font_outline_color", Color(Style.FADE, 0.6))   # the last ones can be over the bright track
 		button.add_theme_constant_override("outline_size", 12)
+		for side: Side in [SIDE_LEFT, SIDE_RIGHT]:   # closer together than in the menus, or five don't fit across
+			button.get_theme_stylebox("normal").set_content_margin(side, 28)
 		if Input.mouse_mode == Input.MOUSE_MODE_HIDDEN:   # between PCs. Lying unseen over a choice, it would light it up
 			button.mouse_filter = MOUSE_FILTER_IGNORE
 		button.pressed.connect(func() -> void:
@@ -145,6 +147,23 @@ func offer(choices: Array, ready: bool) -> void:
 		for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 			row[i].set_focus_neighbor(side, row[(i + (1 if side in [SIDE_RIGHT, SIDE_BOTTOM] else -1)) % row.size()].get_path())
 	row[0].grab_focus()
+
+
+## Nothing but the replay, with one line under it.
+func watch(hint: String) -> void:
+	_show(null)
+	_low.hide()
+	_tags.names = {}
+	say(hint)
+	for part in _prompt.find_children("*", "Label", false, false):   # no fade behind it, and it can be over the bright track
+		part.add_theme_color_override("font_outline_color", Color(Style.FADE, 0.6))
+		part.add_theme_constant_override("outline_size", 12)
+
+
+## The row again, lit where it was left.
+func bring_back() -> void:
+	_offer.show()
+	_offer.get_child(_offered.find("Watch Replay") + 1).grab_focus()
 
 
 func verdict(race: Race) -> String:

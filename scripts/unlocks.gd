@@ -13,7 +13,7 @@ const PRIZES := {
 	"laundry": ["Snub Nose", "Sticky Tyres"],
 	"attic": ["Batmobile"],
 	"baggage_claim": ["Firebird"],
-	"park": [],
+	"park": ["Ice Cream Van"],
 }
 ## The cup for beating a level's bot, by how hard it was: in the order of Autopilot.CARE, from the least to the best.
 ## With the same one or better on every level there is, its trophy is won for good, whatever levels come later.

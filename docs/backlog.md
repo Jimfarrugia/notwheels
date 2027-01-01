@@ -20,7 +20,7 @@ All PCs need the same version. **All three have the fifth round's version, with 
   - The rest of Jim's notes from playing the fifth round, also below.
   - **The next two levels:** Baggage Claim and the Park are built, and Jim played both on 1 January 2027: "They're great. No complaints." What's left is on their pages.
 - [ ] **After the sixth round** (order suggested by Claude, 29 December 2026):
-  - **The seventh: the Developer menu, then the trophies,** see Jim's notes of the evening of 29 December, and the Kind Man Van's door, see section 6.
+  - **The seventh, begun on 1 January 2027.** The Developer menu, "Watch Replay", 1 lap only for developers and the van's door are in `master`. Left: the trophies with the Collection's tabs, and the Ice Cream Van, each on its own branch until Jim approves it. As planned: **the Developer menu, then the trophies,** see Jim's notes of the evening of 29 December, and the Kind Man Van's door, see section 6.
   - **The eighth: Race, Time Trial and Free Ride,** with best times, medals and the ghost: see section 7. Opus. Jim swapped it with the Recording Studio on 1 January 2027.
   - **The ninth: the Theme Park and the Clown Car. The tenth: the Server Room and KITT. The eleventh: the Recording Studio and the Tour Bus.** See sections 5 and 6. Each level from a sketch first. Opus.
   - **Jim's notes of 1 January 2027 fit in like this** (suggested by Claude, not agreed yet):
@@ -68,11 +68,7 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
   - Everything there is to win now still comes with a win on any difficulty: see [decisions.md](decisions.md).
   - **Perhaps later, once the trophies are in** (tentative): a small plaque at the foot of each trophy with a subtle engraving, such as "Defeated 6/7 vs Hard".
 
-- [ ] **Developer options in the game,** for things like resetting progress (Jim, 29 December 2026). He wants no separate build and no launch option to remember. Agreed with Jim:
-  - Typing "garage" on the main menu (Jim agreed to the word on 1 January 2027) adds "Developer" to Settings on that PC. It's saved in `user://settings.cfg`, so it's typed once, and a line in there hides it again.
-  - To begin with it holds only "Reset Progress", which asks first, and "Unlock Everything", which gives every car, ability and level but no cups or trophies.
-  - Progress is the `unlocked` section of that file: see "Unlocking" in [code.md](code.md#unlocking). Resetting mustn't touch the volumes, the graphics level or the songs.
-  - Build it in the seventh round, just before the trophies, which need it for testing and for the fresh start.
+- [x] **Developer options in the game** (1 January 2027): type "garage" on the main menu. See [history.md](history.md#the-seventh-round).
 
 ### Rules for tasks running together
 
@@ -105,14 +101,9 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 
 From Jim's notes of 1 January 2027, both for the seventh round:
 
-- [ ] **"Watch Replay" after a race** hides the results and everything else on screen, so the replay can be watched. A small hint stays, such as "Space: Show Results", and space brings everything back. No new key (Jim).
-  - Jim wants this so that the results can hold more without worrying about covering the replay. Best times, medals and achievements will need that room.
-  - It's another choice in the row: `show_results()` and the row under it in `scripts/hud.gd`. Its place in the row isn't settled. Claude suggests before "Main Menu".
-  - Between PCs, space already means "ready" after a race. While the results are hidden it should only bring them back. If another player gets ready meanwhile, the hint should say so.
-- [ ] **1 lap only for developers.** Everyone else chooses 3, 5 or 10, in every kind of race. 3 stays the default.
-  - **Needs the Developer menu:** 1 lap is there once that has been switched on.
-  - It's `LAPS` and `_choose_laps()` in `scripts/menu.gd`. Many tests set `menu.laps = 1` themselves, which should go on working.
-  - The note "Win over 3 laps or more to earn something new" can then be simpler, as every race is long enough.
+- [x] **"Watch Replay" after a race** (1 January 2027): see [history.md](history.md#the-seventh-round). Between three or four PCs, the hint doesn't say when only some are ready, and neither do the results.
+- [x] **1 lap only for developers** (1 January 2027): see [history.md](history.md#the-seventh-round).
+- [ ] **Simulated races between four PCs fail now and then on a busy PC,** in `tools/test_two_pcs.py`. On 1 January 2027, five such scenarios at once failed in 2 of 4 runs on `master`, while `host_gone_for_good` alone passed 20 of 20. The players stop at their own limit of 38 seconds (`limit` in `tools/two_pcs_player.gd`), which is probably too short then. Claude suggests a longer one.
 
 ## 2. The cat
 
@@ -276,7 +267,7 @@ The older ones, and what's left for them:
 - [x] **Great Scoot** (28 December 2026): the Delorean from *Back to the Future*. Near top speed it leaves two trails of fire behind the wheels, with blue and white lightning round it and glowing cables. Approved by Jim from renders.
   - [x] Its song (28 December 2026, checked only with a stand-in file) (Jim): "The Power Of Love" unlocks with the Great Scoot. It plays first in the next race after that, then joins the usual shuffle whenever that player is driving the Great Scoot. It never plays before then or with other cars. The file is on both desktops, in `music/great_scoot/`.
 - [x] **Kind Man Van** (28 December 2026): a dirty white panel van with "Free Candy" crudely painted on both sides and a bloody handprint on the rear. Approved by Jim from renders.
-  - [ ] **Its left rear door swings open near top speed** (Jim, 29 December 2026): the one without the handprint. The van has no effect yet. Both doors are only lines painted on the body in `blender/kind_man_van.py`, so the left one has to be cut out as a part of its own, with its hinges, window and an inside to see. Chomper's jaw turns on a hinge in the same way: `Jaws` in `scripts/speed_effect.gd`.
+  - [x] **Its left rear door swings open near top speed** (1 January 2027), approved by Jim from stills: see [history.md](history.md#the-seventh-round).
 - [x] **Match Box** (28 December 2026): literally a box of matches, with toothpicks for axles and buttons for wheels. The match heads are at the rear and burn near top speed. Approved by Jim from renders.
 
 ## 7. Reasons to play again

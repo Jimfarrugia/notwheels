@@ -2,7 +2,7 @@ extends SceneTree
 ## Checks every track of every level in its built room: equal lanes, and nothing in the way of a car. No GPU.
 ## Run after each level's build script, such as tools/build_living_room.gd: godot --headless --path . -s tools/test_tracks.gd
 
-const HEADROOM := 0.36     # the car is 0.24 high
+const HEADROOM := 0.6      # the Ice Cream Van is 0.525 high while its cone spins
 const SPARE := 0.1         # gap to keep beside the track
 const EVERY := 0.2
 var failed := false

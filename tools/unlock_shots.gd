@@ -61,6 +61,10 @@ func _initialize() -> void:
 		await _still("%d_replay" % (5 + level))   # faint, while it's too early to choose
 		await _until(func() -> bool: return game.patience <= 0)
 		await _still("%d_choices" % (5 + level))
+		game._carry_out("Watch Replay")
+		await _still("%d_watching" % (5 + level))
+		game._stop_watching()
+		await _until(func() -> bool: return game.patience <= 0)
 		game._carry_out("Change Car")
 		await _still("%d_change_car" % (5 + level))
 		menu.car_changed.emit()

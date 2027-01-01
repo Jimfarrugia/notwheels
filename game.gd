@@ -54,6 +54,8 @@ var gas := false
 var unseen := 0.0       # how long something has hidden a crashing car
 var prizes := []        # what this race has won, still to be shown before its replay
 var patience := 0.0     # seconds until space counts again, so someone still tapping it doesn't skip a prize or start another race
+var watching := false   # after a race, with everything hidden but a hint, to watch the replay...
+var company := 0        # ...and how many were in the next race when that began
 var stalled := false    # rolled back down a loop with space still held
 var beeped := 0         # the last number of a countdown that beeped
 var warm := []          # the levels that Low has got ready
@@ -243,7 +245,9 @@ func _start_line() -> Decal:
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	if racing and e.is_action_pressed("ui_cancel"):
-		if race.stage in [Race.Stage.COUNTDOWN, Race.Stage.RACING]:
+		if watching:
+			_stop_watching()
+		elif race.stage in [Race.Stage.COUNTDOWN, Race.Stage.RACING]:
 			menu.pause()
 		else:
 			_to_menu()
@@ -412,10 +416,10 @@ func _restart() -> void:
 func _what_next() -> Array:
 	if link:
 		var may_race := link.paired() and lobby.size() > 1 and link.id in lobby and not _under_way()
-		return ["Race Again", "Change Car"] if may_race and ready_for < _next_race() else []
+		return ["Race Again", "Change Car", "Watch Replay"] if may_race and ready_for < _next_race() else []
 	var next := Unlocks.after(level)
 	var won := racers.size() > 1 and race.winner == me and not menu.random and next >= 0 and Unlocks.is_open(Level.all[next])
-	return (["Next Level"] if won else []) + ["Race Again", "Change Car", "Main Menu"]
+	return (["Next Level"] if won else []) + ["Race Again", "Change Car", "Watch Replay", "Main Menu"]
 
 
 func _carry_out(what: String) -> void:
@@ -435,8 +439,19 @@ func _carry_out(what: String) -> void:
 			Explosion.clear_all(get_tree())
 			hud.offer([], false)   # so it starts from the first choice again afterwards
 			menu.change_car()
+		"Watch Replay":
+			watching = true
+			company = lobby.size()
+			patience = QUIET   # or a second tap would bring it all straight back
 		"Main Menu":
 			_to_menu()
+
+
+## Everything back after watching the replay, with no choosing by a tap too many.
+func _stop_watching() -> void:
+	watching = false
+	patience = QUIET
+	hud.bring_back()
 
 
 ## Is the player looking for another car after a race?
@@ -535,11 +550,16 @@ func _physics_process(delta: float) -> void:
 		_show_cat(cat_clock + delta, delta)
 		return
 	var replaying := race.stage == Race.Stage.FINISHED and race.clock > 1.5   # after seeing the finish
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if menu.visible or (replaying and not link) else Input.MOUSE_MODE_HIDDEN
+	# Only while there's still a row to come back to, and nobody has left
+	watching = watching and replaying and lobby.size() >= company and not _what_next().is_empty()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if menu.visible or (replaying and not link and not watching) else Input.MOUSE_MODE_HIDDEN
 	if replaying:
 		patience = maxf(0, patience - delta)
-		if patience > 0 and Input.is_action_just_pressed("ui_accept"):
-			patience = maxf(patience, QUIET)
+		if Input.is_action_just_pressed("ui_accept"):
+			if patience > 0:
+				patience = maxf(patience, QUIET)
+			elif watching:
+				_stop_watching()
 		if prizes:
 			_show_prize()
 			return
@@ -1084,7 +1104,9 @@ func _show_messages() -> void:
 			else:
 				hud.say(text, "Go" if race.clock < 0.8 else "")
 		Race.Stage.FINISHED:
-			if race.clock > 1.5:
+			if watching:
+				hud.watch((_invitation("") + " | {space} Show Results").trim_prefix(" | "))
+			elif race.clock > 1.5:
 				hud.show_results(race, link != null)
 				hud.say((_invitation("") + " | {esc} Main Menu").trim_prefix(" | ") if link else "")
 				hud.offer(_what_next(), patience <= 0)
