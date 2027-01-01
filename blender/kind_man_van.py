@@ -7,6 +7,7 @@ from car_kit import *
 
 REAR, FRONT, R = -0.225, 0.252, 0.058       # axles and wheels
 TAIL = -0.374
+THICK = 0.009                               # the rear doors
 
 # --- paint ---
 CAB_DOOR = rounded([(0.268, 0.150), (0.236, 0.206), (0.140, 0.206), (0.140, 0.048), (0.190, 0.048), (0.222, 0.118), (0.268, 0.126)], 0.006)
@@ -49,7 +50,8 @@ def paint(s):
     gap = np.full(s.n, 1.0)
     gap[side] = np.minimum(distance(spot[side], CAB_DOOR, True)[0], distance(spot[side], SLIDING, True)[0])
     rear = np.column_stack([s.x, s.z])
-    gap[back] = np.minimum(distance(rear[back], [(0, 0.05), (0, 0.22)])[0], distance(rear[back], rounded([(-0.142, 0.060), (-0.142, 0.217), (0.142, 0.217), (0.142, 0.060)], 0.008), True)[0])
+    seam = back | (s.y < TAIL + 0.0025)      # a little way into the gap round the loose door too, or its edge shows as a bright line
+    gap[seam] = np.minimum(distance(rear[seam], [(0, 0.05), (0, 0.22)])[0], distance(rear[seam], rounded([(-0.142, 0.060), (-0.142, 0.217), (0.142, 0.217), (0.142, 0.060)], 0.008), True)[0])
     rail = side & (s.y < -0.07) & (s.y > -0.33) & (np.abs(s.z - 0.128) < 0.0022)      # for the sliding door
     color = mix(color, (0.12, 0.11, 0.10), step(0.0013, 0.0004, gap))
     height -= 0.0014 * step(0.0018, 0.0002, gap) - 0.0010 * rail
@@ -114,6 +116,16 @@ def glass(s):
     return mix(color, (0.36, 0.31, 0.24), dust), rough + 0.75 * dust, metal, height
 
 
+def lining(s):
+    """Bare boards in the back, lost in the dark further in."""
+    n = rough_noise(s.at, (26, 26, 60), 4, 19)
+    color, rough, metal, height = s.coat((0.19, 0.155, 0.12), 0.92)
+    board = np.abs((s.y / 0.034) % 1 - 0.5) * 0.034 * (s.y > TAIL + 2 * THICK)
+    color *= ((0.55 + 0.75 * n) * (1 - 0.88 * step(TAIL + 0.01, -0.08, s.y)))[:, None]
+    seam = step(0.0158, 0.0166, board)
+    return color * (1 - 0.7 * seam)[:, None], rough, metal, height - 0.001 * seam
+
+
 def bumper_steel(s):
     """Chrome that has mostly given up."""
     n = rough_noise(s.at, 65, 4)
@@ -167,15 +179,34 @@ body = panels([ring(TAIL, 0.166, 0.042, 0.226), ring(TAIL + 0.008, 0.172, 0.036,
                ring(0.356, 0.163, 0.036, 0.130, 0.012, 0.012), ring(0.372, 0.156, 0.044, 0.118, 0.012, 0.012)], paint, 0.004, 3)
 for y in (REAR, FRONT):
     cut(body, *both(wheel_arch(0.095, y, R, 0.0665, trim)))
-inner = panels([[(x, y, z) for x, z in ((0.1650, 0.12), (0.1590, 0.214), (-0.1590, 0.214), (-0.1650, 0.12))] if k == 0 else [(x, y, z) for x, z in w]
-                for k, (y, w) in enumerate(((TAIL + 0.0045, None), (0.2170, ((0.1650, 0.12), (0.1490, 0.211), (-0.1490, 0.211), (-0.1650, 0.12))),
-                                            (0.2745, ((0.1610, 0.11), (0.1590, 0.139), (-0.1590, 0.139), (-0.1610, 0.11)))))], glass, 0)
+inner = panels([[(x, y, z) for x, z in w] for y, w in ((0.1000, ((0.1650, 0.12), (0.1510, 0.2116), (-0.1510, 0.2116), (-0.1650, 0.12))),
+                                                       (0.2170, ((0.1650, 0.12), (0.1490, 0.211), (-0.1490, 0.211), (-0.1650, 0.12))),
+                                                       (0.2745, ((0.1610, 0.11), (0.1590, 0.139), (-0.1590, 0.139), (-0.1610, 0.11))))], glass, 0)
 screen = move(prism(rounded([(-0.143, -0.040), (-0.128, 0.033), (0.128, 0.033), (0.143, -0.040)], 0.010), "y", -0.012, 0.05, trim), (0, 0.2520, 0.1845), (36, 0, 0))
 window = prism(rounded([(0.246, 0.152), (0.221, 0.196), (0.148, 0.196), (0.148, 0.152)], 0.006), "x", 0.158, 0.2, trim)
-panes = [prism(rounded([(x - 0.047, 0.158), (x - 0.047, 0.204), (x + 0.047, 0.204), (x + 0.047, 0.158)], 0.008), "y", -0.5, TAIL + 0.012, trim) for x in (-0.072, 0.072)]
-cut(body, inner_cut := copy(inner))         # hollow, so the windows have depth
-cut(body, screen, *both(window), *panes)
-join("Body", body, inner)
+
+
+def pane(x):
+    """A rear window: what cuts its hole, and its glass."""
+    hole = prism(rounded([(x - 0.047, 0.158), (x - 0.047, 0.204), (x + 0.047, 0.204), (x + 0.047, 0.158)], 0.008), "y", -0.5, TAIL + 0.012, trim)
+    return hole, box((x - 0.050, TAIL + 0.0045, 0.155), (x + 0.050, TAIL + 0.0065, 0.207), glass, 0)
+
+
+def doorway(gap, deep):
+    """What the left rear door fills, along the painted line that it would otherwise only be."""
+    return prism(rounded([(-0.142 - gap, 0.060 - gap), (-0.142 - gap, 0.217 + gap), (gap, 0.217 + gap), (gap, 0.060 - gap)], (0.008, 0.008, 0.0004, 0.0004)), "y", -0.5, TAIL + deep, paint)
+
+
+# The left rear door is loose, so there's a back to see into, with boxes over the wheels
+(left_hole, left_glass), (right_hole, right_glass) = pane(-0.072), pane(0.072)
+door = cut(copy(body), doorway(-0.0001, THICK), keep=True)
+cut(door, left_hole, prism(rounded([(-0.128, 0.074), (-0.128, 0.146), (-0.014, 0.146), (-0.014, 0.074)], 0.008), "y", TAIL + 0.0055, 0, lining))
+room = prism([(-0.160, 0.067), (-0.160, 0.200), (-0.150, 0.214), (0.150, 0.214), (0.160, 0.200), (0.160, 0.067)], "y", TAIL + THICK, 0.085, lining)
+cut(room, *both(box((0.088, REAR - 0.073, 0), (0.2, REAR + 0.073, 0.131), lining, 0)))
+cut(body, doorway(0.0001, THICK + 0.003), room)
+cut(body, copy(inner))         # hollow, so the windows have depth
+cut(body, screen, *both(window), right_hole)
+join("Body", body, inner, right_glass)
 
 # --- front ---
 grille = [box((-0.118, 0.366, 0.074), (0.118, 0.3765, 0.108), trim, 0.003)]
@@ -195,9 +226,11 @@ join("Mirrors", wipers, mirrors)
 
 # --- back ---
 lights = both(box((0.1475, TAIL - 0.005, 0.078), (0.1625, TAIL + 0.004, 0.122), tail_lamp, 0.002))
-hinges = [box((x - 0.004, TAIL - 0.004, z - 0.006), (x + 0.004, TAIL + 0.004, z + 0.006), trim, 0.0012) for x in (-0.140, 0.140) for z in (0.140, 0.205)]
-handle = [box((0.006, TAIL - 0.007, 0.130), (0.026, TAIL + 0.002, 0.1365), trim, 0.0015), box((-0.009, TAIL - 0.004, 0.124), (0.004, TAIL + 0.002, 0.142), trim, 0.0012)]
+left_hinges, hinges = ([box((x - 0.004, TAIL - 0.004, z - 0.006), (x + 0.004, TAIL + 0.004, z + 0.006), trim, 0.0012) for z in (0.140, 0.205)] for x in (-0.140, 0.140))
+handle = box((0.006, TAIL - 0.007, 0.130), (0.026, TAIL + 0.002, 0.1365), trim, 0.0015)
+latch = box((-0.009, TAIL - 0.004, 0.124), (0.004, TAIL + 0.002, 0.142), trim, 0.0012)
 join("Doors", lights, hinges, handle)
+join("DoorLeft", door, left_glass, left_hinges, latch)      # turns on its hinges: LooseDoor in scripts/speed_effect.gd
 step_ = box((-0.166, TAIL - 0.014, 0.036), (0.166, TAIL + 0.01, 0.051), bumper_steel, 0.003)
 number = move(box((-0.028, TAIL - 0.0165, 0.0445), (0.028, TAIL - 0.0135, 0.0645), plate, 0.0008), (0, 0, 0))
 pipe = tube([(-0.120, TAIL + 0.06, 0.030, 0.0065), (-0.120, TAIL - 0.012, 0.0285, 0.0070)], bumper_steel, 14, 6, trim)
@@ -223,4 +256,4 @@ def wheel(name, cap):
     return join(name, rubber, dish, hub, nuts)
 
 
-finish("kind_man_van", [(wheel("WheelBack", False), (0.1500, REAR, R)), (wheel("WheelFront", True), (0.1500, FRONT, R))], {"Body": 1.5, "Under": 0.4})
+finish("kind_man_van", [(wheel("WheelBack", False), (0.1500, REAR, R)), (wheel("WheelFront", True), (0.1500, FRONT, R))], {"Body": 1.5, "DoorLeft": 1.5, "Under": 0.4}, ["DoorLeft"])
