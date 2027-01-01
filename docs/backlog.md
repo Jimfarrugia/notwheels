@@ -16,9 +16,9 @@ All PCs need the same version. **All three have the fifth round's version, with 
 - [ ] **Time the newer levels** on Dad's PC, on Medium. The laptop is done: see [performance.md](performance.md). A first run on Low with the Great Scoot isn't timed yet.
 - [x] **Shrink the app** (29 December 2026): from 1.64 GB to 1.50, and the packed copy from 1.12 GB to 0.99. What else could go, and what Jim turned down, is in [decisions.md](decisions.md).
 - [ ] **The sixth round,** agreed with Jim on 29 December 2026. Begun on 1 January 2027:
-  - **Finished and in `master`:** the Sticky Tyres bug, the laptop's speed, the gaps in the track on Low, the Hard bot, the new menus and the small fixes. Jim played this version on 1 January 2027: "The game plays well." How hard the Hard bot feels he hasn't said. Dad's PC and the laptop don't have it: see [history.md](history.md#the-sixth-round).
+  - **Finished and in `master`:** the Sticky Tyres bug, the laptop's speed, the gaps in the track on Low, the Hard bot, the new menus and the small fixes. Jim played this version on 1 January 2027: "The game plays well." The Hard bot "felt perfect". Dad's PC and the laptop don't have it: see [history.md](history.md#the-sixth-round).
   - The rest of Jim's notes from playing the fifth round, also below.
-  - **The next two levels,** Baggage Claim and the Park, each from a sketch first: see section 5. Opus.
+  - **The next two levels,** Baggage Claim and the Park. Both layouts are approved, and next comes building them: see section 5. Opus.
 - [ ] **After the sixth round** (order suggested by Claude, 29 December 2026):
   - **The seventh: the Developer menu, then the trophies,** see Jim's notes of the evening of 29 December, and the Kind Man Van's door, see section 6.
   - **The eighth: Race, Time Trial and Free Ride,** with best times, medals and the ghost: see section 7. Opus. Jim swapped it with the Recording Studio on 1 January 2027.
@@ -36,7 +36,7 @@ All PCs need the same version. **All three have the fifth round's version, with 
 From playing the fourth round. The crashes, "Change Car", the Firebird's flame and the Great Scoot's fire and cables are finished: see [history.md](history.md#the-fifth-round). 
 
 - [x] **A much harder Hard bot, which uses abilities** (1 January 2027): see [history.md](history.md#the-sixth-round). Still open:
-  - **How hard it feels** is for Jim to say. `ARMED` in `scripts/autopilot.gd` tunes it once the player has abilities, and `CARE["Hard"]` before that. At 0.63 to 0.64 instead of 0.65, the Garage was nearly a tie for a player who uses none.
+  - **How hard it feels is right:** "Felt perfect" (Jim, 1 January 2027). `ARMED` and `CARE["Hard"]` in `scripts/autopilot.gd` set it, so leave them.
   - **The pause before a race on Hard,** while it plans, takes 0.1 to 0.3 seconds on Jim's PC. Not timed on the laptop or Dad's PC. If it stutters there, plan on a thread.
   - It crashed twice in 54 races in the game, both where the Attic's spider crosses. Cause not looked into.
   - Good oil in the Laundry still makes it crash, in 5 of 16 places, all round the barrel.
@@ -45,7 +45,7 @@ From playing the fourth round. The crashes, "Change Car", the Firebird's flame a
 
 29 December 2026, on his PC, with every level on Medium and Low. **Medium: "Everything seemed fine."** The Rocket Boost's flame and the backfires are done: see [history.md](history.md#the-fifth-round). The rest is for the sixth round.
 
-- [ ] **The spider's sound** before it sets off should be more of a skittering. It's `rustle()` in `tools/build_sounds.py`, all synthetic. **Three to pick from are made** (1 January 2027), waiting for Jim's ear, in `build/orchestrator/round_6/skitter/` on his PC. A recording would be a download, so ask first.
+- [x] **The spider's sound stays as it is.** Jim listened to three skitterings on 1 January 2027 and liked none of them.
 - [ ] **See a car's effect in the Collection** by holding space with the car selected, because "it's hard to see some of the effects" in a race.
   - Space does nothing there now. The view is `_show_car()` in `game.gd`, and the list is `_open_cars()` in `scripts/menu.gd`.
   - Effects follow the speed given to `follow()`, and the car on show stands still. So the Great Scoot's trails, which are left behind on the track, need something of their own. The Not Rod and Batmobile spit flames on letting go, and the Snub Nose lifts as it pulls away.
@@ -141,13 +141,13 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
 - [x] **Garage** (28 December 2026): a medium-length track, between the living room and the Back Yard. It runs up to the messy workbench, with piles of tools and parts covering most of it, goes through the mess, comes down in a spiral and loops back around. Jim approved the look from stills. Checked with headless tests, races between simulated PCs, and speed on Jim's PC. What's left is in [garage.md](garage.md).
 - [x] **Roof** (28 December 2026): along the gutter and twice over the top. A car going too fast flies off the ridge, and now and then one lands and drives on. Checked as the Back Yard was, and raced by Jim and Dad. The light isn't baked yet. What's left is in [roof.md](roof.md#still-to-do).
 - [ ] **Park:** a long track through a children's play area at a public park. Jim has left the layout open and wants it creative. Snaking through the monkey bars might be nice.
-  - **Sketched on 1 January 2027, waiting for Jim's yes:** `park_sketch.jpg` in `build/orchestrator/round_6/sketches/` on his PC, with the path and its tests beside it.
+  - **Layout approved by Jim** (1 January 2027): "they're great". The plan is in [park.md](park.md).
   - **In the way: a swing** sweeps across the track (suggested by Claude, chosen by Jim, 1 January 2027). Its chains creak first, and its rhythm can be learnt.
 - [x] **Attic** (29 December 2026): a medium-length track. In the first lap a spider crawls across the track and leaves some web across all lanes. It slows cars that cross it for a while. Checked with headless tests, races between simulated PCs, stills and speed on Jim's PC. What's left is in [attic.md](attic.md#still-to-do).
 - [x] **Laundry** (29 December 2026): a short track round a washer and dryer. It goes into the front-loading washing machine and loops round the inside of the barrel twice before coming out. Checked as the Attic was. What's left is in [laundry.md](laundry.md#still-to-do).
 - [ ] **Baggage Claim:** a long track through the baggage claim area of an airport. At some point it runs along the conveyor belt, including the covered part.
-  - **Sketched on 1 January 2027, waiting for Jim's yes:** `baggage_sketch.jpg`, in the same place as the Park's.
-  - **In the way** (Jim, 1 January 2027): a person pulls a bag off the conveyor belt, and the bag has to be avoided. To settle with the sketch: how much of the person is seen, and where they come from. The Server Room needs a person too, so make one that serves both. A downloaded one needs Jim's yes.
+  - **Layout approved by Jim** (1 January 2027): "they're great". The plan is in [baggage_claim.md](baggage_claim.md).
+  - **In the way** (Jim, 1 January 2027): a person pulls a bag off the conveyor belt, and the bag has to be avoided. The person is seen whole, in a cap and mostly turned away (agreed by Jim). The Server Room needs a person too, so make one that serves both. A downloaded one needs Jim's yes.
 
 Jim's two newer ones, 29 December 2026. Neither has a sketch yet. They open after the Server Room, the Recording Studio first (Jim): **The Recording Studio has nothing in the way yet:** see the rule below.
 

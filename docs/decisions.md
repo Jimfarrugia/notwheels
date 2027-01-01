@@ -163,6 +163,10 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | In single player the Server Room opens after the Park, then the Recording Studio, then the Theme Park | Jim, 1 January 2027 |
 | The Park unlocks an Ice Cream Van. Near top speed it plays "Greensleeves" and the cone on its roof spins, with toppings on the ice cream so that the spinning shows. The loudspeaker above the windscreen rotates as well. Not built yet | Suggested by Claude, chosen by Jim, 1 January 2027. The toppings and the rotating loudspeaker are his ideas, and the look follows his picture |
 | The look test, its stills and nine unused pieces of art are deleted | Jim, 29 December 2026: remove files we won't need any more |
+| The layouts of Baggage Claim and the Park, from sketches | Jim, 1 January 2027: "they're great". The plans are in [baggage_claim.md](baggage_claim.md) and [park.md](park.md) |
+| The person in Baggage Claim is seen whole, in a cap and mostly turned away | Suggested by Claude, agreed by Jim, 1 January 2027 |
+| The spider keeps the sound it has | Jim, 1 January 2027, after hearing three skitterings: "I don't really like any of them." **Replaces** his wish for more of a skittering |
+| The Hard bot stays as hard as it is | Jim, 1 January 2027: "Felt perfect" |
 
 ### Godot or Unreal
 
