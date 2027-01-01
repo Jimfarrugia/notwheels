@@ -80,7 +80,9 @@ func _play() -> void:
 		crashed[0] = crashed[0] or car.state != RaceCar.State.DRIVING
 		if opts.fly and car.flew and car.state == RaceCar.State.FLYING and not flown[0]:
 			flown[0] = true
-			game.racer.linear_velocity = -game.racer.basis.z * car.speed + Vector3.UP * 0.5
+			var along := car.track.pose(car.dist).basis   # not the car's own: the ridge's random swerve and spin have turned that already
+			game.racer.basis = along
+			game.racer.linear_velocity = -along.z * car.speed + Vector3.UP * 0.5
 			game.racer.angular_velocity = Vector3.ZERO
 		if opts.fly and not flown[0] and car.dist > 85:
 			return true

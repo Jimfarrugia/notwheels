@@ -74,6 +74,16 @@ func say(text: String, count := "") -> void:
 	_prompt.offset_top = -Style.EDGE - 70
 	_prompt.offset_bottom = -Style.EDGE
 	_prompt.alignment = BoxContainer.ALIGNMENT_BEGIN if _results.visible else BoxContainer.ALIGNMENT_CENTER
+	var clear := _corner.lap_ends() + 30
+	if not _corner.visible or (1920 - _prompt.get_combined_minimum_size().x) / 2 >= clear:
+		return
+	if not _abilities.visible:   # finished: there's room to the right of the corner, even for four players
+		_prompt.offset_left = clear
+	elif "! " in text:   # racing: the abilities are on the right, so it goes on two lines
+		var line := _prompt.get_child(0) as Label
+		line.text = text.replace("! ", "!\n")
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_prompt.grow_vertical = GROW_DIRECTION_BEGIN
 
 
 ## Who has joined the race about to start: for each, the car's model, the name and what they're doing.
@@ -216,6 +226,7 @@ class RaceCorner extends Control:
 	const SCALE := 6.8        # pixels a unit...
 	const WIDEST := 310.0     # ...or less, if the track would be bigger than this: beside it is your place
 	const STEP := 0.8
+	const LEFT := 385.0       # of the place and the lap
 	var _track: Track
 	var _path := PackedVector2Array()   # from the start line all the way round to it
 	var _along := PackedFloat32Array()  # how far round the track each point is
@@ -243,6 +254,11 @@ class RaceCorner extends Control:
 				_along.append(s)
 				_path.append(_at(Race.LINE + s))
 
+	## How far the lap count reaches from the left.
+	func lap_ends() -> float:
+		var laps := _race.laps if _race else 0
+		return LEFT + _lap_font.get_string_size("Lap %d of %d" % [laps, laps], HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x
+
 	func _at(dist: float) -> Vector2:
 		var p := _track.pose(dist).origin
 		return Vector2(p.x, p.z) * _scale + _shift
@@ -268,7 +284,7 @@ class RaceCorner extends Control:
 				_dot(i, 9)
 		_dot(_me, 11)
 
-		var left := 385.0
+		var left := LEFT
 		draw_string(_lap_font, Vector2(left, -70), "Lap %d of %d" % [lap + 1, _race.laps], HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Style.QUIET)
 		if _race.cars.size() == 1:
 			return
@@ -362,12 +378,14 @@ class Prize extends VBoxContainer:
 	func _say(text: String, high: int, weight: int) -> void:
 		var line := Style.label(text, high, weight)
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.add_theme_color_override("font_shadow_color", Color(Style.FADE, 0.35))
+		line.add_theme_constant_override("shadow_outline_size", 24 if high > 60 else 14)
 		add_child(line)
 
 
 ## Who won, and every lap time.
 class Results extends Control:
-	const COLUMNS := [360.0, 610.0, 860.0, 1110.0]   # right-hand edge of each car's times
+	const COLUMNS := [400.0, 650.0, 900.0, 1150.0]   # right-hand edge of each car's times
 	const PLACE := 50.0                              # height of the line with everyone's place, if there are more than two
 	var _race: Race
 	var _verdict := ""

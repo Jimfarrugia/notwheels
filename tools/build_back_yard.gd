@@ -111,7 +111,7 @@ func _furniture() -> void:
 	_put("garden_gnome", Vector3(9, 0, -40), 20, 1.0, false)
 	_put("garden_sprinkler_01", Vector3(47, 0, 21), 25, 1.0, false)
 	var trowel := _put("trowel_01", Vector3(77, 0.5, -20), 60, 1.0, false)
-	trowel.position.y = 0.45
+	trowel.position.y = 0.505   # its blade just clear of the paving, which is at 0.03
 	var duck := _put("rubber_duck_toy", Vector3(33, BackYardLayout.WATER - 0.5, -20), 130, 1.0, false)
 	duck.name = "FloatDuck"
 	_let_move(duck)
