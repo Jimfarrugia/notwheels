@@ -267,4 +267,5 @@ func _saved_best() -> float:
 
 
 func _icon(level: Level) -> String:
-	return _line(level.title).icon.resource_path.get_file().get_basename()
+	var icon: Texture2D = _line(level.title).icon
+	return (icon.atlas if icon is AtlasTexture else icon).resource_path.get_file().get_basename()   # a medal is only part of its picture
