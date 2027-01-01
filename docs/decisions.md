@@ -212,6 +212,8 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | In the Server Room the track runs through the patch cabinets, with cables all round. Neither may get in the way of the track and cars during the race. In the replay that's fine | Jim, 2 January 2027 |
 | In the Server Room the person who types ideally sits in front of the monitor with the code on its screen. Claude had suggested a small desk of their own, as they might hide the track | Jim, 2 January 2027 |
 | On Uluru the track may touch the rock. Claude had suggested supports in front of it, as the Anangu ask people not to climb the real one | Jim, 2 January 2027: "It's fine for the track to touch the rock in our game" |
+| The suds, spanner, football and their sounds are right as they are | Jim, 2 January 2027, after playing them: "All tested and good" |
+| The flat blue plate on the floor under the living room's loop stays as it is | Jim, 2 January 2027: "Leave it" |
 | The medal times in the Garage and on the Roof get no extra time for the spanner and football, at least for now | Jim, 2 January 2027 |
 | KITT's look, modelled in the ninth round | Jim, 2 January 2027: "Kitt looks good" |
 | An achievement's text says what to do, never how: no hints such as "It takes Sticky Tyres." | Jim, 2 January 2027 |
