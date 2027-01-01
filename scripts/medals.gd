@@ -17,6 +17,7 @@ const TIMES := {
 	"attic": [45.0, 42.5, 39.9],
 	"baggage_claim": [69.5, 65.5, 62.0],   # 1.5 more than that, as the bag comes in every race
 	"park": [73.0, 68.5, 64.3],
+	"recording_studio": [53.0, 50.0, 46.6],
 }
 
 

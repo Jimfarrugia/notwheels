@@ -5,7 +5,7 @@ extends SceneTree
 const SLACK := 0.012   # 1.2 mm
 ## What Jim's odd cars may do differently: how many wheels, how far off the track, how high and how long.
 const ODD := {"007": {wheels = 0, hovers = 0.018}, "Snub Nose": {wheels = 2, high = 0.265, long = 0.333}, "Chomper": {high = 0.473, long = 0.638},
-	"Ice Cream Van": {high = 0.511, long = 0.692}}
+	"Ice Cream Van": {high = 0.511, long = 0.692}, "Clown Car": {high = 0.483, long = 0.748}, "Tour Bus": {wheels = 6, high = 0.487, long = 0.837}}
 var failed := false
 
 
@@ -45,6 +45,9 @@ func _initialize() -> void:
 	_cables()
 	_door()
 	_cone()
+	_clowns()
+	_sign()
+	_dashboard()
 	print("FAILED" if failed else "All car checks passed")
 	quit(1 if failed else 0)
 
@@ -170,6 +173,8 @@ func _effects() -> void:
 			_check(moved.size() == 2 and moved.has("Cone") and moved.has("Speaker"), "its cone and loudspeaker turn, and nothing else")
 		elif effect is SpeedEffect.Bubbles:
 			_check(moved.size() == 4 and moved.keys().all(func(p: String) -> bool: return p.begins_with("Screw")), "its four propellers spin, and nothing else")
+		elif effect is SpeedEffect.Confetti:
+			_check(moved.size() == 4 and moved.keys().all(func(p: String) -> bool: return p in SpeedEffect.Confetti.NECKS), "its four clowns' heads wobble, and nothing else")
 		else:
 			_check(moved.is_empty(), "none of its parts come loose")
 		if effect._lit:
@@ -314,6 +319,90 @@ func _cone() -> void:
 	drive.call(22, 22, 60)
 	cars[0].settle()
 	_check(cone.transform.is_equal_approx(rest[0]) and speaker.transform.is_equal_approx(rest[1]), "and are back in place after a crash")
+	for car: ToyCar in cars:
+		car.free()
+
+
+## The Clown Car's clowns keep still until it's near top speed. Then their heads lean, but stay on their necks, and its confetti comes in puffs.
+func _clowns() -> void:
+	var cars := [ToyCar.create(), ToyCar.create()]
+	for car: ToyCar in cars:
+		root.add_child(car)
+		car.wear(ToyCar.PAINTS.keys().find("Clown Car"))
+	var effect: SpeedEffect.Confetti = cars[0]._effect
+	var necks := SpeedEffect.Confetti.NECKS
+	var heads := necks.keys().map(func(head: String) -> Node3D: return cars[0]._model.get_node(head))
+	var rest := heads.map(func(head: Node3D) -> Transform3D: return head.transform)
+	# The furthest any head leaned in so many ticks at one speed, in degrees, how far off its neck it came, and the ticks in which a puff began
+	var drive := func(speed: float, ticks: int) -> Array:
+		var most := 0.0
+		var off := 0.0
+		var puffs := []
+		for tick in ticks:
+			var before := effect.puff
+			for car: ToyCar in cars:
+				car.roll(speed)
+			for i in heads.size():
+				most = maxf(most, rad_to_deg(heads[i].basis.y.angle_to(Vector3.UP)))
+				var neck: Vector3 = necks.values()[i]
+				off = maxf(off, (heads[i].transform * (rest[i].affine_inverse() * neck)).distance_to(neck))
+			if effect.puff > before:
+				puffs.append(tick)
+		return [most, off, puffs]
+	var slow: Array = drive.call(17, 60)
+	_check(slow[0] < 0.01 and slow[2].is_empty() and effect._idle == INF, "the clowns keep still at speed 17, and there's no confetti")
+	var fast: Array = drive.call(22, 300)
+	_check(fast[0] > 8 and fast[0] < 25 and fast[1] < 0.0001, "near top speed their heads lean up to %.0f degrees, each about its neck" % fast[0])
+	_check(fast[2].size() == 3 and fast[2][0] == 0 and absi(fast[2][1] - 132) <= 1, "and confetti comes in a puff every 2.2 seconds (%s)" % [fast[2]])
+	_check(heads[0].transform == cars[1]._model.get_node("ClownTop").transform, "two that drive the same wobble the same")
+	drive.call(17, 180)
+	_check(heads[0].transform.is_equal_approx(rest[0]), "they come to rest when it slows down")
+	for car: ToyCar in cars:
+		car.free()
+
+
+## The Tour Bus's sign is dark, flickers on, stays lit, and flickers off. A brief touch of high speed never gets it to stay lit.
+func _sign() -> void:
+	var car := ToyCar.create()
+	root.add_child(car)
+	car.wear(ToyCar.PAINTS.keys().find("Tour Bus"))
+	var effect: SpeedEffect.NeonSign = car._effect
+	# How brightly it's lit in each of so many ticks at one speed
+	var drive := func(speed: float, ticks: int) -> Array:
+		var seen := []
+		for tick in ticks:
+			car.roll(speed)
+			seen.append(effect.lit)
+		return seen
+	var changes := func(seen: Array) -> int: return range(1, seen.size()).filter(func(i: int) -> bool: return seen[i] != seen[i - 1]).size()
+	_check(drive.call(17, 60).max() == 0, "the neon sign is dark at speed 17")
+	var starting: Array = drive.call(22, 60)
+	_check(changes.call(starting) >= 6 and starting.slice(45).min() == 1, "it flickers on near top speed (%d changes)" % changes.call(starting))
+	_check(drive.call(22, 300).min() == 1, "and stays lit")
+	var stopping: Array = drive.call(17, 60)
+	_check(changes.call(stopping) >= 6 and stopping.slice(45).max() == 0, "it flickers off again (%d changes)" % changes.call(stopping))
+	var touch: Array = drive.call(22, 20) + drive.call(17, 60)
+	_check(touch.max() > 0 and touch.count(1.0) < 15 and touch[-1] == 0, "a brief touch of it is only a flicker")
+	drive.call(22, 60)
+	car.settle()
+	_check(effect.lit == 0, "and a crash puts it out")
+	car.free()
+
+
+## KITT's window and the light on its nose follow its speed, on that car alone.
+func _dashboard() -> void:
+	var cars := [ToyCar.create(), ToyCar.create()]
+	for car: ToyCar in cars:
+		root.add_child(car)
+		car.wear(ToyCar.PAINTS.keys().find("KITT"))
+	var shown := func(car: ToyCar, what: String) -> Array:
+		return ["RearWindow", "Scanner"].map(func(part: String) -> float: return (car._model.get_node(part).material_overlay as ShaderMaterial).get_shader_parameter(what))
+	cars[0].roll(22)
+	cars[1].roll(17)
+	_check(shown.call(cars[0], "strength") == [1.0, 1.0] and shown.call(cars[1], "strength") == [0.0, 0.0], "KITT's window and nose light up near top speed, and not another KITT's")
+	var before: Array = shown.call(cars[0], "clock")
+	cars[0].roll(22)
+	_check(shown.call(cars[0], "clock") != before, "and they move")
 	for car: ToyCar in cars:
 		car.free()
 

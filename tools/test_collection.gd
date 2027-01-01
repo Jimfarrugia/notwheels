@@ -73,10 +73,10 @@ func _one_car(i: int) -> void:
 	_check(_heard(me) and me.sound._engine[0].bus == "Sound" and me.position.is_equal_approx(spot), "holding space is heard, and it stays where it is")
 	if effect:
 		_check(effect.strength == 0 if lets_go else effect.strength > 0.9, "its flames wait until space is let go" if lets_go else "and shows its effect")
-	if effect is SpeedEffect.TimeTravel or effect is SpeedEffect.Bubbles:
+	if effect is SpeedEffect.TimeTravel or effect is SpeedEffect.Bubbles or effect is SpeedEffect.Confetti:
 		_check(effect._idle < 0.1 and effect._trail.position.length() > 5, "and its trail slides away behind it")
 		await _turns_along(effect)
-	if effect:
+	if effect and effect is not SpeedEffect.Dashboard:  # which is all on the car itself
 		_within_edge(effect)
 	if effect is SpeedEffect.TimeTravel:
 		_check(me.sound._lightning.playing, "and crackles")

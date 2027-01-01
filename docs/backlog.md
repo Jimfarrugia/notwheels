@@ -4,7 +4,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Start here
 
-**Nine rounds are merged. There are eight levels and twelve cars, and every level now has something in the way.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
+**Nine rounds are merged. There are eight levels and fifteen cars, and every level now has something in the way.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
 **The ninth round's batch is settled** (Jim, 2 January 2027). He has played its build: the suds, spanner, football and the three new sounds are "all tested and good". The four layouts, three cars and the achievements are approved, and the medal times and the blue plate under the loop stay as they are. What he decided is in [decisions.md](decisions.md).
 
@@ -172,7 +172,7 @@ Grass and plants are the hardest on older cards.
 - [x] **Roof: the football** lands on the roof and rolls across the track. See [roof.md](roof.md#the-football).
 - [x] **Laundry: suds** spill onto the track. See [laundry.md](laundry.md#the-suds).
 
-Jim's two levels of 1 January 2027. The Server Room opens after the Park (Jim). Where Uluru opens and what it unlocks isn't settled. Claude suggests after the Theme Park:
+Jim's two levels of 1 January 2027. The Server Room opens after the Park (Jim). Uluru unlocks the Ute (Jim, 2 January 2027), and opens after the Theme Park, as Claude suggested:
 
 - [ ] **Server Room.** Unlocks KITT.
   - **The lap:** counter-clockwise round the room. Gain some speed, then up to the computer desk, round the back of the desktop PC, and back to the front between monitor and keyboard. Wires come out of the PC above the track, but aren't obstacles. Then down to the floor past a server rack full of patch cables and blinking lights, and across to the other side of the room, past a row of server racks on the right of the track.
@@ -184,7 +184,7 @@ Jim's two levels of 1 January 2027. The Server Room opens after the Park (Jim). 
   - **The lap:** it starts on top of the rock, runs over a smaller rock, into a loop, then through four or five hard S-bends in a row ("SSSS"), and downhill to the ground at the foot.
   - **In the way:** perhaps a kangaroo, or a magpie or kookaburra, which Jim thinks may make more sense. Claude suggests a magpie that swoops across the track, with its call as the warning.
   - **To settle:** how the track gets back up to the start, since it's a closed lap. And how fast cars get on such a long way down: see the note on slopes under "What comes next".
-  - **What it could unlock:** a toy car with a magpie riding on the roof, which spreads its wings and flaps near top speed. Suggested by Claude. Jim finds it really interesting and wants to come back to it for this level. Then the animal in the way might be better as another one.
+  - **Unlocks the [Ute](#new-cars)** (Jim, 2 January 2027). Until that's built, a win gives only the cup and medals. This replaces Claude's idea of a car with a magpie riding on its roof.
   - **It's the real Uluru** (Jim): as an Australian it's sacred to him too, and the level is there to celebrate it. So make it recognisable, and treat it with care. The track may touch the rock (Jim, 2 January 2027).
 
 **Only ideas so far** (Jim, 1 January 2027). They need fleshing out with him before anyone sketches them:
@@ -233,6 +233,7 @@ Win a 3-lap race against a level's robot to earn what it unlocks, and to open th
 | 9 | Server Room | KITT |
 | 10 | Recording Studio | Tour Bus |
 | 11 | Theme Park | Clown Car |
+| 12 | Uluru | Ute, once it's built |
 
 - **Agreed with Jim on 28 December 2026:**
   - The Not Rod, Kind Man Van and Great Scoot are locked at once, and so is the Garage in single player. The cars of levels that don't exist yet stay free.
@@ -257,20 +258,25 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
   - **Snub Nose:** a wheelie when it pulls away, and brake lights when it slows down (2 January 2027). In direct sun on High, the bloom of the yellow body turns the lights orange. Hard to notice from behind, and any higher would put its floor in the track. Jim is fine with that.
   - **Firebird:** a jet flame out of the back near top speed.
   - **Chomper:** jaws that snap near top speed. Its own driver only sees them in the replay. Jim is fine with that.
-- [ ] **Clown Car** (Jim, 29 December 2026, and his notes of 1 January 2027): won in the Theme Park.
-  - **Modelled,** and approved by Jim on 2 January 2027. Not merged: branch `claude/round-9-clown-car-9cde29`. Effect, sound and prize come in the tenth round.
+- [ ] **Ute** (Jim, 2 January 2027): won on Uluru. It can wait until after round ten.
+  - A white pickup truck, like a Toyota Hilux of the 1990s.
+  - Dusty, as if driven through the red sand of the Australian desert, but not covered in it.
+  - A big aerial near the left side of the bonnet, on a spring base. That's a popular change to these trucks in Australia, so that the aerial folds back when they drive through trees and bushes.
+  - **Its effect:** the aerial gradually leans back, turning at the spring, as the car nears top speed.
+- [x] **Clown Car** (Jim, 29 December 2026, and his notes of 1 January 2027): won in the Theme Park.
+  - **Modelled,** and approved by Jim on 2 January 2027. Merged with its effect, sound and prize in the tenth round. Free until its level exists.
   - **Something unique,** inspired by `clown-car-inspiration-1` to `-5` in `docs/images/`, not a copy of any of them.
-  - **High speed effect:** confetti shoots out of the back, with the sound of a party blower, the toy that unrolls when you blow into it (Jim, 2 January 2027). If Jim doesn't like how it turns out, he may go back to his first idea: the classic cartoon sound for slipping on a banana peel.
+  - **High speed effect:** confetti shoots out of the back, with the sound of a party horn, from a recording Jim picked (2 January 2027). He hasn't heard it in the game yet.
   - Clowns poking out of the car are up to Claude. If there are any, their heads wobble during the effect.
-- [ ] **Tour Bus** (Jim, 29 December 2026, and his notes of 1 January 2027): won in the Recording Studio.
-  - **Modelled,** and approved by Jim on 2 January 2027. Not merged: branch `claude/round-9-tour-bus-b75098`. Effect, sound and prize come in the tenth round.
+- [x] **Tour Bus** (Jim, 29 December 2026, and his notes of 1 January 2027): won in the Recording Studio.
+  - **Modelled,** and approved by Jim on 2 January 2027. Merged with its effect, sound and prize in the tenth round. Free until its level exists.
   - **Something unique,** inspired by `tour-bus-inspiration-1` and `-2` in `docs/images/`, not a copy of either. A 70s vibe, and a size between the VW van and the bus in those pictures.
   - Guitar and bass amps and guitar cases are tied down to the roof.
   - **High speed effect:** a neon sign on the back says "When this van's a rockin'" in cursive. It's unlit until the effect begins, and then flickers on. As the effect ends, it does the reverse. So it stays lit for as long as the player holds high speed, and someone who doesn't hold it for long only sees it flicker.
 - [x] **Ice Cream Van** (1 January 2027), approved by Jim from stills: see [history.md](history.md#the-seventh-round). Won in the Park.
   - Jim hasn't tried it in a race. The chimes come in snatches on the Living Room, Garage and Laundry, where a car is near top speed for only a quarter of the lap. If that bothers him, start the tune at a lower speed: `_ring()` in `scripts/car_sound.gd`.
-- [ ] **KITT** (Jim, 1 January 2027): the black car from *Knight Rider*. His pictures are in `docs/images/KITT/`, only on his PC. Won in the Server Room, and built together with that level.
-  - **Modelled,** and approved by Jim on 2 January 2027. Not merged: branch `worktree-agent-a189a537f0eed8745`. Effect, sound and prize come in the tenth round.
+- [x] **KITT** (Jim, 1 January 2027): the black car from *Knight Rider*. His pictures are in `docs/images/KITT/`, only on his PC. Won in the Server Room, and built together with that level.
+  - **Modelled,** and approved by Jim on 2 January 2027. Merged with its effect, sound and prize in the tenth round. Free until its level exists.
   - **Near top speed, its rear window shows graphics like those in `dash.png`:** the red voice bars, and lit panels such as "AUTO CRUISE" and "PURSUIT". They must move and change, not be one picture that pops in and out. The player sees this one from behind.
   - **The red light bar on its nose sweeps smoothly from side to side.** Like Chomper's jaws, its own driver only sees that in the replay and the Collection.
   - As with every effect, it has to follow from the car's speed and place alone, so the replay and other PCs show it too: `scripts/speed_effect.gd`. The window has to be a part of its own in the model.
