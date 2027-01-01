@@ -11,6 +11,7 @@ const PROBES_TOO := ["Trim", "Ribs", "Words"]
 
 func _init() -> void:
 	level = Level.all.filter(func(l: Level) -> bool: return l.layout == BaggageClaimLayout)[0]
+	grain = 0.065   # the longest track of all: this keeps the bakes as short as the others
 
 
 func _materials() -> void:
@@ -22,8 +23,9 @@ func _materials() -> void:
 	mats.backwall = _flat(Color(0.34, 0.37, 0.40), 0.8)
 	mats.ceiling = _flat(Color(0.74, 0.75, 0.75), 0.95)
 	mats.frame = _flat(Color(0.30, 0.32, 0.34), 0.45, 0.6)
+	mats.frame.disable_specular_occlusion = true   # or metal is black in dim places, once baked
 	mats.steel = _flat(Color(0.66, 0.68, 0.70), 0.34, 0.85)
-	mats.steel.disable_specular_occlusion = true   # or it's black in dim places, once baked
+	mats.steel.disable_specular_occlusion = true
 	mats.chrome = _flat(Color(0.74, 0.75, 0.77), 0.25, 0.9)
 	mats.belt = _pbr("rubber_tiles", 1.1, 0.9, Color(0.34, 0.35, 0.37), 0.7)
 	mats.rubber = _flat(Color(0.035, 0.036, 0.04), 0.75)
@@ -108,3 +110,31 @@ func _lights() -> void:
 	env.set_meta("low_haze_density", 0.0008)
 	var dust: GPUParticles3D = room.get_node("Dust")
 	dust.position = Vector3(-18, 12, 18)
+	if Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--bake=")):
+		_probes()
+
+
+## Where a bake measures the light for cars and small things: along the track, and all over the hall. Left to itself, Godot would
+## also measure it in the dark under the belts, right below the cars.
+func _probes() -> void:
+	(room.get_node("LightmapGI") as LightmapGI).generate_probes_subdiv = LightmapGI.GENERATE_PROBES_DISABLED
+	var holder := Node3D.new()
+	holder.name = "Probes"
+	room.add_child(holder)
+	var solid: Array[AABB] = [AABB(Vector3(9, 0, -35), Vector3(30, 6, 46)), AABB(Vector3(-36, 0, -32), Vector3(47, 5, 8)), AABB(Vector3(-44, 0, -16), Vector3(8, 5, 30)),
+			AABB(Vector3(-7, 0, -40), Vector3(36, 9, 8)), AABB(Vector3(-16, 0, -27), Vector3(8, 9, 37))]   # the carousel, the belt behind the wall, the row of bags, the carts and the chute
+	var track := level.track(showing)
+	var spots: Array[Vector3] = []
+	for i in roundi(track.length / 4):
+		spots.append(track.pose(4.0 * i) * Vector3.UP)
+	var on_track := spots.duplicate()
+	for x in range(-52, 53, 8):
+		for z in range(-40, 76, 8):
+			for y: float in [1.0, 7.0, 15.0, 28.0, 42.0]:
+				var spot := Vector3(x, y, z)
+				if not solid.any(func(box: AABB) -> bool: return box.has_point(spot)) and on_track.all(func(p: Vector3) -> bool: return p.distance_to(spot) > 3.5) and absf(z - BaggageClaimLayout.WALL_Z) > 1.5:
+					spots.append(spot)
+	for spot in spots:
+		var probe := LightmapProbe.new()
+		probe.position = spot
+		holder.add_child(probe, true)
