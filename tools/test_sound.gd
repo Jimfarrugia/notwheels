@@ -223,6 +223,16 @@ func _effects() -> void:
 	rival.sound._chimes.play(rival.sound._chimes.stream.get_length() - 0.3)
 	await create_timer(0.8).timeout
 	_check(rival.sound._chimes.playing and rival.sound._chimes.get_playback_position() < 1, "past its end to its start")
+	for racer: Racer in [me, rival]:
+		for car: String in ["Tour Bus", "KITT", "Clown Car"]:
+			racer.wear(cars.find(car))
+			racer.sound.hush()
+			var player: AudioStreamPlayer3D = {"Tour Bus": racer.sound._neon, "KITT": racer.sound._scanner, "Clown Car": racer.sound._blower}[car]
+			_follow(racer, 17, 0)
+			_check(not player.playing or player.volume_linear < 0.01, "%s%s is quiet below its speed" % ["" if racer == me else "another PC's ", car])
+			for i in 2:     # long enough for the sign to have flickered on
+				_follow(racer, 22, 0)
+			_check(player.playing and player.volume_linear > 0.1, "and is heard near top speed")
 	me.sound.hush()
 	game.set_physics_process(true)
 	rival.wear(cars.find("Green"))
@@ -232,7 +242,8 @@ func _effects() -> void:
 	_follow(rival, 34, 0)
 	_check(top < CarSound.FULL and rival.sound.revs > top * 1.3 and rival.sound._engine[3].pitch_scale > 1.3,
 		"a boost revs the engine past its usual limit (%.0f, then %.0f)" % [top, rival.sound.revs])
-	_check(not rival.sound._lightning.playing and not rival.sound._backfire.playing and not rival.sound._chimes.playing, "a car without these effects makes none of these sounds")
+	_check(not rival.sound._lightning.playing and not rival.sound._backfire.playing and not rival.sound._chimes.playing and
+		not rival.sound._neon.playing and not rival.sound._scanner.playing and not rival.sound._blower.playing, "a car without these effects makes none of these sounds")
 	game._to_menu()
 
 

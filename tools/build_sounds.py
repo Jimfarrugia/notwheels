@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, clatter, thud, spin,
-chimes and beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
+chimes, party blowers, neon, KITT's scanner and beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
 The recordings (8 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game."""
 import array, hashlib, itertools, math, multiprocessing, operator, random, struct, subprocess, urllib.parse, urllib.request
 from pathlib import Path
@@ -325,6 +325,47 @@ def chimes():
     return [math.tanh(1.7 * s) for s in loud(horn, 1)]
 
 
+def blower(seed, note, length):
+    """A party blower: a little reed that squawks up to its note as the paper unrolls, rattles, and sags as it rolls up again."""
+    rng = random.Random(seed)
+    n = int(length * RATE)
+    reed, paper = [0.0] * n, [0.0] * n
+    phase = drift = 0.0
+    for i in range(n):
+        t, left = i / RATE, (n - i) / RATE
+        drift += (rng.uniform(-1, 1) - drift) * 0.004
+        freq = note * (1 - 0.38 * math.exp(-t / 0.045)) * (1 - 0.3 * max(0, 1 - left / 0.16) ** 2) * (1 + 0.25 * drift + 0.012 * math.sin(math.tau * 27 * t))
+        phase = (phase + freq / RATE) % 1
+        shape = min(1, t / 0.015, left / 0.05)
+        reed[i] = ((1 - 2 * phase / 0.35 if phase < 0.35 else -0.25) + 0.12 * rng.uniform(-1, 1)) * shape * (0.8 + 0.2 * math.sin(math.tau * 27 * t))
+        paper[i] = rng.uniform(-1, 1) * (rng.random() < 0.06) * max(math.exp(-t / 0.12), 0.8 * math.exp(-left / 0.06)) * min(1, left / 0.02)
+    sound = mix((loud(band(reed, 1150, 2.2, loop=False), 1), 1, 0), (loud(band(reed, 2500, 3, loop=False), 1), 0.55, 0), (loud(band(reed, 520, 1.2, loop=False), 1), 0.45, 0),
+                (loud(band(paper, 4200, 1, loop=False), 1), 0.3, 0))
+    return squash(sound, 1.6)
+
+
+def neon():
+    """A neon sign's transformer: a hum at twice the mains' 50 Hz, and a thin, uneven fizz in time with it. Two seconds are whole turns of all of it."""
+    rng = random.Random(21)
+    n = 2 * RATE
+    hum = [sum(level * math.sin(math.tau * f * i / RATE + f) for f, level in ((100, 1), (200, 0.7), (300, 0.5), (500, 0.35), (700, 0.25), (1100, 0.15))) for i in range(n)]
+    fizz = [rng.uniform(-1, 1) * abs(math.sin(math.tau * 50 * i / RATE)) ** 6 * (0.7 + 0.3 * math.sin(math.tau * 3.5 * i / RATE)) for i in range(n)]
+    return mix((loud(hum, 1), 0.6, 0), (loud(band(fizz, 3300, 0.9), 1), 0.5, 0))
+
+
+def scanner():
+    """Soft air going past, once for each way KITT's light sweeps: 1.6 seconds there and back, as in effects/kitt_scanner.gdshader."""
+    rng = random.Random(31)
+    n = int(1.6 * RATE)
+    air = [rng.uniform(-1, 1) for _ in range(n)]
+    low, high = loud(band(air, 420, 1.4), 1), loud(band(air, 1100, 1.8), 1)
+    out = []
+    for i in range(n):
+        near = math.sin(math.tau * i / n) ** 2      # as it passes the middle
+        out.append(low[i] * (0.12 + 0.6 * near) + high[i] * 0.5 * near ** 3 + 0.16 * near * math.sin(math.tau * 110 * i / RATE))
+    return out
+
+
 def boom(recorded, crunch_at):
     """A recorded blast with a deep thud under it and the car's metal tearing on top."""
     thud = beep(85, 0.9, 0.35)
@@ -340,6 +381,7 @@ LOOPS = {
     "engine_1000": (engine, "maserati", 2.0, 850, 1000, 1.6), "engine_3300": (engine, "supra", 14.0, 3330, 3300, 1.2),
     "engine_5000": (engine, "supra", 20.3, 4150, 5000, 1.2), "engine_7200": (engine, "supra", 23.75, 7000, 7200, 0.8),
     "squeal": (squeal,), "lightning": (lightning,), "wheels": (wheels,),
+    "neon": (neon,), "scanner": (scanner,),
 }
 ONCE = {
     "crash_1": lambda: crash(0.68, 7.98), "crash_2": lambda: crash(1.24, 16.64), "crash_3": lambda: crash(1.80, 17.52),
@@ -350,6 +392,7 @@ ONCE = {
     "meow": lambda: cut("cat", 0, 0.86, 0.05),
     "bark": lambda: cut("dog", 5.17, 0.98, 0.15),   # twice
     "buzzer": buzzer,
+    "blower_1": lambda: blower(1, 415, 0.75), "blower_2": lambda: blower(2, 440, 0.62), "blower_3": lambda: blower(3, 392, 0.85),
     "thud": thud,
     "clatter": clatter,
     "chimes": chimes,       # goes round and round, but as a WAV it would be ten times the size. Its .import says loop=true

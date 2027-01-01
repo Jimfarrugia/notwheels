@@ -33,6 +33,9 @@ static func of(look: String, model: Node3D) -> SpeedEffect:
 		"chomper": return Jaws.new(model)
 		"kind_man_van": return LooseDoor.new(model)
 		"ice_cream_van": return SpinningCone.new(model)
+		"clown_car": return Confetti.new(model)
+		"tour_bus": return NeonSign.new(model)
+		"kitt": return Dashboard.new(model)
 	return null
 
 
@@ -154,6 +157,15 @@ func _swarm(shader: String, count: int, size: Vector2, settings: Dictionary) -> 
 	return swarm
 
 
+## What a glowing tube is made of.
+func _glow(settings: Dictionary) -> ShaderMaterial:
+	var look := ShaderMaterial.new()
+	look.shader = load("res://effects/glowing_cable.gdshader")
+	for setting: String in settings:
+		look.set_shader_parameter(setting, settings[setting])
+	return look
+
+
 ## Two lines of fire left burning on the track behind the back wheels, blue at the foot and yellow at the tips, lightning round the car, and
 ## cables that glow.
 class TimeTravel extends SpeedEffect:
@@ -193,13 +205,6 @@ class TimeTravel extends SpeedEffect:
 		for part in ["WiresL", "WiresR", "Coils"]:
 			(model.find_child(part, true, false) as MeshInstance3D).material_overlay = _cables   # on this car only: its paint is shared
 		clock = randf() * 8     # or two of these cars would blink together
-
-	func _glow(settings: Dictionary) -> ShaderMaterial:
-		var look := ShaderMaterial.new()
-		look.shader = load("res://effects/glowing_cable.gdshader")
-		for setting: String in settings:
-			look.set_shader_parameter(setting, settings[setting])
-		return look
 
 	func follow(speed: float, grip: float) -> void:
 		super(speed, grip)
@@ -517,3 +522,111 @@ class SpinningCone extends SpeedEffect:
 		_cone_at = 0
 		_speaker_at = 0
 		super()
+
+
+## The Clown Car's two horns blow confetti out behind it, in puffs with a little in between, and its four clowns wobble their heads.
+## CarSound blows a party blower with each puff.
+class Confetti extends SpeedEffect:
+	const HORN := Vector3(0.060, 0.069, 0.365)      # the mouth of the right one, as in blender/clown_car.py
+	const NECKS := {"ClownTop": Vector3(0.004, 0.351, 0.027), "ClownBack": Vector3(0.004, 0.244, 0.242),
+		"ClownLeft": Vector3(-0.120, 0.255, -0.012), "ClownRight": Vector3(0.120, 0.254, 0.046)}
+	const WIDEST := deg_to_rad(13)      # how far a head leans
+	const EASE := 0.08      # how soon the heads follow the car. Lower is slower
+	const LASTS := 1.2
+	const COUNT := 360      # more than are in the air at once
+	const AGAIN := 2.0      # seconds from one puff to the next, at least
+	const BLOWS := 0.5      # how long one lasts
+
+	var puff := 0.0         # how hard it's blowing: 1 as it starts, and down to 0
+	var _since := AGAIN     # the last puff began
+	var _wobble := 0.0
+	var _heads := {}        # and where they belong
+	var _was: Transform3D   # where the car was last tick
+
+	func _init(model: Node3D) -> void:
+		for head: String in NECKS:
+			var one: Node3D = model.find_child(head, true, false)
+			_heads[one] = one.position
+		var swarm := _swarm("confetti", COUNT, Vector2.ONE, {"lasts": LASTS})
+		_stay(swarm)
+		_lit = swarm.multimesh
+		_lasts = LASTS
+
+	func follow(speed: float, grip: float) -> void:
+		super(speed, grip)
+		var tick := 1.0 / Engine.physics_ticks_per_second
+		_since += tick
+		if strength > 0.3 and _since >= AGAIN:
+			_since = 0
+		puff = maxf(1 - _since / BLOWS, 0) if strength > 0 else 0.0
+		var now := _from_trail()
+		var moved := now.origin - _was.origin
+		if moved.length() < 2:      # further is a jump, such as a return to the track
+			for side: int in [-1, 1]:
+				for i in floori(strength * (0.35 + 5 * puff) + randf()):
+					var t := randf()
+					var at := _was.interpolate_with(now, t) * (HORN * Vector3(side, 1, 1))
+					var blown := now.basis * Vector3(randf_range(-1.3, 1.3) + side * 0.5, randf_range(0.6, 3.2), randf_range(0.5, 5.0) * (0.4 + puff))
+					_leave(Transform3D(Vector3.RIGHT, Vector3.UP, moved / tick + blown, at), clock + t * tick, randf_range(0.010, 0.019))
+		_was = now
+		_wobble = lerpf(_wobble, strength, EASE) if strength > 0 or _wobble > 0.001 else 0.0
+		var beat := clock * TAU / 8     # only whole turns of this fit the clock
+		for i in _heads.size():
+			var head: Node3D = _heads.keys()[i]
+			var neck: Vector3 = NECKS[str(head.name)]
+			var turn := Basis.from_euler(Vector3(sin(beat * (19 + i) + i * 2) * 0.7, sin(beat * 11 + i) * 0.8, sin(beat * (25 - i) + i * 1.7)) * WIDEST * _wobble)
+			head.transform = Transform3D(turn, neck + turn * (_heads[head] - neck))
+
+	func stop() -> void:
+		_since = AGAIN
+		_wobble = 0
+		super()
+
+
+## The neon sign on the back of the Tour Bus flickers on, stays lit near top speed, and goes out the same way backwards. So a brief touch of it
+## is only a flicker. CarSound makes it buzz.
+class NeonSign extends SpeedEffect:
+	const TAKES := 0.7      # seconds from dark to steady
+	const BLINKS := [       # how far along that is, and how bright it gets from there on
+		Vector2(0, 0), Vector2(0.06, 0.8), Vector2(0.13, 0), Vector2(0.28, 0.5), Vector2(0.33, 0), Vector2(0.40, 1), Vector2(0.52, 0.1), Vector2(0.62, 0.9),
+		Vector2(0.70, 0.25), Vector2(0.80, 1)]
+
+	var lit := 0.0
+	var _along := 0.0
+	var _tubes: ShaderMaterial
+	var _halo: ShaderMaterial
+
+	func _init(model: Node3D) -> void:
+		_shine(Color(1.0, 0.22, 0.55), Vector3(0, 0.25, 0.56))
+		_tubes = _glow({"clamped": false, "core": Vector3(5.0, 2.6, 3.9), "edge": Vector3(3.4, 0.12, 1.5)})
+		_halo = _glow({"clamped": false, "grow": 0.006, "cover": 0.0, "core": Vector3(0.55, 0.03, 0.24), "edge": Vector3(0.2, 0.0, 0.08)})
+		_tubes.next_pass = _halo
+		(model.find_child("Neon", true, false) as MeshInstance3D).material_overlay = _tubes     # on this bus only: its paint is shared
+
+	func follow(speed: float, grip: float) -> void:
+		super(speed, grip)
+		_along = move_toward(_along, float(strength > 0), 1 / TAKES / Engine.physics_ticks_per_second)
+		for blink: Vector2 in BLINKS:
+			if _along >= blink.x:
+				lit = blink.y
+		_tubes.set_shader_parameter("lit", lit)
+		_halo.set_shader_parameter("lit", lit)
+		_light.visible = lit > 0 and Graphics.effects_shine()
+		_light.light_energy = lit * 0.9
+
+	func stop() -> void:
+		_along = 0
+		super()
+
+
+## KITT's rear window shows its dashboard: voice bars that talk, and panels that light up in turn as it gets faster. The red light on its nose sweeps
+## from side to side. CarSound makes that whoosh.
+class Dashboard extends SpeedEffect:
+	func _init(model: Node3D) -> void:
+		for part: String in ["RearWindow", "Scanner"]:
+			var look := ShaderMaterial.new()
+			look.shader = load("res://effects/kitt_%s.gdshader" % part.to_snake_case())
+			(model.find_child(part, true, false) as MeshInstance3D).material_overlay = look     # on this car only: its paint is shared
+			_looks.append(look)
+		_looks[0].set_shader_parameter("words", load("res://effects/kitt_words.png"))
+		clock = randf() * 8     # or two of these cars would say the same

@@ -25,9 +25,13 @@ var _wheels := _player("wheels", 3.0)
 var _squeal := _player("squeal", 4.0)
 var _lightning := _player("lightning", 4.0)
 var _chimes := _add(load("res://assets/sounds/chimes.ogg"), 4.0)
+var _neon := _player("neon", 3.0)
+var _scanner := _player("scanner", 4.0)
+var _blower := _shots("blower", 5.0)
 var _knock := _shots("crash", 5.0)
 var _backfire := _shots("backfire", 5.0)
-var _flames := 0.0         # how strongly it was backfiring last tick
+var _flames := 0.0         # how strongly it was backfiring last tick...
+var _puff := 0.0           # ...or blowing confetti
 var _ringing := 0.0        # how loud the chimes are, from 0 to 1...
 var _tune := 0.0           # ...and where in the tune they fell silent
 
@@ -80,13 +84,14 @@ func play_on(bus: String) -> void:
 ## Silent and back to idling, until the next follow().
 func hush() -> void:
 	play_on(home)
-	for p: AudioStreamPlayer3D in _engine + [_wheels, _squeal, _lightning, _chimes, _backfire]:
+	for p: AudioStreamPlayer3D in _engine + [_wheels, _squeal, _lightning, _chimes, _neon, _scanner, _blower, _backfire]:
 		p.stop()
 	gear = 0
 	revs = IDLE
 	throttle = 0
 	squeal = 0
 	_flames = 0
+	_puff = 0
 	_ringing = 0
 	_tune = 0
 	_was = 0
@@ -122,7 +127,13 @@ func follow(car: RaceCar, velocity: Vector3) -> void:
 	_play(_wheels, rolling * 0.25, 0.6 + 0.8 * rolling)
 	_play(_squeal, squeal * 0.4, (0.92 + 0.08 * squeal + 0.15 * car.tip) * _voice)
 	var effect := (get_parent() as Racer).car._effect
-	if effect is SpeedEffect.TimeTravel:
+	if effect is SpeedEffect.NeonSign:
+		_play(_neon, effect.lit * 0.16, 1)
+	elif effect is SpeedEffect.Dashboard:
+		_play(_scanner, effect.strength * 0.3, 1)
+	elif effect is SpeedEffect.Confetti and can_process():
+		_blow(effect.puff)
+	elif effect is SpeedEffect.TimeTravel:
 		_play(_lightning, effect.strength * 0.3, 1)
 	elif effect is SpeedEffect.Backfire and can_process():
 		_bang(effect.strength, DEEP if ToyCar.PAINTS.keys()[car.model] == "Batmobile" else 1.0)
@@ -146,6 +157,15 @@ func _bang(flames: float, pitch: float) -> void:
 		_backfire.pitch_scale = pitch
 		_backfire.play()
 	_flames = flames
+
+
+## One blow as a puff of confetti begins.
+func _blow(puff: float) -> void:
+	if puff > _puff:
+		_blower.volume_linear = 0.4
+		_blower.max_db = _blower.volume_db
+		_blower.play()
+	_puff = puff
 
 
 ## The chimes fade in and out, and carry on from the same note when the car has only slowed down for a moment.
