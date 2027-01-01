@@ -146,6 +146,11 @@ func _collection(trophies: Array, glow: String) -> void:
 	await _press(KEY_ESCAPE)
 	await _ticks(3)
 	_check(not game.showcase.visible, "which goes away with the Collection")
+	menu._choose_car()
+	await _ticks(3)
+	_check(game.showcase.visible and _standing() == [] and _glow() == "" and game.racer.visible, "and the car to race with stands alone")
+	menu.main()
+	await _ticks(3)
 
 
 ## How large each trophy is, and the turntable.

@@ -129,7 +129,7 @@ func _nothing_won() -> void:
 	_check(menu.shown == 2 and menu.car == 1 and menu.hides_car() and "Living Room" in menu._secret.get_child(1).text, "moving to one says where to win it")
 	_check((game.racer.car._model.get_child(0) as MeshInstance3D).material_override is StandardMaterial3D, "and shows only its shape")
 	await _tap()
-	_check(menu.title == "Choose Your Car" and not game.racing, "it can't be chosen")
+	_check(menu.title == "Choose a Vehicle" and not game.racing, "it can't be chosen")
 	menu.car = 2
 	menu._choose_car()
 	_check(menu.car == 0 and not menu.hides_car(), "a locked car that was chosen somehow gives way to a free one")

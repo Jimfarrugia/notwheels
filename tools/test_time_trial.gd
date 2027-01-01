@@ -59,7 +59,7 @@ func _menus() -> void:
 	_check(menu.title == "Single Player" and root.gui_get_focus_owner().text == "Time Trial", "Escape goes back to it")
 	await _tap()
 	await _tap()
-	_check(menu.title == "Choose Your Car" and menu.laps == 3, "from the map to the car, always with 3 laps")
+	_check(menu.title == "Choose a Vehicle" and menu.laps == 3, "from the map to the car, always with 3 laps")
 	await _press(KEY_ESCAPE)
 	_check(menu.title == "Choose a Map", "and back to the maps")
 	await _tap()

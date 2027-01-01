@@ -270,7 +270,7 @@ func _choose_laps() -> void:
 
 
 func _choose_car() -> void:
-	_open_cars("Choose Your Car", ready_to_race.emit, _multi if looking else _choose_laps if mode == Mode.RACE else _choose_map, "{space} Choose | {esc} Back")
+	_open_cars("Choose a Vehicle", ready_to_race.emit, _multi if looking else _choose_laps if mode == Mode.RACE else _choose_map, "{space} Choose | {esc} Back")
 
 
 ## From the choices after a race. Going back keeps the car they raced.
@@ -279,7 +279,7 @@ func change_car() -> void:
 	var keep := func() -> void:
 		car = raced
 		car_changed.emit()
-	_open_cars("Choose Your Car", car_changed.emit, keep, "{space} Choose | {esc} Back")
+	_open_cars("Choose a Vehicle", car_changed.emit, keep, "{space} Choose | {esc} Back")
 
 
 func _collection(tab := 0) -> void:

@@ -206,7 +206,7 @@ func _change_car() -> void:
 	await _finish(true)
 	var next: int = Unlocks.after(game.level)
 	await _open_the_cars()
-	_check(menu.visible and menu.title == "Choose Your Car" and root.gui_get_focus_owner().text == paints[1], "Change Car opens the list, on the car just raced")
+	_check(menu.visible and menu.title == "Choose a Vehicle" and root.gui_get_focus_owner().text == paints[1], "Change Car opens the list, on the car just raced")
 	_check(not game.hud.visible and not game.rival.visible and game.racer.visible and game.racer.rules.model == 1, "with only that car on show")
 	await _press(KEY_UP)
 	_check(menu.car == 0, "another one lights up")

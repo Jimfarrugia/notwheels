@@ -88,7 +88,7 @@ func _difficulty(menu: Menu) -> void:
 	_press(menu, "Free Ride")
 	_check(menu.title == "Choose a Map", "a Free Ride doesn't ask")
 	_press(menu, Level.all[0].title)
-	_check(menu.title == "Choose Your Car" and menu.laps == 0, "and goes from the map to the car, with no laps to choose")
+	_check(menu.title == "Choose a Vehicle" and menu.laps == 0, "and goes from the map to the car, with no laps to choose")
 	_press(menu, "Back")
 	_check(menu.title == "Choose a Map", "Back from the cars goes to the map")
 	menu.pause()

@@ -504,7 +504,7 @@ def change_car():
     assert all(len(r) == 2 for r in results), f"finished {[len(r) for r in results]} races"
     for pc in pcs[:2]:
         chose = pc.wait_for("CHOSE")
-        assert "stage 3 of race 1, menu 'Choose Your Car', ready for 1" in chose, f"a race began without them: {chose}"
+        assert "stage 3 of race 1, menu 'Choose a Vehicle', ready for 1" in chose, f"a race began without them: {chose}"
     first, second = zip(*results)
     same_race(first)
     same_race(second, models=[1, 0, 1])
