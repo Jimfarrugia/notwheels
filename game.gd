@@ -690,7 +690,9 @@ func _put_on_show(trophy := "") -> void:
 		racer.rules.put_at(Race.START)
 		racer.appear()
 	if elsewhere or showcase.on_table != trophy:   # without the trophies that are still to be shown
-		showcase.set_out(level, Unlocks.trophies().filter(func(metal: String) -> bool: return metal + Unlocks.TROPHY not in prizes.slice(1)), trophy)
+		var won_car := not prizes.is_empty() and not trophy   # which is all there is to look at then
+		var earned := Unlocks.trophies().filter(func(metal: String) -> bool: return metal + Unlocks.TROPHY not in prizes.slice(1))
+		showcase.set_out(level, [] if won_car else earned, trophy, won_car)
 	if ghost:
 		ghost.hide()   # until the replay moves it again
 	racer.visible = not trophy

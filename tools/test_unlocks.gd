@@ -97,6 +97,12 @@ func _nothing_won() -> void:
 	await _tap()   # Race the robot
 	await _tap()   # Normal
 	_check(menu.title == "Choose a Map" and _locked("Garage") and not _locked("Living Room") and _choices()[0] == "Random", "only the first level is open")
+	_check(_hints().is_empty(), "no hint beside an open one")
+	_line("Back Yard").grab_focus()
+	await process_frame
+	_check(_hints() == ["Win the Garage race to unlock."], "a locked one says which race opens it %s" % [_hints()])
+	var hint: Label = _line("Back Yard").get_child(0)
+	_check(menu._scroll.get_global_rect().encloses(hint.get_global_rect()), "and the hint isn't cut off")
 	_line("Garage").pressed.emit()
 	_check(menu.title == "Choose a Map" and menu.level == 0, "choosing a locked one does nothing")
 	menu.level = 1   # as after hosting a race there
@@ -289,6 +295,11 @@ func _locked(text: String) -> bool:
 
 func _choices() -> Array:
 	return menu._list.get_children().filter(func(b: Node) -> bool: return b is Button).map(func(b: Button) -> String: return b.text)
+
+
+## The words showing beside the lines.
+func _hints() -> Array:
+	return menu._list.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.is_visible_in_tree()).map(func(l: Label) -> String: return l.text)
 
 
 func _notes() -> Array:

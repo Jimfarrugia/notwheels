@@ -71,6 +71,12 @@ static func is_open(level: Level) -> bool:
 	return at < 1 or level.id in won() or order[at - 1] in won()
 
 
+## The level to win to open this one, or null for the first.
+static func before(level: Level) -> Level:
+	var at := _order().find(level.id)
+	return null if at < 1 else Level.all.filter(func(each: Level) -> bool: return each.id == _order()[at - 1])[0]
+
+
 ## The place in Level.all of the level after this one, or -1 if there is none.
 static func after(level: Level) -> int:
 	var order := _order()

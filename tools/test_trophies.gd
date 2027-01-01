@@ -36,8 +36,10 @@ func _initialize() -> void:
 	_check(not game.showcase.visible, "an ability has no turntable")
 	await _next_prize()
 	_check(game.racer.visible and game.showcase.visible and _shown() == [] and _glow() == "", "the car stands on the turntable, and doesn't give away the trophy")
+	_check(_standing() == [], "with no trophy or empty plinth behind it")
 	await _next_prize()
 	_check("You won the Bronze Trophy!" in _words() and _shown() == ["Bronze"] and _glow() == "" and not game.racer.visible and game.showcase._trophies["Bronze"].position.y > 0, "then the trophy stands there itself")
+	_check(_standing() == Unlocks.CUPS, "with the other plinths behind it")
 	var facing: float = game.showcase._trophies["Bronze"].rotation.y
 	var eye: Transform3D = game.cam.transform
 	await _ticks(20)
@@ -60,6 +62,10 @@ func _initialize() -> void:
 	await _press(KEY_ESCAPE, 3)
 	await _collection(Unlocks.CUPS, "Gold")
 	await _race("Easy", "Back Yard")
+	await _until(func() -> bool: return game.hud._prize.visible)
+	while game.prizes and game.prizes[0] in Menu.ABILITIES:
+		await _next_prize()
+	_check(not game.prizes.is_empty() and game.showcase.visible and game.racer.visible and _standing() == [] and _glow() == "", "a car won with every trophy already there stands alone too %s" % [game.prizes])
 	_check(_cups() == ["Gold", "Gold", "Bronze"] and Unlocks.trophies() == Unlocks.CUPS and "Trophy" not in " ".join(game.prizes), "the trophies stay, and none is won twice")
 	await _press(KEY_ESCAPE)
 	await _tabs()
@@ -178,6 +184,11 @@ func _glow() -> String:
 
 func _shown() -> Array:
 	return Unlocks.CUPS.filter(func(metal: String) -> bool: return game.showcase._trophies[metal].get_child(1).visible)
+
+
+## The trophies that are there at all, even as an empty plinth.
+func _standing() -> Array:
+	return Unlocks.CUPS.filter(func(metal: String) -> bool: return game.showcase._trophies[metal].is_visible_in_tree())
 
 
 func _cups() -> Array:

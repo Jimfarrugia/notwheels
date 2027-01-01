@@ -229,8 +229,7 @@ func _choose_map() -> void:
 			_lock(1 + i)   # under Random
 			if mode == Mode.TIME_TRIAL:   # its name stays in line with those after a medal
 				_list.get_child(1 + i).add_theme_constant_override("h_separation", 24 + MEDAL - ICON)
-	if open.size() < Level.all.size():
-		_note("Beat the bot on a map to open the next one")
+			_hint(1 + i, "Win the %s race to unlock." % Unlocks.before(Level.all[i]).title)
 
 
 ## Only a race has laps to choose.
@@ -371,7 +370,22 @@ func revs_car() -> bool:
 ## Mark a line of the list as one that can't be chosen yet.
 func _lock(at: int) -> void:
 	_mark(at, load("res://assets/lock.svg"))
-	_list.get_child(at).modulate.a = 0.6
+	_list.get_child(at).self_modulate.a = 0.6   # not the hint beside it
+
+
+## A few small words to the right of a line, only while it's lit up.
+func _hint(at: int, text: String) -> void:
+	var line: Button = _list.get_child(at)
+	var hint := _outlined(Style.label(text, 40, 500))
+	hint.add_theme_color_override("font_color", Color(1, 0.59, 0.24))   # the track's orange, a little lighter
+	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	line.add_child(hint)
+	hint.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE)
+	hint.position.x = line.get_combined_minimum_size().x
+	_scroll.custom_minimum_size.x = maxf(_scroll.custom_minimum_size.x, hint.position.x + hint.get_combined_minimum_size().x)   # or it's cut off
+	hint.hide()
+	line.focus_entered.connect(hint.show)
+	line.focus_exited.connect(hint.hide)
 
 
 ## Put a small picture in front of a line of the list.
@@ -543,7 +557,7 @@ func _open(heading: String, choices: Array, back: Callable, at := 0, keys := "{s
 	var long := heading == "Choose a Map" and choices.size() > LINES
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER if long else ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.scroll_vertical = 0
-	_scroll.custom_minimum_size.y = 0
+	_scroll.custom_minimum_size = Vector2.ZERO
 	if long:
 		var line := (_list.get_child(0) as Button).get_combined_minimum_size().y + 14
 		_scroll.custom_minimum_size.y = LINES * line - 14

@@ -117,7 +117,7 @@ func _long_map_list(menu: Menu) -> void:
 	menu._choose_map()
 	await process_frame
 	_check(not bar.visible and _in_sight(menu).size() == 10, "with fourteen, ten lines show, without a scroll bar")
-	_check(_still_parts(menu) == still, "and the heading, note and keys don't move %s %s" % [still, _still_parts(menu)])
+	_check(_still_parts(menu) == still, "and the heading, list and keys don't move %s %s" % [still, _still_parts(menu)])
 	var lines := menu._list.get_child_count()
 	var seen := true
 	for action: String in ["ui_down", "ui_up"]:
@@ -142,7 +142,7 @@ func _long_map_list(menu: Menu) -> void:
 
 
 func _still_parts(menu: Menu) -> Array:
-	return [menu._menu.get_child(0).get_global_position(), menu._menu.get_child(2).get_global_position(), menu._keys.position]
+	return [menu._menu.get_child(0).get_global_position(), menu._scroll.get_global_position(), menu._keys.position]
 
 
 ## The lines that are wholly in the list's window.

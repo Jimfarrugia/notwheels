@@ -55,7 +55,8 @@ func _init() -> void:
 
 
 ## Stand at a level's place for it, with these trophies won, and one of them on the turntable if there's no car.
-func set_out(level: Level, won: Array, instead := "") -> void:
+## `alone` leaves out all the others, with their plinths.
+func set_out(level: Level, won: Array, instead := "", alone := false) -> void:
 	on_table = instead
 	position = level.layout.SHOW_CAR
 	rotation.y = deg_to_rad(level.layout.SHOW_FROM)
@@ -67,6 +68,7 @@ func set_out(level: Level, won: Array, instead := "") -> void:
 			glowing = metal   # the better one comes later
 		trophy.position = Vector3.UP * HIGH if metal == on_table else PLACES[metal]
 		trophy.rotation = Vector3.ZERO
+		trophy.visible = metal == on_table or not alone
 		_wear(trophy.get_child(0), metal if has else "Lacquer", "Lacquer")
 		_wear(trophy.get_child(1), metal, "Lacquer")
 		trophy.get_child(1).visible = has
