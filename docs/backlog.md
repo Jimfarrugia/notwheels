@@ -68,7 +68,7 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 
 2 January 2027, on his PC. All built: see [history.md](history.md#jims-notes-from-playing-the-eighth-round). Seen in stills on High and Low. Still open:
 
-- [ ] **Jim has to play the new version:** above all the bag going back onto the belt in motion, the harder medal times on the other levels, how the quieter rivals and the engine winding down sound, and the Roof's turntable on the chimney.
+- [ ] **Jim has to play the new version.** Tested on 2 January 2027: the quieter rivals and the engine winding down ("good"), and the bag going back onto the belt in motion. Left: rolling into the bag at less than half speed, the medal times on the other levels, and the Roof's turntable on the chimney.
 - [ ] **Jim tries gold at 90% of the grip,** on every level (2 January 2027). The Living Room "felt excellent", all three medals. The others are left.
 - **If Silver feels too easy on a longer level:** simulated at gold's pace, one crash still gives silver in the Garage, Baggage Claim and the Park, and often in the Back Yard, Roof and Attic. In the Laundry, one crash at 80% of the grip mostly gives nothing. Only the times may change for this: crashes never rule out a medal (Jim, 2 January 2027).
 - [ ] Not timed: the timer, the ghost's dot and the larger cups, on the laptop or Dad's PC.
