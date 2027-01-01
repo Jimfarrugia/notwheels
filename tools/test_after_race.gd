@@ -49,6 +49,7 @@ func _next_level() -> void:
 	menu.laps = 5
 	game._line_up()
 	_check(await _finish(true) == ["Next Level", "Race Again", "Change Car", "Watch Replay", "Main Menu"], "after a win there's a choice of five")
+	_check(game.hud.verdict(game.race) == "You win!", "and it says so, loudly")
 	_check(game.hud._offer.position.x + game.hud._offer.get_combined_minimum_size().x <= 1920 - Style.EDGE / 2, "and all five fit on the screen")
 	game._line_up()
 	await _race_and_win(true)

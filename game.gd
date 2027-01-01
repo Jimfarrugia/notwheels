@@ -1215,7 +1215,7 @@ func _show_messages() -> void:
 				hud.say((_invitation("") + " | {esc} Main Menu").trim_prefix(" | ") if link else "")
 				hud.offer(_what_next(), patience <= 0)
 			else:
-				hud.say(("New best time!" if trial.get("new") else "Finished!") if solo else hud.verdict(race) + "!")
+				hud.say(("New best time!" if trial.get("new") else "Finished!") if solo else hud.verdict(race).trim_suffix("!") + "!")
 
 
 ## Cars by the name of whoever drives them. With only two players, the other one is simply the opponent.

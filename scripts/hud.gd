@@ -172,7 +172,7 @@ func verdict(race: Race) -> String:
 	if race.cars.size() == 1:
 		return "Finished"
 	if race.winner == me:
-		return "You win"
+		return "You win!"
 	return names[race.winner] + " wins" if race.cars.size() == 2 else "You're " + ordinal(race.place(me))
 
 
