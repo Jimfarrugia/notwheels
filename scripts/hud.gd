@@ -386,6 +386,7 @@ class MedalPicture extends TextureRect:
 	const WIDE := 2.3   # how many times the medal's own width the glow is
 	var _glow := ColorRect.new()
 	var _sheen := ShaderMaterial.new()
+	var _shown := 0.0   # seconds
 
 	func _init() -> void:
 		_sheen.shader = preload("res://effects/medal_sheen.gdshader")
@@ -400,6 +401,12 @@ class MedalPicture extends TextureRect:
 
 	func _ready() -> void:   # a size given before this isn't announced
 		_spread()
+		visibility_changed.connect(func() -> void: _shown = 0)
+
+	func _process(delta: float) -> void:
+		if is_visible_in_tree():
+			_shown += delta
+			_sheen.set_shader_parameter("shown", _shown)
 
 	func fill(metal: String) -> void:
 		texture = load("res://assets/medal_%s.svg" % (metal.to_lower() if metal else "none"))
