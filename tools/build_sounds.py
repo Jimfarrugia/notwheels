@@ -342,28 +342,43 @@ def neon():
 
 
 def chatter():
-    """A small robot talking to itself, for KITT: phrases of chirps, warbles and slides with little gaps, and a pause after each.
-    It starts and ends in silence, so it loops without a click."""
-    out = [0.0] * int(7.2 * RATE)
+    """A heartless robot, for KITT: flat beeps and boops that snap on and off, all on a strict grid of time, with a pattern like data
+    being read out and a few quick chirps. It starts and ends in silence, so it loops without a click."""
+    step = 0.075                # the grid. 96 of them make the loop
+    out = [0.0] * int(96 * step * RATE)
 
-    def say(at, notes):
-        """Each note: quiet before it, how long, from and to in Hz, and how fast and how far (in octaves) it warbles."""
-        for gap, length, start, end, wobble, depth in notes:
-            at += gap
-            first, phase = int(at * RATE), 0.0
-            for i in range(int(length * RATE)):
-                t = i / RATE
-                phase += math.tau * start * (end / start) ** (t / length) * 2 ** (depth * math.sin(math.tau * wobble * t)) / RATE
-                shape = min(1, t / 0.008, (length - t) / 0.015)
-                out[first + i] = shape * (math.sin(phase) + 0.15 * math.sin(2 * phase))
-            at += length
+    def tone(at, steps, freq, to=None):
+        """On the grid from step `at`, ending a little early so the next one is apart. With `to`, a quick chirp."""
+        length = 0.04 if to else steps * step - 0.022
+        first, phase = round(at * step * RATE), 0.0
+        for i in range(int(length * RATE)):
+            t = i / RATE
+            now = freq * (to / freq) ** (t / length) if to else freq
+            phase += math.tau * now / RATE
+            # The first few odd harmonics: most of a square wave's cold buzz, without its edge
+            wave = sum(math.sin(k * phase) * level for k, level in ((1, 1), (3, 0.28), (5, 0.12)) if k * now < 6000)
+            out[first + i] = wave * min(1, t / 0.003, (length - t) / 0.003)
 
-    say(0.10, ((0, 0.09, 900, 1500, 0, 0), (0.04, 0.07, 1900, 1900, 0, 0), (0.03, 0.07, 1250, 1250, 0, 0), (0.06, 0.28, 700, 2100, 0, 0)))
-    say(1.35, ((0, 0.45, 1100, 850, 11, 0.3), (0.08, 0.11, 2300, 1200, 0, 0), (0.05, 0.16, 520, 520, 0, 0)))
-    say(2.85, ((0, 0.06, 1600, 1600, 0, 0), (0.03, 0.06, 2400, 2400, 0, 0), (0.03, 0.06, 1050, 1050, 0, 0), (0.03, 0.06, 2000, 2000, 0, 0),
-               (0.03, 0.06, 780, 780, 0, 0), (0.12, 0.35, 2600, 450, 0, 0)))
-    say(4.35, ((0, 0.18, 400, 650, 0, 0), (0.05, 0.18, 380, 900, 0, 0), (0.15, 0.55, 1300, 1700, 7, 0.4)))
-    say(5.95, ((0, 0.08, 1400, 2800, 0, 0), (0.05, 0.08, 1400, 2800, 0, 0), (0.09, 0.30, 1800, 600, 18, 0.15), (0.06, 0.08, 950, 950, 0, 0)))
+    def read_out(at):
+        for i, freq in enumerate((1200, 800, 1200, 1200, 600, 800) * 2):
+            tone(at + i, 1, freq)
+
+    for at in (1, 3, 5):
+        tone(at, 2, 880)
+    tone(7, 4, 330)
+    read_out(16)
+    tone(32, 3, 260)
+    tone(35, 4, 220)
+    tone(42, 1, 1600)
+    tone(46, 1, 700, 1500)
+    tone(47, 1, 700, 1500)
+    read_out(52)
+    tone(68, 3, 392)
+    for at in (72, 74, 76, 78):
+        tone(at, 2, 990)
+    tone(82, 1, 1500, 600)
+    tone(84, 1, 2200)
+    tone(86, 5, 260)
     return out
 
 
