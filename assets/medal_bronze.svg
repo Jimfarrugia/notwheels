@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="352" height="416" viewBox="0 0 44 52">
   <linearGradient id="a" x1="8" x2="36" y1="20" y2="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#d98a4e"/><stop offset=".3" stop-color="#ffd0a3"/><stop offset=".55" stop-color="#d98a4e"/><stop offset="1" stop-color="#8a4a1f"/></linearGradient>
-  <path d="M44 0H28L14 22H30z" fill="#1c4fb8"/><path d="M38.8 0H33.2L19.2 22H24.8z" fill="#fff"/>
-  <path d="M0 0H16L30 22H14z" fill="#2f6fe8"/><path d="M5.2 0H10.8L24.8 22H19.2z" fill="#fff"/>
+  <path d="M44 0H28L14 22H30z" fill="#123a8c"/><path d="M40.4 0H31.6L17.6 22H26.4z" fill="#d9cdb8"/><path d="M39.3 0H32.7L18.7 22H25.3z" fill="#d95a00"/>
+  <path d="M0 0H16L30 22H14z" fill="#1a4fc0"/><path d="M3.6 0H12.4L26.4 22H17.6z" fill="#fff3de"/><path d="M4.7 0H11.3L25.3 22H18.7z" fill="#ff7a14"/>
   <rect x="12.5" y="19.300" width="19" height="3.800" rx="1.200" fill="#d98a4e" stroke="#8a4a1f" stroke-width=".9"/>
   <circle cx="22" cy="35" r="15.5" fill="#8a4a1f"/><circle cx="22" cy="35" r="14.2" fill="url(#a)"/>
   <path d="M20.9 26.3h2.2v2.4h-2.2z" fill="#4f260c"/><path d="M20 25.7h4v1.5h-4z" fill="#4f260c"/>
