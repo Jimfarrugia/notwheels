@@ -99,12 +99,12 @@ func _long_map_list(menu: Menu) -> void:
 	await process_frame
 	var still := _still_parts(menu)
 	var bar := menu._scroll.get_v_scroll_bar()
-	_check(not bar.visible and _in_sight(menu).size() == 10, "with eight maps nothing scrolls")
+	_check(_in_sight(menu).size() == menu._list.get_child_count(), "with eight maps nothing scrolls")
 	while Level.all.size() < 14:
 		Level.all.append(Level.all[Level.all.size() % 8])
 	menu._choose_map()
 	await process_frame
-	_check(bar.visible and bar.focus_mode == Control.FOCUS_NONE and _in_sight(menu).size() == 10, "with fourteen, ten lines show beside a bar")
+	_check(not bar.visible and _in_sight(menu).size() == 10, "with fourteen, ten lines show, without a scroll bar")
 	_check(_still_parts(menu) == still, "and the heading, note and keys don't move %s %s" % [still, _still_parts(menu)])
 	var lines := menu._list.get_child_count()
 	var seen := true
@@ -122,7 +122,8 @@ func _long_map_list(menu: Menu) -> void:
 	await process_frame
 	_check(root.gui_get_focus_owner() == menu._list.get_child(14) and 14 in _in_sight(menu) and not _cut(menu), "it opens on the last map with it in sight %s" % [_in_sight(menu)])
 	menu._choose_laps()
-	_check(not bar.visible, "and other lists don't scroll")
+	await process_frame
+	_check(_in_sight(menu).size() == menu._list.get_child_count(), "and other lists don't scroll")
 	menu.multiplayer_race = false
 	menu.level = 0
 	Level.all.assign(real)

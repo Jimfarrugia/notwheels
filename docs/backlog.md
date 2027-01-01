@@ -69,7 +69,7 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
   - **Perhaps later, once the trophies are in** (tentative): a small plaque at the foot of each trophy with a subtle engraving, such as "Defeated 6/7 vs Hard".
 
 - [ ] **Developer options in the game,** for things like resetting progress (Jim, 29 December 2026). He wants no separate build and no launch option to remember. Agreed with Jim:
-  - Typing a word on the main menu (**Jim still has to pick it**) adds "Developer" to Settings on that PC. It's saved in `user://settings.cfg`, so it's typed once, and a line in there hides it again.
+  - Typing "garage" on the main menu (Jim agreed to the word on 1 January 2027) adds "Developer" to Settings on that PC. It's saved in `user://settings.cfg`, so it's typed once, and a line in there hides it again.
   - To begin with it holds only "Reset Progress", which asks first, and "Unlock Everything", which gives every car, ability and level but no cups or trophies.
   - Progress is the `unlocked` section of that file: see "Unlocking" in [code.md](code.md#unlocking). Resetting mustn't touch the volumes, the graphics level or the songs.
   - Build it in the seventh round, just before the trophies, which need it for testing and for the fresh start.

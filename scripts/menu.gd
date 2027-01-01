@@ -72,7 +72,7 @@ func _ready() -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.add_child(_list)
 	_menu.add_child(_scroll)
-	_style_bar(_scroll.get_v_scroll_bar())
+	_scroll.get_v_scroll_bar().value_changed.connect(_keep_in_sight)
 	var saved := ConfigFile.new()
 	saved.load(settings)
 	_full_screen(saved.get_value("screen", "full", true))
@@ -448,8 +448,7 @@ func _open(heading: String, choices: Array, back: Callable, at := 0, keys := "{s
 	show()
 	# Only the maps scroll. The cars shrink instead
 	var long := heading == "Choose a Map" and choices.size() > LINES
-	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if long else ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.size_flags_horizontal = SIZE_SHRINK_BEGIN if long else SIZE_FILL   # the bar stands beside the lines
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER if long else ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.scroll_vertical = 0
 	_scroll.custom_minimum_size.y = 0
 	if long:
@@ -481,23 +480,14 @@ func _place() -> void:
 		box.notification(Container.NOTIFICATION_SORT_CHILDREN)
 
 
-## A thin, quiet bar. When the wheel or a drag moves the lines under it, the lit-up one stays in sight.
-func _style_bar(bar: VScrollBar) -> void:
-	bar.focus_mode = FOCUS_NONE
-	for part: String in ["scroll", "scroll_focus", "grabber", "grabber_highlight", "grabber_pressed"]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color(Style.TEXT, 0.18) if part.begins_with("scroll") else Color(Style.TEXT, 0.55)
-		box.set_corner_radius_all(4)
-		box.content_margin_left = 4
-		box.content_margin_right = 4
-		bar.add_theme_stylebox_override(part, box)
-	bar.value_changed.connect(func(value: float) -> void:
-		var lit := get_viewport().gui_get_focus_owner()
-		if lit and lit.get_parent() == _list:
-			var top := roundi(value / bar.step)
-			var at := clampi(lit.get_index(), top, top + LINES - 1)
-			if at != lit.get_index():
-				(_list.get_child(at) as Button).grab_focus())
+## When the wheel moves the lines, the lit-up one stays in sight.
+func _keep_in_sight(value: float) -> void:
+	var lit := get_viewport().gui_get_focus_owner()
+	if lit and lit.get_parent() == _list:
+		var top := roundi(value / _scroll.get_v_scroll_bar().step)
+		var at := clampi(lit.get_index(), top, top + LINES - 1)
+		if at != lit.get_index():
+			(_list.get_child(at) as Button).grab_focus()
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
