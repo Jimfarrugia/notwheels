@@ -194,25 +194,33 @@ def tweed(s):
     return color * (0.90 + 0.14 * np.maximum(a, b * 0.4))[:, None], rough, metal, height
 
 
-def cloth(shade, speakers, size):
+def on(place, s):
+    """Where texels are across and up the front of something put on the roof, however it's turned."""
+    back = np.array(place.inverted())
+    p = s.at @ back[:3, :3].T + back[:3, 3]
+    return p[:, 0], p[:, 2]
+
+
+def cloth(place, shade, speakers, size):
     """A grille cloth, with the speakers faintly showing through."""
     def weave(s):
+        across, up = on(place, s)
         color, rough, metal, height = s.coat(shade, 0.8)
         color *= (0.80 + 0.40 * rough_noise(s.at, 520, 1, 9))[:, None]
         for x, z in speakers:
-            r = np.hypot(s.x - x, s.z - z)
+            r = np.hypot(across - x, up - z)
             color *= (1 - 0.45 * step(size, size - 0.002, r) + 0.20 * step(size * 0.36, size * 0.30, r))[:, None]
         return color, rough, metal, height
     return weave
 
 
-def panel(knobs, shade):
-    """An amp's control panel: a row of knobs and a red light."""
+def panel(place, wide, tall, count, shade):
+    """An amp's control panel: a red light and a row of knobs."""
     def front(s):
+        across, up = on(place, s)
         color, rough, metal, height = s.coat(shade, 0.3)
-        for k, (x, z) in enumerate(knobs):
-            r = np.hypot(s.x - x, s.z - z)
-            spot = step(0.0040, 0.0033, r)
+        for k, x in enumerate(np.linspace(-wide / 2 + 0.015, wide / 2 - 0.015, count)):
+            spot = step(0.0040, 0.0033, np.hypot(across - x, up - tall / 2))
             color = mix(color, (0.85, 0.05, 0.03) if k == 0 else (0.04, 0.035, 0.035), spot)
             height += 0.0010 * spot
         return color, rough, metal, height
@@ -380,9 +388,9 @@ def strap(points, axis, at, wide=0.011):
     return prism([tuple(q) for q in p] + [tuple(q) for q in outer[::-1]], axis, at - wide / 2, at + wide / 2, webbing)
 
 
-def over(y, *tops):
-    """A strap from rail to rail across the car, over corners given from left to right."""
-    return strap([(-0.1265, 0.352), (-0.1265, 0.366), *tops, (0.1265, 0.366), (0.1265, 0.352)], "y", y)
+def over(y, skew, *tops):
+    """A strap from rail to rail, a little askew, over corners given from left to right."""
+    return move(strap([(-0.1265, 0.352), (-0.1265, 0.366), *tops, (0.1265, 0.366), (0.1265, 0.352)], "y", 0), (0, y, 0), (0, 0, skew))
 
 
 SIDE, FROM, TO = 0.126, -0.386, 0.196
@@ -398,53 +406,40 @@ join("Rack", rack, vents)
 BLACK, OXBLOOD, CHOCOLATE, TAN = tolex((0.055, 0.052, 0.055), "black"), tolex((0.36, 0.045, 0.045), "oxblood"), tolex((0.25, 0.12, 0.06), "chocolate"), tweed
 
 
-def amp(x0, x1, y0, y1, z0, z1, cover, mat, way, border=0.0065, piping=None):
-    """A cabinet whose front faces backwards (way -1) or forwards (1), with its cloth or panel set into it."""
-    face = y0 if way < 0 else y1
-    shell = box((x0, y0, z0), (x1, y1, z1), cover, 0.0040, 3)
-    hole = box((x0 + border, face - 0.0035, z0 + border), (x1 - border, face + 0.0035, z1 - border), cover, 0)
-    parts = [cut(shell, hole), box((x0 + border, face - 0.0028 if way > 0 else face + 0.0012, z0 + border), (x1 - border, face - 0.0012 if way > 0 else face + 0.0028, z1 - border), mat, 0)]
-    if piping:
-        b = border + 0.0012
-        corners = [(x0 + b, z0 + b), (x0 + b, z1 - b), (x1 - b, z1 - b), (x1 - b, z0 + b)]
-        for (ax, az), (bx, bz) in zip(corners, corners[1:] + corners[:1]):
-            parts.append(box((min(ax, bx) - 0.0009, face - 0.0016, min(az, bz) - 0.0009), (max(ax, bx) + 0.0009, face + 0.0016, max(az, bz) + 0.0009), piping, 0))
+def put(x, y, z, turn, tilt=0.0):
+    """Where something stands on the roof: turned, and then tilted with its rear end up."""
+    return Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(-tilt), 4, "X") @ Matrix.Rotation(math.radians(turn), 4, "Z")
+
+
+def set_down(parts, place):
+    for part in parts:
+        part.data.transform(place)
     return parts
 
 
-def grid(x0, x1, z0, z1, across, up):
-    return [(x0 + (x1 - x0) * (i + 0.5) / across, z0 + (z1 - z0) * (j + 0.5) / up) for i in range(across) for j in range(up)]
+def amp(place, wide, deep, tall, cover, mat, piping, border=0.0070):
+    """A cabinet with its cloth or panel set into the front, which faces backwards until it's turned."""
+    w, face = wide / 2, -deep / 2
+    shell = box((-w, face, 0), (w, -face, tall), cover, 0.0040, 3)
+    hole = box((-w + border, face - 0.0035, border), (w - border, face + 0.0035, tall - border), cover, 0)
+    parts = [cut(shell, hole), box((-w + border, face + 0.0012, border), (w - border, face + 0.0028, tall - border), mat, 0)]
+    b = border + 0.0012
+    corners = [(-w + b, b), (-w + b, tall - b), (w - b, tall - b), (w - b, b)]
+    for (ax, az), (bx, bz) in zip(corners, corners[1:] + corners[:1]):
+        parts.append(box((min(ax, bx) - 0.0009, face - 0.0016, min(az, bz) - 0.0009), (max(ax, bx) + 0.0009, face + 0.0016, max(az, bz) + 0.0009), piping, 0))
+    parts.append(tube([(-0.014, 0, tall - 0.001, 0.0018), (-0.011, 0, tall + 0.0035, 0.0018), (0.011, 0, tall + 0.0035, 0.0018), (0.014, 0, tall - 0.001, 0.0018)], dark, 7, 10))
+    return set_down(parts, place)
 
 
-def handle_on(x, y, z):
-    return tube([(x - 0.014, y, z - 0.001, 0.0018), (x - 0.011, y, z + 0.0045, 0.0018), (x + 0.011, y, z + 0.0045, 0.0018), (x + 0.014, y, z - 0.001, 0.0018)], dark, 7, 10)
+def four(wide, tall):
+    return [(x * (wide - 0.014) / 4, tall / 2 + z * (tall - 0.014) / 4) for x in (-1, 1) for z in (-1, 1)]
 
-
-def knobs(x0, x1, z, count):
-    return [(x, z) for x in np.linspace(x0, x1, count)]
-
-
-# At the back, facing the player: a guitar amp on its big cabinet, and a bass one as tall as a fridge
-A, B, NEAR, FAR, SPLIT, HIGH = -0.114, 0.114, -0.377, -0.318, 0.446, 0.482
-guitar = amp(A, -0.006, NEAR, FAR, LOAD, SPLIT, BLACK, cloth((0.25, 0.235, 0.22), grid(A + 0.007, -0.013, LOAD + 0.007, SPLIT - 0.007, 2, 2), 0.0205), -1, piping=cream)
-guitar += amp(A, -0.006, NEAR, FAR - 0.008, SPLIT, HIGH, BLACK, panel(knobs(A + 0.014, -0.022, 0.464, 8), (0.80, 0.58, 0.22)), -1, 0.0090, cream)
-guitar += [over(-0.349, (A - 0.0006, HIGH - 0.003), (A + 0.003, HIGH + 0.0003), (0.0, HIGH + 0.0003), (B - 0.003, HIGH + 0.0003), (B + 0.0006, HIGH - 0.003))]
-join("GuitarAmp", guitar)
-bass = amp(0.006, B, NEAR, FAR, LOAD, 0.452, BLACK, cloth((0.31, 0.36, 0.40), grid(0.013, B - 0.007, LOAD + 0.007, 0.445, 2, 2), 0.0210), -1, piping=chrome)
-bass += amp(0.006, B, NEAR, FAR - 0.004, 0.452, HIGH, BLACK, panel(knobs(0.022, B - 0.016, 0.467, 7), (0.62, 0.65, 0.68)), -1, 0.0075, chrome)
-join("BassAmp", bass)
-
-# In front, facing forwards: a small tweed amp and a bass one in oxblood
-combo = amp(A, -0.010, 0.010, 0.066, LOAD, 0.421, TAN, cloth((0.30, 0.12, 0.07), [(-0.062, LOAD + 0.037)], 0.027), 1, 0.0080, brass) + [handle_on(-0.062, 0.038, 0.421)]
-small = amp(0.002, B, 0.006, 0.066, LOAD, 0.421, OXBLOOD, cloth((0.42, 0.37, 0.28), grid(0.010, B - 0.008, LOAD + 0.008, 0.413, 2, 1), 0.0220), 1, 0.0070, cream)
-combo += small + [over(0.026, (A - 0.0006, 0.418), (A + 0.003, 0.4213), (0.0, 0.4213), (B - 0.003, 0.4213), (B + 0.0006, 0.418))]
-join("SmallAmps", combo)
 
 SHAPE = [(0.000, 0.020), (0.010, 0.036), (0.045, 0.046), (0.085, 0.038), (0.108, 0.035), (0.136, 0.038), (0.162, 0.027), (0.184, 0.018), (0.225, 0.0175), (0.256, 0.021), (0.272, 0.015)]
 
 
-def case(mat, at, turn, flip=False):
-    """A hard case shaped like the guitar inside it, lying flat. `at` is the middle of its underside."""
+def case(mat, place):
+    """A hard case shaped like the guitar inside it, lying flat with its neck forwards. It's placed by the middle of its underside."""
     deep, length = 0.027, SHAPE[-1][0]
     ts = np.linspace(0, length, 34)
     halves = smooth(SHAPE, ts)[:, 0]
@@ -454,15 +449,37 @@ def case(mat, at, turn, flip=False):
     for t in (0.045, 0.136, 0.225):
         w = float(smooth(SHAPE, [t])[0, 0])
         parts += [box((side * w - 0.0022, t - length / 2 - 0.005, deep * 0.40), (side * w + 0.0022, t - length / 2 + 0.005, deep * 0.82), brass, 0.0008, 1) for side in (1, -1)]
-    return [move(p, at, (0, 0, turn + 180 * flip)) for p in parts]
+    return set_down(parts, place)
 
 
-cases = case(CHOCOLATE, (-0.064, -0.166, LOAD), 0) + case(BLACK, (0.064, -0.166, LOAD), 0, True) + case(OXBLOOD, (0.0, -0.164, LOAD + 0.0275), 11)
-top = LOAD + 0.0548
-cases += [box((-0.108, 0.092, LOAD), (0.108, 0.168, LOAD + 0.029), TAN, 0.0045, 3), box((-0.1088, 0.0912, LOAD + 0.0175), (0.1088, 0.1688, LOAD + 0.0190), brass, 0.001, 1)]
-cases += [over(0.130, (-0.110, LOAD + 0.0290), (-0.100, LOAD + 0.0293), (0.0, LOAD + 0.0293), (0.100, LOAD + 0.0293), (0.110, LOAD + 0.0290))]
-for y, x0, x1 in ((-0.250, -0.033, 0.064), (-0.098, -0.052, 0.027)):
-    cases += [over(y, (-0.108, LOAD + 0.0275), (x0, top + 0.0005), ((x0 + x1) / 2, top + 0.0005), (x1, top + 0.0005), (0.108, LOAD + 0.0275))]
+# Packed in a hurry: amps and cases mixed, and nothing quite straight
+at = put(-0.055, -0.335, LOAD, 6)
+guitar = amp(at, 0.108, 0.059, 0.105, BLACK, cloth(at, (0.25, 0.235, 0.22), four(0.108, 0.105), 0.0205), cream)
+at = put(-0.054, -0.338, LOAD + 0.105, -8)
+guitar += amp(at, 0.108, 0.045, 0.036, BLACK, panel(at, 0.108, 0.036, 8, (0.80, 0.58, 0.22)), cream, 0.0090)
+guitar += [over(-0.335, 3, (-0.1135, 0.479), (-0.110, 0.4823), (0.002, 0.4823), (0.109, 0.4220), (0.114, 0.418))]
+join("GuitarAmp", guitar)
+
+at = put(0.082, -0.205, LOAD, 95)       # on the right, facing out
+bass = amp(at, 0.108, 0.059, 0.111, BLACK, cloth(at, (0.31, 0.36, 0.40), four(0.108, 0.111), 0.0210), chrome)
+bass += [over(-0.212, -4, (-0.094, 0.393), (-0.090, 0.3957), (0.001, 0.3957), (0.049, 0.4525), (0.1125, 0.4525), (0.1165, 0.449))]
+join("BassAmp", bass)
+
+at = put(0.062, -0.325, LOAD, -14)
+combo = amp(at, 0.098, 0.056, 0.080, TAN, cloth(at, (0.30, 0.12, 0.07), [(0, 0.040)], 0.027), brass, 0.0080)
+at = put(0.087, -0.075, LOAD, 82)
+combo += amp(at, 0.104, 0.053, 0.030, BLACK, panel(at, 0.104, 0.030, 7, (0.62, 0.65, 0.68)), chrome, 0.0070)
+at = put(-0.050, 0.055, LOAD, 163)
+combo += amp(at, 0.112, 0.060, 0.080, OXBLOOD, cloth(at, (0.42, 0.37, 0.28), [(-0.026, 0.040), (0.026, 0.040)], 0.0220), cream)
+join("SmallAmps", combo)
+
+cases = case(CHOCOLATE, put(-0.035, -0.155, LOAD, 14)) + case(OXBLOOD, put(-0.015, -0.120, LOAD + 0.0273, -20))
+cases += case(BLACK, put(0.076, -0.043, 0.4007, 180, 26))       # its neck up on the bass cabinet
+long = [box((-0.108, -0.033, 0), (0.108, 0.033, 0.029), TAN, 0.0045, 3), box((-0.1088, -0.0338, 0.0175), (0.1088, 0.0338, 0.0190), brass, 0.001, 1)]
+cases += set_down(long, put(0.010, 0.148, LOAD, -5))
+cases += [over(-0.060, 2, (-0.022, 0.3957), (0.034, 0.3957), (0.044, 0.4420), (0.108, 0.4420), (0.111, 0.438)),
+          over(0.055, -3, (-0.1120, 0.418), (-0.1080, 0.4213), (0.009, 0.4213), (0.030, 0.3880), (0.119, 0.3870), (0.1222, 0.383)),
+          over(0.150, 4, (-0.101, LOAD + 0.0270), (-0.096, LOAD + 0.0293), (0.010, LOAD + 0.0293), (0.116, LOAD + 0.0293), (0.120, LOAD + 0.0270))]
 join("Cases", cases)
 
 
