@@ -128,6 +128,8 @@ func _try_blasts() -> void:
 	rules.boosted = true
 	showcase.set_out(level, Unlocks.CUPS)
 	showcase.position = cam.position - cam.basis.z * 4   # in sight
+	if cat is Football:
+		cat.early = true
 	for i in 8:
 		for lane in racers.size():   # and glue, oil, the rocket and the web on a car. The first of each froze the race too
 			rules.sticky = (i + lane) % 2 == 0   # glue covers oil
@@ -142,6 +144,8 @@ func _try_blasts() -> void:
 	for i in 2:
 		await get_tree().process_frame
 	showcase.hide()
+	if cat is Football:
+		cat.early = false
 	Explosion.clear_all(get_tree())
 	cover.queue_free()
 
@@ -213,6 +217,8 @@ func _warm_up() -> void:
 	mark.size = Vector3.ONE * 600
 	add_child(mark)
 	var marks := find_children("*", "Decal", true, false)
+	if cat is Football:
+		cat.early = true
 	cam.look_at_from_position(level.layout.WHOLE_ROOM_AT + Vector3.UP * 250, level.layout.WHOLE_ROOM_AT, Vector3.FORWARD)
 	cam.reset_physics_interpolation()
 	for i in 8:   # the last one leaves everything on again
@@ -221,6 +227,8 @@ func _warm_up() -> void:
 		for each: Decal in marks:
 			each.visible = bool(i & 4)
 		await _drawn(1)
+	if cat is Football:
+		cat.early = false
 	flash.queue_free()
 	mark.queue_free()
 	see_through.queue_free()
