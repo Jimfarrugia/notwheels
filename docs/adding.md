@@ -9,6 +9,8 @@
 5. Say which level gives it in `PRIZES` in `scripts/unlocks.gd`, or it's free from the start.
 6. If it does something near top speed, when slowing down or when pulling away, add it to `SpeedEffect.of()`. Parts that move by themselves must be separate, and not be called `Wheel...`. Name those that open in `loose` in `finish()`, or they bake shade onto what's behind them.
 
+7. Give it a line in `ToyCar.LANDS`, for how it lands after a jump, or it gets the die-cast car's. `tools/test_jumps.gd` checks it.
+
 Cars differ in looks only. The rules and the collision box are the same for all. `tools/car_shots.gd` stands every car about 1 cm above the floor, so they seem to float in its first four stills.
 
 **Learnt with the three cars of the tenth round:**
@@ -37,19 +39,18 @@ Everything about a level hangs on its id, such as `garage`.
 - **An animal** needs every function that `game.gd` calls on the cat: `create`, `place_on`, `think_ahead`, `use_track`, `decide`, `in_the_way`, `trips`, `show_at`, and `crossings`, and `SEEN_FROM`: how far off the robot lets go. `scripts/animal.gd` has the shared parts. It needn't be an animal: see the swing, spanner, football and suds.
 - **`SEEN_FROM` of 30 is enough to stop from top speed.** At 20, a fast car arrived too late to stop and too early to miss the spider. Where the crossing is downhill, it must reach back to where a car can still stop (36 on the Roof). Something that isn't meant to stop a careful driver has 0, like the suds.
 - **Something that moves takes its baked light from the middle of its box.** Foam flat on the floor was nearly black in the shade until its box was made 3 high (`custom_aabb`).
-- **A jump** is declared in the layout's `track()`, between `line()`, `arc()` and `loop()`: `t.jump(a, b, ramp, high, gap)`, straight ahead from a to b, at any height. What's left after the ramp and the gap is the way down.
+- **A jump** is declared in the layout's `track()`, between `line()`, `arc()` and `loop()`: `t.jump(a, b, ramp, high, gap)`, straight ahead from a to b, at any height. What's left after the ramp and the gap is the way down. `t.loop()` also takes how much lower it comes out, and which way the car goes.
   - Start from a ramp 6 long and 1.4 high, a gap of 4 and a way down of 12. Draw 9 flat units or more before the ramp, and 23 straight units without a loop after the edge, for the rocket. `tools/test_jumps.gd` prints these numbers for any level with a gap.
   - **The first gap must be at least 50 along from the start,** or a car rolling on after the finish blows up in it. Keep the slowest safe speed under about 18.
   - The plastic ends in plain cuts, and no clip or pillar comes within 1 of an edge. Whatever is put there needs supports of its own, and must stay out of the cars' way.
   - Nothing that gets in the way should cross where cars fly: a car in the air can't be tripped.
-  - Still to do with the first such level: a landing makes no sound, and `test_driving.gd` and `test_abilities.gd` expect no gaps.
   - With 3 and 4 lanes, a slow, late driver fell out of the test track's loop, which shifts further sideways. Watch the loops' width there.
 - **Things that move** go in the group "moves", with their place in the metadata "still". The animal moves them from `show_at()`, by the race clock, so the replay and other PCs agree. So the Back Yard always has a `Dog`, without a body on a PC that lacks the model.
 - **A hump that throws cars** has to be listed in `Track.ridges`. Everywhere else, humps never do. On a track with ridges, any car that comes off may land back on it.
 - **A MultiMesh loses its contents** when a room is built headless. `scripts/grass.gd` fills it in as the room loads.
 - **Where no pillar may stand,** `ground()` in the layout returns a great height, as inside the Laundry's washer.
 - **Fewer than four lanes** isn't possible yet. It would take a limit on `Level`, used in `_gather()` and `_invitation()` in `game.gd`, the start line's "Room for" in `hud.gd`, `Level.PARTS`, and the track and driving tests.
-- **On Low, a level can have its own light:** the sun's metadata `low` (strength), `low_reach` and `low_bias` (shadows), and the environment's `low_haze` (colour) and `low_haze_density`.
+- **On Low, a level can have its own light:** the sun's metadata `low` (strength), `low_reach` and `low_bias` (shadows), and the environment's `low_haze` (colour), `low_haze_density` and `low_ambient` (how strong the plain light is).
 - **On Low, rooms have no shine or fine surface detail,** and bare metal looks like plain paint. That happens by itself (`_dull()` in `scripts/graphics.gd`), so judge how the level reads without it.
 - **The sky's strength in a bake** depends on how much of it the level lets in (`environment_custom_energy`): 7 for the living room's windows, 4.5 for the Garage's open door, 1.1 in the Back Yard, 0.9 for the Roof, 8 for the Laundry's three windows and for Baggage Claim, and 6 in the Attic, which also has a glow of its own.
 - **A level with something big and hollow in it,** like the Roof's house, must say where a bake measures light for moving things: `_probes()` in `tools/build_roof.gd`. Left to itself, Godot measures inside the hollow, and cars turn dark.

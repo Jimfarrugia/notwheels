@@ -57,11 +57,13 @@ The washer roars and shakes in its spin cycle, and suds come out of its door and
 | When | Once a race, in any lap but the last, so never in a 1-lap race. Once in 10 laps in a Free Ride |
 | Set off by | The first car, 68 to 76 units before them: 3.5 to 4.9 seconds before it gets there |
 | Timing | Shakes for 6.5 seconds. Suds come out after 1.3 and cover the lanes after 3.5. Slippery until 10.3, gone at 11.3 |
-| What they do | Slippery like oil for 2 seconds (oil lasts 4), so it's over before the washer's door. White foam on the wheels, and "Suds on your tyres! Let go early" |
+| What they do | Slippery like oil for 2 seconds (oil lasts 4), so it's over before the washer's door. White foam on the wheels, a little bluish and glossy, and "Suds on your tyres! Let go early" |
 | Who meets them | Nobody twice. A car more than about 6 seconds behind the first misses them |
 | The bots | All of them ease off. Easy and Normal still don't notice a player's oil |
 
 Everything follows from the race clock and `crossings`, so all PCs and the replay agree.
+
+**They look like wet foam** (2 January 2027; Jim had found the first look too much like snow): low see-through foam made of bubbles of four sizes, with clear ones sitting in it and a few floating up. `effects/suds.gdshader` draws it before everything else that's see-through. On Jim's PC the new look costs about the same as the old.
 
 **They are mild.** The climb round the basket slows a slipping car by itself: bots that ignored them never crashed. A driver at all of the grip who lets go 0.2 seconds late does. Lasting 3 or 4 seconds, or lying 2.5 units nearer the bend, changed nothing for the bots. To bite, they'd have to lie before another bend, such as the one into the sink: Jim's choice. **Medal times can stay:** a simulated gold driver takes 22.60 seconds with suds and 22.68 without.
 
@@ -81,7 +83,6 @@ Everything follows from the race clock and `crossings`, so all PCs and the repla
 
 - **Time it** on Dad's PC, the laptop and with four cars. Its speeds on Jim's PC are in [performance.md](performance.md).
 - **Small flaw:** on Low, shadows are a little ragged close up.
-- **Ask Jim about the suds:** they're mild, and look a bit like snow.
 - **Nobody has heard the washer's spin.**
-- **The suds aren't tried** between two PCs, on the laptop or on Dad's PC. On Jim's PC the worst frame at the spill was 20 ms on High, and 30 ms once on Low.
-- **Small flaw:** seen close, the foam on the sides of the rails looks faintly ribbed for a moment.
+- **The suds aren't tried** between two PCs, on the laptop or on Dad's PC. On Jim's PC the slowest frame with the washer going was 19.4 ms on High and under 18 on Low. One of 25 to 30 ms at the spill was seen once with each look on Low.
+- **Small flaw:** seen close, a trace of ribs is left in the foam on the sides of the rails.

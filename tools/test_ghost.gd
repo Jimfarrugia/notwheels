@@ -27,6 +27,8 @@ func _drive(level: Level, laps: int, beside: Racer = null) -> Array:
 	var track := level.track()
 	var racer := Racer.new(track, Track.lane_offset(2, 0))
 	root.add_child(racer)
+	if beside:
+		beside._landing = racer._landing   # it tilts as it comes down from a jump
 	racer.rules.put_at(Race.START)
 	racer.appear()
 	var race := Race.new([racer.rules] as Array[RaceCar], laps)

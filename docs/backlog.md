@@ -4,13 +4,11 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Start here
 
-**Nine rounds are merged. There are nine levels and fifteen cars, and every level now has something in the way.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
+**Nine rounds are merged, and the tenth's work is built: twelve levels and fifteen cars.** Two levels still lack something in the way: the [Theme Park's drop tower ring](theme_park.md#the-drop-towers-ring) and [Uluru's magpie](uluru.md#the-magpies-place), both still to come. The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
 **The ninth round's batch is settled** (Jim, 2 January 2027). He has played its build: the suds, spanner, football and the three new sounds are "all tested and good". The four layouts, three cars and the achievements are approved, and the medal times and the blue plate under the loop stay as they are. What he decided is in [decisions.md](decisions.md).
 
-- [ ] **Jim still has to try the jumps,** before the Theme Park is built on them. They're in no level yet, only on a test track: `tools/drive_jumps.gd`, then the map "Jump Test".
-
-The tenth round has started (2 January 2027): the cars' effects first, then each level once Jim has approved its layout. All of `build/orchestrator/` is only on Jim's PC.
+**In the tenth round** Jim approved the looks of the Server Room, the Theme Park and Uluru, the suds and the landing after a jump (2 January 2027). He has tried the jumps. All of `build/orchestrator/` is only on Jim's PC.
 
 All PCs need the same version. **Dad's PC and the laptop have the fifth round's version** (29 December 2026). Jim's own has the eighth's with his notes from playing it (2 January 2027). Ask Jim before touching Dad's PC or the laptop. **Updating the other machines to the sixth, seventh and eighth rounds waits:** Dad can't playtest for quite a while (Jim, 1 January 2027). `build/NotWheels` is the same as his.
 
@@ -31,7 +29,7 @@ All PCs need the same version. **Dad's PC and the laptop have the fifth round's 
   - **Ordered by what can be built together** (agreed with Jim, 2 January 2027). Levels still open in the order he chose.
     - **The ninth is merged** (2 January 2027), except the three cars: see [history.md](history.md#the-ninth-round).
     - **The tenth,** once Jim has approved the sketches: those four levels, and the three cars' effects and prizes.
-    - **The eleventh:** the achievements, then all the light bakes together, the Recording Studio's among them, with Jim there.
+    - **The eleventh:** the achievements, then all the light bakes together, those of the tenth round's four levels among them, with Jim there.
     - **No round yet:** racing against friends' times, Challenge Mode and shared challenges (section 7), and the levels in "Only ideas so far" (section 5).
   - **Each level's design gets a session of its own,** never several in one, as Jim is likely to steer and refine it (Jim, 2 January 2027).
   - [ ] **Make the way of working a policy** (Jim, 2 January 2027): once these rounds have shown what uses the least, for all new features, levels and cars. The steps, agreed with him:
@@ -153,22 +151,19 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
   - **Layout approved by Jim** (1 January 2027): "they're great", and then the look: "Yes, looks good". What's left is in [baggage_claim.md](baggage_claim.md#still-to-do).
   - **In the way** (Jim, 1 January 2027): a person pulls a bag off the conveyor belt, and the bag has to be avoided. The person is seen whole, in a cap and mostly turned away (agreed by Jim). The Server Room needs a person too, so make one that serves both. A free one under 1 GB may be downloaded without asking.
 
-All four levels below are sketched, and Jim approved their layouts on 2 January 2027. They're being built in the tenth round.
+The four levels below, down to Uluru, were built in the tenth round, each from a sketch that Jim approved on 2 January 2027.
 
 Jim's two newer ones, 29 December 2026. They open after the Server Room, the Recording Studio first (Jim).
 
 - [x] **Recording Studio** (2 January 2027): a medium-length track through a rock band's studio, with instruments and gear set up in the room. It runs through and around the drum kit, past a row of guitar pedals in the style of Boss's, and has a loop with a guitar or bass amplifier behind it, which can be seen while racing. Unlocks the Tour Bus.
   - **Layout approved by Jim** (2 January 2027), and then the look. What's left, the light bake among it, is in [recording_studio.md](recording_studio.md#still-to-do).
   - **In the way: a crash cymbal,** chosen by Jim. Four quick kicks count it in, then it rocks down onto the track.
-- [ ] **Theme Park:** a long track like a roller coaster, with several loops and several places where it bridges over itself. A merry-go-round and carnival games in the background. Unlocks the Clown Car.
-  - **One stretch Jim wants** (1 January 2027): a ramp, a gap to jump, a loop, then another ramp and another gap.
-  - **A car that is too slow falls through the gap and explodes,** and comes back before the ramp with room for a run-up. This is the only exception to "stalling never causes a crash" (Jim).
-  - **The broken ends look like steel wreckage,** torn and twisted as metal would be if something had fallen straight through, but in the track's own orange, perhaps with pieces of the blue supports in it. Sparks fly off one corner of the wreckage. Over the top, "like it's straight out of a child's imagination", yet balanced with the realistic track.
-  - [x] **The jump rules are built** (2 January 2027), on a test track only: see [code.md](code.md#jumps) and [adding.md](adding.md#adding-a-level).
+- [x] **Theme Park** (2 January 2027): a long track like a roller coaster at a travelling fair, with loops, bridges over itself and two gaps to jump. A car too slow for a gap falls through and explodes. Unlocks the Clown Car. See [theme_park.md](theme_park.md).
+  - [ ] **The drop tower's ring of seats,** which gets in the way.
 
 Grass and plants are the hardest on older cards.
 
-**Every level has something of its own that gets in the players' way and suits its theme** (Jim's core principle, 1 January 2027), like the Attic's spider and the Back Yard's dog. How to build one is in [adding.md](adding.md#adding-a-level). All nine levels have theirs. These three came in the ninth round:
+**Every level has something of its own that gets in the players' way and suits its theme** (Jim's core principle, 1 January 2027), like the Attic's spider and the Back Yard's dog. How to build one is in [adding.md](adding.md#adding-a-level). All have theirs but the Theme Park and Uluru. These three came in the ninth round:
 
 - [x] **Garage: a spanner** falls and bounces across the track. See [garage.md](garage.md#the-spanner).
 - [x] **Roof: the football** lands on the roof and rolls across the track. See [roof.md](roof.md#the-football).
@@ -176,18 +171,11 @@ Grass and plants are the hardest on older cards.
 
 Jim's two levels of 1 January 2027. The Server Room opens after the Park (Jim). Uluru unlocks the Ute (Jim, 2 January 2027), and opens after the Theme Park, as Claude suggested:
 
-- [ ] **Server Room.** Unlocks KITT.
-  - **The lap:** counter-clockwise round the room. Gain some speed, then up to the computer desk, round the back of the desktop PC, and back to the front between monitor and keyboard. Wires come out of the PC above the track, but aren't obstacles. Then down to the floor past a server rack full of patch cables and blinking lights, and across to the other side of the room, past a row of server racks on the right of the track.
-  - **In the way:** a person opens the door of one rack in the row for a moment.
-  - **The track runs through the patch cabinets,** with cables all round it. Neither may get in the way of the track and cars during the race. In the replay that's fine (Jim, 2 January 2027).
-  - **The person** only has to be seen while doing that, perhaps just from below the knee. Jim would like them to sit at a desktop PC and type the rest of the time, if it isn't too expensive. See Baggage Claim, which needs a person first. Ideally they sit in front of the monitor with the code on its screen, as in the sketch (Jim, 2 January 2027).
-  - **Mind the lanes:** they're only the same length if the track turns left as much as right. Counter-clockwise all the way round doesn't do that, so it has to cross itself once or circle something the other way, as the Garage does.
-- [ ] **Uluru:** a long track.
-  - **The lap:** it starts on top of the rock, runs over a smaller rock, into a loop, then through four or five hard S-bends in a row ("SSSS"), and downhill to the ground at the foot.
-  - **In the way:** perhaps a kangaroo, or a magpie or kookaburra, which Jim thinks may make more sense. Claude suggests a magpie that swoops across the track, with its call as the warning.
-  - **To settle:** how the track gets back up to the start, since it's a closed lap. And how fast cars get on such a long way down: see the note on slopes under "What comes next".
-  - **Unlocks the [Ute](#new-cars)** (Jim, 2 January 2027). Until that's built, a win gives only the cup and medals. This replaces Claude's idea of a car with a magpie riding on its roof.
-  - **It's the real Uluru** (Jim): as an Australian it's sacred to him too, and the level is there to celebrate it. So make it recognisable, and treat it with care. The track may touch the rock (Jim, 2 January 2027).
+- [x] **Server Room** (2 January 2027): round a server room and its programmer's desk. The person gets up and opens a rack door across the track. Unlocks KITT. See [server_room.md](server_room.md).
+- [x] **Uluru** (2 January 2027): from the top of the rock, over a sand dune, through a loop and back up. See [uluru.md](uluru.md).
+  - [ ] **The magpie,** which swoops across the track.
+  - **It unlocks the [Ute](#new-cars)** (Jim, 2 January 2027). Until that's built, a win gives only the cup and medals.
+  - **It's the real Uluru** (Jim): as an Australian it's sacred to him too, and the level is there to celebrate it. So treat it with care.
 
 **Only ideas so far** (Jim, 1 January 2027). They need fleshing out with him before anyone sketches them:
 

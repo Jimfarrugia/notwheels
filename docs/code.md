@@ -83,9 +83,15 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/recording_studio_layout.gd`, `tools/build_recording_studio.gd`, `blender/recording_studio.py` | The same for the Recording Studio. Its build script extends the Garage's |
 | `tools/build_studio_prints.py` | Draws the posters, pedals, rugs and cloth there, into `assets/recording_studio/`. Needs Pillow |
 | `scripts/crash_cymbal.gd`, `tools/test_crash_cymbal.gd` | The Recording Studio's crash cymbal, and its headless test |
+| `scripts/server_room_layout.gd`, `tools/build_server_room.gd`, `blender/server_room.py` | The same for the Server Room, from the Garage's |
+| `scripts/rack_door.gd`, `tools/test_rack_door.gd` | The person who opens a rack door across the track there, and their headless test |
+| `effects/blink.gdshader`, `typing_code.gdshader`, `tools/draw_code.py` | Its blinking lamps, and the code typed on its monitor |
+| `scripts/theme_park_layout.gd`, `tools/build_theme_park.gd`, `blender/theme_park.py` | The same for the Theme Park, from the Back Yard's. The trestles and torn gaps are made in the build script |
+| `effects/bulbs.gdshader`, `fairground`, `canvas`, `sparks`, `scripts/turning.gd` | Its bulbs and their light on the ground, tents, sparks, and what turns |
+| `scripts/uluru_layout.gd`, `tools/build_uluru.gd` | The same for Uluru, from the Roof's, without Blender |
 | `scripts/spanner.gd`, `tools/test_spanner.gd` | The Garage's spanner, and its headless test |
 | `scripts/football.gd`, `tools/test_football.gd` | The Roof's football, and its headless test |
-| `scripts/suds.gd`, `effects/suds.gdshader`, `tools/test_suds.gd` | The Laundry's washer and suds, and their headless test. `like_oil()` tells the bots where they lie |
+| `scripts/suds.gd`, `effects/suds.gdshader`, `tools/test_suds.gd` | The Laundry's washer and suds, and their headless test. `froth()` makes the foam's bubbles, and some float up with 007's `effects/bubble.gdshader`, which the two share. `like_oil()` tells the bots where they lie |
 | `tools/jump_level.gd`, `tools/drive_jumps.gd`, `tools/test_jumps.gd` | A track with jumps in a bare hall, driving it, and the headless test. See "Jumps" below |
 | `scripts/spider.gd`, `blender/spider.py`, `effects/web.gdshader`, `tools/test_spider.gd` | The Attic's spider and its web, and their headless test |
 | `environments/living_room*.lmbake`, `.exr` | Baked bounce light: `living_room` for the dual track, and `living_room_1`, `_3` and `_4` for the others |
@@ -93,7 +99,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 
 ## Jumps
 
-Built for the Theme Park. No level has any yet.
+Built for the Theme Park, the only level with gaps.
 
 - `Track.jump()` leaves a ramp, a gap and a way down, and lists the gap in `track.gaps`. How to declare one is in [adding.md](adding.md#adding-a-level).
 - **Whether a car gets over is settled at the edge:** at `Track.Gap.slowest` or faster it's `RaceCar.State.JUMPING`. Nothing is random.
@@ -102,6 +108,15 @@ Built for the Theme Park. No level has any yet.
 - A car that stops on a ramp rolls back for a run-up. One that stops on the flat just before the ramp doesn't, and falls in if it holds space. One rolling backwards stops at the far edge.
 - Nothing can be used in the air, oil can't be left within 0.7 of an edge, and Sticky Tyres don't hold a car down at one.
 - The bot: `Autopilot._for_gaps()` says how fast it must be before a gap, and that goes above the limit for bends.
+
+**The landing is only seen and heard:** the rules don't know about it.
+
+- In the air `Racer._nose()` tilts the car forward, ready to land on its front wheels, from `Track.flight()` alone.
+- `Racer.Landing` then drops the rear onto the track, with the slam, and sinks and bounces it. It's harder the faster the car comes down.
+- `ToyCar.sink()` turns the whole car about its front axle, and puts the wheels, axles and soft shadow back.
+- **Each car's numbers are in `ToyCar.LANDS`.** `tools/test_jumps.gd` measures every model against them.
+- The replay keeps the sinking in `Racer.snapshot()`, and is silent. The ghost works it out from its run, so saved runs didn't change.
+- Landing back after a ridge on the Roof is separate, and unchanged.
 
 ## How two to four PCs race
 
@@ -189,7 +204,7 @@ The room is lit by one real-time sun with shadows. Bounced light is baked. Small
 | Font | [Rubik](https://github.com/googlefonts/rubik), SIL Open Font License. The licence sits beside it in `assets/fonts/` and must ship with the game. The logo is drawn from Adwaita Sans, in `tools/logo_font/` |
 | Furniture, textures, sky | [Poly Haven](https://polyhaven.com), CC0 |
 | Explosions and crashes | [USC Optical Sound Effects Library](https://archive.org/details/Red_Library_Explosions), CC0: old film studio recordings |
-| Engine, tyre squeal, backfire, lightning, meow and bark | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, [tyres](https://freesound.org/s/71739/) by audible-edge, a [car with antilag](https://freesound.org/s/797835/) by modusmogulus, [sparks](https://freesound.org/s/396470/) by kev_durr, a [meow](https://freesound.org/s/156643/) by Yoyodaman234, and a [bark](https://freesound.org/s/530604/) by _natiKatz. Wheels, the spider's rustle, the swing's creaks, the football's thud, the spanner's clatter, the washer's spin, the baggage belt's buzzer and beeps, and the crash cymbal with its kicks are made by `tools/build_sounds.py` |
+| Engine, tyre squeal, backfire, lightning, meow and bark | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, [tyres](https://freesound.org/s/71739/) by audible-edge, a [car with antilag](https://freesound.org/s/797835/) by modusmogulus, [sparks](https://freesound.org/s/396470/) by kev_durr, a [meow](https://freesound.org/s/156643/) by Yoyodaman234, and a [bark](https://freesound.org/s/530604/) by _natiKatz. Wheels, the spider's rustle, the swing's creaks, the football's thud, the spanner's clatter, the washer's spin, the baggage belt's buzzer and beeps, the rack door's handle and shutting, and the crash cymbal with its kicks are made by `tools/build_sounds.py` |
 | The slam of a landing after a jump | Jim's own clip, made with AI, in `tools/recordings/`. Cut by `tools/build_sounds.py` |
 | Cat and dog | "Ginger Cat (rigged with IK)" and "German Shepherd" by Paweł Wałasiewicz, from [Blendkit](https://www.blendkit.com), royalty-free. **Not in the repository:** the licence doesn't allow sharing the models |
 | Person | "Male Hoodie Standing" by OverseerThuror, from [BlenderKit](https://www.blenderkit.com), CC0 according to the uploader |
