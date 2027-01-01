@@ -163,7 +163,7 @@ func _random() -> void:
 	_check(been.all(func(at: int) -> bool: return at in [0, 1, 2]), "and only those that are open")
 	menu.multiplayer_race = true
 	var all := {}
-	for i in 60:
+	for i in 300:
 		menu.roll()
 		all[menu.level] = true
 	_check(all.size() == Level.all.size(), "between PCs, any level can come up")
