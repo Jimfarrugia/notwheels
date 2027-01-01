@@ -2,14 +2,13 @@ extends "test_time_trial.gd"
 ## Saves stills of Time Trial: the menus, the three medals, and races against the ghost with their results.
 ## Run: LIMIT=170 tools/offscreen.sh -s tools/time_trial_shots.gd -- /absolute/existing/folder --graphics=High
 ##      LIMIT=170 tools/offscreen.sh --rendering-method gl_compatibility -s tools/time_trial_shots.gd -- /absolute/existing/folder --graphics=Low
-## With --perf it saves nothing, but names every slow frame of 3 laps without a ghost and 3 with one. Use LIMIT=170.
+## With --time it saves nothing, but names every slow frame of 3 laps without a ghost and 3 with one. Use LIMIT=170.
 
 const MAPS := ["Gold", "Silver", "Gold", "", "Bronze"]   # medals won, by level
 var folder := ""
 
 
 func _initialize() -> void:
-	folder = "%s/%s_" % [OS.get_cmdline_user_args()[0], Graphics.chosen.to_lower()]
 	Menu.settings = "user://time_trial_shots.cfg"
 	DirAccess.remove_absolute(Menu.settings)
 	home = Level.all[0]
@@ -22,8 +21,9 @@ func _initialize() -> void:
 	await _until(func() -> bool: return game.is_physics_processing())   # Low gets ready first
 	menu = game.menu
 	menu.car = 3
-	if "--perf" in OS.get_cmdline_user_args():
-		await _perf()
+	folder = "%s/%s_" % [OS.get_cmdline_user_args()[0], Graphics.chosen.to_lower()]
+	if "--time" in OS.get_cmdline_user_args():
+		await _time()
 	else:
 		await _stills()
 	game._to_menu()
@@ -56,20 +56,20 @@ func _stills() -> void:
 
 	game._start_race()
 	await _still("6_start_with_ghost")
-	_drive_on(0.5, 0, 24)
+	_drive_on(0.5, 0, 90)
 	await _live(0.5)
 	await _still_now("7_ghost_beside")
 	_drive_on(0.65, 0, INF)
 	await _to_results()
 	await _still("8_new_best")
 	game._start_race()
-	_drive_on(0.65, 24, 20)   # lets it go ahead
+	_drive_on(0.65, 10, 84)   # lets it go ahead
 	await _live(0.65)
 	await _still_now("9_ghost_ahead")
 	_drive_on(0.5, 0, 100)
 	await _live(0.5)
 	await _still_now("9_ghost_far_ahead")
-	_drive_on(0.3, 0, INF)
+	_drive_on(0.5, 600, INF)
 	await _to_results()
 	await _still("10_no_medal")
 
@@ -112,7 +112,7 @@ func _still_now(shot: String) -> void:
 
 
 ## The game stays at 60 FPS, so a frame that took longer froze.
-func _perf() -> void:
+func _time() -> void:
 	menu._choose_mode(Menu.Mode.TIME_TRIAL)
 	await _ticks(60)
 	for turn: String in ["without a ghost", "with one", "with one again"]:

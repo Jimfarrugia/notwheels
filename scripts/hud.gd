@@ -414,7 +414,7 @@ class Results extends Control:
 	const COLUMNS := [400.0, 650.0, 900.0, 1150.0]   # right-hand edge of each car's times
 	const PLACE := 50.0                              # height of the line with everyone's place, if there are more than two
 	const SAYS := 560.0                              # after a Time Trial, where what is said about a time starts...
-	const MEDAL := Rect2(905, -760, 220, 260)        # ...and the medal
+	const MEDAL := Rect2(1005, -735, 240, 284)        # ...and the medal
 	var _race: Race
 	var _trial := {}
 	var _verdict := ""
@@ -483,11 +483,12 @@ class Results extends Control:
 			draw_string(_plain, Vector2(left, -265), "Best Time", HORIZONTAL_ALIGNMENT_LEFT, -1, 48, Style.QUIET)
 			_right(_plain, _clock(_trial.best), edge, -265, 48, Style.TEXT)
 		draw_texture_rect(load("res://assets/medal_%s.svg" % (_trial.medal.to_lower() if _trial.medal else "none")), MEDAL, false)
-		_under_medal(_trial.medal + " Medal" if _trial.medal else "No Medal This Time", -440, 52, 800)
+		_under_medal(_trial.medal + " Medal" if _trial.medal else "No Medal This Time", -385, 52, 800)
 		if _trial.needs < INF:
-			_under_medal("%s Medal: %s or less" % [_trial.next, _clock(_trial.needs)], -375, 40, 500)
+			_under_medal("%s Medal: %s or less" % [_trial.next, _clock(_trial.needs)], -320, 40, 500)
 
-	func _say(text: String, at: Vector2) -> void:
+	func _say(text: String, at: Vector2) -> void:   # it can be over the track, which is just as orange
+		draw_string_outline(_total, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, 12, Color(Style.FADE, 0.8))
 		draw_string(_total, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Style.TRACK)
 
 	func _under_medal(text: String, y: float, size: int, weight: int) -> void:
