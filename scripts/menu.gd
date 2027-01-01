@@ -17,6 +17,8 @@ const WORD := "GARAGE"   # typed on the main menu, it switches them on
 static var settings := "user://settings.cfg"   # tests use their own
 const VOLUMES := [100, 75, 50, 25, 0]
 const TABS := ["Vehicles", "Abilities"]   # of the Collection
+const ICON := 44    # how wide the picture in front of a line is...
+const MEDAL := 60   # ...and a medal, which is round and has more to make out
 const LINES := 10   # of maps at a time. More of them scroll
 ## Every ability, and what it does. Unlocks says where each is won. In the order of RaceCar.Ability. Their pictures are in assets/abilities/.
 const ABILITIES := {"Rocket Boost": "A short burst of super speed.", "Sticky Tyres": "For a few seconds, nothing can throw you off the track.",
@@ -221,13 +223,7 @@ func _choose_map() -> void:
 	if not multiplayer_race:   # the best cup won on each, or the best medal
 		for i in Level.all.size():
 			var won := Unlocks.medal(Level.all[i]) if mode == Mode.TIME_TRIAL else Unlocks.cup(Level.all[i])
-			var picture: Texture2D = load("res://assets/%s_%s.svg" % ["medal" if mode == Mode.TIME_TRIAL else "cup", won.to_lower() if won else "none"])
-			if mode == Mode.TIME_TRIAL:
-				var close := AtlasTexture.new()   # without most of the ribbon, so that the medal is large enough to make out
-				close.atlas = picture
-				close.region = Rect2(28, 104, 296, 312)
-				picture = close
-			_mark(1 + i, picture)
+			_mark(1 + i, load("res://assets/%s_%s.svg" % ["medal" if mode == Mode.TIME_TRIAL else "cup", won.to_lower() if won else "none"]), MEDAL if mode == Mode.TIME_TRIAL else ICON)
 	for i in Level.all.size():
 		if i not in open:
 			_lock(1 + i)   # under Random
@@ -377,10 +373,10 @@ func _lock(at: int) -> void:
 
 
 ## Put a small picture in front of a line of the list.
-func _mark(at: int, picture: Texture2D) -> void:
+func _mark(at: int, picture: Texture2D, wide := ICON) -> void:
 	var line: Button = _list.get_child(at)
 	line.icon = picture
-	line.add_theme_constant_override("icon_max_width", 44)   # the medals are drawn large, for the results as well
+	line.add_theme_constant_override("icon_max_width", wide)   # the medals are drawn large, for the results as well
 	line.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	line.add_theme_constant_override("h_separation", 24)
 

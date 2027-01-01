@@ -223,6 +223,8 @@ func _warm_up() -> void:
 	mark.queue_free()
 	see_through.queue_free()
 	showcase.hide()
+	hud.show_prize("Gold" + Unlocks.MEDAL)   # its glow
+	await _drawn(1)
 	hud.show_results(race)
 	await _drawn(1)
 	Explosion.clear_all(get_tree())
