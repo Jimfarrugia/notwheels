@@ -13,7 +13,7 @@ const PRIZES := {
 	"laundry": ["Snub Nose", "Sticky Tyres"],
 	"attic": ["Batmobile"],
 	"baggage_claim": ["Firebird"],
-	"park": [],
+	"park": ["Ice Cream Van"],
 }
 const FEWEST_LAPS := 3       # a shorter race wins nothing
 const SINGER := "Great Scoot"   # comes with a song. See Music

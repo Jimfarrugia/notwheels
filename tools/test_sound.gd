@@ -165,6 +165,30 @@ func _effects() -> void:
 		_check(racer.sound._lightning.volume_linear < 0.01, "%s has no lightning below its speed" % whose)
 		_follow(racer, 22, 0)
 		_check(racer.sound._lightning.playing and racer.sound._lightning.volume_linear > 0.25, "and it crackles near top speed")
+
+	game.set_physics_process(false)     # or the race itself would slow them down meanwhile
+	for racer: Racer in [me, rival]:
+		var whose := "the Ice Cream Van" if racer == me else "another PC's Ice Cream Van"
+		var chimes := racer.sound._chimes
+		racer.wear(cars.find("Ice Cream Van"))
+		racer.sound.hush()
+		_follow(racer, 17, 0)
+		_check(not chimes.playing, "%s is silent below its speed" % whose)
+		_follow(racer, 22, 0)
+		_check(chimes.playing and chimes.volume_linear > 0.3, "and plays its tune near top speed")
+		await create_timer(1).timeout
+		var at := chimes.get_playback_position()
+		for speed in [18, 22]:     # slowing down for a moment
+			_follow(racer, speed, 0)
+			_check(chimes.playing == (speed == 22), "its tune stops at speed 18" if speed == 18 else "and goes on at speed 22")
+		await create_timer(0.1).timeout
+		_check(at > 0.8 and absf(chimes.get_playback_position() - at) < 0.4, "from where it was: %.1f seconds in, then %.1f" % [at, chimes.get_playback_position()])
+	_check((me.sound._chimes.stream as AudioStreamOggVorbis).loop, "the tune goes round and round")
+	rival.sound._chimes.play(rival.sound._chimes.stream.get_length() - 0.3)
+	await create_timer(0.8).timeout
+	_check(rival.sound._chimes.playing and rival.sound._chimes.get_playback_position() < 1, "past its end to its start")
+	me.sound.hush()
+	game.set_physics_process(true)
 	rival.wear(cars.find("Green"))
 	rival.sound.hush()
 	_follow(rival, 24, 0)
@@ -172,7 +196,7 @@ func _effects() -> void:
 	_follow(rival, 34, 0)
 	_check(top < CarSound.FULL and rival.sound.revs > top * 1.3 and rival.sound._engine[3].pitch_scale > 1.3,
 		"a boost revs the engine past its usual limit (%.0f, then %.0f)" % [top, rival.sound.revs])
-	_check(not rival.sound._lightning.playing and not rival.sound._backfire.playing, "a car without these effects makes neither sound")
+	_check(not rival.sound._lightning.playing and not rival.sound._backfire.playing and not rival.sound._chimes.playing, "a car without these effects makes none of these sounds")
 	game._to_menu()
 
 

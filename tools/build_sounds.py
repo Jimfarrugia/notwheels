@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak and beeps
-from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
+"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, chimes and
+beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
 The recordings (8 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game."""
 import array, hashlib, itertools, math, multiprocessing, operator, random, struct, subprocess, urllib.parse, urllib.request
 from pathlib import Path
@@ -238,6 +238,47 @@ def buzzer():
     return mix((loud(band(raw, 900, 0.8, loop=False), 1), 1, 0), (loud(band(raw, 2100, 2, loop=False), 1), 0.5, 0))
 
 
+NOTES = {"B4": 71, "C#5": 73, "D5": 74, "D#5": 75, "E5": 76, "F#5": 78, "G5": 79, "A5": 81, "B5": 83, "C#6": 85, "D6": 86}
+# "Greensleeves", the traditional tune: notes and how many quavers each lasts, a bar of six to each part. The last note of some bars leads into the next
+VERSE = ("G5 2 A5 1 B5 1.5 C#6 .5 B5 1", "A5 2 F#5 1 D5 1.5 E5 .5 F#5 1", "G5 2 E5 1 E5 1.5 D#5 .5 E5 1", "F#5 2 D#5 1 B4 2 E5 1",
+         "G5 2 A5 1 B5 1.5 C#6 .5 B5 1", "A5 2 F#5 1 D5 1.5 E5 .5 F#5 1", "G5 1.5 F#5 .5 E5 1 D#5 1.5 C#5 .5 D#5 1", "E5 3 E5 3")
+CHORUS = ("D6 3 D6 1.5 C#6 .5 B5 1", "A5 2 F#5 1 D5 1.5 E5 .5 F#5 1", "G5 2 E5 1 E5 1.5 D#5 .5 E5 1", "F#5 2 D#5 1 B4 3",
+          "D6 3 D6 1.5 C#6 .5 B5 1", "A5 2 F#5 1 D5 1.5 E5 .5 F#5 1", "G5 1.5 F#5 .5 E5 1 D#5 1.5 C#5 .5 D#5 1", "E5 5 E5 1")
+CHORDS = ((64, 71, 67), (62, 69, 66), (60, 67, 64), (59, 66, 63), (64, 71, 67), (62, 69, 66), (64, 59, 63), (64, 71, 67))      # plucked under each bar. The chorus starts on G
+
+
+def chimes():
+    """An old ice cream van's chimes: a plucked steel comb, a little out of tune, through a small horn on the roof."""
+    rng = random.Random(4)
+    quaver = 0.192
+    plucks, at = [], 0.0
+    for part in (VERSE, CHORUS):
+        for bar, (melody, chord) in enumerate(zip(part, CHORDS)):
+            if part is CHORUS and bar in (0, 4):
+                chord = (67, 74, 71)
+            plucks += [(at, chord[0], 0.34), (at + 3, chord[1], 0.24), (at + 4, chord[2], 0.20)]
+            words = melody.split()
+            for note, long in zip(words[::2], map(float, words[1::2])):
+                plucks.append((at, NOTES[note], 1 if at % 3 == 0 else 0.8))
+                at += long
+    n = int(at * quaver * RATE)
+    sound = [0.0] * n
+    sour = {key: rng.uniform(-9, 9) for key in range(50, 100)}      # each tooth of the comb is out by its own few cents
+    for when, key, level in plucks:
+        freq = 440 * 2 ** ((key - 69 + sour[key] / 100) / 12)
+        start = int((when * quaver + rng.uniform(0, 0.010)) * RATE)
+        level *= rng.uniform(0.85, 1)
+        for partial, strong, lasts in ((1, 1, 0.50), (2.003, 0.34, 0.30), (3.01, 0.16, 0.18), (6.27, 0.20, 0.05), (9.4, 0.07, 0.03)):
+            if freq * partial > 12000:
+                continue
+            turn = math.tau * freq * partial / RATE
+            for i in range(int(lasts * 5 * RATE)):
+                wow = 0.10 * math.sin(math.tau * 2 * (start + i) / n * 5)       # a motor that doesn't quite keep its speed
+                sound[(start + i) % n] += level * strong * math.exp(-i / (lasts * RATE)) * min(1, i / 40) * math.sin(turn * i + partial * wow)
+    horn = mix((loud(sound, 1), 0.45, 0), (loud(band(sound, 1100, 0.7), 1), 0.5, 0), (loud(band(sound, 2900, 1.2), 1), 0.35, 0))
+    return [math.tanh(1.7 * s) for s in loud(horn, 1)]
+
+
 def boom(recorded, crunch_at):
     """A recorded blast with a deep thud under it and the car's metal tearing on top."""
     thud = beep(85, 0.9, 0.35)
@@ -263,6 +304,7 @@ ONCE = {
     "meow": lambda: cut("cat", 0, 0.86, 0.05),
     "bark": lambda: cut("dog", 5.17, 0.98, 0.15),   # twice
     "buzzer": buzzer,
+    "chimes": chimes,       # goes round and round, but as a WAV it would be ten times the size. Its .import says loop=true
     "rustle": rustle, "creak_1": lambda: creak(5, 0.5, 0.8), "creak_2": lambda: creak(6, 1.8, 1.05),   # away from the track, and towards it
     "move": lambda: [s * 0.1 for s in loud(click([(2300, 1), (3900, 0.4)], 0.03), 1)],
     "choose": lambda: [s * 0.25 for s in loud(click([(950, 1), (2100, 0.6)], 0.08, 0.6), 1)],

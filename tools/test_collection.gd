@@ -76,6 +76,8 @@ func _one_car(i: int) -> void:
 		_check(effect._idle < 0.1 and effect._trail.position.z > 5, "and its trail slides away behind it")
 	if effect is SpeedEffect.TimeTravel:
 		_check(me.sound._lightning.playing, "and crackles")
+	if effect is SpeedEffect.SpinningCone:
+		_check(me.sound._chimes.playing and me.sound._chimes.bus == "Sound" and effect._turning > 0.9, "and rings its chimes")
 	Input.action_release("ui_accept")
 	var most := 0.0
 	var banged := false

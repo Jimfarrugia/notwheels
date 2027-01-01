@@ -31,6 +31,7 @@ static func of(look: String, model: Node3D) -> SpeedEffect:
 		"firebird": return JetFlame.new()
 		"chomper": return Jaws.new(model)
 		"kind_man_van": return LooseDoor.new(model)
+		"ice_cream_van": return SpinningCone.new(model)
 	return null
 
 
@@ -432,4 +433,44 @@ class LooseDoor extends SpeedEffect:
 		_open = 0
 		_swing = 0
 		_gone = 0
+		super()
+
+
+## The Ice Cream Van's giant cone spins like a drill, and its loudspeaker turns round on its post. CarSound plays the chimes.
+class SpinningCone extends SpeedEffect:
+	const TIP := Vector3(0, 0.330, 0.302)       # of the cone, as in blender/ice_cream_van.py...
+	const TILT := deg_to_rad(17)                # ...and how far it's raised
+	const POST := Vector3(0, 0.344, -0.158)     # the loudspeaker's
+	const CONE := 0.36      # how far each turns for every 10 cm driven, at full strength: over a turn a second near top speed...
+	const SPEAKER := 0.13   # ...and nearly half a turn
+	const EASE := 0.06      # how soon they follow the car. Lower is slower
+
+	var _cone: Node3D
+	var _speaker: Node3D
+	var _places: Array[Vector3]     # where they belong
+	var _turning := 0.0
+	var _cone_at := 0.0
+	var _speaker_at := 0.0
+
+	func _init(model: Node3D) -> void:
+		_cone = model.find_child("Cone", true, false)
+		_speaker = model.find_child("Speaker", true, false)
+		_places = [_cone.position, _speaker.position]
+
+	func follow(speed: float, grip: float) -> void:
+		super(speed, grip)
+		_turning = lerpf(_turning, strength, EASE) if strength > 0 or _turning > 0.001 else 0.0
+		var driven := speed / Engine.physics_ticks_per_second
+		_cone_at = fposmod(_cone_at + driven * CONE * _turning, TAU)
+		_speaker_at = fposmod(_speaker_at + driven * SPEAKER * _turning, TAU)
+		_turn(_cone, _places[0], TIP, Basis(Vector3(0, sin(TILT), -cos(TILT)), _cone_at))
+		_turn(_speaker, _places[1], POST, Basis(Vector3.UP, _speaker_at))
+
+	func _turn(part: Node3D, place: Vector3, about: Vector3, turn: Basis) -> void:
+		part.transform = Transform3D(turn, about + turn * (place - about))
+
+	func stop() -> void:
+		_turning = 0
+		_cone_at = 0
+		_speaker_at = 0
 		super()
