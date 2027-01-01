@@ -20,7 +20,7 @@ All PCs need the same version. **All three have the fifth round's version, with 
   - The rest of Jim's notes from playing the fifth round, also below.
   - **The next two levels:** Baggage Claim and the Park are built, and Jim played both on 1 January 2027: "They're great. No complaints." What's left is on their pages.
 - [ ] **After the sixth round** (order suggested by Claude, 29 December 2026):
-  - **The seventh, begun on 1 January 2027.** The Developer menu, "Watch Replay", 1 lap only for developers and the van's door are in `master`. Left: the trophies with the Collection's tabs, and the Ice Cream Van, each on its own branch until Jim approves it. As planned: **the Developer menu, then the trophies,** see Jim's notes of the evening of 29 December, and the Kind Man Van's door, see section 6.
+  - **The seventh, begun on 1 January 2027.** The Developer menu, "Watch Replay", 1 lap only for developers the van's door and the Ice Cream Van are in `master`. Left: the trophies with the Collection's tabs, on their own branch until Jim approves them. As planned: **the Developer menu, then the trophies,** see Jim's notes of the evening of 29 December, and the Kind Man Van's door, see section 6.
   - **The eighth: Race, Time Trial and Free Ride,** with best times, medals and the ghost: see section 7. Opus. Jim swapped it with the Recording Studio on 1 January 2027.
   - **The ninth: the Theme Park and the Clown Car. The tenth: the Server Room and KITT. The eleventh: the Recording Studio and the Tour Bus.** See sections 5 and 6. Each level from a sketch first. Opus.
   - **Jim's notes of 1 January 2027 fit in like this** (suggested by Claude, not agreed yet):
@@ -246,14 +246,8 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
   - **Chomper:** jaws that snap near top speed. Its own driver only sees them in the replay. Jim is fine with that.
 - [ ] **Clown Car** (Jim, 29 December 2026): confetti shoots out of the back near top speed. Won in the Theme Park. Ask Jim for a picture or a description.
 - [ ] **Tour Bus** (Jim, 29 December 2026): won in the Recording Studio. No effect named yet. Ask Jim for a picture or a description.
-- [ ] **Ice Cream Van** (1 January 2027, suggested by Claude, Jim: "I love the Ice Cream Van suggestion"): won in the Park.
-  - **Near top speed it plays "Greensleeves" on its chimes,** and the giant cone on its roof spins. The tune is out of copyright. Make the chimes in `tools/build_sounds.py`, so nothing has to be downloaded. Like every car's sounds, they're only heard in a race, and in the Collection once that plays them.
-  - **Jim's picture** is `docs/images/ice-cream-van.jpg`, only on his PC. It's a drawing from the side: a boxy van, white above and pink below, with "ICE CREAM" on the side, a pink and white striped awning over the serving window, a folding door, and a pink and white loudspeaker on the roof. A huge cone lies along the roof on two posts, with its tip to the rear and pink ice cream to the front. Turn it into a realistic toy, like the other cars.
-  - **Toppings on the ice cream,** so that it's plain to see the cone spinning (Jim). Claude suggests big ones in strong colours, unevenly placed: sprinkles, a cherry and a chocolate flake.
-  - Claude suggests it spins round its own length, like a drill. The player sees it from behind, tip first, so the toppings must stick out past the rim of the cone. Check that from the chase camera.
-  - **The loudspeaker above the windscreen rotates too** while the effect is on (Jim). Claude takes that as turning round on its post, like a beacon. So it has to be a part of its own in the model, like the cone.
-  - It will be tall, like Chomper. Check that the cone clears everything over the tracks, and show Jim a render before it goes in.
-  - Until it's built, the Park unlocks nothing. Whoever has won the Park by then gets it at once.
+- [x] **Ice Cream Van** (1 January 2027), approved by Jim from stills: see [history.md](history.md#the-seventh-round). Won in the Park.
+  - Jim hasn't tried it in a race. The chimes come in snatches on the Living Room, Garage and Laundry, where a car is near top speed for only a quarter of the lap. If that bothers him, start the tune at a lower speed: `_ring()` in `scripts/car_sound.gd`.
 - [ ] **KITT** (Jim, 1 January 2027): the black car from *Knight Rider*. His pictures are in `docs/images/KITT/`, only on his PC. Won in the Server Room, and built together with that level.
   - **Near top speed, its rear window shows graphics like those in `dash.png`:** the red voice bars, and lit panels such as "AUTO CRUISE" and "PURSUIT". They must move and change, not be one picture that pops in and out. The player sees this one from behind.
   - **The red light bar on its nose sweeps smoothly from side to side.** Like Chomper's jaws, its own driver only sees that in the replay and the Collection.

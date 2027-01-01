@@ -7,7 +7,7 @@
 3. Import, then in the new `.import` files set the model's `root_scale` to 1 and `light_baking` to 0, and make the textures VRAM-compressed in high quality with mipmaps. Copy the values from `assets/models/not_rod/`. Import again, and delete the `.glb.unwrap_cache` that the first import left.
 4. Add it to `PAINTS` in `scripts/toy_car.gd`, and its dot on the map to `CARS` in `scripts/style.gd`. Both PCs need the same list, because the network sends a car's place in it.
 5. Say which level gives it in `PRIZES` in `scripts/unlocks.gd`, or it's free from the start.
-6. If it does something near top speed, when slowing down or when pulling away, add it to `SpeedEffect.of()`. Parts that move by themselves must be separate, and not be called `Wheel...`.
+6. If it does something near top speed, when slowing down or when pulling away, add it to `SpeedEffect.of()`. Parts that move by themselves must be separate, and not be called `Wheel...`. Name those that open in `loose` in `finish()`, or they bake shade onto what's behind them.
 
 Cars differ in looks only. The rules and the collision box are the same for all. `tools/car_shots.gd` stands every car about 1 cm above the floor, so they seem to float in its first four stills.
 

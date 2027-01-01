@@ -1,6 +1,6 @@
 # The Park
 
-**Built on 1 January 2027.** Jim approved the layout from [this sketch](park_sketch.jpg): "they're great", of this one and Baggage Claim's, and then the look from stills: "Yes, looks good". Id `park`, eighth in the list. It will unlock the Ice Cream Van, and nothing until that car is built.
+**Built on 1 January 2027.** Jim approved the layout from [this sketch](park_sketch.jpg): "they're great", of this one and Baggage Claim's, and then the look from stills: "Yes, looks good". Id `park`, eighth in the list. It unlocks the Ice Cream Van.
 
 ## The lap
 

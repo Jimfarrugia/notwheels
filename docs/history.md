@@ -10,6 +10,7 @@ Begun on 1 January 2027. None of it is on Dad's PC or the laptop.
 - [x] **1 lap only for developers** (1 January 2027). Everyone else has 3, 5 or 10.
 - [x] **"Watch Replay" after a race** (1 January 2027) leaves only the replay and a hint. The five choices sit a little closer together, or the last one ended a pixel off the screen. Checked with headless tests, a race between two simulated PCs and stills.
 - [x] **The Kind Man Van's loose rear door** (1 January 2027), approved by Jim from stills. In the tightest loops its lower corner dips through the track, up to 4 mm in the living room and 8.6 mm in the Laundry's drum. Not watched in motion yet.
+- [x] **The Ice Cream Van** (1 January 2027), won in the Park and approved by Jim from stills. Near top speed its cone spins, its loudspeaker turns and it plays "Greensleeves". At 0.525 it's the tallest car, and every track is clear up to 0.7. Not tried between two real PCs.
 
 ## The sixth round
 

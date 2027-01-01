@@ -174,6 +174,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The Hard bot stays as hard as it is | Jim, 1 January 2027: "Felt perfect" |
 | Free, royalty-free assets under 1 GB may be downloaded without asking | Jim, 1 January 2027: what was downloaded so far was "all perfectly acceptable" |
 | The Kind Man Van's left rear door flies open at speed 19.5, flaps between about 58 and 82 degrees, and bangs shut as it slows. No sound. Any wider and it would cut into the barrier in a hard right bend | Suggested by Claude. Jim approved it from stills, 1 January 2027: "Looks good" |
+| The Ice Cream Van: a pale cone with a pink lattice, as in Jim's picture, and "Greensleeves" from a speed of about 19, which carries on from the same note after a dip. Its dot on the map is peach | Suggested by Claude. Jim approved it from stills, 1 January 2027: "Van looks good" |
 | A light bake may start without asking if the PC isn't busy, with a notification when it starts and ends | Jim, 1 January 2027, so that work goes on while he's away. What counts as busy, in `tools/bake.sh`, is Claude's choice |
 | The person in Baggage Claim is a real scan, in a cap | Jim's choice from four, 1 January 2027: "The scan in a cap" |
 | The Park's swing creaks differently each way | Jim, 1 January 2027, after playing it: with one creak it was "like it's always creaking in the same direction". Both then a third shorter, 0.63 seconds: "too long in both directions" |
