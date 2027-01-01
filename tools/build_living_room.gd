@@ -215,13 +215,15 @@ func _book_stacks(lanes: int) -> void:
 		if fmod(under, thick) > 0.02:
 			continue
 		last = s
+		# The first pile under the dual track stands a little further up the climb, or its top book reaches into the plastic behind it.
+		var on := Vector3(-p.basis.z.x, 0, -p.basis.z.z) * (0.2 if lanes == 2 and s < 60 else 0.0)
 		for i in roundi(under / thick):
 			# Lay the book flat: its thickness (X) becomes height.
 			var flat := Basis(Vector3.BACK, PI / 2)
 			var yaw := atan2(-p.basis.z.x, -p.basis.z.z) + rng.randf_range(-0.16, 0.16) + (PI if rng.randf() < 0.4 else 0.0)
 			var b := Basis(Vector3.UP, yaw) * flat
 			var c := box.get_center()
-			var at := Vector3(p.origin.x, g + thick * (i + 0.5), p.origin.z) + Vector3(rng.randf_range(-0.12, 0.12), 0, rng.randf_range(-0.12, 0.12))
+			var at := Vector3(p.origin.x, g + thick * (i + 0.5), p.origin.z) + Vector3(rng.randf_range(-0.12, 0.12), 0, rng.randf_range(-0.12, 0.12)) + on
 			_mesh(books[rng.randi() % books.size()][1], Transform3D(b, at - b * c), holder, "Book", false)
 
 
