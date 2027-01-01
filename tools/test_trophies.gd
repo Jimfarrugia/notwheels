@@ -29,6 +29,7 @@ func _initialize() -> void:
 	await _collection([], "")
 	await _race("Easy", "Living Room")
 	_check(_cups() == ["Bronze", ""] and Unlocks.trophies().is_empty() and game.prizes.is_empty(), "winning that level again on Easy gives its Bronze cup, without a screen for it")
+	await _results("Bronze", "Easy")
 	await _race("Hard", "Garage")
 	_check(_cups() == ["Bronze", "Gold"] and Unlocks.trophies() == ["Bronze"], "a win on Hard gives a Gold cup, and the last cup that was missing gives the Bronze trophy")
 	_check(game.prizes == ["Rocket Boost", "Great Scoot", "Bronze Trophy"], "which comes after what the level gives")
@@ -38,7 +39,7 @@ func _initialize() -> void:
 	_check(game.racer.visible and game.showcase.visible and _shown() == [] and _glow() == "", "the car stands on the turntable, and doesn't give away the trophy")
 	_check(_standing() == [], "with no trophy or empty plinth behind it")
 	await _next_prize()
-	_check("You won the Bronze Trophy!" in _words() and _shown() == ["Bronze"] and _glow() == "" and not game.racer.visible and game.showcase._trophies["Bronze"].position.y > 0, "then the trophy stands there itself")
+	_check("You won the Bronze Trophy!" in _words() and "You beat the bot on every level, on Easy or harder" in _words() and _shown() == ["Bronze"] and _glow() == "" and not game.racer.visible and game.showcase._trophies["Bronze"].position.y > 0, "then the trophy stands there itself")
 	_check(_standing() == Unlocks.CUPS, "with the other plinths behind it")
 	var facing: float = game.showcase._trophies["Bronze"].rotation.y
 	var eye: Transform3D = game.cam.transform
@@ -48,6 +49,7 @@ func _initialize() -> void:
 	_check(game.prizes.is_empty() and game.racer.visible and not game.showcase.visible, "then the replay, without them")
 	await _race("Easy", "Garage")
 	_check(_cups() == ["Bronze", "Gold"] and game.prizes.is_empty(), "a lesser cup doesn't replace a better one")
+	await _results("", "Easy")
 	await _race("Normal", "Living Room")
 	_check(_cups() == ["Silver", "Gold"] and Unlocks.trophies() == ["Bronze", "Silver"] and game.prizes == ["Silver Trophy"], "one on Normal is Silver, and so is the trophy")
 	await _race("Hard", "Living Room")
@@ -244,6 +246,15 @@ func _choose(line: String) -> void:
 		await _press(KEY_DOWN)
 	_check(root.gui_get_focus_owner().text == line, "%s can be reached with the keys" % line)
 	await _press(KEY_SPACE)
+
+
+## The results show the cup that was just won and what for, or none.
+func _results(cup: String, difficulty: String) -> void:
+	var results: Hud.Results = game.hud._results
+	await _until(func() -> bool: return results.is_visible_in_tree())
+	await _ticks(2)
+	_check(results._cup == cup and results._medal.visible == (cup != "") and (not cup or results._against == difficulty and results._medal.texture == load("res://assets/cup_%s.svg" % cup.to_lower())),
+		"the results show %s" % ("the %s cup, for beating the bot on %s" % [cup, difficulty] if cup else "no cup"))
 
 
 func _next_prize() -> void:

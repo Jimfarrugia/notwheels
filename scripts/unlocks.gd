@@ -45,6 +45,12 @@ static func medal(level: Level) -> String:
 	return _metal("medals", level)
 
 
+## How hard the bot has to be for a cup or trophy.
+static func takes(metal: String) -> String:
+	var hard: String = Autopilot.CARE.keys()[CUPS.find(metal)]
+	return hard if metal == CUPS[-1] else hard + " or harder"
+
+
 ## The trophies won, in the order of CUPS.
 static func trophies() -> Array:
 	var earned := _list("trophies")

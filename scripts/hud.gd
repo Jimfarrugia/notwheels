@@ -108,11 +108,12 @@ func show_prize(prize: String) -> void:
 
 
 ## `talking` leaves room for what say() writes under the choices. `trial` is what came of a Time Trial: see _judge_run() in game.gd.
-func show_results(race: Race, talking := false, trial := {}) -> void:
+## `cup` is the one this race has just won, and `against` how hard the bot was.
+func show_results(race: Race, talking := false, trial := {}, cup := "", against := "") -> void:
 	_show(_results)
-	if trial:
-		_side.offset_right = 1920   # the medal is further to the right
-	_results.show_race(race, "New Best Time!" if trial.get("new") else verdict(race), names, TALK if talking else 0, trial)
+	if trial or cup:
+		_side.offset_right = 1920   # the medal or cup is further to the right
+	_results.show_race(race, "New Best Time!" if trial.get("new") else verdict(race), names, TALK if talking else 0, trial, cup, against)
 	_offer.position.y = 1080 - Style.EDGE - 78 - (TALK if talking else 0)
 
 
@@ -381,7 +382,7 @@ class Abilities extends Control:
 					draw_texture_rect_region(picture, Rect2(at + part.position * SIZE, part.size * SIZE), Rect2(part.position * all, part.size * all), Color(1, 1, 1, band[2]))
 
 
-## A large medal, by its name in Unlocks.CUPS, or "" for its empty place. It gleams now and then, and silver and gold glow as their trophies do.
+## A large medal or cup, by its name in Unlocks.CUPS, or "" for its empty place. It gleams now and then, and silver and gold glow as their trophies do.
 class MedalPicture extends TextureRect:
 	const GLOWS := {"Silver": Color(0.42, 0.56, 0.74), "Gold": Color(1.0, 0.62, 0.2)}
 	const WIDE := 2.3   # how many times the medal's own width the glow is
@@ -409,8 +410,8 @@ class MedalPicture extends TextureRect:
 			_shown += delta
 			_sheen.set_shader_parameter("shown", _shown)
 
-	func fill(metal: String) -> void:
-		texture = load("res://assets/medal_%s.svg" % (metal.to_lower() if metal else "none"))
+	func fill(metal: String, what := "medal") -> void:
+		texture = load("res://assets/%s_%s.svg" % [what, metal.to_lower() if metal else "none"])
 		material = _sheen if metal else null
 		_glow.visible = metal in GLOWS
 		if _glow.visible:
@@ -446,6 +447,8 @@ class Prize extends VBoxContainer:
 		_say("You won %s%s!" % ["" if ability or prize in NO_THE else "the ", prize], 92, 800)
 		if ability:
 			_say(Menu.ABILITIES[prize], 44, 600)
+		elif prize.ends_with(Unlocks.TROPHY):
+			_say("You beat the bot on every level, on " + Unlocks.takes(prize.trim_suffix(Unlocks.TROPHY)), 44, 600)
 
 	func _say(text: String, high: int, weight: int) -> void:
 		var line := Style.label(text, high, weight)
@@ -455,15 +458,17 @@ class Prize extends VBoxContainer:
 		add_child(line)
 
 
-## Who won, and every lap time. After a Time Trial, the best time and the medals too.
+## Who won, every lap time, and a cup if this race won one. After a Time Trial, the best time and the medals too.
 class Results extends Control:
 	const COLUMNS := [400.0, 650.0, 900.0, 1150.0]   # right-hand edge of each car's times
 	const PLACE := 50.0                              # height of the line with everyone's place, if there are more than two
 	const SAYS := 560.0                              # after a Time Trial, where what is said about a time starts...
-	const MEDAL := Rect2(995, -735, 260, 260)         # ...and the medal
+	const MEDAL := Rect2(995, -735, 260, 260)         # ...and the medal, or after a race the cup
 	var _medal := MedalPicture.new()
 	var _race: Race
 	var _trial := {}
+	var _cup := ""
+	var _against := ""
 	var _verdict := ""
 	var _names := []
 	var _under := 0.0   # room to leave at the bottom, besides that for the choices
@@ -476,12 +481,16 @@ class Results extends Control:
 		_medal.size = MEDAL.size
 		add_child(_medal)
 
-	func show_race(race: Race, verdict: String, names: Array, under: float, trial: Dictionary) -> void:
+	func show_race(race: Race, verdict: String, names: Array, under: float, trial: Dictionary, cup: String, against: String) -> void:
 		_race = race
 		_trial = trial
-		_medal.visible = not trial.is_empty()
+		_cup = cup
+		_against = against
+		_medal.visible = not trial.is_empty() or cup != ""
 		if trial:
 			_medal.fill(trial.medal)
+		elif cup:
+			_medal.fill(cup, "cup")
 		_verdict = verdict
 		_names = names
 		_under = under + (PLACE if names.size() > 2 else 0.0)
@@ -491,6 +500,9 @@ class Results extends Control:
 		if _trial:
 			_draw_trial()
 			return
+		if _cup:
+			_under_medal("You won the %s Cup!" % _cup, -385, 52, 800)
+			_under_medal("You beat the bot on " + _against, -320, 40, 500)
 		var left := float(Style.EDGE)
 		var row := minf(76, (440 - _under) / _race.laps)   # up to 10 laps fit
 		var size := mini(40, int(row * 0.8))

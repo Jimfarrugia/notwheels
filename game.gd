@@ -59,6 +59,7 @@ var gas := false
 var unseen := 0.0       # how long something has hidden a crashing car
 var prizes := []        # what this race has won, still to be shown before its replay
 var waited := 0.0       # how long that has lasted
+var cup_won := ""       # the cup this race has won, if it's better than the one before
 var patience := 0.0     # seconds until space counts again, so someone still tapping it doesn't skip a prize or start another race
 var watching := false   # after a race, with everything hidden but a hint, to watch the replay...
 var planned := 0        # in a Free Ride, how many times the animal has planned ahead
@@ -358,6 +359,7 @@ func _set_up(count: int, laps: int) -> void:
 	if not link:
 		rival.wear(_robots_car())
 	prizes = []
+	cup_won = ""
 	robot.blunders = []
 	for car in lanes:
 		car.rules.put_at(Race.START)
@@ -970,7 +972,9 @@ func _race(delta: float) -> void:
 	for lane in racers.size():
 		racers[lane].sound.finished = race.finished(lane)
 	if won < 0 and race.winner == me and _counts():
+		var had := Unlocks.cup(level)
 		prizes.append_array(Unlocks.win(level, menu.difficulty))   # saved at once, in case the player leaves before seeing them
+		cup_won = Unlocks.cup(level) if Unlocks.cup(level) != had else ""
 	_run_cat(delta)
 	_show_abilities()
 	if race.laps and race.stage >= Race.Stage.RACING:
@@ -1211,7 +1215,7 @@ func _show_messages() -> void:
 			if watching:
 				hud.watch((_invitation("") + " | {space} Show Results").trim_prefix(" | "))
 			elif race.clock > 1.5:
-				hud.show_results(race, link != null, trial)
+				hud.show_results(race, link != null, trial, cup_won, menu.difficulty)
 				hud.say((_invitation("") + " | {esc} Main Menu").trim_prefix(" | ") if link else "")
 				hud.offer(_what_next(), patience <= 0)
 			else:

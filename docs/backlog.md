@@ -76,7 +76,8 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 - [x] Other cars' sounds are a third quieter than your own.
 - [x] The choices after a race come sooner, and tapping space no longer holds them up for ever.
 - [ ] **The Roof's turntable on top of the chimney,** instead of on the drive. The new place is in `scripts/roof_layout.gd`, not committed: Jim wants to see stills first. Check the light there, as it may need a new bake.
-- [ ] Look at the hint, a car just won and the crash at the bag on High and Low.
+- [x] "You win!" over the results, and the cup just won beside them, with what it was for. A trophy's screen says why as well.
+- [ ] Look at the hint, the cup beside the results, the cups in the list of maps (their pictures are larger files now), a car just won and the crash at the bag on High and Low.
 
 ### Rules for tasks running together
 
