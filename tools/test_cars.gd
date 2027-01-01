@@ -5,7 +5,7 @@ extends SceneTree
 const SLACK := 0.012   # 1.2 mm
 ## What Jim's odd cars may do differently: how many wheels, how far off the track, how high and how long.
 const ODD := {"007": {wheels = 0, hovers = 0.018}, "Snub Nose": {wheels = 2, high = 0.265, long = 0.333}, "Chomper": {high = 0.473, long = 0.638},
-	"Ice Cream Van": {high = 0.511, long = 0.692}, "Clown Car": {high = 0.483, long = 0.748}}
+	"Ice Cream Van": {high = 0.511, long = 0.692}, "Clown Car": {high = 0.483, long = 0.748}, "Tour Bus": {wheels = 6, high = 0.487, long = 0.837}}
 var failed := false
 
 

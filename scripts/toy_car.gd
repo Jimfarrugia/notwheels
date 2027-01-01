@@ -9,10 +9,10 @@ const SIZE := Vector3(0.38, 0.236, LENGTH)
 const PAINTS := {"Green": null, "Blue": preload("res://assets/models/toy_car/paint_blue.png"), "Not Rod": "not_rod",
 	"Great Scoot": "great_scoot", "Kind Man Van": "kind_man_van", "Match Box": "match_box",
 	"Batmobile": "batmobile", "007": "double_o_seven", "Snub Nose": "snub_nose", "Firebird": "firebird", "Chomper": "chomper",
-	"Ice Cream Van": "ice_cream_van", "Clown Car": "clown_car"}
+	"Ice Cream Van": "ice_cream_van", "Clown Car": "clown_car", "Tour Bus": "tour_bus"}
 const TURN := 0.55         # most a wheel turns in a tick. Any more and its spokes would seem to stand still or run backwards
 ## What differs for cars of an unusual shape: how high they are, their soft shadow's share of the usual length, and TURN for wheels with more spokes.
-const ODD := {"snub_nose": [0.265, 0.5, 0.3], "chomper": [0.473, 0.85, 0.3], "ice_cream_van": [0.511, 0.9, TURN], "clown_car": [0.483, 0.95, 0.3]}
+const ODD := {"snub_nose": [0.265, 0.5, 0.3], "chomper": [0.473, 0.85, 0.3], "ice_cream_van": [0.511, 0.9, TURN], "clown_car": [0.483, 0.95, 0.3], "tour_bus": [0.487, 1.07, TURN]}
 
 static var _pieces := []   # of the die-cast car
 static var _models := {}   # Jim's cars that have been worn, as [scene, paint, burnt paint]. Kept, so they load only once
