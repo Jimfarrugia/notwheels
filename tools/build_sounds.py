@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, thud, chimes and
-beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
+"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, clatter, thud,
+chimes and beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
 The recordings (8 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game."""
 import array, hashlib, itertools, math, multiprocessing, operator, random, struct, subprocess, urllib.parse, urllib.request
 from pathlib import Path
@@ -244,6 +244,22 @@ def thud():
     return mix((loud(beep(95, 0.4, 0.55), 1), 1, 0), (tiles, 0.45, 0), (tiles, 0.15, 0.09))
 
 
+def clatter():
+    """A steel spanner coming off its hook and bouncing on a workbench: dull knocks with a bar's clashing rings. The times are
+    those in scripts/spanner.gd."""
+    rng = random.Random(15)
+    out = [0.0] * int(4.2 * RATE)
+    strikes = ((0.05, 0.12), (0.22, 0.08), (0.4, 0.15), (1.0, 1.0), (1.5, 0.35), (2.1, 0.9), (2.45, 0.7), (2.75, 0.55), (3.0, 0.4), (3.1, 0.2), (3.18, 0.15), (3.27, 0.1))
+    for when, level in strikes:
+        for freq, strong, lasts in ((610, 0.5, 0.05), (1370, 1, 0.16), (2890, 0.8, 0.12), (4660, 0.55, 0.08), (6830, 0.3, 0.05)):
+            turn = math.tau * freq * rng.uniform(0.94, 1.06) / RATE
+            for i in range(int(lasts * 5 * RATE)):
+                out[int(when * RATE) + i] += level * strong * math.exp(-i / (lasts * RATE)) * min(1, i / 20) * math.sin(turn * i)
+        for i in range(int(0.02 * RATE)):   # the knock itself, on wood
+            out[int(when * RATE) + i] += level * 2 * rng.uniform(-1, 1) * math.exp(-i / (0.003 * RATE))
+    return out
+
+
 NOTES = {"B4": 71, "C#5": 73, "D5": 74, "D#5": 75, "E5": 76, "F#5": 78, "G5": 79, "A5": 81, "B5": 83, "C#6": 85, "D6": 86}
 # "Greensleeves", the traditional tune: notes and how many quavers each lasts, a bar of six to each part. The last note of some bars leads into the next
 VERSE = ("G5 2 A5 1 B5 1.5 C#6 .5 B5 1", "A5 2 F#5 1 D5 1.5 E5 .5 F#5 1", "G5 2 E5 1 E5 1.5 D#5 .5 E5 1", "F#5 2 D#5 1 B4 2 E5 1",
@@ -311,6 +327,7 @@ ONCE = {
     "bark": lambda: cut("dog", 5.17, 0.98, 0.15),   # twice
     "buzzer": buzzer,
     "thud": thud,
+    "clatter": clatter,
     "chimes": chimes,       # goes round and round, but as a WAV it would be ten times the size. Its .import says loop=true
     "rustle": rustle, "creak_1": lambda: creak(5, 0.5, 0.8), "creak_2": lambda: creak(6, 1.8, 1.05),   # away from the track, and towards it
     "move": lambda: [s * 0.1 for s in loud(click([(2300, 1), (3900, 0.4)], 0.03), 1)],

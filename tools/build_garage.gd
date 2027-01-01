@@ -162,11 +162,25 @@ func _pegboard() -> void:
 	for tool: Array in [
 			["cross_pein_hammer", -12.5, 16.4, Vector3.ZERO], ["cross_pein_hammer", -10.6, 16.0, Vector3.ZERO], ["adjustable_wrench", -8.4, 15.9, Vector3.ZERO],
 			["adjustable_wrench", -6.6, 15.7, Vector3.ZERO], ["pliers", -4.9, 16.6, Vector3.ZERO], ["handsaw_wood", 4.6, 17.5, Vector3(0, 90, 0)],
-			["combination_wrench", 2.4, 16.0, FLAT], ["combination_wrench", 3.4, 15.6, FLAT], ["ratchet_wrench", 5.2, 14.6, Vector3.ZERO],
+			["combination_wrench", 2.4, 16.0, FLAT], ["combination_wrench", Spanner.PLACE.x, 15.6, FLAT], ["ratchet_wrench", 5.2, 14.6, Vector3.ZERO],
 			["pliers", 6.8, 14.6, Vector3.ZERO], ["screwdrivers_02", 9.2, 14.6, -FLAT], ["screwdrivers_02", 10.9, 14.5, -FLAT], ["cross_pein_hammer", 12.8, 16, Vector3.ZERO]]:
 		var thing := _put(tool[0], Vector3(tool[1], tool[2], 0), 0, 1.0, false)
 		thing.basis = Basis.from_euler(tool[3] * PI / 180)
 		thing.position.z = -25.62 - _bounds(thing).position.z
+		if tool[1] == Spanner.PLACE.x:   # this one falls: see scripts/spanner.gd
+			thing.transform = Spanner.pose(0) * Transform3D(Basis.IDENTITY, -Spanner.MIDDLE)
+			thing.add_to_group("moves", true)
+			thing.set_meta("still", thing.transform)
+			for part: MeshInstance3D in thing.get_children():
+				part.layers = ToyCar.VISUAL_LAYER   # no scorch marks on it
+
+
+## The spanner has nothing for a flying car to bounce off: it would move into the car it has just hit.
+func _collisions() -> void:
+	super()
+	for thing: Node3D in room.get_children().filter(func(n: Node) -> bool: return n.is_in_group("moves")):
+		for body in thing.find_children("*", "StaticBody3D", true, false):
+			body.free()
 
 
 func _book_stacks(_lanes: int) -> void:
