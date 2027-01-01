@@ -22,12 +22,30 @@ func _initialize() -> void:
 			var track := level.track(lanes)
 			print("--- %s, %d lane%s: %.1f long" % [level.title, lanes, "" if lanes == 1 else "s", track.length])
 			_equal_lanes(track, lanes)
+			if lanes == 2:   # the line down the middle is the same for all
+				_on_the_map(track)
 			_clear_of_itself(track, lanes)
 			_clear_of_the_room(room, track, lanes)
 		room.free()
 	await _in_the_game()
 	print("FAILED" if failed else "All track checks passed")
 	quit(1 if failed else 0)
+
+
+## The dots on the map stay on its line, but for in a loop, which it leaves out.
+func _on_the_map(track: Track) -> void:
+	var map := Hud.RaceCorner.new()
+	map.use(track)
+	var worst := 0.0
+	for i in int(track.length):
+		if track.pose(i).basis.y.y > map.STEEP:
+			var at := map._at(i)
+			var off := INF
+			for j in map._path.size() - 1:
+				off = minf(off, at.distance_to(Geometry2D.get_closest_point_to_segment(at, map._path[j], map._path[j + 1])))
+			worst = maxf(worst, off)
+	_check(worst < 4, "the dots stay on the map's line, within %.1f pixels" % worst)
+	map.free()
 
 
 ## An inside-out pillar shows the underside of its foot, which flickers against the floor.

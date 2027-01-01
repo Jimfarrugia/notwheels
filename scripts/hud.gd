@@ -247,6 +247,7 @@ class RaceCorner extends Control:
 	const SCALE := 6.8        # pixels a unit...
 	const WIDEST := 310.0     # ...or less, if the track would be bigger than this: beside it is your place
 	const STEP := 0.8
+	const STEEP := 0.75       # less upright than this is a loop. The Attic's slopes, at 0.83, have a bend on them
 	const LEFT := 385.0       # of the place and the lap
 	var _track: Track
 	var _path := PackedVector2Array()   # from the start line all the way round to it
@@ -271,7 +272,7 @@ class RaceCorner extends Control:
 		_shift = Vector2(Style.EDGE + 4, -Style.EDGE - 4) - Vector2(box.position.x, box.end.y)
 		for i in ceili(track.length / STEP) + 1:
 			var s := minf(i * STEP, track.length)
-			if track.pose(Race.LINE + s).basis.y.y > 0.85:   # a loop seen from above is only a smudge
+			if track.pose(Race.LINE + s).basis.y.y > STEEP:   # a loop seen from above is only a smudge
 				_along.append(s)
 				_path.append(_at(Race.LINE + s))
 
