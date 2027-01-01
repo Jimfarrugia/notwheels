@@ -208,7 +208,10 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | While Jim is away, work goes on without a limit on handovers until he says he's back. Then he gets a breakdown: what was done, what needs him, what's next. Before he leaves he's warned if bakes are likely | Jim, 1 January 2027. Any wording counts, for leaving, coming back and pausing. See [away.md](away.md) |
 | The look of the Clown Car and the Tour Bus | Jim, from stills, 2 January 2027 |
 | The load on the Tour Bus's roof is a jumble, and similar things needn't be together | Jim, 2 January 2027: the first was too well organised and symmetrical |
-| The Clown Car's effect sounds like a party blower. If he doesn't like it, perhaps the cartoon slip on a banana peel, which was his first idea | Jim, 2 January 2027 |
+| The Clown Car's effect sounds like the recording of a party horn that he picked, not the three party blowers that were made | Jim, 2 January 2027, after hearing them |
+| The effects of the Clown Car, Tour Bus and KITT, from stills, and the Tour Bus's neon buzz | Jim, 2 January 2027: "The new cars look good from the pictures", "The neon sound is fine" |
+| KITT beeps like a heartless robot reading out data: flat tones without pauses, warbles or slides, at the speed called "Slower" | Jim, 2 January 2027, by ear, after several versions. Warbles and slides were "too cute" |
+| The suds look too much like snow. How they drive is fine | Jim, 2 January 2027, later than "All tested and good" below |
 | In the Server Room the track runs through the patch cabinets, with cables all round. Neither may get in the way of the track and cars during the race. In the replay that's fine | Jim, 2 January 2027 |
 | In the Server Room the person who types ideally sits in front of the monitor with the code on its screen. Claude had suggested a small desk of their own, as they might hide the track | Jim, 2 January 2027 |
 | On Uluru the track may touch the rock. Claude had suggested supports in front of it, as the Anangu ask people not to climb the real one | Jim, 2 January 2027: "It's fine for the track to touch the rock in our game" |

@@ -291,7 +291,7 @@ func _developer_options(game: Node, menu: Menu) -> void:
 	_check(Level.all.all(Unlocks.is_open) and ToyCar.PAINTS.keys().all(Unlocks.has_car) and Unlocks.abilities() == Menu.ABILITIES.keys(), "Unlock Everything opens every map, car and ability")
 	_check(menu.title == "Developer" and "Everything unlocked" in _words(menu), "and says so")
 
-	menu.car = ToyCar.PAINTS.size() - 1
+	menu.car = ToyCar.PAINTS.keys().find("Ice Cream Van")
 	menu.level = Level.all.size() - 1
 	await _key(KEY_UP)
 	await _key(KEY_SPACE)
