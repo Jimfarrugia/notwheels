@@ -87,7 +87,7 @@ It's in `scripts/roof_layout.gd`. The ramp's slope, way down, height and roundin
 
 - **Time it** on Dad's PC and the laptop. Its speeds on Jim's PC are in [performance.md](performance.md).
 - **Listen to a landing.** It makes a knock.
-- [ ] **The football gets in the way** (Jim, 1 January 2027), in the twelfth round. It no longer lies on the roof from the start. It lands up there during the race, rolls across the track, and gets stuck in or around the gutter.
+- [ ] **The football gets in the way** (Jim, 1 January 2027), in the ninth round. It no longer lies on the roof from the start. It lands up there during the race, rolls across the track, and gets stuck in or around the gutter.
   - It lies at the end of the front gutter now: `_lean("football", ...)` in `tools/build_roof.gd`. It isn't part of the baked light, so taking it away needs no new bake.
   - **The track runs along both gutters,** so the ball has to come to rest past the end of it, or out of reach of the cars.
   - The Roof has no animal, so the ball can take that place: see [adding.md](adding.md#adding-a-level). Like the Back Yard's ball, it must follow from the race clock.
