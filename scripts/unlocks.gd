@@ -86,6 +86,24 @@ static func win(level: Level) -> Array:
 	return prizes
 
 
+## Lock everything that was won again. The other settings stay.
+static func reset() -> void:
+	var file := ConfigFile.new()
+	file.load(Menu.settings)
+	if file.has_section("unlocked"):
+		file.erase_section("unlocked")
+		file.save(Menu.settings)
+
+
+## For developers: every level there is counts as won, and every ability as earned.
+static func unlock_all() -> void:
+	var file := ConfigFile.new()
+	file.load(Menu.settings)   # or the other settings would be lost
+	file.set_value("unlocked", "levels", Level.all.map(func(level: Level) -> String: return level.id))
+	file.set_value("unlocked", "abilities", Menu.ABILITIES.keys())
+	file.save(Menu.settings)
+
+
 ## Has the song just been won, so the race that is starting should play it? True only once.
 static func take_song() -> bool:
 	var due := str(_saved("song_next")) == "true"
