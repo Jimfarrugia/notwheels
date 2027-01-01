@@ -220,6 +220,12 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The crash cymbal comes in half of the laps, and the front of the Recording Studio has a door, a sofa and flight cases | Jim, 2 January 2027: "keep it", "yes" |
 | The Server Room's door is one rack further along than in the sketch, as a car couldn't stop before it | Jim, 2 January 2027: "I agree" |
 | Uluru unlocks the Ute, a dusty white pickup with an aerial on a spring. It may come later. **Replaces** Claude's idea of a car with a magpie | Jim, 2 January 2027. His description is under "New cars" in the backlog |
+| Jim gives a clip to start from for every new sound effect. Claude cuts and fits it, and doesn't make new ones from scratch | Jim, 2 January 2027: "You're no good with the sound effects" |
+| The slam after a jump uses Jim's own clip, which he made with AI and owns. The rest of the landing stays as it was in the Jump Test | Jim, 2 January 2027: "Jump Test looks great but needs the slam sound replaced" |
+| The suds' new look, like wet foam. **Replaces** "too much like snow" above | Jim, 2 January 2027, from stills |
+| The looks of the Server Room, Uluru and the Theme Park, from stills | Jim, 2 January 2027: "All of the stills look good" |
+| Cars that explode on Uluru leave a scorch mark on the rock. Claude had left it out | Jim, 2 January 2027: "They should leave a scorch mark" |
+| Uluru's magpie swoops right at the bend round the oak, a bit further along than in the sketch, as no car can stop before that spot | Jim, 2 January 2027 |
 | The suds, spanner, football and their sounds are right as they are | Jim, 2 January 2027, after playing them: "All tested and good" |
 | The flat blue plate on the floor under the living room's loop stays as it is | Jim, 2 January 2027: "Leave it" |
 | The medal times in the Garage and on the Roof get no extra time for the spanner and football, at least for now | Jim, 2 January 2027 |

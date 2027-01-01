@@ -203,8 +203,8 @@ static func _prepare() -> void:
 	_black.emission = Color.BLACK
 	_black.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_white = _black.duplicate()
-	_white.albedo_color = Color(0.93, 0.96, 1.0)
-	_white.roughness = 0.4
+	_white.albedo_color = Color(0.74, 0.86, 0.93)
+	_white.roughness = 0.15
 	_white.emission = Color(0.16, 0.18, 0.20)
 
 	_rag = _tear()

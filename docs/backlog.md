@@ -4,7 +4,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Start here
 
-**Nine rounds are merged. There are eight levels and fifteen cars, and every level now has something in the way.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
+**Nine rounds are merged. There are nine levels and fifteen cars, and every level now has something in the way.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
 **The ninth round's batch is settled** (Jim, 2 January 2027). He has played its build: the suds, spanner, football and the three new sounds are "all tested and good". The four layouts, three cars and the achievements are approved, and the medal times and the blue plate under the loop stay as they are. What he decided is in [decisions.md](decisions.md).
 
@@ -31,7 +31,7 @@ All PCs need the same version. **Dad's PC and the laptop have the fifth round's 
   - **Ordered by what can be built together** (agreed with Jim, 2 January 2027). Levels still open in the order he chose.
     - **The ninth is merged** (2 January 2027), except the three cars: see [history.md](history.md#the-ninth-round).
     - **The tenth,** once Jim has approved the sketches: those four levels, and the three cars' effects and prizes.
-    - **The eleventh:** the achievements, then all the light bakes together, with Jim there.
+    - **The eleventh:** the achievements, then all the light bakes together, the Recording Studio's among them, with Jim there.
     - **No round yet:** racing against friends' times, Challenge Mode and shared challenges (section 7), and the levels in "Only ideas so far" (section 5).
   - **Each level's design gets a session of its own,** never several in one, as Jim is likely to steer and refine it (Jim, 2 January 2027).
   - [ ] **Make the way of working a policy** (Jim, 2 January 2027): once these rounds have shown what uses the least, for all new features, levels and cars. The steps, agreed with him:
@@ -155,9 +155,11 @@ Jim's plans, 28 December 2026. They replace the garage workshop and backyard fir
 
 All four levels below are sketched, and Jim approved their layouts on 2 January 2027. They're being built in the tenth round.
 
-Jim's two newer ones, 29 December 2026. They open after the Server Room, the Recording Studio first (Jim). **The Recording Studio has nothing in the way yet:** see the rule below, and the sketch has a suggestion.
+Jim's two newer ones, 29 December 2026. They open after the Server Room, the Recording Studio first (Jim).
 
-- [ ] **Recording Studio:** a medium-length track through a rock band's studio, with instruments and gear set up in the room. It runs through and around the drum kit. At least one straight passes a row of guitar pedals, in the style of Boss's. A loop has a guitar or bass amplifier behind it, which can be seen while racing. Unlocks the Tour Bus.
+- [x] **Recording Studio** (2 January 2027): a medium-length track through a rock band's studio, with instruments and gear set up in the room. It runs through and around the drum kit, past a row of guitar pedals in the style of Boss's, and has a loop with a guitar or bass amplifier behind it, which can be seen while racing. Unlocks the Tour Bus.
+  - **Layout approved by Jim** (2 January 2027), and then the look. What's left, the light bake among it, is in [recording_studio.md](recording_studio.md#still-to-do).
+  - **In the way: a crash cymbal,** chosen by Jim. Four quick kicks count it in, then it rocks down onto the track.
 - [ ] **Theme Park:** a long track like a roller coaster, with several loops and several places where it bridges over itself. A merry-go-round and carnival games in the background. Unlocks the Clown Car.
   - **One stretch Jim wants** (1 January 2027): a ramp, a gap to jump, a loop, then another ramp and another gap.
   - **A car that is too slow falls through the gap and explodes,** and comes back before the ramp with room for a run-up. This is the only exception to "stalling never causes a crash" (Jim).
@@ -166,7 +168,7 @@ Jim's two newer ones, 29 December 2026. They open after the Server Room, the Rec
 
 Grass and plants are the hardest on older cards.
 
-**Every level has something of its own that gets in the players' way and suits its theme** (Jim's core principle, 1 January 2027), like the Attic's spider and the Back Yard's dog. How to build one is in [adding.md](adding.md#adding-a-level). All eight levels have theirs. The last three came in the ninth round:
+**Every level has something of its own that gets in the players' way and suits its theme** (Jim's core principle, 1 January 2027), like the Attic's spider and the Back Yard's dog. How to build one is in [adding.md](adding.md#adding-a-level). All nine levels have theirs. These three came in the ninth round:
 
 - [x] **Garage: a spanner** falls and bounces across the track. See [garage.md](garage.md#the-spanner).
 - [x] **Roof: the football** lands on the roof and rolls across the track. See [roof.md](roof.md#the-football).

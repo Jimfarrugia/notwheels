@@ -48,6 +48,8 @@ The Laundry and the Attic, the same way, on 29 December 2026, with their baked l
 | High, Baggage Claim, 125 W | 60 FPS | 17.1 ms | 17.7 ms |
 | Medium, Baggage Claim, 125 W | 60 FPS | 18.3 ms | 17.7 ms |
 | Low, Baggage Claim, 125 W | 60 FPS | 17.7 ms | 17.7 ms |
+| High, Recording Studio (2 January 2027, before the bake) | 60 FPS | 17.2 ms | 19.4 ms |
+| Low, Recording Studio (before the bake) | 60 FPS | 17.8 ms | not measured |
 
 The built app is as fast as the project version: 60 FPS throughout, slowest frame 24 ms in a lap, the same GPU load, and the same picture.
 
