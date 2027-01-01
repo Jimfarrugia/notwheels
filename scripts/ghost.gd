@@ -7,6 +7,7 @@ const LAST := 10           # drawn after all else that's see-through, or smoke b
 
 var run: Run
 var car := ToyCar.create()
+var dist := INF            # how far it has gone, for the map. INF once it has faded away
 var _track: Track
 var _offset: float
 var _places: Array[Transform3D]
@@ -68,10 +69,11 @@ func show_at(clock: float) -> void:
 	var late := (at - end) / Engine.physics_ticks_per_second   # above zero once the run is over
 	var was := visible
 	visible = run.states[tick] != RaceCar.State.WRECKED and late < FADES
+	var gone := run.moves[tick * Run.WIDTH] + run.speed(end) * maxf(late, 0)
+	dist = gone if late < FADES else INF
 	if late > 0:
-		var dist := run.moves[end * Run.WIDTH]
-		var on_it := _track.pose(dist, _offset).affine_inverse() * _places[end]
-		transform = _track.pose(dist + run.speed(end) * late, _offset) * on_it
+		var on_it := _track.pose(run.moves[end * Run.WIDTH], _offset).affine_inverse() * _places[end]
+		transform = _track.pose(gone, _offset) * on_it
 	elif tick < end and run.states[tick + 1] != RaceCar.State.WRECKED:
 		transform = _places[tick].interpolate_with(_places[tick + 1], at - tick)
 	else:

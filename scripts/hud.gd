@@ -97,8 +97,10 @@ func show_players(rows: Array) -> void:
 
 
 ## `timed` in a Time Trial, which has no abilities: the time is in their place, and stops at the finish.
-func show_race(race: Race, timed := false) -> void:
+func show_race(race: Race, timed := false, ghost: Ghost = null) -> void:
 	_show(_corner)
+	_corner.ghost = ghost.dist if ghost else INF
+	_corner.ghost_color = Style.CARS[ToyCar.PAINTS.keys().find(ghost.run.car)] if ghost else Color.WHITE
 	_timer.visible = timed
 	_timer.show_race(race, me)
 	_corner.show_race(race, me)
@@ -260,6 +262,8 @@ class RaceCorner extends Control:
 	var _along := PackedFloat32Array()  # how far round the track each point is
 	var _scale := SCALE
 	var _shift: Vector2
+	var ghost := INF          # how far the ghost has gone, if there is one
+	var ghost_color: Color
 	var _race: Race
 	var _me := 0
 	var _place_font := Style.font(800, 4)
@@ -311,6 +315,9 @@ class RaceCorner extends Control:
 			draw_polyline(done, Style.TRACK, 8, true)
 		var line := _path[0]
 		draw_line(line + Vector2(0, -14), line + Vector2(0, 14), Style.TEXT, 5, true)
+		if ghost < INF:   # half see-through, like itself
+			draw_circle(_at(ghost), 9, Color(ghost_color, 0.5), true, -1, true)
+			draw_circle(_at(ghost), 11, Color(Style.TEXT, 0.5), false, 4, true)
 		for i in _race.cars.size():
 			if i != _me and i not in _race.out:
 				_dot(i, 9)

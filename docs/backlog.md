@@ -80,7 +80,8 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 - [x] "Race Again" asks for the difficulty.
 - [x] The bag in Baggage Claim comes more often, and every second time it goes back onto the belt. Jim has to see that in motion.
 - [x] A timer in Time Trial, and all three medal times on its results.
-- [ ] Look at the hint, the timer and the medal times, the difficulty over the replay, the cup beside the results, the cups in the list of maps (their pictures are larger files now), a car just won and the crash at the bag on High and Low.
+- [x] The ghost's own see-through dot on the track map.
+- [ ] Look at the hint, the ghost's dot, the timer and the medal times, the difficulty over the replay, the cup beside the results, the cups in the list of maps (their pictures are larger files now), a car just won and the crash at the bag on High and Low.
 
 ### Rules for tasks running together
 

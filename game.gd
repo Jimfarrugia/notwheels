@@ -1200,10 +1200,10 @@ func _show_messages() -> void:
 			hud.show_players(_players())
 			hud.say(_invitation("Press {space} to race") + " | {esc} Main Menu")
 		Race.Stage.COUNTDOWN:
-			hud.show_race(race, _in_trial())
+			hud.show_race(race, _in_trial(), ghost)
 			hud.say("Hold {space} to go", str(ceili(race.clock)))
 		Race.Stage.RACING:
-			hud.show_race(race, _in_trial())
+			hud.show_race(race, _in_trial(), ghost)
 			var stopped := driving and not gas and absf(racer.rules.speed) < 0.5
 			var text := ""
 			if race.finished(me) and not solo:
@@ -1233,7 +1233,7 @@ func _show_messages() -> void:
 				hud.offer(_what_next(), patience <= 0)
 			else:
 				if _in_trial():
-					hud.show_race(race, true)   # its time stops at exactly the total
+					hud.show_race(race, true, ghost)   # its time stops at exactly the total
 				hud.say(("New best time!" if trial.get("new") else "Finished!") if solo else hud.verdict(race).trim_suffix("!") + "!")
 
 

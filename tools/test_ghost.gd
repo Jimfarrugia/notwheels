@@ -80,7 +80,7 @@ func _follows(level: Level) -> void:
 	ghost.show_at(end + 0.5)
 	var rolled := ghost.position.distance_to(there[-1].origin)
 	ghost.show_at(end + Ghost.FADES + 0.1)
-	_check(rolled > 2 and not ghost.visible, "it rolls on after the finish, and is gone a second later")
+	_check(rolled > 2 and not ghost.visible and ghost.dist == INF, "it rolls on after the finish, and is gone a second later, its dot too")
 	ghost.free()
 
 

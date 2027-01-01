@@ -75,6 +75,7 @@ func _first_run() -> void:
 	await _ticks(3)
 	await _press(KEY_1)
 	_check(game.abilities.is_empty() and game.hud._abilities._slots.is_empty() and game.race.uses.is_empty(), "no abilities, though all of them are earned")
+	_check(game.hud._corner.ghost == INF, "no dot for a ghost that isn't there")
 	var timer: Hud.Timed = game.hud._timer
 	_check(timer.is_visible_in_tree() and absf(float(timer._now) - game.race.clock) < 0.05, "the time so far is in their place (%s)" % timer._now)
 	_drive_it()
@@ -110,6 +111,8 @@ func _slower() -> void:
 		await physics_frame
 		off = maxf(off, ghost.position.distance_to(places[game.replay.frames.size() - 1].origin))
 	_check(off < 0.001 and ghost.position.distance_to(places[0].origin) > 1, "it drives in step with the clock (%.4f off)" % off)
+	var map: Hud.RaceCorner = game.hud._corner
+	_check(absf(map.ghost - game.best.moves[(game.replay.frames.size() - 1) * Run.WIDTH]) < 1 and map.ghost_color == Style.CARS[ToyCar.PAINTS.keys().find(game.best.car)], "and has its dot on the map (at %.0f)" % map.ghost)
 	await _press(KEY_ESCAPE)
 	var there := ghost.transform
 	await _ticks(30)
@@ -194,6 +197,7 @@ func _other_modes() -> void:
 	game._line_up()
 	await _ticks(2)
 	_check(not game.hud._timer.visible, "a race has no timer")
+	_check(game.hud._corner.ghost == INF, "and no ghost's dot")
 	_check(game.ghost == null and game.run == null and game.racers.size() == 2 and game.abilities.size() == 3, "a race has the bot and the abilities, and no ghost")
 	game.race.clock = 0
 	await _race_and_win(true)
