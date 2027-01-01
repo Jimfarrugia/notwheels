@@ -2,7 +2,7 @@
 """Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, clatter, thud, spin,
 chimes, neon, KITT's chatter and beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
 The recordings (8 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game.
-The Clown Car's party horn is Jim's own recording, put in .sounds/ by hand. Without it, that sound is skipped."""
+The Clown Car's party horn is a recording Jim picked, put in .sounds/ by hand. Without it, that sound is skipped."""
 import array, hashlib, itertools, math, multiprocessing, operator, random, struct, subprocess, urllib.parse, urllib.request
 from pathlib import Path
 

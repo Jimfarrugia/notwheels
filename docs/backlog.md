@@ -4,7 +4,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 
 ## Start here
 
-**Nine rounds are merged. There are eight levels and twelve cars, and every level now has something in the way.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
+**Nine rounds are merged. There are eight levels and fifteen cars, and every level now has something in the way.** The Hard bot moved from the fifth to the sixth. After the fourth, on 29 December 2026, Jim said: "I'm happy with the new levels." The levels that are left are in section 5. **Races for one and two players are the main focus** (Jim, 28 December 2026). Low "could be quite worse and still be fine", so outdoor levels can cut much more there.
 
 **The ninth round's batch is settled** (Jim, 2 January 2027). He has played its build: the suds, spanner, football and the three new sounds are "all tested and good". The four layouts, three cars and the achievements are approved, and the medal times and the blue plate under the loop stay as they are. What he decided is in [decisions.md](decisions.md).
 
@@ -257,20 +257,20 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
   - **Snub Nose:** a wheelie when it pulls away, and brake lights when it slows down (2 January 2027). In direct sun on High, the bloom of the yellow body turns the lights orange. Hard to notice from behind, and any higher would put its floor in the track. Jim is fine with that.
   - **Firebird:** a jet flame out of the back near top speed.
   - **Chomper:** jaws that snap near top speed. Its own driver only sees them in the replay. Jim is fine with that.
-- [ ] **Clown Car** (Jim, 29 December 2026, and his notes of 1 January 2027): won in the Theme Park.
-  - **Modelled,** and approved by Jim on 2 January 2027. Not merged: branch `claude/round-9-clown-car-9cde29`. Effect, sound and prize come in the tenth round.
+- [x] **Clown Car** (Jim, 29 December 2026, and his notes of 1 January 2027): won in the Theme Park.
+  - **Modelled,** and approved by Jim on 2 January 2027. Merged with its effect, sound and prize in the tenth round. Free until its level exists.
   - **Something unique,** inspired by `clown-car-inspiration-1` to `-5` in `docs/images/`, not a copy of any of them.
-  - **High speed effect:** confetti shoots out of the back, with the sound of a party blower, the toy that unrolls when you blow into it (Jim, 2 January 2027). If Jim doesn't like how it turns out, he may go back to his first idea: the classic cartoon sound for slipping on a banana peel.
+  - **High speed effect:** confetti shoots out of the back, with the sound of a party horn, from a recording Jim picked (2 January 2027). He hasn't heard it in the game yet.
   - Clowns poking out of the car are up to Claude. If there are any, their heads wobble during the effect.
-- [ ] **Tour Bus** (Jim, 29 December 2026, and his notes of 1 January 2027): won in the Recording Studio.
-  - **Modelled,** and approved by Jim on 2 January 2027. Not merged: branch `claude/round-9-tour-bus-b75098`. Effect, sound and prize come in the tenth round.
+- [x] **Tour Bus** (Jim, 29 December 2026, and his notes of 1 January 2027): won in the Recording Studio.
+  - **Modelled,** and approved by Jim on 2 January 2027. Merged with its effect, sound and prize in the tenth round. Free until its level exists.
   - **Something unique,** inspired by `tour-bus-inspiration-1` and `-2` in `docs/images/`, not a copy of either. A 70s vibe, and a size between the VW van and the bus in those pictures.
   - Guitar and bass amps and guitar cases are tied down to the roof.
   - **High speed effect:** a neon sign on the back says "When this van's a rockin'" in cursive. It's unlit until the effect begins, and then flickers on. As the effect ends, it does the reverse. So it stays lit for as long as the player holds high speed, and someone who doesn't hold it for long only sees it flicker.
 - [x] **Ice Cream Van** (1 January 2027), approved by Jim from stills: see [history.md](history.md#the-seventh-round). Won in the Park.
   - Jim hasn't tried it in a race. The chimes come in snatches on the Living Room, Garage and Laundry, where a car is near top speed for only a quarter of the lap. If that bothers him, start the tune at a lower speed: `_ring()` in `scripts/car_sound.gd`.
-- [ ] **KITT** (Jim, 1 January 2027): the black car from *Knight Rider*. His pictures are in `docs/images/KITT/`, only on his PC. Won in the Server Room, and built together with that level.
-  - **Modelled,** and approved by Jim on 2 January 2027. Not merged: branch `worktree-agent-a189a537f0eed8745`. Effect, sound and prize come in the tenth round.
+- [x] **KITT** (Jim, 1 January 2027): the black car from *Knight Rider*. His pictures are in `docs/images/KITT/`, only on his PC. Won in the Server Room, and built together with that level.
+  - **Modelled,** and approved by Jim on 2 January 2027. Merged with its effect, sound and prize in the tenth round. Free until its level exists.
   - **Near top speed, its rear window shows graphics like those in `dash.png`:** the red voice bars, and lit panels such as "AUTO CRUISE" and "PURSUIT". They must move and change, not be one picture that pops in and out. The player sees this one from behind.
   - **The red light bar on its nose sweeps smoothly from side to side.** Like Chomper's jaws, its own driver only sees that in the replay and the Collection.
   - As with every effect, it has to follow from the car's speed and place alone, so the replay and other PCs show it too: `scripts/speed_effect.gd`. The window has to be a part of its own in the model.
