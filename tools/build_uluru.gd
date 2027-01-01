@@ -6,6 +6,7 @@ extends "build_roof.gd"
 
 const SUN := Vector3(0.64, -0.42, -0.64)   # low, from the front left, so the side we look at glows
 const SHADE_HERE := Color(0.80, 0.80, 0.98)   # the evening sky, which fills the shade until there is a bake
+const HAZE := Color(0.90, 0.66, 0.57)
 const WEST := Vector2(-15, -15)        # the rock is drawn round a line between these two, x/z
 const EAST := Vector2(25, -15)
 const WIDE := 20.0                     # from that line to its foot
@@ -36,8 +37,8 @@ func _init() -> void:
 
 func _materials() -> void:
 	super()
-	mats.rock = _pbr("worn_rock_natural_01", 1.0, 1.0, Color(1.42, 0.86, 0.60), 1.3)
-	mats.sand = _pbr("red_sand", 1.0, 1.0, Color(1.66, 1.24, 0.98), 1.0)
+	mats.rock = _pbr("worn_rock_natural_01", 1.0, 1.0, Color(1.12, 0.60, 0.44), 1.3)
+	mats.sand = _pbr("red_sand", 1.0, 1.0, Color(1.36, 0.96, 0.78), 1.0)
 	mats.rock.vertex_color_use_as_albedo = true
 	mats.sand.vertex_color_use_as_albedo = true
 	mats.plain = _flat(Color.WHITE, 1.0)
@@ -155,25 +156,28 @@ func _rock() -> ArrayMesh:
 		var top := smoothstep(0.75, 1.0, p.y)          # 0 on its sides, 1 on top
 		var high := p.y * HIGH
 		var t := float(i) / COLS
-		var bend := _noise(foot.x * 0.07, foot.y * 0.07, high * 0.03)
-		var ribs := _rib(t * 19 + 0.75 * bend)
-		var flutes := _rib(t * 67 + 1.6 * bend + 0.4 * _noise(foot.x * 0.2, foot.y * 0.2, high * 0.06))
-		var grooves := _rib(t * 190 + 2.4 * bend + 0.5 * _noise(foot.x * 0.5, foot.y * 0.5, high * 0.12))
-		var strong := 0.65 + 0.7 * _noise(foot.x * 0.11, foot.y * 0.11, 7)
+		var bend := _noise(foot.x * 0.07, foot.y * 0.07, high * 0.012)
+		var ribs := _rib(t * 17 + 1.5 * bend)
+		var flutes := _rib(t * 61 + 1.7 * bend + 0.3 * _noise(foot.x * 0.2, foot.y * 0.2, high * 0.06))
+		var grooves := _rib(t * 190 + 2.0 * bend + 0.4 * _noise(foot.x * 0.5, foot.y * 0.5, high * 0.12))
+		var strong := 0.8 + 1.5 * _noise(foot.x * 0.09, foot.y * 0.09, 7)
 		var push := 2.5 * (ribs - 0.75) * strong + 1.0 * (flutes - 0.7) * (0.9 + _noise(foot.x * 0.3, foot.y * 0.3, 3)) + 0.26 * (grooves - 0.7)
-		push += 1.7 * _noise(foot.x * 0.045, foot.y * 0.045, 20) + 0.35 * _noise(foot.x * 0.3, foot.y * 0.3, high * 0.35)
+		push += 4.5 * _noise(foot.x * 0.035, foot.y * 0.035, 20) + 0.35 * _noise(foot.x * 0.3, foot.y * 0.3, high * 0.35)
 		push += 1.3 * (1 - smoothstep(0, 3.2, high)) ** 2   # it spreads a little at the foot
 		var aside := lerpf(1, 0.1, top) * smoothstep(0, 0.35, p.x)
 		var at := from + out * (p.x * WIDE + push * aside)
-		high += top * (0.3 * (push - 0.1) * smoothstep(0, 0.3, p.x) + 0.35 * _noise(at.x * 0.16, at.y * 0.16, 9))
+		var beds := _rib((at.x + 0.3 * at.y) * 0.19 + 0.6 * _noise(at.x * 0.08, at.y * 0.08, 30))   # the edges of its layers, side by side across the top
+		high -= p.y ** 2 * (2.6 * maxf(0, (at.x - 30) / 15) ** 1.5 + 1.4 * maxf(0, (-14 - at.x) / 21) ** 2)
+		high += top * (0.55 * (beds - 0.7) + 0.35 * _noise(at.x * 0.16, at.y * 0.16, 9))
 		high += 1.5 * smoothstep(-22, -29, at.y) * smoothstep(0.9, 1.0, p.y) * (0.7 + _noise(at.x * 0.06, 4))   # a skyline of its own behind the track
 		var clear := _room_at(at.x, at.y)
 		high = minf(high, clear)
 		if j == 0:
 			high = -0.3
-		var streak := 0.5 + 0.5 * fine.get_noise_3d(foot.x * 0.55, foot.y * 0.55, high * 0.035)
+		var stain := foot.lerp(at, top)   # runs down its sides
+		var streak := 0.5 + 0.5 * fine.get_noise_3d(stain.x * 0.55, stain.y * 0.55, high * 0.035)
 		var deep := lerpf(0.5, 1.0, smoothstep(0, 0.55, ribs)) * lerpf(0.68, 1.0, smoothstep(0, 0.5, flutes)) * lerpf(0.85, 1.0, grooves)
-		deep = lerpf(deep, 1, top * 0.55)
+		deep = lerpf(deep, lerpf(0.66, 1.0, smoothstep(0, 0.6, beds)), smoothstep(0.1, 0.8, top))
 		var shade := deep * lerpf(0.62, 1.0, smoothstep(0.3, 0.62, streak))
 		var pale := 0.5 + 0.5 * fine.get_noise_2d(at.x * 0.1, at.y * 0.1 + high * 0.05)
 		var tint := Color(shade, shade * lerpf(0.84, 1.0, pale), shade * lerpf(0.78, 1.0, pale))
@@ -219,14 +223,14 @@ func _ground_ring(from: float, to: float, rows: int, unit: float) -> ArrayMesh:
 func _scrub() -> ImageTexture:
 	const SIZE := 512
 	var map := Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGB8)
-	map.fill(Color(0.62, 0.33, 0.20))
+	map.fill(Color(0.59, 0.285, 0.175))
 	rng.seed = 9
 	for n in 5200:
 		var c := Vector2i(rng.randi() % SIZE, rng.randi() % SIZE)
 		if big.get_noise_2d(c.x * 0.012, c.y * 0.012) < rng.randf_range(-0.6, 0.2):
 			continue
 		var r := rng.randi_range(1, 3)
-		var look := Color(0.44, 0.38, 0.22).lerp(Color(0.60, 0.50, 0.30), rng.randf())
+		var look := Color(0.38, 0.31, 0.18).lerp(Color(0.54, 0.43, 0.26), rng.randf())
 		for x in range(-r, r + 1):
 			for y in range(-r, r + 1):
 				if x * x + y * y <= r * r:
@@ -243,11 +247,11 @@ func _needles() -> ImageTexture:
 	rng.seed = 3
 	var card := Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 	card.fill(Color(0.25, 0.27, 0.16, 0))
-	for i in 130:
-		var at := Vector2(rng.randf_range(0.3, 0.7), rng.randf_range(0.0, 0.3)) * SIZE
-		var drift := (at.x / SIZE - 0.5) * 1.3 + rng.randf_range(-0.2, 0.2)
-		var long := rng.randf_range(0.35, 0.72) * SIZE
-		var look := Color(0.22, 0.25, 0.14).lerp(Color(0.44, 0.44, 0.27), rng.randf())
+	for i in 105:
+		var at := Vector2(rng.randf_range(0.2, 0.8), rng.randf_range(0.0, 0.35)) * SIZE
+		var drift := (at.x / SIZE - 0.5) * 0.9 + rng.randf_range(-0.2, 0.2)
+		var long := rng.randf_range(0.12, 0.72) * SIZE
+		var look := Color(0.25, 0.28, 0.16).lerp(Color(0.52, 0.51, 0.33), rng.randf())
 		for s in int(long):
 			var f := s / long
 			at += Vector2(drift * (1 - f), 1)
@@ -277,15 +281,15 @@ func _oak(tassels: int, cards: int) -> Array[ArrayMesh]:
 	for k in tassels:
 		var f := (k + 0.5) / tassels
 		var turn := k * 2.4 + rng.randf_range(-0.3, 0.3)
-		var y := lerpf(0.42, 0.98, f)
-		var out := 0.29 * sqrt(maxf(0.03, 1 - ((y - 0.6) / 0.42) ** 2)) * rng.randf_range(0.65, 1.0)
+		var y := lerpf(0.40, 0.95, f)
+		var out := 0.27 * sqrt(maxf(0.02, 1 - ((y - 0.58) / 0.40) ** 2)) * rng.randf_range(0.45, 1.1)
 		var tip := Vector3(cos(turn) * out, y, sin(turn) * out)
 		if k % 2 == 0 and y < 0.9:
 			limb.call(Vector3(0.005, y - 0.13, 0), tip + Vector3.DOWN * 0.02, 0.009, 0.004)
 		for c in cards:
 			var yaw := turn + PI * c / cards + rng.randf_range(-0.3, 0.3)
-			var wide := Vector3(cos(yaw), 0, sin(yaw)) * rng.randf_range(0.10, 0.14)
-			var drop := Vector3(cos(turn) * 0.035, -rng.randf_range(0.24, 0.34), sin(turn) * 0.035)
+			var wide := Vector3(cos(yaw), 0, sin(yaw)) * rng.randf_range(0.065, 0.10)
+			var drop := Vector3(cos(turn) * 0.035, -rng.randf_range(0.15, 0.27), sin(turn) * 0.035)
 			var head := tip + Vector3(rng.randf_range(-0.04, 0.04), 0.06, rng.randf_range(-0.04, 0.04))
 			var facing := (tip - Vector3(0, 0.55, 0)).normalized().lerp(Vector3.UP, 0.25).normalized()
 			var quad := [[head - wide, Vector2(0, 0)], [head + wide, Vector2(1, 0)], [head + wide + drop, Vector2(1, 1)], [head - wide + drop, Vector2(0, 1)]]
@@ -325,17 +329,18 @@ func _plant(kind: String) -> ArrayMesh:
 				for j in 3:
 					var corner := func(a: int, b: int) -> Vector3:
 						var up := PI / 2 * b / 3
-						return Vector3(cos(TAU * a / 9) * cos(up) * 0.62, sin(up) * 0.44 - 0.03, sin(TAU * a / 9) * cos(up) * 0.62)
+						return Vector3(cos(TAU * a / 9) * cos(up) * 0.5, sin(up) * 0.28 - 0.03, sin(TAU * a / 9) * cos(up) * 0.5)
 					for c: Array in [[i, j], [i, j + 1], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i + 1, j]]:
 						var p: Vector3 = corner.call(c[0], c[1])
 						st.set_normal(Vector3(p.x, p.y + 0.1, p.z).normalized())
-						st.set_uv(Vector2(0, 0.1 + 0.45 * c[1] / 3.0))
+						st.set_uv(Vector2(0, 0.25 * c[1] / 3.0))
 						st.add_vertex(p)
-			for i in 46:
+			for i in 84:
 				var out: Vector3 = way.call()
 				var up := asin(rng.randf())
 				var along := Vector3(out.x * cos(up), sin(up), out.z * cos(up))
-				_blade(st, along * Vector3(0.5, 0.36, 0.5), along * Vector3(0.95, 0.74, 0.95) * rng.randf_range(0.8, 1.1), 0.035, 0.3)
+				var bent := along + (way.call() as Vector3) * 0.3
+				_blade(st, along * Vector3(0.42, 0.24, 0.42), bent * Vector3(0.9, 0.72, 0.9) * rng.randf_range(0.65, 1.15), 0.03, 0.15)
 		"straw":
 			for i in 22:
 				var out: Vector3 = way.call()
@@ -467,12 +472,12 @@ func _furniture() -> void:
 	rng.seed = 21
 	for oak: Array in OAKS:
 		assert(oak[2] < UluruLayout.TOP / 2)
-		_plant_oaks("Oak", [oak], _oak(26, 5))
+		_plant_oaks("Oak", [oak], _oak(40, 4))
 	var far := []   # out on the plain
 	for i in 70:
 		var at := Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(120, 420)
 		far.append([at.x, at.y, rng.randf_range(4.5, 7.9)])
-	_plant_oaks("FarOaks", far, _oak(9, 2))
+	_plant_oaks("FarOaks", far, _oak(16, 2))
 
 
 ## What the track's posts stand on.
@@ -484,11 +489,11 @@ func _ground(under_it: Vector3) -> float:
 func _sky() -> ProceduralSkyMaterial:
 	var sky := super()
 	sky.sky_top_color = Color(0.20, 0.31, 0.55)
-	sky.sky_horizon_color = Color(0.93, 0.66, 0.55)
+	sky.sky_horizon_color = HAZE
 	sky.sky_curve = 0.16
 	sky.energy_multiplier = 1.15
 	sky.ground_horizon_color = sky.sky_horizon_color
-	sky.ground_bottom_color = Color(0.40, 0.19, 0.11)
+	sky.ground_bottom_color = sky.sky_horizon_color   # hidden in the haze, where the plain ends
 	sky.sky_cover_modulate = Color(0.55, 0.30, 0.24)   # the clouds catch the last sun
 	return sky
 
@@ -497,8 +502,8 @@ func _lights() -> void:
 	super()
 	var sun: DirectionalLight3D = room.get_node("Sun")
 	sun.basis = Basis.looking_at(SUN)
-	sun.light_color = Color(1.0, 0.70, 0.43)
-	sun.light_energy = 5.0
+	sun.light_color = Color(1.0, 0.72, 0.48)
+	sun.light_energy = 4.2
 	sun.set_meta("low", 2.9)
 	sun.set_meta("low_reach", 90)
 	sun.directional_shadow_max_distance = 190
@@ -506,8 +511,8 @@ func _lights() -> void:
 	probe.size = Vector3(190, 80, 180)
 	probe.origin_offset = Vector3(0, 14, 24)
 	var env: Environment = room.get_node("Environment").environment
-	env.fog_light_color = Color(0.90, 0.66, 0.55)
-	env.fog_density = 0.0009
+	env.fog_light_color = HAZE
+	env.fog_density = 0.0013
 	env.set_meta("low_haze", env.fog_light_color)
 	env.set_meta("low_haze_density", env.fog_density)
 	if not _is_baked():
