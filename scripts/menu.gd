@@ -221,7 +221,13 @@ func _choose_map() -> void:
 	if not multiplayer_race:   # the best cup won on each, or the best medal
 		for i in Level.all.size():
 			var won := Unlocks.medal(Level.all[i]) if mode == Mode.TIME_TRIAL else Unlocks.cup(Level.all[i])
-			_mark(1 + i, load("res://assets/%s_%s.svg" % ["medal" if mode == Mode.TIME_TRIAL else "cup", won.to_lower() if won else "none"]))
+			var picture: Texture2D = load("res://assets/%s_%s.svg" % ["medal" if mode == Mode.TIME_TRIAL else "cup", won.to_lower() if won else "none"])
+			if mode == Mode.TIME_TRIAL:
+				var close := AtlasTexture.new()   # without most of the ribbon, so that the medal is large enough to make out
+				close.atlas = picture
+				close.region = Rect2(28, 104, 296, 312)
+				picture = close
+			_mark(1 + i, picture)
 	for i in Level.all.size():
 		if i not in open:
 			_lock(1 + i)   # under Random
