@@ -20,7 +20,7 @@ All PCs need the same version. **All three have the fifth round's version, with 
   - The rest of Jim's notes from playing the fifth round, also below.
   - **The next two levels:** Baggage Claim and the Park are built, and Jim played both on 1 January 2027: "They're great. No complaints." What's left is on their pages.
 - [ ] **After the sixth round** (order suggested by Claude, 29 December 2026):
-  - **The seventh is finished** (1 January 2027): see [history.md](history.md#the-seventh-round). Jim said on that day not to start the eighth yet.
+  - **The seventh is finished** (1 January 2027): see [history.md](history.md#the-seventh-round). Jim started the eighth later that day.
   - **The eighth: Race, Time Trial and Free Ride,** with best times, medals and the ghost: see section 7. Opus. Jim swapped it with the Recording Studio on 1 January 2027.
   - **The ninth: the Theme Park and the Clown Car. The tenth: the Server Room and KITT. The eleventh: the Recording Studio and the Tour Bus.** See sections 5 and 6. Each level from a sketch first. Opus.
   - **Jim's notes of 1 January 2027 fit in like this** (suggested by Claude, not agreed yet):
