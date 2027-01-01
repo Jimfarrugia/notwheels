@@ -12,7 +12,8 @@ var opts := {"role": "host", "laps": 1, "care": 0.9, "races": 1, "crash": 0, "pa
 	"change": 0,               # after the first race, this many ticks in the list of cars before choosing the other of the first two
 	"leave": 0,                # 1 closes the game from that list instead
 	"stay": 0,                 # how many players there are from the second race on, if not the same
-	"outstay": 0}   # 1 waits for the host to leave after the first race before pressing space again
+	"outstay": 0,   # 1 waits for the host to leave after the first race before pressing space again
+	"watch": 0}     # after the first race, 1 watches the replay while the other, 2, says it's ready
 var seen := {}          # for each half second of the race: where each car was, what it was doing, and how far apart our clocks were at most
 var blasts := 0
 var worst_hop := 0.0    # furthest another car strayed in one tick from where its speed should take it
@@ -100,6 +101,8 @@ func _play() -> void:
 			if (opts.change or opts.leave) and i == 1:
 				if not await _change_car():
 					return
+			if opts.watch and i == 1:
+				await _watch_replay()
 			await _press(KEY_SPACE)
 		await _until(func() -> bool: return game.race.stage == Race.Stage.RACING)
 		game.cat_plan = [[opts.cat, game.me]] if opts.cat else []   # early, so there's a crossing to forget for whoever quits later
@@ -167,6 +170,20 @@ func _change_car() -> bool:
 	await _until(func() -> bool: return game.patience <= 0)
 	await _ticks(3)
 	return true
+
+
+func _watch_replay() -> void:
+	if opts.watch == 2:
+		await _ticks(180)   # by then the other is watching
+		return
+	await _press(KEY_LEFT)       # round to the last in the row
+	await _press(KEY_SPACE)      # Watch Replay
+	await _until(func() -> bool: return "ready" in game.hud.said and "Show Results" in game.hud.said)
+	await _until(func() -> bool: return game.patience <= 0)
+	await _press(KEY_SPACE)
+	await _ticks(60)
+	_tell("BACK at stage %d, ready for %d, lit %s" % [game.race.stage, game.ready_for, root.gui_get_focus_owner().text])
+	await _press(KEY_RIGHT)      # and round to Race Again
 
 
 func _tell_frames(what: String) -> void:
