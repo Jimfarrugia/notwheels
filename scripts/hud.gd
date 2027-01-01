@@ -362,6 +362,8 @@ class Prize extends VBoxContainer:
 	func _say(text: String, high: int, weight: int) -> void:
 		var line := Style.label(text, high, weight)
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.add_theme_color_override("font_shadow_color", Color(Style.FADE, 0.35))
+		line.add_theme_constant_override("shadow_outline_size", 24 if high > 60 else 14)
 		add_child(line)
 
 
