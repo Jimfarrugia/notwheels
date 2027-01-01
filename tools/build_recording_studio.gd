@@ -15,11 +15,11 @@ func _init() -> void:
 
 func _materials() -> void:
 	super()
-	mats.floor = _pbr("wood_floor", 0.28, 0.75, Color(0.88, 0.76, 0.68), 0.7)
+	mats.floor = _pbr("wood_floor", 0.28, 0.75, Color(0.92, 0.90, 0.92), 0.7)
 	mats.wall = _pbr("painted_plaster_wall", 0.3, 1.0, Color(0.44, 0.40, 0.41), 0.4)
 	mats.wall.albedo_texture = null
 	mats.felt = _flat(Color(0.035, 0.03, 0.03), 1.0)
-	mats.slat = _pbr("wood_floor", 0.6, 0.8, Color(1.35, 1.10, 0.86), 0.6)
+	mats.slat = _pbr("wood_floor", 0.6, 0.8, Color(1.10, 1.25, 1.45), 0.6)
 	mats.wood = _pbr("wood_floor", 0.6, 0.7, Color(1.0, 0.80, 0.60), 0.6)
 	mats.door = _flat(Color(0.16, 0.19, 0.22), 0.45)
 	mats.trim = _flat(Color(0.10, 0.09, 0.09), 0.5)
@@ -108,8 +108,8 @@ func _shell(_model := "") -> void:
 		if COARSE.has(named):
 			part.mesh = part.mesh.duplicate()
 			part.mesh.lightmap_unwrap(Transform3D.IDENTITY, COARSE[named])
-		if COARSE.has(named) or ["Slats", "Skirting", "Hung", "RugFringe", "Control"].any(func(word: String) -> bool: return named.begins_with(word)):
-			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # the lamps' light comes from beyond these
+		if COARSE.has(named) or ["Slats", "Skirting", "Hung", "RugFringe", "Control", "Foam", "Posters", "Door"].any(func(word: String) -> bool: return named.begins_with(word)):
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # the lamps' light comes from beyond these, so those at the front threw their shadows on the other walls
 		if named.begins_with("Crash"):   # scripts/crash_cymbal.gd moves it
 			part.set_meta("still", part.transform)
 			part.add_to_group("moves", true)
