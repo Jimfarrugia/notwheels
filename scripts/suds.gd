@@ -229,14 +229,14 @@ static func _add_bubbles(foam: MeshInstance3D) -> void:
 		swarm.transform_format = MultiMesh.TRANSFORM_3D
 		swarm.use_custom_data = true
 		swarm.mesh = QuadMesh.new()
-		swarm.instance_count = 24 if floats else 90
+		swarm.instance_count = 24 if floats else 120
 		var n := 0
 		while n < swarm.instance_count:
 			var i := dice.randi_range(0, points.size() - 1)
 			if foams[i].x < 0.5:
 				continue
 			var low := foams[i].y < 0.1   # in a lane, where they mustn't hide a car
-			var radius := dice.randf_range(0.03, 0.05) if low or floats else dice.randf_range(0.05, 0.13)
+			var radius := dice.randf_range(0.04, 0.09) if floats else dice.randf_range(0.03, 0.06) if low else dice.randf_range(0.07, 0.19)
 			var at := points[i] + Vector3.UP * (foams[i].y * smoothstep(0, 0.75, foams[i].x) + radius * 0.3)
 			var comes := SPILLS + (at.z + 1.3 - FROM_Z) / FLOW + dice.randf_range(0, 0.5)
 			var how := dice.randf()   # how long it lasts, from 0.55 to all of the most
@@ -307,7 +307,7 @@ static func heap(lane_count: int, track_y: float) -> ArrayMesh:
 			var x := lerpf(-wide, wide, float(i) / across)
 			var foam := 1.15 - 1.15 * (absf(x) / reach) ** 2 + patchy.get_noise_2d(x, z) * 0.8 - 1.9 * smoothstep(AT.y + half + 0.2, end, z)
 			var lump := 1 - clampf(lumps.get_noise_2d(x, z) + 1, 0, 1) ** 2
-			var high := 0.06 + 0.30 * lump
+			var high := 0.08 + 0.20 * lump
 			if on_track:   # low and thin enough to see the lanes, and the cars in them
 				var on_rail: bool = row[1] > track_y
 				foam -= 0.55 if on_rail else 0.1
@@ -318,10 +318,10 @@ static func heap(lane_count: int, track_y: float) -> ArrayMesh:
 			points.append(Vector3(AT.x + x, row[1], z))
 			tops.append(Vector3(AT.x + x, high * smoothstep(0, 0.75, foam), z))   # without the ground's own steps, or the rails' sides show zigzags
 			foams.append(Vector2(foam, high))
-		var level := 0.0
-		for top in tops.slice(-across - 1):
-			level += top.y / (across + 1)
-		level += row[1]
+		var level: float = row[1]
+		for i in range(-across - 1, 0):
+			if absf(tops[i].x - AT.x) < 1:   # where the foam is thickest
+				level += tops[i].y / (2 / (2 * wide / across))
 		along.append(along[-1] + Vector2(z - before.x, level - before.y).length() if along else z)
 		before = Vector2(z, level)
 	var st := SurfaceTool.new()
@@ -332,7 +332,8 @@ static func heap(lane_count: int, track_y: float) -> ArrayMesh:
 			var right := tops[j * n + mini(i + 1, across)] - tops[j * n + maxi(i - 1, 0)]
 			var ahead := tops[mini(j + 1, rows.size() - 1) * n + i] - tops[maxi(j - 1, 0) * n + i]
 			var p := points[j * n + i]
-			st.set_normal(ahead.cross(right).normalized())
+			# Flat on the track, or the steps beside each rail show as ribs
+			st.set_normal(Vector3.UP if absf(p.z - AT.y) < half + 0.01 else ahead.cross(right).normalized())
 			st.set_uv(Vector2(p.x, along[j]))
 			st.set_uv2(foams[j * n + i])
 			st.add_vertex(p)

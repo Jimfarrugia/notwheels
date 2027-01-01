@@ -20,20 +20,20 @@ void fragment() {
 	if (foam < 0.0) {
 		discard;
 	}
-	vec4 big = texture(bubbles, UV * 0.8);
-	vec4 small = texture(bubbles, UV * 2.1 + 0.37);
+	vec4 big = texture(bubbles, UV * 0.55);
+	vec4 small = texture(bubbles, UV * 1.25 + 0.37);
 	float clear = smoothstep(0.4, 0.5, big.a) * smoothstep(0.1, 0.4, foam);   // only the biggest stand out of the froth
 	vec4 bubble = mix(small, big, clear);
 	float froth = smoothstep(0.05, 0.4, foam + (bubble.a - 0.3) * 0.3);   // the rest is film
 	vec2 lean = (bubble.xy * 2.0 - 1.0) * froth;
 	float rim = dot(lean, lean);
-	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(lean.x, 0.0, lean.y, 0.0)).xyz * 1.3);
+	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(lean.x, 0.0, lean.y, 0.0)).xyz * mix(0.8, 1.1, clear));
 	vec3 rainbow = 0.5 + 0.5 * cos(6.283 * (rim * 0.9 + bubble.z + UV.x * 0.3 + vec3(0.0, 0.33, 0.67)));
-	vec3 pearl = mix(vec3(0.46, 0.61, 0.72), vec3(0.78, 0.86, 0.91), smoothstep(0.1, 0.8, rim));
+	vec3 pearl = mix(vec3(0.50, 0.68, 0.80), vec3(0.76, 0.87, 0.93), smoothstep(0.1, 0.8, rim));
 	float window = clear * froth * (1.0 - smoothstep(0.12, 0.2, length(NORMAL.xy - vec2(-0.3, 0.55))));   // reflected in each big one
 	ALBEDO = mix(pearl, rainbow, (0.12 + 0.28 * clear) * rim);
-	EMISSION = vec3(0.7) * window;
+	EMISSION = vec3(0.7) * window + pearl * 0.08 * froth * (1.0 - clear);   // light goes round inside froth
 	ROUGHNESS = 0.12;
 	SPECULAR = 0.6;
-	ALPHA = max(mix(0.2, mix(0.92, 0.35 + 0.55 * rim, clear), froth), window);
+	ALPHA = max(mix(0.2, mix(0.62 + 0.35 * sqrt(rim), 0.3 + 0.6 * rim * rim, clear), froth), window);
 }
