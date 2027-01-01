@@ -80,6 +80,9 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/bag_grab.gd`, `blender/person.py`, `tools/test_bag_grab.gd` | The person who pulls a bag across the track there, and their headless test |
 | `scripts/park_layout.gd`, `tools/build_park.gd`, `blender/park.py` | The same for the Park, from the Back Yard's |
 | `scripts/swing.gd`, `tools/test_swing.gd` | The Park's swing, and its headless test |
+| `scripts/recording_studio_layout.gd`, `tools/build_recording_studio.gd`, `blender/recording_studio.py` | The same for the Recording Studio. Its build script extends the Garage's |
+| `tools/build_studio_prints.py` | Draws the posters, pedals, rugs and cloth there, into `assets/recording_studio/`. Needs Pillow |
+| `scripts/crash_cymbal.gd`, `tools/test_crash_cymbal.gd` | The Recording Studio's crash cymbal, and its headless test |
 | `scripts/spanner.gd`, `tools/test_spanner.gd` | The Garage's spanner, and its headless test |
 | `scripts/football.gd`, `tools/test_football.gd` | The Roof's football, and its headless test |
 | `scripts/suds.gd`, `effects/suds.gdshader`, `tools/test_suds.gd` | The Laundry's washer and suds, and their headless test. `like_oil()` tells the bots where they lie |
@@ -123,7 +126,7 @@ Built for the Theme Park. No level has any yet.
 
 ## Unlocking
 
-- A win over 3 laps or more against a level's robot opens the next level and earns its prizes, listed in `PRIZES` in `scripts/unlocks.gd` for all eight levels. Time Trial, Free Ride, multiplayer and robots at the player's wheel (`--perf`, `--shots`, tests) earn nothing.
+- A win over 3 laps or more against a level's robot opens the next level and earns its prizes, listed in `PRIZES` in `scripts/unlocks.gd` for every level. Time Trial, Free Ride, multiplayer and robots at the player's wheel (`--perf`, `--shots`, tests) earn nothing.
 - A car is locked only if the level that gives it is in `Level.all` and hasn't been won. So **adding a level locks its cars and the level itself** with no other change. Abilities are always locked until earned.
 - Levels open in the order of `PRIZES`, not of `Level.all`. In multiplayer every level is open, but each player only has their own cars and abilities.
 - It's kept on each PC in the `unlocked` section of `user://settings.cfg`: `levels`, `abilities`, `cups` (the best metal by level id), `trophies`, `medals` (the same for Time Trial), and `song_next` until the Great Scoot's song has played. "Reset Progress" in the Developer menu erases that section and the best runs (`Unlocks.reset()`), and "Unlock Everything" fills it. That menu shows once `on` in the section `developer` is true.
@@ -186,7 +189,7 @@ The room is lit by one real-time sun with shadows. Bounced light is baked. Small
 | Font | [Rubik](https://github.com/googlefonts/rubik), SIL Open Font License. The licence sits beside it in `assets/fonts/` and must ship with the game. The logo is drawn from Adwaita Sans, in `tools/logo_font/` |
 | Furniture, textures, sky | [Poly Haven](https://polyhaven.com), CC0 |
 | Explosions and crashes | [USC Optical Sound Effects Library](https://archive.org/details/Red_Library_Explosions), CC0: old film studio recordings |
-| Engine, tyre squeal, backfire, lightning, meow and bark | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, [tyres](https://freesound.org/s/71739/) by audible-edge, a [car with antilag](https://freesound.org/s/797835/) by modusmogulus, [sparks](https://freesound.org/s/396470/) by kev_durr, a [meow](https://freesound.org/s/156643/) by Yoyodaman234, and a [bark](https://freesound.org/s/530604/) by _natiKatz. Wheels, the spider's rustle, the swing's creaks, the football's thud, the spanner's clatter, the washer's spin, the baggage belt's buzzer and beeps are made by `tools/build_sounds.py` |
+| Engine, tyre squeal, backfire, lightning, meow and bark | Freesound, CC0: a [Toyota Supra](https://freesound.org/s/496171/) by editboy23, a [Maserati idling](https://freesound.org/s/585215/) by myeclecticself, [tyres](https://freesound.org/s/71739/) by audible-edge, a [car with antilag](https://freesound.org/s/797835/) by modusmogulus, [sparks](https://freesound.org/s/396470/) by kev_durr, a [meow](https://freesound.org/s/156643/) by Yoyodaman234, and a [bark](https://freesound.org/s/530604/) by _natiKatz. Wheels, the spider's rustle, the swing's creaks, the football's thud, the spanner's clatter, the washer's spin, the baggage belt's buzzer and beeps, and the crash cymbal with its kicks are made by `tools/build_sounds.py` |
 | Cat and dog | "Ginger Cat (rigged with IK)" and "German Shepherd" by Paweł Wałasiewicz, from [Blendkit](https://www.blendkit.com), royalty-free. **Not in the repository:** the licence doesn't allow sharing the models |
 | Person | "Male Hoodie Standing" by OverseerThuror, from [BlenderKit](https://www.blenderkit.com), CC0 according to the uploader |
 | Toy car | [Khronos ToyCar](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ToyCar), CC0, by Guido Odendahl and Eric Chadwick. The blue car is a recoloured copy |
