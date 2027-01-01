@@ -5,7 +5,7 @@ extends "build_garage.gd"
 
 const SUN := Vector3(-0.30, -0.85, -0.42)   # the lamps in the ceiling, as one light that throws shadows. It comes in through the ceiling
 const COARSE := {"Floor": 0.6, "WallBack": 1.2, "WallFront": 2.0, "WallRight": 1.2, "WallLeft": 1.2}   # so big that they'd take most of the bake
-const PROBES := ["RackDoor", "Chair", "Doors", "RackHinges", "RackRims", "Cabinet", "Plugs", "Cables", "Plates", "Sockets", "Bays", "Pulls", "Blink", "Tray", "Ink", "Whiteboard",
+const PROBES := ["RackDoor", "Chair", "Doors", "RackHinges", "RackRims", "Cabinet", "Plugs", "Cable", "Plates", "Sockets", "Bays", "Pulls", "Blink", "Tray", "Ink", "Whiteboard",
 	"Room", "Door", "AirCon", "PC", "FanGlow", "Key", "Mouse", "Mug", "Coffee", "Monitor", "Screen", "Drawer", "DeskFrame", "DrumBolts", "DrumCable", "Ceiling", "Lamps"]   # too thin or too many for a lightmap. And the ceiling, or no light comes in
 
 
@@ -87,7 +87,7 @@ func _shell(_model := "") -> void:
 		if COARSE.has(named):
 			part.mesh = part.mesh.duplicate()
 			part.mesh.lightmap_unwrap(Transform3D.IDENTITY, COARSE[named])
-		for word in ["Floor", "Ceiling", "Wall", "Blocker", "Lamps", "Blink", "Screen", "FanGlow", "Ink", "Room", "RackDoorGlass", "DoorsGlass", "PCGlass"]:   # the light comes from above the ceiling
+		for word in ["Floor", "Ceiling", "Wall", "Blocker", "Lamps", "Blink", "Screen", "FanGlow", "Ink", "Room", "RackDoorGlass", "DoorsGlass", "PCGlass", "Tray"]:   # the light comes from above the ceiling
 			if named.begins_with(word):
 				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if named in ["Blink", "Screen", "FanGlow", "InkWords", "RoomWords"]:
@@ -104,12 +104,12 @@ func _furniture() -> void:
 	_put("utility_box_01", Vector3(48.9, 9, -6), -90, 1.0, false)
 	_put("wall_clock", Vector3(-20, 30, -35.9), 0, 2.2, false)
 	_rest("korean_fire_extinguisher_01", Vector3(46.8, 0, 4), Vector3(0, -90, 0), 1.0)
-	_rest("hand_truck", Vector3(44, 0, 38), Vector3(0, -115, 0), 0.9)
+	_rest("hand_truck", Vector3(45, 0, 53), Vector3(0, -115, 0), 0.9)
 	_rest("cardboard_box_01", Vector3(43, 0, 47), Vector3(0, 12, 0), 1.5)
 	_rest("cardboard_box_01", Vector3(-44, 0, -29), Vector3(0, -14, 0), 1.3)
 	_rest("cardboard_box_01", Vector3(-43.6, 3.9, -29.4), Vector3(0, 20, 0), 1.0)
 	_rest("office_notepads", Vector3(18, ServerRoomLayout.DESK, -28.4), Vector3(0, 14, 0), 1.0)
-	_rest("rubber_duck_toy", Vector3(18.6, ServerRoomLayout.DESK, -24.6), Vector3(0, -35, 0), 1.2)   # every programmer explains their code to one
+	_rest("rubber_duck_toy", Vector3(18.4, ServerRoomLayout.DESK, -24.8), Vector3(0, -35, 0), 0.6)   # every programmer explains their code to one
 
 
 func _struts(_lanes: int) -> void:

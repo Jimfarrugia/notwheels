@@ -15,7 +15,7 @@ const HINGE := Vector3(-28.35, 0, -0.9)   # of the rack door in the way
 const SHOW_CAR := Vector3(6, 0.005, 3)   # where the menu shows one car
 const SHOW_FROM := 45.0   # degrees: the side it's seen from
 const WHOLE_ROOM_FROM := Vector3(6, 41, 62)
-const WHOLE_ROOM_AT := Vector3(0, 0, -1)
+const WHOLE_ROOM_AT := Vector3(0, 0, 3)
 const BLASTS := [Vector3(44, 0, 12), Vector3(-22, 0, -26), Vector3(-18, 0, 32)]   # off the first bend, behind the cabinets, and by the drum
 const STILLS := {   # for tools/track_shots.gd, as in LivingRoomLayout
 	"whole_room": [12.0, WHOLE_ROOM_FROM, WHOLE_ROOM_AT, 62.0],
@@ -53,7 +53,7 @@ static func track(lanes := 2) -> Track:
 		else:
 			t.arc(part[0], part[1], part[2], part[3], part[4], LO, LO, LEAN * signf(part[4] - part[3]))
 		ends.append(t._p.size())
-	# Heights, each from one place to the next. 3.4 is four tenths along the fourth part
+	# Heights, each from one place to the next. 0.7 is seven tenths along the first part
 	var heights := [[0.0, OVER], [0.7, LO], [1.3, LO], [2.64, HI], [8.36, HI], [9.4, LO], [10.8, LO], [11.9, OVER], [12.0, OVER]]
 	for i in heights.size() - 1:
 		_lift(t, _at(ends, heights[i][0]), _at(ends, heights[i + 1][0]), heights[i][1], heights[i + 1][1])

@@ -294,6 +294,8 @@ for k in range(7):   # more of them along the front wall, which a car sees as it
     rack(-34 + k * 6, FRONT - 9.5, 180)
 door("Doors", *[(RACKS[0] + 0.25, z + 2.9, 90) for z in RACKS[1] if z != 2], *[(-34 + k * 6 - 2.9 + 5.8, FRONT - 9.75, 180) for k in range(7)])
 door("RackDoor", (0, 0, 0))
+for name, mat, k in (("RackDoorYellow", "cabley", 0), ("RackDoorBlack", "black", 1)):      # stripes at the height of a car, on both sides, so that it's seen coming
+    boxes(name, mat, *[((0.29 + 0.58 * i, 0.42, b), (0.58, 0.95, 0.03)) for i in range(k, 10, 2) for b in (-0.12, 0.12)], bevel=0)
 
 
 def track_at(x):
@@ -429,7 +431,7 @@ circle = lambda x, y, z, r: [(x + math.cos(math.tau * k / 40) * r, y + math.sin(
 glowing("FanGlow", [(circle(px, y, pz + 4.72, 1.25), 0.1) for y in (DESK + 2.15, DESK + 5.3, DESK + 8.45)] + [([(px + 1.5, DESK + 9.35, pz + 0.5 + k * 0.35), (px + 1.5, DESK + 9.36, pz + 0.55 + k * 0.35)], 0.07) for k in range(4)]
         + [([(px - 0.85, DESK + 4.6, pz - 3.3), (px - 0.85, DESK + 4.6, pz + 2.2)], 0.06)])
 for k, (dx, y) in enumerate(((-1.4, 2.4), (-0.7, 3.4), (0, 1.8), (0.7, 4.4), (1.4, 2.8))):   # out of its back, high over the track and down behind the desk
-    cable((0, 1, 1, 2, 3)[k], ((px + dx, DESK + y, pz - 4.8), (px + dx * 1.1, DESK + y + 2.3, pz - 6.6), (px + dx * 1.2, DESK + y + 1.6, pz - 9.6), (px + dx * 1.2 - 1, DESK + 0.8, BACK + 4.2), (px + dx * 1.2 - 1, 1, BACK + 4.2)), 0.15, 7)
+    tubes(f"CablePC{k}", ("cableb", "black", "cabley", "black", "cabler")[k], (curve((px + dx, DESK + y, pz - 4.8), (px + dx * 1.1, DESK + y + 2.3, pz - 6.6), (px + dx * 1.2, DESK + y + 1.6, pz - 9.6), (px + dx * 1.2 - 1, DESK + 0.8, BACK + 4.2), (px + dx * 1.2 - 1, 1, BACK + 4.2)), 0.15), sides=12)
 
 # --- the chair. scripts/rack_door.gd rolls it back as they get up. Its seat is over (0, 0, 0), facing the desk ---
 rays = [math.tau * k / 5 + 0.3 for k in range(5)]

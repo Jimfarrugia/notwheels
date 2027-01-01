@@ -23,13 +23,13 @@ const STRIDE := 12.5
 # Seconds after they begin to get up
 const STANDS := 1.5
 const WALKS := 1.4
-const LATCH := 5.3         # the handle clacks, and then the hinge creaks: the warning
-const OPENS := 6.5
-const OPENED := 7.7
-const SHUTS := 8.4
-const SHUT := 9.5
-const LEAVES := 9.9
-const CLEAR := 9.3         # it's off the track
+const LATCH := 5.9         # the handle clacks, and then the hinge creaks: the warning
+const OPENS := 7.1
+const OPENED := 8.3
+const SHUTS := 9.4
+const SHUT := 10.5
+const LEAVES := 10.9
+const CLEAR := 10.3         # it's off the track
 
 var crossings: Array = []      # race clock when they got up each time. Set this before showing it
 var lanes := 2
@@ -94,7 +94,7 @@ static func _lasts(way: Curve3D) -> float:
 
 
 static func crossing_time() -> float:
-	return 15.0
+	return 16.0
 
 
 ## How long ago they last got up, and which time that was. Before the first, they have long been sitting.
@@ -133,7 +133,7 @@ func in_the_way(clock: float) -> bool:
 	return since > LATCH + 0.3 and since < CLEAR
 
 
-## Call on the PC that decides, every tick of a race. They get up when a car is some eight seconds away, so the door opens as it
+## Call on the PC that decides, every tick of a race. They get up when a car is some nine seconds away, so the door opens as it
 ## arrives. `plan` comes from think_ahead().
 func decide(clock: float, plan: Array, racers: Array[Racer]) -> void:
 	for lap: Array in plan:
@@ -143,10 +143,11 @@ func decide(clock: float, plan: Array, racers: Array[Racer]) -> void:
 
 
 ## Where in the race they'll get up: every second lap, from the first or the second, and at least once. All of it takes them
-## longer than a lap. Gives how far a car has gone by then, and which car.
+## longer than a lap. Gives how far a car has gone by then, and which car. So early that no careful driver is close to the door
+## when it begins to open: it can't stop in time, and would roll right under it.
 static func think_ahead(track: Track, laps: int) -> Array:
 	return range(randi() % mini(laps, 2), laps, 2).map(func(lap: int) -> Array:
-		return [place_on(track) + lap * track.length - randf_range(118, 150), randi() % 4])
+		return [maxf(place_on(track) + lap * track.length - randf_range(138, 162), Race.START + 1), randi() % 4])
 
 
 ## Is a car here about to run into the door, or the door into it?
