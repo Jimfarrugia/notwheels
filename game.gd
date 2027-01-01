@@ -1117,8 +1117,8 @@ func _show_cat(clock: float, delta: float) -> void:
 ## Should a careful driver let go because of the cat?
 func _cat_ahead(car: RaceCar) -> bool:
 	var gap := fposmod(cat_place - car.dist, track.length)
-	if (cat is Swing or cat is CrashCymbal) and not cat.catches(cat_clock, gap, car.speed):
-		return false   # it comes by more than once, so the driver goes between two sweeps
+	if (cat is Swing or cat is CrashCymbal or cat is Magpie) and not cat.catches(cat_clock, gap, car.speed):
+		return false   # it is over the track only briefly, so the driver may pass before or after
 	return cat != null and cat.in_the_way(cat_clock) and gap > 1.2 and gap < level.animal.SEEN_FROM * maxf(1, car.speed / RaceCar.TOP_SPEED) ** 2   # a rocket takes longer to stop
 
 
