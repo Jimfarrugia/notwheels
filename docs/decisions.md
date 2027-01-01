@@ -84,6 +84,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The Roof's layout, from a sketch: along the gutter, slanting up over the ridge, down the back, and over again on a bridge | Jim: "Layout is good". The plan is in [roof.md](roof.md) |
 | On the Roof, a car that misses the track falls in a way that makes sense, and explodes after the usual time | Jim's choice |
 | 007 trails bubbles whenever it moves, Snub Nose's wheelie stays small, and Chomper's jaws can only be seen from the front | Suggested by Claude, agreed by Jim from stills |
+| The Snub Nose's brake lights shine while it slows down, brighter the slower it goes, and fully while it stands. They go out at once when it pulls away. In the Collection too, but not on a car still locked | Jim, 2 January 2027. A quarter of full at top speed, and that only the outer two lamps shine, is Claude's choice |
 | The next round is four sessions side by side: the Garage, the abilities, car effects and car sounds. The Back Yard is planned meanwhile | Proposed by Claude, with the effects as a session of their own added by Jim |
 | The third round is three sessions side by side: unlocking, the Back Yard and the Roof. The Laundry's track is sketched meanwhile | Suggested by Claude, agreed by Jim |
 | The Not Rod, Kind Man Van and Great Scoot are locked as soon as unlocking is built, and so is the Garage in single player. Cars of levels that don't exist yet stay free | Suggested by Claude, agreed by Jim: there's something to win straight away, though he and Dad already have those cars |
@@ -453,7 +454,7 @@ Made by Claude on 28 December 2026. Jim approved all five from renders.
 | The Batmobile's black is painted as a dark metal | It reflects about three times as much as black paint, and reflections are what show its shape |
 | The backs of the Batmobile, 007, Snub Nose and Chomper are partly invented | The photos don't show them |
 | 007 hovers 1.8 mm up | Jim: it mustn't look like it's flying |
-| ~~Snub Nose is a deeper orange than in the photo~~ **Replaced:** it's yellow, `#FFBF00` | Jim, 2 January 2027: its orange was "too similar to the track color". A first, paler yellow was "a bit too bright" |
+| ~~Snub Nose is a deeper orange than in the photo~~ **Replaced:** it's yellow, painted `#D68700`, which the sun brings up to about `#FFBF00` | Jim, 2 January 2027: its orange was "too similar to the track color". Painted `#FFBF00`, it was "excellent in the shade but too bright in the light". He chose this from three deeper ones |
 | The Firebird keeps the real car's proportions, but with a thicker fin and slightly darker pearl | The fin shows from behind, and the shape doesn't wash out in the sun |
 | Chomper is twice as tall as the other cars | Otherwise it would be tiny. It has at least 16 cm to spare on every track, even as it tips |
 | Dots on the map: violet, lime, bronze, pink and teal | Black and white cars would disappear or look like others |

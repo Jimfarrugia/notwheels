@@ -33,8 +33,8 @@ def lamps(s, color, rough, metal, height):
 
 
 def paint(s):
-    """Yellow, #FFBF00, so it stands out from the orange track, with its panel gaps."""
-    color, rough, metal, height = s.coat((1.0, 0.749, 0.0), 0.10)
+    """Yellow. The sun brings it up to about #FFBF00, and painted that it turned to lemon. It stands out from the orange track, with its panel gaps."""
+    color, rough, metal, height = s.coat((0.84, 0.53, 0.0), 0.10)
     gap, ink = np.full(s.n, 1.0), np.zeros(s.n)
     x = np.abs(s.x)
     side = (np.abs(s.facing[:, 0]) > 0.5) & (s.z < 0.2)

@@ -244,7 +244,7 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
 - [x] **Effects** (28 December 2026), approved by Jim from stills. Checked with a headless test and renders on High and Low. Not yet tried between two real PCs, on Dad's PC or on the laptop:
   - **Batmobile:** spits flames when it slows down, like the Not Rod, but suited to its own exhaust.
   - **007:** a trail of bubbles whenever it moves, more the faster it goes, with its propellers spinning.
-  - **Snub Nose:** a wheelie when it pulls away. Hard to notice from behind, and any higher would put its floor in the track. Jim is fine with that.
+  - **Snub Nose:** a wheelie when it pulls away, and brake lights when it slows down (2 January 2027). In direct sun on High, the bloom of the yellow body turns the lights orange. Hard to notice from behind, and any higher would put its floor in the track. Jim is fine with that.
   - **Firebird:** a jet flame out of the back near top speed.
   - **Chomper:** jaws that snap near top speed. Its own driver only sees them in the replay. Jim is fine with that.
 - [ ] **Clown Car** (Jim, 29 December 2026, and his notes of 1 January 2027): won in the Theme Park.

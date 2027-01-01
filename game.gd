@@ -1179,6 +1179,8 @@ func _keep_secret() -> void:
 	flat.albedo_color = Style.SECRET
 	for part: MeshInstance3D in racer.car._model.get_children():
 		part.material_override = flat
+	if racer.car._effect:
+		racer.car._effect.hide()   # brake lights would show which one it is
 
 
 func _plain_view() -> void:
