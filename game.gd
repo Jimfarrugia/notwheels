@@ -371,7 +371,11 @@ func _start_race(again := false) -> void:
 	patience = 0.0 if link else PATIENCE   # between PCs, space may say at once that you're ready
 	abilities = Menu.earned_abilities()   # one may have been won in the last race
 	if not link and racers.size() > 1:
-		robot = Autopilot.new(track, Autopilot.CARE[menu.difficulty])
+		var hard := menu.difficulty == "Hard"
+		robot = Autopilot.new(track, Autopilot.ARMED if hard and abilities else Autopilot.CARE[menu.difficulty])
+		if hard:   # it has the same abilities as the player
+			robot.plan_abilities(track, rival.rules.offset, race.laps, abilities.map(func(named: String) -> int: return Menu.ABILITIES.keys().find(named)),
+				cat_place if cat is Spider else -INF)
 		if menu.difficulty == "Easy":
 			robot.plan_blunders(track, rival.rules.offset, race.laps)
 	replay = Replay.new()
@@ -848,6 +852,7 @@ func _race(delta: float) -> void:
 	var before := racer.rules.state
 	racer.drive(delta, gas)
 	if racers.size() > 1 and not link:
+		robot.use_abilities(race, 1, cat != null and cat.in_the_way(cat_clock))
 		rival.drive(delta, race.can_drive(1) and robot.gas(rival.rules) and not _cat_ahead(rival.rules))
 	var won := race.winner
 	race.step(delta)
@@ -940,7 +945,7 @@ func _show_cat(clock: float, delta: float) -> void:
 ## Should a careful driver let go because of the cat?
 func _cat_ahead(car: RaceCar) -> bool:
 	var gap := fposmod(cat_place - car.dist, track.length)
-	return cat != null and cat.in_the_way(cat_clock) and gap > 1.2 and gap < level.animal.SEEN_FROM
+	return cat != null and cat.in_the_way(cat_clock) and gap > 1.2 and gap < level.animal.SEEN_FROM * maxf(1, car.speed / RaceCar.TOP_SPEED) ** 2   # a rocket takes longer to stop
 
 
 ## The whole race again from up in a corner of the room, over and over until the next one.
