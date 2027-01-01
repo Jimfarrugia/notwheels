@@ -122,7 +122,7 @@ func follow(car: RaceCar, velocity: Vector3) -> void:
 	elif effect is SpeedEffect.Backfire and can_process():
 		_bang(effect.strength, DEEP if ToyCar.PAINTS.keys()[car.model] == "Batmobile" else 1.0)
 	elif effect is SpeedEffect.SpinningCone and can_process():
-		_ring(effect.strength > 0.3, delta)
+		_ring(effect.strength > (0.0 if _ringing > 0 else 0.3), delta)     # once it plays, it goes on a little longer
 
 
 func _play(p: AudioStreamPlayer3D, volume: float, pitch: float) -> void:
@@ -145,8 +145,8 @@ func _bang(flames: float, pitch: float) -> void:
 
 ## The chimes fade in and out, and carry on from the same note when the car has only slowed down for a moment.
 func _ring(on: bool, delta: float) -> void:
-	_ringing = move_toward(_ringing, float(on), delta / 0.35)
-	_chimes.volume_linear = _ringing * 0.4
+	_ringing = move_toward(_ringing, float(on), delta / 0.4)
+	_chimes.volume_linear = _ringing * 0.36
 	_chimes.max_db = _chimes.volume_db
 	if _ringing > 0 and not _chimes.playing:
 		_chimes.play(_tune)

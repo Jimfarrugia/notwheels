@@ -58,6 +58,7 @@ def paint(s):
             words[here] = lettering(np.column_stack([s.y[here] * facing, s.z[here]]), "ICE CREAM", (-0.160 * facing, 0.1365), 0.0255, 0, 0.38)
     words[back] = 0.0006 + lettering(rear[back], "ICE CREAM", (0, 0.131), 0.0190, 0, 0.36)
     ink = step(0.0035, 0.0029, words)
+    color = mix(color, (0.66, 0.13, 0.36), step(0.0053, 0.0047, words))     # an outline, or the sun drowns the letters on Low
     color = mix(color, (0.90, 0.89, 0.88), ink)
     height += 0.0003 * ink
 

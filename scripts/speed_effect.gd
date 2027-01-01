@@ -443,7 +443,7 @@ class SpinningCone extends SpeedEffect:
 	const POST := Vector3(0, 0.344, -0.158)     # the loudspeaker's
 	const CONE := 0.36      # how far each turns for every 10 cm driven, at full strength: over a turn a second near top speed...
 	const SPEAKER := 0.13   # ...and nearly half a turn
-	const EASE := 0.04      # how soon they follow the car. Lower is slower
+	const EASE := 0.06      # how soon they follow the car. Lower is slower
 
 	var _cone: Node3D
 	var _speaker: Node3D
