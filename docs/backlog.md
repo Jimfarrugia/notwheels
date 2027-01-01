@@ -37,6 +37,7 @@ All PCs need the same version. **Dad's PC and the laptop have the fifth round's 
     - **The tenth,** once Jim has approved the sketches: those four levels, and the three cars' effects and prizes.
     - **The eleventh:** the achievements, then all the light bakes together, with Jim there.
     - **No round yet:** racing against friends' times, Challenge Mode and shared challenges (section 7), and the levels in "Only ideas so far" (section 5).
+  - **Each level's design gets a session of its own,** never several in one, as Jim is likely to steer and refine it (Jim, 2 January 2027).
   - [ ] **Make the way of working a policy** (Jim, 2 January 2027): once these rounds have shown what uses the least, for all new features, levels and cars. The steps, agreed with him:
     1. In the ninth and tenth, note for each piece: the model, what it cost, whether it was redone, and how often it needed Jim. `build/orchestrator/usage.py` gives the cost (only on his PC).
     2. After the ninth, draft the policy. The tenth follows the draft, which tries it on whole levels.
