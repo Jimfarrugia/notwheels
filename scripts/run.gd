@@ -98,7 +98,7 @@ func _makes_sense() -> bool:
 	if car not in ToyCar.PAINTS or states.is_empty() or moves.size() != states.size() * WIDTH or not absf(offset) < 10:
 		return false
 	for state in states:
-		if state > RaceCar.State.WRECKED:
+		if state >= RaceCar.State.size():
 			return false
 	for list: Variant in [moves, crossings]:
 		for each: float in list:

@@ -58,6 +58,8 @@ func _clear_abilities() -> void:
 func use(car: int, ability: RaceCar.Ability) -> bool:
 	if not can_drive(car) or cars[car].state != RaceCar.State.DRIVING or charge(car, ability) < 1:
 		return false
+	if ability == RaceCar.Ability.OIL and not cars[car].track.is_whole(cars[car].dist, PATCH / 2):   # it would hang over a gap
+		return false
 	if not laps:   # with no replay, only the last use of each matters
 		for i in range(uses.size() - 1, -1, -1):
 			if uses[i].x == car and uses[i].y == ability:
