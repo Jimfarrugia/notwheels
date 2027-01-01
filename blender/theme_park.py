@@ -404,7 +404,7 @@ def dressed(deep, half, puff):
     return bm
 
 
-skins = [(simpler(source, 2600), None), (simpler(dressed(.040, .019, .0022), 420), 0), (simpler(dressed(.019, .012, .0048), 200), 1)]
+skins = [(simpler(source, 1700), None), (simpler(dressed(.040, .019, .0022), 420), 0), (simpler(dressed(.019, .012, .0048), 200), 1)]
 SIZE = 10 * 1.62                                     # from its own metres to the game's units
 turn = Matrix.Rotation(math.radians(-33), 4, "Y")    # its nose comes down
 middle = Vector((.006, 0, .112))
@@ -412,7 +412,7 @@ for k in range(10):
     a = TAU * k / 10
     x, z, y = CX + 5.0 * math.cos(a), CZ + 5.0 * math.sin(a), 3.15 + .95 * (k % 2)
     horse = Part("MerryHorse%d" % k, "gloss", pivot, sharp=50)
-    coat = ((.80, .77, .72), (.80, .77, .72), (.22, .10, .045), (.80, .77, .72), (.06, .055, .055))[k % 5]
+    coat = ((.80, .77, .72), (.80, .77, .72), (.36, .17, .075), (.80, .77, .72), (.13, .12, .12))[k % 5]
     cloths = ((RED, GOLD), (TEAL, GOLD), (VIOLET, GOLD), (GOLD, RED), (BLUE, GOLD))[k % 5]
     for (verts, faces), which in skins:
         base = len(horse.verts)
@@ -465,11 +465,11 @@ fixed = Part("PaintedGames", "paint")              # apart, so that whatever is 
 
 def bear(x, y, z, color, k=1.0):
     face = shade(color, 1.5)
-    fixed.ball((x, y + .75 * k, z), (.62 * k, .72 * k, .55 * k), color, 10, 6).ball((x, y + 1.8 * k, z + .05), (.52 * k, .48 * k, .46 * k), color, 10, 6).ball((x, y + 1.7 * k, z + .46 * k), (.22 * k, .18 * k, .16 * k), face, 8, 5)
-    fixed.ball((x, y + .72 * k, z + .32 * k), (.38 * k, .46 * k, .3 * k), face, 8, 5).ball((x, y + 1.78 * k, z + .62 * k), .07 * k, DARK, 6, 4)
+    fixed.ball((x, y + .75 * k, z), (.62 * k, .72 * k, .55 * k), color, 8, 5).ball((x, y + 1.8 * k, z + .05), (.52 * k, .48 * k, .46 * k), color, 8, 5).ball((x, y + 1.7 * k, z + .46 * k), (.22 * k, .18 * k, .16 * k), face, 7, 4)
+    fixed.ball((x, y + .72 * k, z + .32 * k), (.38 * k, .46 * k, .3 * k), face, 7, 4).ball((x, y + 1.78 * k, z + .62 * k), .07 * k, DARK, 5, 3)
     for s in (-1, 1):
-        fixed.ball((x + s * .4 * k, y + 2.2 * k, z), (.19 * k, .19 * k, .1 * k), color, 8, 5).ball((x + s * .19 * k, y + 1.95 * k, z + .44 * k), .06 * k, DARK, 6, 4)
-        fixed.ball((x + s * .62 * k, y + .95 * k, z + .2 * k), (.2 * k, .42 * k, .2 * k), color, 8, 5).ball((x + s * .38 * k, y + .2 * k, z + .45 * k), (.24 * k, .22 * k, .42 * k), color, 8, 5)
+        fixed.ball((x + s * .4 * k, y + 2.2 * k, z), (.19 * k, .19 * k, .1 * k), color, 6, 4).ball((x + s * .19 * k, y + 1.95 * k, z + .44 * k), .06 * k, DARK, 5, 3)
+        fixed.ball((x + s * .62 * k, y + .95 * k, z + .2 * k), (.2 * k, .42 * k, .2 * k), color, 6, 4).ball((x + s * .38 * k, y + .2 * k, z + .45 * k), (.24 * k, .22 * k, .42 * k), color, 6, 4)
 
 
 def stall(name, x, z, colors, sign):
@@ -604,7 +604,7 @@ for s in (-1, 1):
     fixed.tube([(PX - 1.5, 1.9, PZ + s * .6), (PX - 2.5, 2.1, PZ + s * .6)], .07, WOOD, sides=6)
 fixed.tube([(PX - 1.2, .9, PZ), (PX - 1.2, 0, PZ)], .08, GOLD, sides=6).tube([(PX + .7, .78, PZ - 1), (PX + .7, .78, PZ + 1)], .07, STEEL, sides=6)
 fixed.box((PX, 2.24, PZ), (3.3, .1, 1.7), GOLD)
-for k in range(170):                                 # the popcorn
+for k in range(120):                                 # the popcorn
     x, z = PX + random.uniform(-1.3, 1.3), PZ + random.uniform(-.6, .6)
     fixed.ball((x, 2.35 + random.random() ** 1.5 * (1.1 - .45 * abs(x - PX)) * .9, z), random.uniform(.08, .13), random.choice(((.85, .72, .42), (.9, .84, .66), (.82, .62, .25))), 5, 3)
 cart = Part("CartRoof", "canvas")

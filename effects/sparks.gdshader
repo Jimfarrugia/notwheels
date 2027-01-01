@@ -31,7 +31,7 @@ void vertex() {
 	if (UV2.x > 0.5) {   // the flash
 		vec3 ahead = normalize(eye);
 		vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), ahead));
-		VERTEX = (right * UV.x + cross(ahead, right) * UV.y) * 1.3 + ahead * 0.1;
+		VERTEX = (right * UV.x + cross(ahead, right) * UV.y) * 1.05 + ahead * 0.1;
 		bright = burst(TIME);
 	} else {
 		float clock = TIME / EVERY + COLOR.r;

@@ -103,6 +103,7 @@ static func _apply() -> void:
 	env.fog_light_color = env.get_meta("low_haze", Color(0.80, 0.66, 0.50))   # sunlit indoors. A level outdoors has its own
 	env.fog_density = env.get_meta("low_haze_density", 0.003)
 	env.fog_sky_affect = 0
+	env.ambient_light_energy = env.get_meta("low_ambient", env.ambient_light_energy)   # shade comes out darker here
 	_room.get_node("Dust").hide()
 	var sun: DirectionalLight3D = _room.get_node("Sun")
 	sun.light_energy = sun.get_meta("low", 3.4)   # this renderer whites out sooner. A level may say how strong it is there

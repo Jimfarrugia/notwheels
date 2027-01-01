@@ -26,6 +26,7 @@ const STILLS := {   # for tools/track_shots.gd, as in LivingRoomLayout
 	"sketch": [22.0, Vector3(6, 47, 101), Vector3(5, 4, -8), 75.0],
 	"gap_1": [91.0, Vector3(-9.5, 3.3, 34), Vector3(-6.5, 1.2, 26.5), 66.0],
 	"gap_2": [136.0, Vector3(23, 3.0, 35), Vector3(28, 1.2, 28), 62.0],
+	"torn": [89.5, Vector3(-7.3, 2.6, 31.2), Vector3(-6.6, 1.1, 27.3), 62.0],
 	"tower": [20.0, Vector3(-32, 7, 24), Vector3(-19, 6, 5), 62.0],
 	"merry": [520.0, Vector3(4, 7, 25), Vector3(15, 6, 0), 62.0],
 	"games": [310.0, Vector3(-2, 9, -14), Vector3(0, 7, -46), 70.0],

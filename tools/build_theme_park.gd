@@ -41,7 +41,7 @@ func _materials() -> void:
 	for look: String in ["flag", "paint", "gloss", "warm", "bark"]:
 		mats[look].vertex_color_use_as_albedo = true
 	mats.bulb = _shader("bulbs", {})
-	mats.torn = _flat(Color(0.34, 0.33, 0.34), 0.38, 0.85)   # bare steel, where it broke
+	mats.torn = _flat(Color(0.55, 0.53, 0.52), 0.35, 0.6)   # bare steel, where it broke
 	mats.torn.disable_specular_occlusion = true
 
 
@@ -214,51 +214,65 @@ func _is_free(from: Vector3, to: Vector3, wide: float, under: float) -> bool:
 func _wreck(track: Track, lanes: int, holder: Node3D, which: int) -> void:
 	var gap := track.gaps[which]
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 11 + which
-	var skin := _new_mesh()
-	var bare := _new_mesh()
-	var blue := _new_mesh()
 	var wide := Track.half_width(lanes)
-	for end in 2:
-		var at := track.pose(gap.from if end == 0 else gap.to)
-		if end == 1:   # seen from the gap, both ends are alike: -z points into it
-			at.basis = Basis(-at.basis.x, at.basis.y, -at.basis.z)
-		_torn_end(skin, bare, blue, at, lanes, rng)
-		_buckled_legs(blue, bare, at, wide, rng)
-	for i in 9 + 3 * lanes:   # on the ground
-		var p := track.pose(rng.randf_range(gap.from - 0.6, gap.to + 0.6), rng.randf_range(-wide - 0.9, wide + 0.9)).origin
-		var lying := Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(p.x, 0.07, p.z))
-		if i % 3 == 2:
-			var along := lying.basis.x * rng.randf_range(0.2, 0.5)
-			_bar(blue, lying.origin - along, lying.origin + along + Vector3.UP * rng.randf_range(0, 0.12), 0.055)
-		else:
-			_strip(skin, bare, lying, rng.randf_range(0.14, 0.32), rng.randf_range(0.3, 0.8), rng.randf_range(-0.5, 0.2), rng.randf_range(-0.3, 0.3), Track.BASE, rng)
-	for part: Array in [[skin, "Torn", mats.orange], [bare, "TornEdges", mats.torn], [blue, "Buckled", mats.clip]]:
-		part[0].generate_normals()
-		part[0].generate_tangents()
-		_mesh(part[0].commit(), Transform3D.IDENTITY, holder, part[1], false, part[2])
-	_check_clear(track, gap, lanes, holder)
+	var parts: Array[ArrayMesh] = []
+	for attempt in 200:   # they bend at random, until nothing is where cars fly
+		rng.seed = 11 + which + 2 * attempt
+		parts = _tear(track, gap, lanes, which, rng)
+		if _is_clear(track, gap, lanes, parts):
+			break
+		if attempt == 199:
+			push_error("Torn steel in the cars' way at the gap at %.0f" % gap.from)
+	for i in 3:
+		_mesh(parts[i], Transform3D.IDENTITY, holder, ["Torn", "TornEdges", "Buckled"][i], false, [mats.orange, mats.torn, mats.clip][i])
 	# The sparks come off a right-hand corner: of the near end at the first gap, and of the far one at the second
 	var corner := track.pose(gap.from if which == 0 else gap.to, wide - 0.02)
 	_mesh(_sparks(rng), Transform3D(Basis.IDENTITY, corner.origin), holder, "Sparks", false, _shader("sparks", {"ground": 0.03 - corner.origin.y,
 		"way": (corner.basis.x * 0.9 + Vector3.UP * 0.5 + corner.basis.z * (-0.5 if which == 0 else 0.5))})).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-## The track's floor and rails go on past its cut in strips that bend down and curl. -z points into the gap.
+## Past its cut, each lane goes on by itself: it buckles, hangs down and ends in tongues of torn steel. -z points into the gap.
 func _torn_end(skin: SurfaceTool, bare: SurfaceTool, blue: SurfaceTool, at: Transform3D, lanes: int, rng: RandomNumberGenerator) -> void:
-	var wide := Track.half_width(lanes)
-	var n := 4 * lanes
-	var each := 2 * (wide - 0.03) / n
-	for i in n:
-		var x := -wide + 0.03 + each * (i + 0.5)
-		_strip(skin, bare, at * Transform3D(Basis.IDENTITY, Vector3(x, -0.002, 0.02)), each * 1.04, rng.randf_range(0.45, 1.35), rng.randf_range(0.9, 2.9), rng.randf_range(-1.1, 1.1), Track.BASE - 0.004, rng)
-	for i in lanes + 1:
-		var x := -(lanes * Track.LANE + lanes * Track.RAIL) / 2 + i * (Track.LANE + Track.RAIL)
-		var outer := -1.0 if i == 0 else 1.0 if i == lanes else 0.0
-		_rail_end(skin, bare, at * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0.02)), rng.randf_range(1.0, 1.9), outer, rng)
+	for lane in lanes:
+		var from := at * Transform3D(Basis.IDENTITY, Vector3(Track.lane_offset(lanes, lane), -0.001, 0.02))
+		var side := -1.0 if lane < lanes / 2.0 else 1.0
+		var end := _lane_piece(skin, bare, from, rng.randf_range(0.45, 0.85), rng.randf_range(0.9, 1.7), side * rng.randf_range(0.3, 0.9), rng)
+		for i in 5:
+			var x := (i - 2) * Track.LANE / 5
+			_strip(skin, bare, end * Transform3D(Basis.IDENTITY, Vector3(x, -0.005, 0.1)), rng.randf_range(0.12, 0.2), rng.randf_range(0.25, 0.75), rng.randf_range(-1.6, 1.9), rng.randf_range(-1.4, 1.4), 0.025, rng)
+	for outer: float in [-1, 1]:
+		var x := outer * (Track.half_width(lanes) - Track.RAIL * 0.75)
+		_rail_end(skin, bare, at * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0.02)), rng.randf_range(0.7, 1.3), outer, rng)
 	for i in lanes + 1:   # bits of blue underneath
-		var x := rng.randf_range(-wide, wide) * 0.8
-		_strip(blue, bare, at * Transform3D(Basis.IDENTITY, Vector3(x, -Track.BASE - 0.05, 0.1)), 0.10, rng.randf_range(0.7, 1.4), rng.randf_range(1.4, 2.6), rng.randf_range(-2, 2), 0.05, rng)
+		var x := rng.randf_range(-1, 1) * Track.half_width(lanes) * 0.8
+		_strip(blue, bare, at * Transform3D(Basis.IDENTITY, Vector3(x, -Track.BASE - 0.05, 0.1)), 0.13, rng.randf_range(0.5, 1.1), rng.randf_range(1.4, 2.6), rng.randf_range(-2, 2), 0.05, rng)
+
+
+## A length of one lane with its two rails, creased in a few places as it bends down and twists, and ragged at the end. Gives back where it ends.
+func _lane_piece(skin: SurfaceTool, bare: SurfaceTool, at: Transform3D, long: float, bend: float, twist: float, rng: RandomNumberGenerator) -> Transform3D:
+	const STEPS := 10
+	var h := Track.LANE / 2
+	var r := Track.RAIL / 2
+	var top := Track.RAIL_H
+	var outline := [Vector2(-h - r, top), Vector2(-h, top), Vector2(-h, 0), Vector2(-h / 3, 0), Vector2(h / 3, 0), Vector2(h, 0), Vector2(h, top), Vector2(h + r, top), Vector2(h + r, -Track.BASE), Vector2(-h - r, -Track.BASE)]
+	var rows := []
+	var here := at
+	var dents := outline.map(func(_p: Vector2) -> Vector2: return Vector2.ZERO)
+	for i in STEPS + 1:
+		var t := float(i) / STEPS
+		var row := []
+		for k in outline.size():
+			var ragged := rng.randf_range(-0.16, 0.10) if i == STEPS else 0.0
+			if i > 1 and i % 2 == 0:
+				dents[k] = Vector2(rng.randf_range(-1, 1) * 0.05 * t, rng.randf_range(-1.3, 0) * 0.06 * t)
+			var p: Vector2 = outline[k] + dents[k]
+			row.append(here * Vector3(p.x, p.y, -ragged))
+		rows.append(row)
+		var crease := 2.6 if i in [2, 5, 8] else 0.31   # nearly all of the bend is in three creases
+		here.basis = here.basis * Basis(Vector3.RIGHT, -bend / STEPS * crease) * Basis(Vector3.BACK, twist / STEPS * crease * t * 1.5)
+		here.origin -= here.basis.z * long / STEPS
+	_skin_rows(rows, outline.map(func(_p: Vector2) -> SurfaceTool: return skin), bare)
+	return here
 
 
 ## A tongue of sheet metal from a place, along its -z, that gets narrower, bends down and twists. Its cut sides are bare.
@@ -276,37 +290,43 @@ func _strip(skin: SurfaceTool, bare: SurfaceTool, at: Transform3D, width: float,
 		var l: float = -half * lean[0]
 		var r: float = half * lean[1]
 		rows.append([here * Vector3(l, 0, 0), here * Vector3(r, 0, 0), here * Vector3(r, -thick, 0), here * Vector3(l, -thick, 0)])
-		var kink := 1.0 + (0.9 if i % 4 == 2 else -0.35)
+		var kink := 2.9 if i % 4 == 2 else 0.35
 		here.basis = here.basis * Basis(Vector3.RIGHT, -bend / STEPS * (0.35 + 1.3 * t) * kink) * Basis(Vector3.BACK, twist / STEPS * t * 1.6)
 		here.origin -= here.basis.z * long / STEPS
 	_skin_rows(rows, [skin, bare, skin, bare], bare)
 
 
-## A rail goes on alone. The outer ones are wrenched up and out, away from the cars, and end in a corkscrew. Those between lanes drop.
+## The outer edge of a rail, wrenched up and out, away from the cars.
 func _rail_end(skin: SurfaceTool, bare: SurfaceTool, at: Transform3D, long: float, outer: float, rng: RandomNumberGenerator) -> void:
-	const STEPS := 18
+	const STEPS := 14
 	var rows := []
 	var here := at
 	var half := Track.RAIL / 2
-	var bend := rng.randf_range(0.7, 1.9) if outer else rng.randf_range(-2.4, -1.4)
+	var bend := rng.randf_range(0.6, 1.5)
 	for i in STEPS + 1:
 		var t := float(i) / STEPS
 		var tall := Track.RAIL_H * (1 - 0.6 * t)
 		var w := half * (1 - 0.55 * t)
 		rows.append([here * Vector3(-w, tall, 0), here * Vector3(w, tall, 0), here * Vector3(w, -Track.BASE * (1 - t), 0), here * Vector3(-w, -Track.BASE * (1 - t), 0)])
-		here.basis = here.basis * Basis(Vector3.UP, -outer * 1.5 / STEPS * (1.6 - 1.2 * t)) * Basis(Vector3.RIGHT, bend / STEPS * (0.3 + 1.4 * t)) * Basis(Vector3.BACK, (outer if outer else 0.4) * 3.2 * t / STEPS)
+		var crease := 2.6 if i % 4 == 1 else 0.47
+		here.basis = here.basis * Basis(Vector3.UP, -outer * 1.3 / STEPS * crease) * Basis(Vector3.RIGHT, bend / STEPS * crease) * Basis(Vector3.BACK, outer * 2.4 * t / STEPS * crease)
 		here.origin -= here.basis.z * long / STEPS
 	_skin_rows(rows, [skin, skin, skin, skin], bare)
 
 
-## Joins rows of four corners into a bar: top, right, bottom and left each go to a mesh of their own, and its end to the last.
+## Joins rows of corners into a bar, each row clockwise from its top left as seen from behind. Each side goes to a mesh of its own, and the end to the last.
 func _skin_rows(rows: Array, to: Array, tip: SurfaceTool) -> void:
+	var n: int = rows[0].size()
 	for i in rows.size() - 1:
-		for side in 4:
-			var next := (side + 1) % 4
+		for side in n:
+			var next := (side + 1) % n
 			_quad(to[side], rows[i][side], rows[i + 1][side], rows[i + 1][next], rows[i][next], i)
 	var end: Array = rows[-1]
-	_quad(tip, end[0], end[3], end[2], end[1], 0)
+	if n == 4:
+		_quad(tip, end[0], end[3], end[2], end[1], 0)
+	else:   # a lane's floor and its two rails
+		for face: Array in [[2, 9, 8, 5], [0, 9, 2, 1], [6, 5, 8, 7]]:
+			_quad(tip, end[face[0]], end[face[1]], end[face[2]], end[face[3]], 0)
 
 
 func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, along: int) -> void:
@@ -347,18 +367,50 @@ func _ball(st: SurfaceTool, at: Vector3, radius: float) -> void:
 	st.append_from(ball, 0, Transform3D(Basis.IDENTITY, at))
 
 
-## The strips are bent at random, so see that none came out where cars fly. Only the rails between lanes may begin there.
-func _check_clear(track: Track, gap: Track.Gap, lanes: int, holder: Node3D) -> void:
+## The orange, bare and blue parts of both ends of a gap, and what lies between them.
+func _tear(track: Track, gap: Track.Gap, lanes: int, which: int, rng: RandomNumberGenerator) -> Array[ArrayMesh]:
+	var skin := _new_mesh()
+	var bare := _new_mesh()
+	var blue := _new_mesh()
+	var wide := Track.half_width(lanes)
+	for end in 2:
+		var at := track.pose(gap.from if end == 0 else gap.to)
+		if end == 1:   # seen from the gap, both ends are alike: -z points into it
+			at.basis = Basis(-at.basis.x, at.basis.y, -at.basis.z)
+		_torn_end(skin, bare, blue, at, lanes, rng)
+		_buckled_legs(blue, bare, at, wide, rng)
+	for i in 9 + 3 * lanes:   # on the ground
+		var p := track.pose(rng.randf_range(gap.from - 0.6, gap.to + 0.6), rng.randf_range(-wide - 0.9, wide + 0.9)).origin
+		var lying := Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(p.x, 0.07, p.z))
+		if i % 3 == 2:
+			var along := lying.basis.x * rng.randf_range(0.2, 0.5)
+			_bar(blue, lying.origin - along, lying.origin + along + Vector3.UP * rng.randf_range(0, 0.12), 0.055)
+		else:
+			_strip(skin, bare, lying, rng.randf_range(0.14, 0.32), rng.randf_range(0.3, 0.8), rng.randf_range(-0.5, 0.2), rng.randf_range(-0.3, 0.3), Track.BASE, rng)
+	var fell := track.pose((gap.from + gap.to) / 2, wide + 0.75 if which else -wide - 0.75).origin   # a whole length that came off
+	var turn := Basis(Vector3.UP, rng.randf_range(0.5, 1.1)) * track.pose(gap.from).basis
+	_lane_piece(skin, bare, Transform3D(Basis(Vector3.UP, atan2(turn.z.x, turn.z.z)), Vector3(fell.x, 0.06, fell.z)), 1.3, -0.5, 0.35, rng)
+	var made: Array[ArrayMesh] = []
+	for part: SurfaceTool in [skin, bare, blue]:
+		part.generate_normals()
+		part.generate_tangents()
+		made.append(part.commit())
+	return made
+
+
+func _is_clear(track: Track, gap: Track.Gap, lanes: int, parts: Array[ArrayMesh]) -> bool:
 	var points := PackedVector3Array()
-	for part: MeshInstance3D in holder.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("Torn") or n.name.begins_with("Buckled")):
-		points.append_array(part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
+	for part in parts:
+		points.append_array(part.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
 	var s := gap.from
 	while s < gap.to:
 		for here in track.pose(s).affine_inverse() * points:
-			if absf(here.z) < 0.06 and here.y > 0.03 and here.y < 0.8 and range(lanes).any(func(lane: int) -> bool: return absf(here.x - Track.lane_offset(lanes, lane)) < Track.LANE / 2 - 0.02):
-				push_error("Torn steel in the cars' way at %.1f: %s" % [s, here])
-				return
+			if here.y > 0.03 and here.y < 0.8 and absf(here.z) < 0.06:
+				for lane in lanes:
+					if absf(here.x - Track.lane_offset(lanes, lane)) < Track.LANE / 2 - 0.02:
+						return false
 		s += 0.1
+	return true
 
 
 func _sparks(rng: RandomNumberGenerator) -> ArrayMesh:
@@ -402,10 +454,10 @@ func _lights() -> void:
 	super()
 	var sun: DirectionalLight3D = room.get_node("Sun")
 	sun.basis = Basis.looking_at(DUSK)
-	sun.light_color = Color(1.0, 0.56, 0.36)
+	sun.light_color = Color(1.0, 0.66, 0.46)
 	sun.light_energy = 1.35
 	sun.directional_shadow_max_distance = 190
-	sun.set_meta("low", 1.15)
+	sun.set_meta("low", 1.3)
 	var gi: LightmapGI = room.get_node("LightmapGI")
 	gi.environment_custom_color = Color(0.72, 0.70, 0.95)
 	gi.environment_custom_energy = 0.55
@@ -419,6 +471,7 @@ func _lights() -> void:
 	env.sky.sky_material.set_shader_parameter("energy", 0.27)
 	env.sky.sky_material.set_shader_parameter("cap", 5.0)
 	env.sky.sky_material.set_shader_parameter("grey", 0.0)
+	env.sky.sky_material.set_shader_parameter("low_gamma", 0.36)
 	if not ResourceLoader.exists(level.light_data(2)):
 		env.ambient_light_color = Color(0.66, 0.66, 0.95)
 		env.ambient_light_energy = 0.34
@@ -426,6 +479,7 @@ func _lights() -> void:
 	env.fog_light_color = Color(0.30, 0.25, 0.36)
 	env.fog_density = 0.0011
 	env.fog_sky_affect = 0
+	env.set_meta("low_ambient", 0.75)
 	env.set_meta("low_haze", Color(0.30, 0.25, 0.36))
 	env.set_meta("low_haze_density", 0.0012)
 	room.get_node("Dust").position = Vector3(4, 10.5, 2)

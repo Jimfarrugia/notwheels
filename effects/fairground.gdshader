@@ -29,6 +29,8 @@ void fragment() {
 	ALBEDO = tint * (near * 0.65 + far * 0.45) * 1.5 * mix(0.78, 1.15, worn);
 	EMISSION = ALBEDO * texture(lights, (at - area.xy) / area.zw).rgb * warmth;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	EMISSION *= 0.3;   // Low makes far more of it
+	ALBEDO *= 0.8;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 #else
