@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, chimes and
+"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, latch, chimes and
 beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
 The recordings (8 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game."""
 import array, hashlib, itertools, math, multiprocessing, operator, random, struct, subprocess, urllib.parse, urllib.request
@@ -238,6 +238,17 @@ def buzzer():
     return mix((loud(band(raw, 900, 0.8, loop=False), 1), 1, 0), (loud(band(raw, 2100, 2, loop=False), 1), 0.5, 0))
 
 
+def latch():
+    """A rack door's handle: lifted out of its rest, turned with a clack, and then the hinge, dry and rising."""
+    lift, turn = click([(1750, 1), (3300, 0.7), (5200, 0.3)], 0.12, 0.3), click([(920, 1), (2150, 0.8), (4100, 0.5)], 0.3, 0.9)
+    return mix((loud(lift, 1), 0.6, 0), (loud(turn, 1), 1, 0.34), (loud(turn, 1), 0.35, 0.47), (creak(12, 1.6, 0.62), 0.7, 1.0), (creak(13, 0.7, 0.55), 0.5, 1.6))
+
+
+def shut():
+    """The door falls back into its frame, and the handle snaps in."""
+    return mix((cut("thump", 0.68, 0.5, 0.4), 1, 0), (loud(click([(920, 1), (2150, 0.8), (4100, 0.5)], 0.3, 0.9), 1), 0.5, 0.05), (loud(click([(1750, 1), (3300, 0.7)], 0.12, 0.3), 1), 0.35, 0.3))
+
+
 NOTES = {"B4": 71, "C#5": 73, "D5": 74, "D#5": 75, "E5": 76, "F#5": 78, "G5": 79, "A5": 81, "B5": 83, "C#6": 85, "D6": 86}
 # "Greensleeves", the traditional tune: notes and how many quavers each lasts, a bar of six to each part. The last note of some bars leads into the next
 VERSE = ("G5 2 A5 1 B5 1.5 C#6 .5 B5 1", "A5 2 F#5 1 D5 1.5 E5 .5 F#5 1", "G5 2 E5 1 E5 1.5 D#5 .5 E5 1", "F#5 2 D#5 1 B4 2 E5 1",
@@ -303,7 +314,7 @@ ONCE = {
     "backfire_1": lambda: backfire(1.572), "backfire_2": lambda: backfire(2.172), "backfire_3": lambda: backfire(5.272),
     "meow": lambda: cut("cat", 0, 0.86, 0.05),
     "bark": lambda: cut("dog", 5.17, 0.98, 0.15),   # twice
-    "buzzer": buzzer,
+    "buzzer": buzzer, "latch": latch, "shut": shut,
     "chimes": chimes,       # goes round and round, but as a WAV it would be ten times the size. Its .import says loop=true
     "rustle": rustle, "creak_1": lambda: creak(5, 0.5, 0.8), "creak_2": lambda: creak(6, 1.8, 1.05),   # away from the track, and towards it
     "move": lambda: [s * 0.1 for s in loud(click([(2300, 1), (3900, 0.4)], 0.03), 1)],
