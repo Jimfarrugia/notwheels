@@ -12,8 +12,8 @@ const METALS := {"Bronze": [Color(0.62, 0.35, 0.19), 0.24], "Silver": [Color(0.8
 const PLACES := {"Bronze": Vector3(0.92, 0, -1.18), "Silver": Vector3(-0.94, 0, -1.2), "Gold": Vector3(0, 0, -1.55)}
 ## The light they cast, how strong it is, the halo round the metal, how much of that is beams, how wide it is, and how high up.
 const GLOWS := {
-	"Silver": [Color(0.62, 0.80, 1.0), 0.35, Vector3(0.38, 0.54, 0.76), 0.0, 1.15, 0.46],
-	"Gold": [Color(1.0, 0.66, 0.26), 1.6, Vector3(1.7, 0.92, 0.22), 0.6, 1.9, 0.62],
+	"Silver": [Color(0.62, 0.80, 1.0), 0.16, Vector3(0.16, 0.23, 0.33), 0.0, 1.15, 0.46],
+	"Gold": [Color(1.0, 0.66, 0.26), 0.75, Vector3(0.72, 0.39, 0.10), 0.6, 1.9, 0.62],
 }
 ## Where the gold one sparkles, on its front and its back alike: wing tips, flag poles, rim, car, medal and the corners of its plinth.
 const SPARKLES := [Vector3(0.34, 0.86, 0.03), Vector3(-0.34, 0.86, 0.03), Vector3(0.39, 0.74, 0.05), Vector3(-0.39, 0.74, 0.05), Vector3(0.10, 1.01, 0.06), Vector3(-0.10, 1.01, 0.06),
