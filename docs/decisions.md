@@ -62,7 +62,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | In the Collection, the car stands out in the open, not on the track | Jim's request, so it's easy to see from all round |
 | The Not Rod spits flames out of its exhaust when it slows down | Jim's request |
 | The app menu on Jim's PC and Dad's starts the built app, not the project | Jim's request |
-| Single player is a series of eight levels (**more since,** see the end of this table). Winning a 3-lap race against a level's robot opens the next one, and unlocks cars, abilities or a song | Jim's plan. The table is in section 6 of the backlog. The Park is last, with nothing to unlock yet |
+| Single player is a series of eight levels (**more since,** see the end of this table). Winning a 3-lap race against a level's robot opens the next one, and unlocks cars, abilities or a song | Jim's plan. The table is in section 6 of the backlog. ~~The Park is last, with nothing to unlock yet~~ (**replaced:** it unlocks the Ice Cream Van, see the end of this table) |
 | In races against each other, players can pick any level from the start | Jim's choice |
 | 007 hovers very low over the track, Snub Nose behaves like any other car on its two wheels, and Chomper stands taller than the rest | Jim's answers. 007 mustn't look like it's flying |
 | Five more cars: Batmobile, 007, Snub Nose, Firebird and Chomper | Jim's choice, from photos. Dad likes the Snub Nose |
@@ -161,6 +161,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The order of the rounds: Race, Time Trial and Free Ride are the eighth, the Theme Park the ninth, the Server Room with KITT the tenth, and the Recording Studio with the Tour Bus the eleventh | Jim's choice, 1 January 2027 |
 | The computer room level is called Server Room, and unlocks KITT | Suggested by Claude, agreed by Jim, 1 January 2027 |
 | In single player the Server Room opens after the Park, then the Recording Studio, then the Theme Park | Jim, 1 January 2027 |
+| The Park unlocks an Ice Cream Van. Near top speed it plays "Greensleeves" and the cone on its roof spins. Not built yet | Suggested by Claude, chosen by Jim, 1 January 2027 |
 | The look test, its stills and nine unused pieces of art are deleted | Jim, 29 December 2026: remove files we won't need any more |
 
 ### Godot or Unreal

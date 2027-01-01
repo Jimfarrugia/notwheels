@@ -24,7 +24,7 @@ All PCs need the same version. **All three have the fifth round's version, with 
   - **The eighth: Race, Time Trial and Free Ride,** with best times, medals and the ghost: see section 7. Opus. Jim swapped it with the Recording Studio on 1 January 2027.
   - **The ninth: the Theme Park and the Clown Car. The tenth: the Server Room and KITT. The eleventh: the Recording Studio and the Tour Bus.** See sections 5 and 6. Each level from a sketch first. Opus.
   - **Jim's notes of 1 January 2027 fit in like this** (suggested by Claude, not agreed yet):
-    - **The seventh, as well:** "Watch Replay" after a race, and 1 lap only for developers, which needs the Developer menu. Both are small, and written down well enough for Sonnet: see section 1. Opus: the Collection's tabs, since the trophies rebuild that view anyway: see section 7.
+    - **The seventh, as well:** "Watch Replay" after a race, and 1 lap only for developers, which needs the Developer menu. Both are small, and written down well enough for Sonnet: see section 1. Opus: the Collection's tabs, since the trophies rebuild that view anyway: see section 7. And the Ice Cream Van, so the Park has something to win when everyone starts afresh: see section 6.
     - **The ninth, as well:** the Theme Park's jumps. They need new driving rules, so build and test those before the level's room.
     - **The twelfth: something that gets in the way on the Garage, Roof and Laundry, then the achievements.** In that order, because some achievements may be about those. Opus for the first, and for saving clips.
     - **The thirteenth: Uluru,** from a sketch first. Opus.
@@ -179,6 +179,7 @@ Jim's two levels of 1 January 2027. No sketches yet. The Server Room opens after
   - **The lap:** it starts on top of the rock, runs over a smaller rock, into a loop, then through four or five hard S-bends in a row ("SSSS"), and downhill to the ground at the foot.
   - **In the way:** perhaps a kangaroo, or a magpie or kookaburra, which Jim thinks may make more sense. Claude suggests a magpie that swoops across the track, with its call as the warning.
   - **To settle:** how the track gets back up to the start, since it's a closed lap. And how fast cars get on such a long way down: see the note on slopes under "What comes next".
+  - **What it could unlock:** a toy car with a magpie riding on the roof, which spreads its wings and flaps near top speed. Suggested by Claude. Jim finds it really interesting and wants to come back to it for this level. Then the animal in the way might be better as another one.
   - **It's the real Uluru** (Jim): as an Australian it's sacred to him too, and the level is there to celebrate it. So make it recognisable, and treat it with care.
 
 **Only ideas so far** (Jim, 1 January 2027). They need fleshing out with him before anyone sketches them:
@@ -223,7 +224,7 @@ Win a 3-lap race against a level's robot to earn what it unlocks, and to open th
 | 5 | Laundry | Snub Nose, Sticky Tyres |
 | 6 | Attic | Batmobile |
 | 7 | Baggage Claim | Firebird |
-| 8 | Park | Nothing planned yet |
+| 8 | Park | Ice Cream Van |
 | 9 | Server Room | KITT |
 | 10 | Recording Studio | Tour Bus |
 | 11 | Theme Park | Clown Car |
@@ -253,6 +254,10 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
   - **Chomper:** jaws that snap near top speed. Its own driver only sees them in the replay. Jim is fine with that.
 - [ ] **Clown Car** (Jim, 29 December 2026): confetti shoots out of the back near top speed. Won in the Theme Park. Ask Jim for a picture or a description.
 - [ ] **Tour Bus** (Jim, 29 December 2026): won in the Recording Studio. No effect named yet. Ask Jim for a picture or a description.
+- [ ] **Ice Cream Van** (1 January 2027, suggested by Claude, Jim: "I love the Ice Cream Van suggestion"): won in the Park.
+  - **Near top speed it plays "Greensleeves" on its chimes,** and the giant cone on its roof spins. The tune is out of copyright. Make the chimes in `tools/build_sounds.py`, so nothing has to be downloaded. Like every car's sounds, they're only heard in a race, and in the Collection once that plays them.
+  - Make it look clearly different from the Kind Man Van and the Tour Bus. Ask Jim for a picture, or show him a render first.
+  - Until it's built, the Park unlocks nothing. Whoever has won the Park by then gets it at once.
 - [ ] **KITT** (Jim, 1 January 2027): the black car from *Knight Rider*. His pictures are in `docs/images/KITT/`, only on his PC. Won in the Server Room, and built together with that level.
   - **Near top speed, its rear window shows graphics like those in `dash.png`:** the red voice bars, and lit panels such as "AUTO CRUISE" and "PURSUIT". They must move and change, not be one picture that pops in and out. The player sees this one from behind.
   - **The red light bar on its nose sweeps smoothly from side to side.** Like Chomper's jaws, its own driver only sees that in the replay and the Collection.
