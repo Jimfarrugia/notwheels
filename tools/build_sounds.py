@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, clatter, thud, spin, crash cymbal,
+"""Makes every sound in assets/sounds/: engine, squeal, backfire, lightning, crashes, blasts, meow and bark from CC0 recordings, wheels, rustle, creak, clatter, thud, spin, crash cymbal, latch,
 chimes, neon, KITT's chatter and beeps from scratch. Needs ffmpeg. No GPU, a few seconds. Import afterwards.
 The recordings (8 MB) are downloaded once into .sounds/, with checksums, and only the short cuts go in the game.
+The landing's slam is Jim's own clip, in tools/recordings/.
 The Clown Car's party horn is a recording Jim picked, put in .sounds/ by hand. Without it, that sound is skipped."""
 import array, hashlib, itertools, math, multiprocessing, operator, random, struct, subprocess, urllib.parse, urllib.request
 from pathlib import Path
@@ -10,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "sounds"
 CACHE = ROOT / ".sounds"
 RATE = 44100
+SLAM = ROOT / "tools" / "recordings" / "car-jump-slam.flac"     # made by Jim with AI, his to share
 HORN = CACHE / "party_horn_from_jim.mp3"    # licence unknown, so neither it nor the sound made from it is in git
 ARCHIVE = "https://archive.org/download/"      # USC Optical Sound Effects Library, CC0
 FREESOUND = "https://cdn.freesound.org/previews/"   # each is CC0. The page is freesound.org/s/ and the first number
@@ -30,6 +32,8 @@ RECORDINGS = {
 
 
 def recording(name):
+    if name == "slam":
+        return SLAM
     url, sha1 = RECORDINGS[name]
     path = CACHE / url.rsplit("/", 1)[1]
     if not path.exists():
@@ -245,6 +249,17 @@ def buzzer():
     return mix((loud(band(raw, 900, 0.8, loop=False), 1), 1, 0), (loud(band(raw, 2100, 2, loop=False), 1), 0.5, 0))
 
 
+def latch():
+    """A rack door's handle: lifted out of its rest, turned with a clack, and then the hinge, dry and rising."""
+    lift, turn = click([(1750, 1), (3300, 0.7), (5200, 0.3)], 0.12, 0.3), click([(920, 1), (2150, 0.8), (4100, 0.5)], 0.3, 0.9)
+    return mix((loud(lift, 1), 0.6, 0), (loud(turn, 1), 1, 0.34), (loud(turn, 1), 0.35, 0.47), (creak(12, 1.6, 0.62), 0.7, 1.0), (creak(13, 0.7, 0.55), 0.5, 1.6))
+
+
+def shut():
+    """The door falls back into its frame, and the handle snaps in."""
+    return mix((cut("thump", 0.68, 0.5, 0.4), 1, 0), (loud(click([(920, 1), (2150, 0.8), (4100, 0.5)], 0.3, 0.9), 1), 0.5, 0.05), (loud(click([(1750, 1), (3300, 0.7)], 0.12, 0.3), 1), 0.35, 0.3))
+
+
 def thud():
     """A football coming down on a roof: a deep, hollow thump, and the tiles clacking under it."""
     tiles = loud(click([(620, 1), (1450, 0.7), (2600, 0.3)], 0.22), 1)
@@ -421,8 +436,9 @@ ONCE = {
     "backfire_1": lambda: backfire(1.572), "backfire_2": lambda: backfire(2.172), "backfire_3": lambda: backfire(5.272),
     "meow": lambda: cut("cat", 0, 0.86, 0.05),
     "bark": lambda: cut("dog", 5.17, 0.98, 0.15),   # twice
-    "buzzer": buzzer,
+    "buzzer": buzzer, "latch": latch, "shut": shut,
     "thud": thud,
+    "slam": lambda: cut("slam", 0.536, 0.5, 0.2),   # from the hit on, as the rear touches right then
     "clatter": clatter,
     "crash_cymbal": crash_cymbal,
     "chimes": chimes,       # goes round and round, but as a WAV it would be ten times the size. Its .import says loop=true
