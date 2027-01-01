@@ -4,7 +4,7 @@ Moved here from the [backlog](backlog.md) to keep that short. Newest round first
 
 ## The sixth round
 
-Begun on 1 January 2027, not finished yet.
+Begun and finished on 1 January 2027.
 
 - [x] **Baggage Claim** (1 January 2027): along the belts and round the carousel, where a person heaves a bag across the track. It unlocks the Firebird, which everyone could use until now. Not tried on the laptop or Dad's PC. See [baggage_claim.md](baggage_claim.md).
 - [x] **The Park** (1 January 2027): a long track through a play area, with a swing that sweeps across it. Jim approved the look from stills. Not tried on the laptop or Dad's PC. See [park.md](park.md).
