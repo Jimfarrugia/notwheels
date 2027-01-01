@@ -17,7 +17,7 @@ The turns cancel out: 450 degrees right round the pyramid against 630 left on th
 
 ## The swing
 
-A swing sweeps across the track (suggested by Claude, chosen by Jim, 1 January 2027). `scripts/swing.gd`, with its numbers at the top. **How it behaves is Claude's choice. Jim hasn't said yet whether it's right.**
+A swing sweeps across the track (suggested by Claude, chosen by Jim, 1 January 2027). `scripts/swing.gd`, with its numbers at the top. How it behaves was Claude's choice. Jim, after playing on 1 January 2027: "No complaints".
 
 | | |
 |---|---|
@@ -32,7 +32,7 @@ A swing sweeps across the track (suggested by Claude, chosen by Jim, 1 January 2
 - That lean is set straight into `t._u`. **`Track.finish()` makes wide tracks lean less than asked:** 18 degrees gave about 9 with four lanes. Every baked level depends on that, so it was left alone. Mind it in new layouts.
 - It follows from the race clock and `crossings`, the same for all lanes.
 - **The chains have thicker stand-ins for their shadow,** `CHAIN_SHADE` in `tools/build_park.gd`. At their own width the shadow broke into streaks that came and went (Jim, 1 January 2027).
-- **Sticky Tyres pressed a moment after a car has left the track do nothing,** and aren't used up. Jim met this where the monkey bars begin, which is where a car that holds space comes off.
+- **Sticky Tyres pressed a moment after a car has left the track do nothing,** and aren't used up. Jim met this where the monkey bars begin, which is where a car that holds space comes off. It stays like that (Jim, 1 January 2027: "Leave it").
 
 ## Measured
 

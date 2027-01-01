@@ -26,14 +26,14 @@ Jim, 1 January 2027: a person pulls a bag off the belt, and it has to be avoided
 | | |
 |---|---|
 | When | Once in a race, in any lap, so a race of one lap has it too. It begins when a car is 46 to 66 units away |
-| The warning | A buzzer and a flashing lamp, suggested by Claude. Jim hasn't said yet how it sounds |
+| The warning | A buzzer and a flashing lamp, suggested by Claude. Jim, after playing on 1 January 2027: "No complaints" |
 | The bag | In the way from about 2.6 to 3.8 seconds after the buzzer. It blocks each lane for about a second, and then stands on the floor for the rest of the race |
 | A car that hits it | Flies off |
 | Bots | Stop in front of it: 0 hits in 66 tries, 2.8 seconds lost at worst |
 | A driver who never looks | Was hit 12 times in 22 |
 
 - **For the Server Room,** which needs a person too: `assets/models/person/person.glb` has bones for hips, spine, chest, head, arms and legs. Fingers don't move. They were planned to be mostly turned away.
-- "Male Hoodie Standing" by OverseerThuror, from BlenderKit, CC0 according to the uploader, 4.8 MB. It's a scan of a real man. `blender/person.py` takes out the logos and changes the colours, and only that result is in git. The original goes in `.person/`, which git ignores.
+- "Male Hoodie Standing" by OverseerThuror, from BlenderKit, CC0 according to the uploader, 4.8 MB. It's a scan of a real man, and Jim agreed on 1 January 2027 that it may be public. `blender/person.py` takes out the logos and changes the colours, and only that result is in git. The original goes in `.person/`, which git ignores.
 
 ## Measured
 
