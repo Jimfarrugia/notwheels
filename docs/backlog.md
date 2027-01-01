@@ -14,7 +14,7 @@ In suggested order. Tick items off here, and record any choices in [decisions.md
 4. **To try:** the spanner's clatter and the football's thud by ear. The suds, which are mild and look a bit like snow: is that all right? Whether the plain blue plate on the floor under the living room's loop is fine. The jumps, on their test track (`tools/drive_jumps.gd`).
 5. [x] **Medal times** stay as they are for now, without extra time for the spanner and football (Jim, 2 January 2027). Stopping costs about 0.5 and 2.4 seconds.
 
-Then the tenth round. The costs table and the draft policy are also still to be written: see "Make the way of working a policy" below. All of `build/orchestrator/` is only on Jim's PC.
+The tenth round has started (2 January 2027): the cars' effects first, then each level once Jim has approved its layout. All of `build/orchestrator/` is only on Jim's PC.
 
 All PCs need the same version. **Dad's PC and the laptop have the fifth round's version** (29 December 2026). Jim's own has the eighth's with his notes from playing it (2 January 2027). Ask Jim before touching Dad's PC or the laptop. **Updating the other machines to the sixth, seventh and eighth rounds waits:** Dad can't playtest for quite a while (Jim, 1 January 2027). `build/NotWheels` is the same as his.
 
