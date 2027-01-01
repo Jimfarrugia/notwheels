@@ -259,6 +259,7 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
   - **Jim's picture** is `docs/images/ice-cream-van.jpg`, only on his PC. It's a drawing from the side: a boxy van, white above and pink below, with "ICE CREAM" on the side, a pink and white striped awning over the serving window, a folding door, and a pink and white loudspeaker on the roof. A huge cone lies along the roof on two posts, with its tip to the rear and pink ice cream to the front. Turn it into a realistic toy, like the other cars.
   - **Toppings on the ice cream,** so that it's plain to see the cone spinning (Jim). Claude suggests big ones in strong colours, unevenly placed: sprinkles, a cherry and a chocolate flake.
   - Claude suggests it spins round its own length, like a drill. The player sees it from behind, tip first, so the toppings must stick out past the rim of the cone. Check that from the chase camera.
+  - **The loudspeaker above the windscreen rotates too** while the effect is on (Jim). Claude takes that as turning round on its post, like a beacon. So it has to be a part of its own in the model, like the cone.
   - It will be tall, like Chomper. Check that the cone clears everything over the tracks, and show Jim a render before it goes in.
   - Until it's built, the Park unlocks nothing. Whoever has won the Park by then gets it at once.
 - [ ] **KITT** (Jim, 1 January 2027): the black car from *Knight Rider*. His pictures are in `docs/images/KITT/`, only on his PC. Won in the Server Room, and built together with that level.
