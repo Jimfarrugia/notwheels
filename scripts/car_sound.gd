@@ -10,6 +10,7 @@ const LOOPS := [1000.0, 3300.0, 5000.0, 7200.0]   # recorded engine speeds, fade
 const DEEP := 0.62         # the pitch of the Batmobile's backfire, out of one big exhaust
 const KNOCK := 2.5         # smallest sudden change of speed in the air that counts as hitting something
 
+var home := "Cars"         # or "Rivals", which is a third quieter, for all but the car driven here
 var gear := 0
 var revs := IDLE
 var throttle := 0.0        # 0 is coasting, 1 is pulling
@@ -77,7 +78,7 @@ func play_on(bus: String) -> void:
 
 ## Silent and back to idling, until the next follow().
 func hush() -> void:
-	play_on("Cars")
+	play_on(home)
 	for p: AudioStreamPlayer3D in _engine + [_wheels, _squeal, _lightning, _chimes, _backfire]:
 		p.stop()
 	gear = 0

@@ -83,6 +83,10 @@ func _race() -> void:
 	game.race.clock = 0
 	game.driver = func() -> bool: return pilot.gas(me.rules)
 	await create_timer(1.5).timeout
+	var buses := func(car: Racer) -> Array: return car.sound.get_children().map(func(p: Node) -> StringName: return p.bus)
+	var theirs := AudioServer.get_bus_index("Rivals")
+	_check(buses.call(me).all(func(bus: String) -> bool: return bus == "Cars") and buses.call(rival).all(func(bus: String) -> bool: return bus == "Rivals")
+		and absf(db_to_linear(AudioServer.get_bus_volume_db(theirs)) - 0.67) < 0.01 and AudioServer.get_bus_send(theirs) == "Cars", "all of the other car's sounds are a third quieter")
 	_check(me.sound.revs > 3000 and me.sound.throttle > 0.9, "holding space revs the engine (%.0f)" % me.sound.revs)
 	_check(rival.sound.revs > 2500 and rival.sound._engine[1].playing, "the other car's engine revs too (%.0f)" % rival.sound.revs)
 	var racing: float = await _loudest(0.5)

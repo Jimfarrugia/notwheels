@@ -361,6 +361,7 @@ func _set_up(count: int, laps: int) -> void:
 	robot.blunders = []
 	for car in lanes:
 		car.rules.put_at(Race.START)
+		car.sound.home = "Cars" if car == racer else "Rivals"
 		car.appear()
 		if car not in racers:
 			car.hide()
@@ -1014,7 +1015,7 @@ func _mop_up() -> void:
 	puddles.clear()
 
 
-## Move the cat along, and trip any car driven here that runs into its paws. The bag wrecks it instead.
+## Move the cat along, and trip any car driven here that runs into its paws. The bag wrecks a fast one instead.
 func _run_cat(delta: float) -> void:
 	match race.stage:
 		Race.Stage.COUNTDOWN:

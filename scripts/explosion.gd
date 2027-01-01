@@ -49,7 +49,7 @@ func _ready() -> void:
 	blast.position.y = 0.9
 	blast.unit_size = 14   # loud right across the room
 	blast.max_db = 0
-	blast.bus = "Cars"
+	blast.bus = _racer.sound.home
 	blast.autoplay = true
 	add_child(blast)
 

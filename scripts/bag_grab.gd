@@ -1,7 +1,7 @@
 class_name BagGrab
 extends Animal
 ## The person at the carousel. Once in every race the belt's buzzer sounds and its lamp flashes, they lean over, and heave their
-## bag off the belt, right across the track. A car that runs into the bag explodes. Like the cat, where everything is depends
+## bag off the belt, right across the track. A fast car that runs into the bag explodes. Like the cat, where everything is depends
 ## only on the race clock and when it began. The bag itself is in the room, in the group "moves": tools/build_baggage_claim.gd
 ## puts it there. This has the person, whom blender/person.py makes.
 

@@ -32,13 +32,20 @@ func _initialize() -> void:
 	quit(1 if failed else 0)
 
 
-## The dots on the map stay on its line, but for in a loop, which it leaves out.
+## The dots on the map stay on its line, but for in a loop, which it leaves out. Any other steep stretch has to be on it.
 func _on_the_map(track: Track) -> void:
 	var map := Hud.RaceCorner.new()
 	map.use(track)
+	var upright := range(int(track.length)).map(func(i: int) -> float: return track.pose(i).basis.y.y)
 	var worst := 0.0
-	for i in int(track.length):
-		if track.pose(i).basis.y.y > map.STEEP:
+	for i: int in upright.size():
+		var from := i
+		var to := i
+		while upright[from] <= map.STEEP and from > 0:
+			from -= 1
+		while upright[to] <= map.STEEP and to < upright.size() - 1:
+			to += 1
+		if upright.slice(from, to + 1).min() > 0:   # a loop turns upside down somewhere
 			var at := map._at(i)
 			var off := INF
 			for j in map._path.size() - 1:

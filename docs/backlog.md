@@ -72,7 +72,8 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 - [x] A car just won stands alone, without the trophies.
 - [x] The engine winds down when a car leaves the track.
 - [x] The Attic's two slopes are on the track map, so the dots stay on its line.
-- [x] A car that hits the bag in Baggage Claim explodes.
+- [x] A car that hits the bag in Baggage Claim explodes, unless it is under half of top speed.
+- [x] Other cars' sounds are a third quieter than your own.
 - [x] The choices after a race come sooner, and tapping space no longer holds them up for ever.
 - [ ] **The Roof's turntable on top of the chimney,** instead of on the drive. The new place is in `scripts/roof_layout.gd`, not committed: Jim wants to see stills first. Check the light there, as it may need a new bake.
 - [ ] Look at the hint, a car just won and the crash at the bag on High and Low.

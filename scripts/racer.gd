@@ -84,8 +84,11 @@ func trip() -> void:
 		_take_off()
 
 
-## Explode on the spot, at any speed and with any ability.
+## Run into something heavy: explode on the spot, with any ability, or from under half of top speed just stop at it.
 func crash() -> void:
+	if absf(rules.speed) < RaceCar.TOP_SPEED / 2:
+		rules.speed = 0
+		return
 	linear_velocity = -global_basis.z * rules.speed * 0.45   # what's left of it throws the pieces
 	_explode()
 

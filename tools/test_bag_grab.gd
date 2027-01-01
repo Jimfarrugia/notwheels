@@ -180,26 +180,28 @@ func _in_the_game() -> void:
 	await _ticks(2)
 	_check(game.cat._voice.playing, "the buzzer sounds, even if the news of it comes late")
 	Engine.time_scale = 4   # the same ticks, only sooner
-	for how: Array in [["fast", 15.0, false], ["crawling", 1.0, false], ["sticky", 15.0, true]]:
+	for how: Array in [["fast", 13.0, false], ["sticky", 13.0, true], ["slow", 11.0, false]]:
 		var rules: RaceCar = game.racer.rules
 		rules.put_at(game.cat_place)
 		game.cat.crossings = [game.race.clock]
 		var crashes := rules.crashes
-		var off := 0.0
+		var hit := 0.0
 		var flew := false
 		for i in 60 * 7:
-			if not off:   # always just driving past
+			if not hit:   # always just driving past
 				rules.put_at(game.cat_place)
 				rules.speed = how[1]
-				if how[2]:
-					rules.sticky = true
+				rules.sticky = how[2]
 			await physics_frame
 			flew = flew or rules.state == RaceCar.State.FLYING
-			if not off and rules.state != RaceCar.State.DRIVING:
-				off = game.race.clock - game.cat.crossings[0]
-				_check(rules.state == RaceCar.State.WRECKED and not game.racer.visible and get_node_count_in_group("explosions") > 0, "a %s car explodes as it hits the bag" % how[0])
-		_check(off > 1.5 and off < BagGrab.CLEAR and not flew and rules.crashes == crashes + 1, "once, %.1f s after the buzzer, without flying off first" % off)
-		_check(rules.state == RaceCar.State.DRIVING and game.racer.visible, "and is back on the track afterwards")
+			if not hit and (rules.state != RaceCar.State.DRIVING or rules.speed == 0):
+				hit = game.race.clock - game.cat.crossings[0]
+				if how[0] == "slow":
+					_check(rules.state == RaceCar.State.DRIVING and game.racer.visible, "a car under half of top speed only stops at the bag")
+				else:
+					_check(rules.state == RaceCar.State.WRECKED and not game.racer.visible and get_node_count_in_group("explosions") > 0, "a %s car explodes as it hits the bag" % how[0])
+		_check(hit > 1.5 and hit < BagGrab.CLEAR and not flew and rules.crashes == crashes + int(how[0] != "slow"), "%.1f s after the buzzer, without flying off" % hit)
+		_check(rules.state == RaceCar.State.DRIVING and game.racer.visible, "and is on the track afterwards")
 	_check(bag.global_position.distance_to(BagGrab.bag_at(INF).origin) < 0.01, "and the bag stays beside its owner")
 	DirAccess.remove_absolute(Menu.settings)
 	game.queue_free()
