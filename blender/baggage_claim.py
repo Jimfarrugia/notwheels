@@ -190,6 +190,13 @@ z0, z1, y0, y1 = WINDOW
 pane = lambda a, b, c, d: [(LEFT, c, a), (LEFT, c, b), (LEFT, d, b), (LEFT, d, a)]
 sheets("WallLeft", "wall", (1, 0, 0), pane(BACK, z0, 0, y0), pane(BACK, z0, y0, y1), pane(BACK, z0, y1, H), pane(z0, z1, 0, y0), pane(z0, z1, y1, H),
        pane(z1, FRONT, 0, y0), pane(z1, FRONT, y0, y1), pane(z1, FRONT, y1, H))
+# Solid blocks behind it all, which nobody sees, or the sky shines in at every corner of a bake
+mid, deep = (BACK + FRONT) / 2, FRONT - BACK
+for n, (at, size) in {"Back": ((0, -1, BACK - 1.1), (RIGHT - LEFT + 4, H + 3, 2)), "Front": ((0, -1, FRONT + 1.1), (RIGHT - LEFT + 4, H + 3, 2)), "Right": ((RIGHT + 1.1, -1, mid), (2, H + 3, deep + 4)),
+        "Top": ((0, H + 0.1, mid), (RIGHT - LEFT + 6, 2, deep + 4)), "Under": ((0, -3, mid), (RIGHT - LEFT + 6, 2.99, deep + 4)),
+        "LeftLow": ((LEFT - 1.1, -1, mid), (2, y0 + 0.4, deep + 4)), "LeftHigh": ((LEFT - 1.1, y1 + 0.6, mid), (2, H - y1 + 1, deep + 4)),
+        "LeftFar": ((LEFT - 1.1, -1, (BACK - 2 + z0 - 0.6) / 2), (2, H + 3, z0 - 0.6 - BACK + 2)), "LeftNear": ((LEFT - 1.1, -1, (z1 + 0.6 + FRONT + 2) / 2), (2, H + 3, FRONT + 2 - z1 - 0.6))}.items():
+    boxes("Blocker" + n, "frame", (at, size), bevel=0)
 bars = 9
 boxes("WindowFrame", "frame", *[((LEFT + 0.1, y0, z0 + (z1 - z0) * k / bars), (1.0, y1 - y0, 0.55)) for k in range(bars + 1)],
       *[((LEFT + 0.1, y, (z0 + z1) / 2), (1.0, 0.55, z1 - z0)) for y in (y0 - 0.25, (y0 + y1) / 2 + 3, y1 - 0.3)], bevel=0.06)

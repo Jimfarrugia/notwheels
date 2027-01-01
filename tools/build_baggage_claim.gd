@@ -5,7 +5,7 @@ extends "build_garage.gd"
 
 const SUN := Vector3(0.80, -0.50, -0.33)   # the way it shines: in at the left windows, across the hall
 const COARSE := {"Floor": 0.6, "FloorBack": 0.9, "Ceiling": 2.0, "WallBack": 1.2, "WallFront": 2.0, "WallRight": 1.2, "WallLeft": 1.2}   # so big that they'd take most of the bake
-const PROBES := ["GrabCase", "Flaps", "Trolley", "Seat", "Barrier", "Sign", "Beacon", "Hanging", "Exit", "Chute", "Lines", "Cart", "Rails"]   # too thin or too many for a lightmap
+const PROBES := ["GrabCase", "Flaps", "Trolley", "Seat", "Barrier", "Sign", "Beacon", "Hanging", "Exit", "Chute", "Cart", "Rails"]   # too thin or too many for a lightmap
 const PROBES_TOO := ["Trim", "Ribs", "Words"]
 
 
@@ -27,7 +27,7 @@ func _materials() -> void:
 	mats.steel = _flat(Color(0.66, 0.68, 0.70), 0.34, 0.85)
 	mats.steel.disable_specular_occlusion = true
 	mats.chrome = _flat(Color(0.74, 0.75, 0.77), 0.25, 0.9)
-	mats.belt = _pbr("rubber_tiles", 1.1, 0.9, Color(0.34, 0.35, 0.37), 0.7)
+	mats.belt = _pbr("rubber_tiles", 1.1, 0.9, Color(0.50, 0.51, 0.54), 0.7)
 	mats.rubber = _flat(Color(0.035, 0.036, 0.04), 0.75)
 	mats.black = _flat(Color(0.03, 0.03, 0.035), 0.5)
 	mats.board = _flat(Color(0.018, 0.02, 0.026), 0.35)
@@ -37,7 +37,7 @@ func _materials() -> void:
 	mats.door = _flat(Color(0.36, 0.44, 0.47), 0.2, 0.3)
 	mats.seat = _flat(Color(0.03, 0.27, 0.32), 0.55)
 	mats.glow = _glowing(Color(1.0, 0.66, 0.12), 2.2)
-	mats.lamp = _glowing(Color(1.0, 0.97, 0.90), 3.0)
+	mats.lamp = _glowing(Color(1.0, 0.97, 0.90), 8.0)
 	for shell: Array in [["teal", Color(0.02, 0.28, 0.30)], ["red", Color(0.55, 0.035, 0.03)], ["navy", Color(0.03, 0.08, 0.24)], ["sand", Color(0.60, 0.47, 0.30)],
 			["purple", Color(0.20, 0.06, 0.30)], ["green", Color(0.05, 0.25, 0.09)], ["sun", Color(0.95, 0.58, 0.02)]]:
 		mats[shell[0]] = _flat(shell[1], 0.38)
@@ -57,6 +57,9 @@ func _shell(_model := "") -> void:
 		var named := String(part.name)
 		if PROBES.any(func(word: String) -> bool: return named.begins_with(word)) or PROBES_TOO.any(func(word: String) -> bool: return named.contains(word)):
 			part.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+		if named.begins_with("Blocker"):
+			part.mesh = part.mesh.duplicate()
+			part.mesh.lightmap_unwrap(Transform3D.IDENTITY, 4.0)
 		if COARSE.has(named):
 			part.mesh = part.mesh.duplicate()
 			part.mesh.lightmap_unwrap(Transform3D.IDENTITY, COARSE[named])
@@ -96,7 +99,7 @@ func _lights() -> void:
 	sun.directional_shadow_max_distance = 130
 	sun.set_meta("low", 2.2)
 	sun.set_meta("low_reach", 120.0)
-	(room.get_node("LightmapGI") as LightmapGI).environment_custom_energy = 5.0
+	(room.get_node("LightmapGI") as LightmapGI).environment_custom_energy = 8.0
 	var probe: ReflectionProbe = room.get_node("RoomReflection")
 	probe.position = Vector3(0, 23, 17)
 	probe.size = Vector3(114.5, 46.5, 122.5)
