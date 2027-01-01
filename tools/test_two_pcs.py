@@ -510,6 +510,18 @@ def change_car():
     return f"{WIFI}: two changed cars after a race while the third waited, and all three saw the new ones"
 
 
+def watch_replay():
+    """Between two races one watches the replay while the other says it's ready."""
+    a, b = network(2)
+    a.play(role="host", races=2, skip=150, care=0.6, watch=1, limit=60)
+    b.play(role="join", races=2, skip=150, watch=2, limit=60)
+    a.wait_for("SAYS Your opponent is ready.  | {space} Show Results")
+    back = a.wait_for("BACK")
+    assert "stage 3, ready for 1, lit Watch Replay" in back, f"space did more than bring the results back: {back}"
+    agree(a, b, races=2)
+    return "the hint said the other was ready, space only brought the results back, and the next race started as usual"
+
+
 def leave_while_choosing():
     pcs = network(3)
     join(pcs, races=2, skip=150, leave=[0, 0, 1], stay=[2, 2, 0], limit=60)
@@ -595,7 +607,7 @@ def main():
     everything = {   # and how many PCs each needs
         fifth_player: 5, four_on_bad_wifi: 4, one_of_four_cut: 4, one_of_four_quits: 4, two_of_four_quit: 4, host_of_four_quits: 4, host_gone_for_good: 4,
         back_too_late: 3, late_arrival: 3, late_on_other_level: 3, three: 3, oil_for_all: 3, spider_web: 3, random_level: 3, two_cannot_hear_each_other: 3,
-        rematch: 2, land_on_the_roof: 2, change_car: 3, leave_while_choosing: 3, crash_counts: 2, other_level: 2, new_host_on_other_level: 2, different_versions: 2, quit_and_return: 2, wrong_button: 2, host_quits: 2, same_button: 4, pause: 2, abilities: 2, abilities_again: 2, bad_wifi: 2, cut: 2}
+        rematch: 2, land_on_the_roof: 2, change_car: 3, leave_while_choosing: 3, watch_replay: 2, crash_counts: 2, other_level: 2, new_host_on_other_level: 2, different_versions: 2, quit_and_return: 2, wrong_button: 2, host_quits: 2, same_button: 4, pause: 2, abilities: 2, abilities_again: 2, bad_wifi: 2, cut: 2}
     scenarios = [s for name in wanted for s in [*everything, *by_name] if s.__name__ == name] or list(everything)
     everything |= by_name
     failed = []

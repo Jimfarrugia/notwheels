@@ -1,6 +1,6 @@
 extends "test_unlocks.gd"
-## Checks what can be done after a race and from the pause menu without other PCs: again, restart, the next level, random ones, and
-## another car. Also counts crashes. By key press, as in the test this builds on. No GPU, about 45 seconds.
+## Checks what can be done after a race and from the pause menu without other PCs: again, restart, the next level, random ones,
+## another car, and watching the replay. Also counts crashes. By key press, as in the test this builds on. No GPU, about 45 seconds.
 ## Run: godot --headless --path . -s tools/test_after_race.gd
 
 
@@ -20,6 +20,7 @@ func _initialize() -> void:
 	await _random()
 	await _crashes()
 	await _change_car()
+	await _watch_replay()
 	game.free()
 	DirAccess.remove_absolute(Menu.settings)
 	print("FAILED" if failed else "All checks after a race passed")
@@ -37,7 +38,7 @@ func _random_with_one_level() -> void:
 	_check(root.gui_get_focus_owner().text == "Random", "Random stays lit up in the list")
 	game._line_up()
 	await _finish()
-	_check(_offered() == ["Race Again", "Change Car", "Main Menu"], "after a random race there's no next level")
+	_check(_offered() == ["Race Again", "Change Car", "Watch Replay", "Main Menu"], "after a random race there's no next level")
 	await _tap()
 	_check(game.level == Level.all[0] and game.race.stage == Race.Stage.COUNTDOWN, "again is the same one, for want of another")
 	game._to_menu()
@@ -47,18 +48,19 @@ func _random_with_one_level() -> void:
 func _next_level() -> void:
 	menu.laps = 5
 	game._line_up()
-	_check(await _finish(true) == ["Next Level", "Race Again", "Change Car", "Main Menu"], "after a win there's a choice of four")
+	_check(await _finish(true) == ["Next Level", "Race Again", "Change Car", "Watch Replay", "Main Menu"], "after a win there's a choice of five")
+	_check(game.hud._offer.position.x + game.hud._offer.get_combined_minimum_size().x <= 1920 - Style.EDGE / 2, "and all five fit on the screen")
 	game._line_up()
 	await _race_and_win(true)
 	for i in 60:
 		await _tap()
-	_check(game.race.stage == Race.Stage.FINISHED and _offered().size() == 4 and game.patience > 0, "someone who keeps tapping space chooses nothing")
-	_check(await _finish(true) == ["Next Level", "Race Again", "Change Car", "Main Menu"], "winning a level again also leads on")
+	_check(game.race.stage == Race.Stage.FINISHED and _offered().size() == 5 and game.patience > 0, "someone who keeps tapping space chooses nothing")
+	_check(await _finish(true) == ["Next Level", "Race Again", "Change Car", "Watch Replay", "Main Menu"], "winning a level again also leads on")
 	var lit := []
-	for key: Key in [KEY_RIGHT, KEY_DOWN, KEY_RIGHT, KEY_DOWN, KEY_LEFT, KEY_UP, KEY_LEFT, KEY_UP]:
+	for key: Key in [KEY_RIGHT, KEY_DOWN, KEY_RIGHT, KEY_DOWN, KEY_RIGHT, KEY_LEFT, KEY_UP, KEY_LEFT, KEY_UP, KEY_LEFT]:
 		await _press(key)
 		lit.append(root.gui_get_focus_owner().text)
-	_check(lit == ["Race Again", "Change Car", "Main Menu", "Next Level", "Main Menu", "Change Car", "Race Again", "Next Level"], "Next Level starts lit up, and any arrow key moves between them")
+	_check(lit == ["Race Again", "Change Car", "Watch Replay", "Main Menu", "Next Level", "Main Menu", "Watch Replay", "Change Car", "Race Again", "Next Level"], "Next Level starts lit up, and any arrow key moves between them")
 	await _tap()
 	await _ticks(3)
 	_check(game.level == Level.all[1] and game.race.stage == Race.Stage.COUNTDOWN and game.racers.size() == 2, "Next Level starts a race on the next one")
@@ -69,10 +71,10 @@ func _next_level() -> void:
 	game.rival.rules.put_at(game.track.length * 3 - 5)
 	await _until(func() -> bool: return game.race.winner == 1)
 	await _finish()
-	_check(_offered() == ["Race Again", "Change Car", "Main Menu"], "after losing there's no Next Level")
+	_check(_offered() == ["Race Again", "Change Car", "Watch Replay", "Main Menu"], "after losing there's no Next Level")
 	menu.robot = false
 	game._line_up()
-	_check(await _finish() == ["Race Again", "Change Car", "Main Menu"], "nor after a solo race")
+	_check(await _finish() == ["Race Again", "Change Car", "Watch Replay", "Main Menu"], "nor after a solo race")
 	menu.robot = true
 	menu.level = Level.all.size() - 1
 	game._line_up()
@@ -201,7 +203,7 @@ func _change_car() -> void:
 	await _press(KEY_ESCAPE)
 	await _ticks(3)
 	_check(game.racing and not menu.visible and menu.car == 1 and game.racer.rules.model == 1, "Escape goes back to the results with the same car")
-	_check(_offered().size() == 4 and root.gui_get_focus_owner().text == "Next Level", "and to the same choices, from the first")
+	_check(_offered().size() == 5 and root.gui_get_focus_owner().text == "Next Level", "and to the same choices, from the first")
 	await _tap()
 	_check(game.race.stage == Race.Stage.FINISHED, "tapping space once too often there chooses nothing")
 	await _until(func() -> bool: return game.patience <= 0)
@@ -212,7 +214,7 @@ func _change_car() -> void:
 	await _ticks(3)
 	_check(not menu.visible and game.racer.rules.model == prize and game.cam.fov == 62, "a car that was just won can be chosen")
 	_check(game.rival.rules.model != prize, "and the bot, which had it, takes another")
-	_check(_offered() == ["Next Level", "Race Again", "Change Car", "Main Menu"], "Next Level is still there")
+	_check(_offered() == ["Next Level", "Race Again", "Change Car", "Watch Replay", "Main Menu"], "Next Level is still there")
 	await _until(func() -> bool: return game.patience <= 0)
 	await _tap()
 	await _ticks(3)
@@ -234,10 +236,55 @@ func _change_car() -> void:
 
 
 func _open_the_cars() -> void:
-	while root.gui_get_focus_owner().text != "Change Car":
+	await _choose("Change Car")
+	await _ticks(3)
+
+
+## Move along the row after a race to this one, and choose it.
+func _choose(what: String) -> void:
+	while root.gui_get_focus_owner().text != what:
 		await _press(KEY_RIGHT)
 	await _tap()
+
+
+func _watch_replay() -> void:
+	menu.level = 0
+	menu.laps = 1
+	game._line_up()
+	await _finish()
+	var row := _offered().duplicate()
+	await _choose("Watch Replay")
+	_check(game.watching and _only_the_hint(), "Watch Replay leaves only the replay and a hint")
+	await _tap()
+	_check(game.watching, "a tap too many doesn't bring it all back")
+	await _until(func() -> bool: return game.patience <= 0)
+	await _tap()
+	_check(not game.watching and game.hud._results.visible and _offered() == row and root.gui_get_focus_owner().text == "Watch Replay",
+		"space brings it all back, with Watch Replay lit")
+	await _tap()
+	_check(not game.watching and game.race.stage == Race.Stage.FINISHED, "and a tap too many there chooses nothing")
+	await _until(func() -> bool: return game.patience <= 0)
 	await _ticks(3)
+	await _tap()
+	await _press(KEY_ESCAPE)
+	_check(not game.watching and game.racing and not menu.visible and _offered() == row and root.gui_get_focus_owner().text == "Watch Replay",
+		"Escape brings it back too, without leaving")
+	await _until(func() -> bool: return game.patience <= 0)
+	await _ticks(3)
+	await _tap()
+	_check(game.watching, "it can be watched again")
+	game._start_race()
+	await _ticks(3)
+	_check(not game.watching and game.hud._corner.visible, "a new race starts with it off")
+	await _finish()
+	_check(game.hud._results.visible and "Watch Replay" in _offered(), "and ends with the results")
+	game._to_menu()
+
+
+func _only_the_hint() -> bool:
+	var hud: Hud = game.hud
+	var parts := hud.get_children().filter(func(part: Control) -> bool: return part.visible and part not in [hud._tags, hud._count])
+	return parts == [hud._prompt] and hud.said == "{space} Show Results" and hud._count.text == "" and hud._tags.names.is_empty()
 
 
 ## Race to the end, look at any prizes, and wait until there's something to choose. Gives back the choices.
