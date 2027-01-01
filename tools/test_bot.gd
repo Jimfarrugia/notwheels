@@ -54,17 +54,17 @@ func _stages(level: Level) -> Array:
 	return [first, [0, 1, 2]] if first.size() in [1, 2] else [[0, 1, 2]]
 
 
-## Oil in Hard's lane, at 8 places round the lap: it doesn't crash more than a bot that doesn't notice. In places nobody could help it.
+## Oil in Hard's lane, at 16 places round the lap: it doesn't crash more than a bot that doesn't notice. In places nobody could help it.
 func _on_oil(level: Level) -> void:
 	var crashes := {false: 0, true: 0}
 	var track := level.track(2)
 	for notices: bool in crashes:
-		for n in 8:
+		for n in 16:
 			var bot := _bot(track, "Hard")
 			if notices:
 				bot.plan_abilities(track, Track.lane_offset(2, 1), 3, [])
-			crashes[notices] += _duel(level, null, bot, track.length * n / 8).cars[1].crashes
-	_check(crashes[true] < crashes[false] or crashes[false] == 0 and crashes[true] == 0, "%s: on oil at 8 places, Hard crashes %d times, and %d if it didn't notice" % [level.title, crashes[true], crashes[false]])
+			crashes[notices] += _duel(level, null, bot, track.length * n / 16).cars[1].crashes
+	_check(crashes[true] < crashes[false] or crashes[false] == 0 and crashes[true] == 0, "%s: on oil at 16 places, Hard crashes %d times, and %d if it didn't notice" % [level.title, crashes[true], crashes[false]])
 
 
 ## Hard has these abilities too: a player who leaves them alone loses, and one who uses them well can win.
