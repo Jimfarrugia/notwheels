@@ -20,7 +20,7 @@ const TIMES := {
 	"server_room": [47.0, 44.5, 41.9],   # 1.5 more, as the door opens in every race
 	"recording_studio": [53.0, 50.0, 46.6],
 	"theme_park": [97.5, 93.5, 88.8],
-	"uluru": [57.0, 53.0, 49.4],
+	"uluru": [58.0, 54.0, 50.4],   # 1.0 more, as the magpie swoops in every race
 }
 
 

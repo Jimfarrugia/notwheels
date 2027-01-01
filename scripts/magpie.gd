@@ -6,7 +6,7 @@ extends Node3D
 
 const CALL := "res://assets/sounds/magpie.ogg"   # Jim's clip. Without it the bird is silent
 const AT := Vector3(-44.8, 0.4, 22.5)            # where it crosses, just as the bend round the oak begins
-const PERCHES := [Vector3(-59.4, 7.35, 2.8), Vector3(-42.3, 7.35, 29.2)]   # on top of the oaks, outside and inside. See OAKS in tools/build_uluru.gd
+const PERCHES := [Vector3(-59.4, 7.25, 2.8), Vector3(-42.3, 7.25, 29.2)]   # on top of the oaks, outside and inside. See OAKS in tools/build_uluru.gd
 const SEEN_FROM := 44.0    # how far off a careful driver lets go: the way here is downhill
 const LEAVES := 1.4        # seconds from the start of its call until it takes off...
 const SKIMS := 2.8         # ...until it's down by the lanes...
@@ -17,7 +17,7 @@ const HOME := 13.0
 const LOW := 0.48          # the middle of its body over the track, then
 const OUT := 2.3           # how far to each side of the middle it flaps low
 const REACH := 0.9         # how far along the track its body and the roots of its wings reach, each way
-const BLACK := Color(0.035, 0.035, 0.045)
+const BLACK := Color(0.022, 0.024, 0.04)
 const WHITE := Color(0.93, 0.93, 0.9)
 const BILL := Color(0.72, 0.76, 0.8)
 
@@ -183,7 +183,7 @@ func show_at(clock: float, _watching: Vector3, _delta := INF) -> void:
 		var shoulder := _wings[i]
 		var elbow := _wings[i + 2]
 		if flying:
-			shoulder.basis = Basis(Vector3.RIGHT, -(0.75 + 0.35 * beat if low else 0.1 + 0.75 * beat))
+			shoulder.basis = Basis(Vector3.RIGHT, -(0.45 + 0.4 * beat if low else 0.1 + 0.75 * beat))
 			elbow.basis = Basis(Vector3.RIGHT, -0.4 * sin(TAU * clock * 3.2 - 1.1))
 		else:   # folded along its side
 			shoulder.basis = Basis(Vector3(0, 0.75, 0), Vector3(0, 0, -1), Vector3(-0.6, -0.07, 0.02))
@@ -197,10 +197,11 @@ func _build() -> void:
 	var feathers := StandardMaterial3D.new()
 	feathers.vertex_color_use_as_albedo = true
 	feathers.vertex_color_is_srgb = true
-	feathers.roughness = 0.55
+	feathers.roughness = 0.6
+	feathers.metallic_specular = 0.15   # or the low sun turns the black brown
 	feathers.cull_mode = BaseMaterial3D.CULL_DISABLED
 	# Body, head and tail in one: rings of [along, up, half height, half width]
-	var rings := [[-1.6, 0.0, 0.025, 0.2], [-1.2, 0.0, 0.05, 0.17], [-0.85, 0.02, 0.12, 0.16], [-0.6, 0.02, 0.23, 0.23], [-0.25, 0.0, 0.33, 0.31],
+	var rings := [[-1.55, 0.0, 0.05, 0.19], [-1.2, 0.0, 0.09, 0.17], [-0.85, 0.02, 0.14, 0.16], [-0.6, 0.02, 0.23, 0.23], [-0.25, 0.0, 0.33, 0.31],
 		[0.2, 0.02, 0.37, 0.34], [0.45, 0.12, 0.31, 0.29], [0.6, 0.24, 0.24, 0.23], [0.74, 0.34, 0.24, 0.22], [0.92, 0.37, 0.22, 0.2], [1.08, 0.35, 0.12, 0.11], [1.12, 0.34, 0.01, 0.01]]
 	var body := func(i: int, k: int) -> Array:
 		var r: Array = rings[i]
@@ -234,8 +235,8 @@ func _build() -> void:
 		_rod(_legs, feathers, Vector3(0, -0.25, z), Vector3(0.05, -0.55, z))
 		_rod(_legs, feathers, Vector3(-0.08, -0.55, z), Vector3(0.22, -0.55, z))
 	# Wings: an arm with a white shoulder, and a hand that ends in fingers. Each row is [out, leading edge, trailing edge]
-	var arm := [[0.0, 0.32, -0.4], [0.3, 0.36, -0.46], [0.62, 0.34, -0.5], [0.9, 0.3, -0.5]]
-	var hand := [[0.0, 0.3, -0.5], [0.4, 0.22, -0.45], [0.75, 0.12, -0.38], [1.4, -0.08, -0.16]]
+	var arm := [[0.0, 0.26, -0.34], [0.3, 0.32, -0.42], [0.62, 0.3, -0.42], [0.9, 0.26, -0.4]]
+	var hand := [[0.0, 0.26, -0.4], [0.4, 0.17, -0.33], [0.8, 0.05, -0.27], [1.35, -0.16, -0.2]]
 	var elbows: Array[Node3D] = []
 	for s: float in [1.0, -1.0]:
 		var side := Node3D.new()
@@ -253,10 +254,10 @@ func _build() -> void:
 				var r: Array = rows[i]
 				return [Vector3(lerpf(r[1], r[2], k / 3.0), 0.03 * sin(PI * k / 3.0), r[0])]
 			var white := rows == arm
-			_sheet(part[0], feathers, 3, 3, blade, func(i: int, k: int) -> Color: return WHITE if white and k == 0 or white and k == 1 and i < 2 else BLACK)
+			_sheet(part[0], feathers, 3, 3, blade, func(i: int, k: int) -> Color: return WHITE if white and k < 2 and i < 2 else BLACK)
 		for finger in 3:   # the feathers at the tip
 			var tip := func(i: int, k: int) -> Array:
-				return [Vector3(-0.02 - 0.17 * finger - 0.05 * k * (1 - i), 0, 1.05 - 0.14 * finger + i * 0.5)]
+				return [Vector3(-0.08 - 0.11 * finger - 0.05 * k * (1 - i), 0, 0.95 - 0.14 * finger + i * 0.5)]
 			_sheet(elbow, feathers, 1, 1, tip, func(_i: int, _k: int) -> Color: return BLACK)
 		_wings.append(shoulder)
 		elbows.append(elbow)
