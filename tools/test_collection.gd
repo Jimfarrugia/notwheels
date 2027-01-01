@@ -47,7 +47,7 @@ func _initialize() -> void:
 	await _ticks(2)
 	_check(me.rules.speed < 2 and me.car._effect.strength < 0.01 and not me.sound._lightning.volume_linear > 0.01, "it all stops on leaving")
 	_check(me.sound.get_children().all(func(p: Node) -> bool: return p.bus == "Cars"), "and the cars behind the menu are silent again")
-	_check(me.car._effect._trail.top_level and me.car._effect._looks.all(func(look: ShaderMaterial) -> bool: return look.get_shader_parameter("platform") in [null, Vector4.ZERO]), "and on the track a trail stays where it was left, and is never clipped")
+	_check(me.car._effect._trail.top_level and me.car._effect._trail.transform == Transform3D.IDENTITY and me.car._effect._trail.custom_aabb.position.is_equal_approx(Vector3(-90, -5, -90)) and me.car._effect._looks.all(func(look: ShaderMaterial) -> bool: return look.get_shader_parameter("platform") in [null, Vector4.ZERO]), "and on the track a trail stays where it was left, and is never clipped")
 
 	menu._choose_car()
 	menu._list.get_child(cars.find("Great Scoot")).grab_focus()

@@ -81,7 +81,8 @@ func stand(edge: float, speed := 0.0) -> void:
 		_put_away()
 		_edge = edge
 		if _trail:
-			_trail.top_level = edge == 0
+			_slide(-_trail.position)
+			_trail.top_level = edge == 0    # which changes where it is
 			_trail.transform = Transform3D.IDENTITY
 		for look in _looks:
 			look.set_shader_parameter("platform", Vector4.ZERO)
