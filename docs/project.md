@@ -49,10 +49,11 @@ Jim wants something he and his dad can enjoy together. His dad is a PC gamer but
 
 ### Protect Jim's graphics card
 
-At 02:18:31 on 28 December 2026, about three minutes into a high-quality light bake, the RX 580 dropped off the PCIe bus and the PC had to be rebooted. The cause is unknown (see the backlog).
+At 02:18:31 on 28 December 2026, about three minutes into a high-quality light bake, the RX 580 dropped off the PCIe bus and the PC had to be rebooted. The cause is unknown (see the backlog). **It happened again at 13:26:09 on 1 January 2027, in a medium bake:** the Park's four-lane one, after 69 seconds of load, the fourth bake in about eight minutes. Nothing else of ours was on the card. The last good reading was 72°C and 131 W.
 
 - **Ask Jim before any long or full-load GPU job.** Since 1 January 2027, a normal light bake may start without asking when the PC is quiet. `tools/bake.sh` checks the card's load and heat, the processor and the memory, and refuses if the PC stays busy. Then ask him, and put `ASKED=1` in front once he says yes.
-- Never raise `gi.quality` above `BAKE_QUALITY_MEDIUM` on this PC. Medium bakes have finished every time. The latest took 42, 47, 54 and 61 seconds for one to four lanes, at up to 66°C and about 105 W, with peaks near 159 W. The Garage's took 33, 44, 55 and 72 seconds, at up to 63°C and about 113 W, with peaks near 158 W, cooling down to 45°C between them. The Back Yard's took 32, 42, 49 and 59 seconds, at up to 61°C, with peaks near 159 W. The Roof's, Laundry's and Attic's took 16 to 45, 17 to 32 and 35 to 60 seconds, at up to 61°C, with peaks near 158 W.
+- Never raise `gi.quality` above `BAKE_QUALITY_MEDIUM` on this PC. Medium isn't safe either (see above). Most have finished. The living room's took 42, 47, 54 and 61 seconds for one to four lanes, at up to 66°C and about 105 W, with peaks near 159 W. The Garage's took 33, 44, 55 and 72 seconds, at up to 63°C and about 113 W, with peaks near 158 W, cooling down to 45°C between them. The Back Yard's took 32, 42, 49 and 59 seconds, at up to 61°C, with peaks near 159 W. The Roof's, Laundry's and Attic's took 16 to 45, 17 to 32 and 35 to 60 seconds, at up to 61°C, with peaks near 158 W.
+- **Never two bakes at the same time** (Jim, 1 January 2027).
 - Never run two copies of the game at once. That alone reached 154 W and 71°C.
 - `tools/offscreen.sh` and `tools/bake.sh` take turns, even between checkouts, and refuse if a copy is open (`tools/gpu_turn.sh`). A copy started any other way isn't in that queue.
 - Anything run with `--headless` (rebuilding the room, importing art, logic tests) doesn't touch the GPU. Checked.
