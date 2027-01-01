@@ -426,7 +426,7 @@ Made by Claude on 28 December 2026. Jim approved all five from renders.
 | The Firebird keeps the real car's proportions, but with a thicker fin and slightly darker pearl | The fin shows from behind, and the shape doesn't wash out in the sun |
 | Chomper is twice as tall as the other cars | Otherwise it would be tiny. It has at least 16 cm to spare on every track, even as it tips |
 | Dots on the map: violet, lime, bronze, pink and teal | Black and white cars would disappear or look like others |
-| The list of cars in the menu shrinks to fit the screen | Eleven didn't fit |
+| The list of cars in the menu shrinks to fit the screen. **The list of maps is to scroll instead** (Jim, 1 January 2027, not built yet) | Eleven didn't fit |
 
 ## Choices made while building the car effects and the Garage
 
