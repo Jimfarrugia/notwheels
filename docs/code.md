@@ -54,7 +54,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 | `scripts/level.gd` | **The list of levels,** and what each one needs. `use_track(room, lanes)` shows one of a level's tracks. See [adding.md](adding.md#adding-a-level) |
 | `scripts/living_room_layout.gd` | The living room's track paths, `track(lanes)`, and where its cameras go. One and two lanes share a path, and so do three and four |
 | `scripts/toy_car.gd` | Builds the car and its contact shadow, turns its wheels, and hands an explosion its pieces. `PAINTS` lists the cars to choose from: paints for the die-cast car, or the name of a model. See [adding.md](adding.md#adding-a-car) |
-| `scripts/speed_effect.gd`, `effects/speed_flame.gdshader`, `effects/glowing_cable.gdshader`, `effects/lightning.gdshader`, `effects/bubble.gdshader` | What eight of the cars do, each in a class of its own: flames, lightning, glowing cables, bubbles, a wheelie, snapping jaws. It follows from the car's speed and place alone. `settle()` puts everything back. The places of the Great Scoot's clamps are written in `glowing_cable.gdshader`: if they move in `blender/great_scoot.py`, move them there too |
+| `scripts/speed_effect.gd`, `effects/speed_flame.gdshader`, `effects/glowing_cable.gdshader`, `effects/lightning.gdshader`, `effects/bubble.gdshader` | What nine of the cars do, each in a class of its own: flames, lightning, glowing cables, bubbles, a wheelie, snapping jaws, a loose door. It follows from the car's speed and place alone. `settle()` puts everything back. The places of the Great Scoot's clamps are written in `glowing_cable.gdshader`: if they move in `blender/great_scoot.py`, move them there too |
 | `scripts/ability_effect.gd` | What the abilities look like: the rocket's flame, glue or oil on the wheels and behind them, and the puddles |
 | `tools/test_abilities.gd`, `tools/ability_shots.gd` | Headless test of the abilities, and stills of them |
 | `blender/not_rod.py`, `great_scoot.py`, `kind_man_van.py`, `match_box.py`, `batmobile.py`, `double_o_seven.py`, `snub_nose.py`, `firebird.py`, `chomper.py` | Model Jim's cars into `assets/models/`. **Edit these, not the models** |
@@ -103,7 +103,7 @@ World scale is **1 unit = 10 cm**. The room is 60 × 50 × 26 units, a car is 0.
 - A win over 3 laps or more against a level's robot opens the next level and earns its prizes, listed in `PRIZES` in `scripts/unlocks.gd` for all eight levels. Solo races, multiplayer and robots at the player's wheel (`--perf`, `--shots`, tests) earn nothing.
 - A car is locked only if the level that gives it is in `Level.all` and hasn't been won. So **adding a level locks its cars and the level itself** with no other change. Abilities are always locked until earned.
 - Levels open in the order of `PRIZES`, not of `Level.all`. In multiplayer every level is open, but each player only has their own cars and abilities.
-- It's kept on each PC in the `unlocked` section of `user://settings.cfg`: `levels`, `abilities`, and `song_next` until the Great Scoot's song has played. To start afresh, delete that section.
+- It's kept on each PC in the `unlocked` section of `user://settings.cfg`: `levels`, `abilities`, and `song_next` until the Great Scoot's song has played. "Reset Progress" in the Developer menu erases that section (`Unlocks.reset()`), and "Unlock Everything" fills it. That menu shows once `on` in the section `developer` is true.
 - The robot drives a car that can be won on that level, never the player's own.
 
 ## Sound and music

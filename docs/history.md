@@ -2,6 +2,15 @@
 
 Moved here from the [backlog](backlog.md) to keep that short. Newest round first.
 
+## The seventh round
+
+Begun on 1 January 2027. None of it is on Dad's PC or the laptop.
+
+- [x] **The Developer menu** (1 January 2027): typing "garage" on the main menu adds "Developer" to Settings on that PC, with "Reset Progress", which asks first, "Unlock Everything" and "Hide This Menu". Checked by key press in headless tests and in stills on High and Low.
+- [x] **1 lap only for developers** (1 January 2027). Everyone else has 3, 5 or 10.
+- [x] **"Watch Replay" after a race** (1 January 2027) leaves only the replay and a hint. The five choices sit a little closer together, or the last one ended a pixel off the screen. Checked with headless tests, a race between two simulated PCs and stills.
+- [x] **The Kind Man Van's loose rear door** (1 January 2027), approved by Jim from stills. In the tightest loops its lower corner dips through the track, up to 4 mm in the living room and 8.6 mm in the Laundry's drum. Not watched in motion yet.
+
 ## The sixth round
 
 Begun and finished on 1 January 2027.
