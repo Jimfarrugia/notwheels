@@ -179,17 +179,27 @@ func _in_the_game() -> void:
 	game.cat.crossings = [game.race.clock - 0.5]   # the PC that joined hears of it a little late
 	await _ticks(2)
 	_check(game.cat._voice.playing, "the buzzer sounds, even if the news of it comes late")
-	game.cat.crossings = [game.race.clock]
 	Engine.time_scale = 4   # the same ticks, only sooner
-	var off := 0.0
-	for i in 60 * 7:
-		if not off:   # always just driving past
-			game.racer.rules.put_at(game.cat_place)
-			game.racer.rules.speed = 15
-		await physics_frame
-		if not off and game.racer.rules.state != RaceCar.State.DRIVING:
-			off = game.race.clock - game.cat.crossings[0]
-	_check(off > 1.5 and off < BagGrab.CLEAR, "a car that drives into the bag flies off, %.1f s after the buzzer" % off)
+	for how: Array in [["fast", 15.0, false], ["crawling", 1.0, false], ["sticky", 15.0, true]]:
+		var rules: RaceCar = game.racer.rules
+		rules.put_at(game.cat_place)
+		game.cat.crossings = [game.race.clock]
+		var crashes := rules.crashes
+		var off := 0.0
+		var flew := false
+		for i in 60 * 7:
+			if not off:   # always just driving past
+				rules.put_at(game.cat_place)
+				rules.speed = how[1]
+				if how[2]:
+					rules.sticky = true
+			await physics_frame
+			flew = flew or rules.state == RaceCar.State.FLYING
+			if not off and rules.state != RaceCar.State.DRIVING:
+				off = game.race.clock - game.cat.crossings[0]
+				_check(rules.state == RaceCar.State.WRECKED and not game.racer.visible and get_node_count_in_group("explosions") > 0, "a %s car explodes as it hits the bag" % how[0])
+		_check(off > 1.5 and off < BagGrab.CLEAR and not flew and rules.crashes == crashes + 1, "once, %.1f s after the buzzer, without flying off first" % off)
+		_check(rules.state == RaceCar.State.DRIVING and game.racer.visible, "and is back on the track afterwards")
 	_check(bag.global_position.distance_to(BagGrab.bag_at(INF).origin) < 0.01, "and the bag stays beside its owner")
 	DirAccess.remove_absolute(Menu.settings)
 	game.queue_free()

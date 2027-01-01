@@ -1011,7 +1011,7 @@ func _mop_up() -> void:
 	puddles.clear()
 
 
-## Move the cat along, and trip any car driven here that runs into its paws.
+## Move the cat along, and trip any car driven here that runs into its paws. The bag wrecks it instead.
 func _run_cat(delta: float) -> void:
 	match race.stage:
 		Race.Stage.COUNTDOWN:
@@ -1028,7 +1028,10 @@ func _run_cat(delta: float) -> void:
 			cat.decide(cat_clock, cat_plan, racers)
 		for car in racers:
 			if (car == racer or not link) and car.rules.state == RaceCar.State.DRIVING and cat.trips(cat_clock, car.transform):
-				car.trip()
+				if cat is BagGrab:
+					car.crash()
+				else:
+					car.trip()
 		if cat is Spider:
 			for lane in racers.size():
 				if cat.catches(cat_clock, lane, racers[lane].rules):

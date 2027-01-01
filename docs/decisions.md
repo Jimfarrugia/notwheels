@@ -193,6 +193,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | A locked map says "Win the Attic race to unlock." (or whichever it is) in orange to the right of its name, only while it's lit up. **Replaces** the line under the list, "Beat the bot on a map to open the next one" | Jim, 2 January 2027. Orange was his choice over white |
 | On the reward screen for a car, the car stands alone: no trophies, no empty plinths and no glow. The screen for a trophy, the Collection and "Choose Your Car" keep them | Jim, 2 January 2027: "The vehicle/unlocks should be the sole focus on that screen" |
 | Off the track the engine winds down to idle, most of the way in about half a second, even with space held | Jim, 2 January 2027: it kept revving. How fast is Claude's choice |
+| In Baggage Claim, a car that hits the bag explodes at once. That also goes for a slow car and for one with Sticky Tyres, which used to stop at it. The cat, the ball and the swing still throw a car off | Jim, 2 January 2027: "Vehicles should explode if they collide with the bag". That Sticky Tyres don't help is Claude's reading |
 | While Jim is away, work goes on without a limit on handovers until he says he's back. Then he gets a breakdown: what was done, what needs him, what's next. Before he leaves he's warned if bakes are likely | Jim, 1 January 2027. Any wording counts, for leaving, coming back and pausing. See [away.md](away.md) |
 
 ### Godot or Unreal

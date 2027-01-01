@@ -84,6 +84,12 @@ func trip() -> void:
 		_take_off()
 
 
+## Explode on the spot, at any speed and with any ability.
+func crash() -> void:
+	linear_velocity = -global_basis.z * rules.speed * 0.45   # what's left of it throws the pieces
+	_explode()
+
+
 func wear(model: int) -> void:
 	rules.model = model
 	car.wear(model)
