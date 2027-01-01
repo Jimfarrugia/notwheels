@@ -64,7 +64,7 @@ It's in `scripts/laundry_layout.gd`, and serves one to four lanes. Two faults in
 
 - **Time it** on Dad's PC, the laptop and with four cars. Its speeds on Jim's PC are in [performance.md](performance.md).
 - **Small flaw:** on Low, shadows are a little ragged close up.
-- [ ] **Suds get in the way** (1 January 2027), in the eleventh round. The washer shakes in its spin cycle and spills suds on the track, which are slippery like oil. Jim chose this from Claude's suggestions.
+- [ ] **Suds get in the way** (1 January 2027), in the twelfth round. The washer shakes in its spin cycle and spills suds on the track, which are slippery like oil. Jim chose this from Claude's suggestions.
   - Oil and the Attic's web have most of what it needs: oil how it drives, and the web how every PC agrees on where it lies. It needs a look of its own.
   - **The bots don't notice oil,** and here one patch makes even Normal crash in 7 of 16 races. So every bot has to ease off on suds, or Easy and Normal change a lot. The Hard bot of the sixth round may learn that first.
   - Claude suggests: the front straight, across all lanes, once a race, with the shaking and its noise as the warning. Not in or just before the barrel.

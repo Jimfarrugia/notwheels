@@ -30,12 +30,12 @@ All PCs need the same version. **All three have the fifth round's version, with 
 - [ ] **After the sixth round** (order suggested by Claude, 29 December 2026):
   - **The seventh: the Developer menu, then the trophies,** see Jim's notes of the evening of 29 December, and the Kind Man Van's door, see section 6.
   - **The eighth: Race, Time Trial and Free Ride,** with best times, medals and the ghost: see section 7. Opus. Jim swapped it with the Recording Studio on 1 January 2027.
-  - **The ninth: the Theme Park and the Clown Car. The tenth: the Recording Studio and the Tour Bus.** See sections 5 and 6. Each level from a sketch first. Opus.
+  - **The ninth: the Theme Park and the Clown Car. The tenth: the Server Room and KITT. The eleventh: the Recording Studio and the Tour Bus.** See sections 5 and 6. Each level from a sketch first. Opus.
   - **Jim's notes of 1 January 2027 fit in like this** (suggested by Claude, not agreed yet):
     - **The seventh, as well:** "Watch Replay" after a race, and 1 lap only for developers, which needs the Developer menu. Both are small, and written down well enough for Sonnet: see section 1. Opus: the Collection's tabs, since the trophies rebuild that view anyway: see section 7.
     - **The ninth, as well:** the Theme Park's jumps. They need new driving rules, so build and test those before the level's room.
-    - **The eleventh: something that gets in the way on the Garage, Roof and Laundry, then the achievements.** In that order, because some achievements may be about those. Opus for the first, and for saving clips.
-    - **The twelfth: the Server Room and KITT. The thirteenth: Uluru.** Each level from a sketch first. Opus.
+    - **The twelfth: something that gets in the way on the Garage, Roof and Laundry, then the achievements.** In that order, because some achievements may be about those. Opus for the first, and for saving clips.
+    - **The thirteenth: Uluru,** from a sketch first. Opus.
     - **No round yet:** the levels in "Only ideas so far" (section 5), Challenge Mode and shared challenges (section 7).
 - [ ] **Once all the tracks are finished:** perhaps lessen how much slopes speed cars up and slow them down. Jim finds it fine for now, but maybe slightly too strong. He'll decide then.
 
@@ -194,7 +194,7 @@ Jim's two newer ones, 29 December 2026. Neither has a sketch yet. They open afte
 
 Grass and plants are the hardest on older cards.
 
-**Every level has something of its own that gets in the players' way and suits its theme** (Jim's core principle, 1 January 2027), like the Attic's spider and the Back Yard's dog. How to build one is in [adding.md](adding.md#adding-a-level). The living room, Back Yard and Attic have theirs. Still to do on finished levels, in the eleventh round:
+**Every level has something of its own that gets in the players' way and suits its theme** (Jim's core principle, 1 January 2027), like the Attic's spider and the Back Yard's dog. How to build one is in [adding.md](adding.md#adding-a-level). The living room, Back Yard and Attic have theirs. Still to do on finished levels, in the twelfth round:
 
 - [ ] **Garage: a spanner** falls and bounces across the track. See [garage.md](garage.md#still-to-do).
 - [ ] **Roof: the football** lands on the roof and rolls across the track. See [roof.md](roof.md#still-to-do).
@@ -324,7 +324,7 @@ For the eighth round. "Single Player" gets three choices:
 
 ### Achievements
 
-For the eleventh round, after the trophies, and after the Garage, Roof and Laundry have something in the way. Like those in *StarCraft II*.
+For the twelfth round, after the trophies, and after the Garage, Roof and Laundry have something in the way. Like those in *StarCraft II*.
 
 - [ ] **Three for each level:**
   - One on Normal or harder, such as "Tidy Up!" in the Living Room: win without crashing once.
