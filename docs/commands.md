@@ -125,7 +125,7 @@ GODOT=tools/run_app.sh tools/offscreen.sh -- --perf
 APP=build/NotWheels/NotWheels tools/test_two_pcs.py
 
 # Bake bounced light for the track with 1 to 4 lanes, in the living room or the level named. Rebuilds the room before and after.
-# Shows Jim a notification at the start and end. Refuses if the PC stays busy: ask Jim, then put ASKED=1 in front
+# Shows Jim a notification at the start and end, and a minute before if the "Fan Brrr" profile in CoreCtrl is off. Refuses if the PC stays busy: ask Jim, then put ASKED=1 in front
 tools/bake.sh 4
 tools/bake.sh 4 garage
 

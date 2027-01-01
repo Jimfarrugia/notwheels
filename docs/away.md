@@ -16,7 +16,7 @@ One session, the orchestrator, runs the work. If another session is already orch
 
 Answer before he goes, in one short message:
 
-1. **Whether light bakes are likely,** for which levels, and roughly when. A bake can crash the graphics card and take the PC with it, so remind him to save his open work. If none are likely, say that.
+1. **Whether light bakes are likely,** for which levels, and roughly when. A bake can crash the graphics card and take the PC with it, so remind him to save his open work and to turn on the "Fan Brrr" profile in CoreCtrl. If none are likely, say that.
 2. **Any question that would hold up the work,** all at once, each with a suggestion.
 3. What you'll work on, in order.
 

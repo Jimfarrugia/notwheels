@@ -42,6 +42,18 @@ if [[ ${ASKED:-} != 1 ]]; then
 	done
 fi
 tell() { notify-send -a "Not Wheels" "$1" "$level, $lanes lane(s)" || true; }
+
+# Jim's "Fan Brrr" profile in CoreCtrl runs the fan at about 240 of 255. Without it, remind him and give him a minute, then bake anyway
+fan_up() { (($(cat /sys/class/drm/card*/device/hwmon/hwmon*/pwm1) >= 190)); }
+if ! fan_up; then
+	echo "The fan is slow. Reminded Jim to turn on Fan Brrr in CoreCtrl."
+	tell "Turn on Fan Brrr in CoreCtrl: a light bake starts within a minute"
+	for _ in {1..60}; do
+		! fan_up || break
+		sleep 1
+	done
+fi
+
 export NW_BAKE=res://environments/$level.scn
 build() { env -u VK_DRIVER_FILES "$godot" --headless --path "$project" -s "tools/build_$level.gd" "$@"; }
 

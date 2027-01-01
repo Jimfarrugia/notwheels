@@ -171,6 +171,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | A light bake may start without asking if the PC isn't busy, with a notification when it starts and ends | Jim, 1 January 2027, so that work goes on while he's away. What counts as busy, in `tools/bake.sh`, is Claude's choice |
 | The Park's swing creaks differently each way | Jim, 1 January 2027, after playing it: with one creak it was "like it's always creaking in the same direction". Both then a third shorter, 0.63 seconds: "too long in both directions" |
 | Never two light bakes at the same time | Jim, 1 January 2027, after the graphics card crashed in one of the Park's bakes |
+| The bake rules stay as they are after the second crash, but Jim is reminded to turn on "Fan Brrr" in CoreCtrl before bakes | Jim, 1 January 2027 |
 | While Jim is away, work goes on without a limit on handovers until he says he's back. Then he gets a breakdown: what was done, what needs him, what's next. Before he leaves he's warned if bakes are likely | Jim, 1 January 2027. Any wording counts, for leaving, coming back and pausing. See [away.md](away.md) |
 
 ### Godot or Unreal

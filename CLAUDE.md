@@ -9,7 +9,7 @@ Read `docs/backlog.md` before choosing or starting work. The next step is under 
 Keep the docs current as things are decided, finished or found. Put each thing on the page it belongs to, and keep this file and `docs/project.md` short, because every session loads them.
 
 - **When Jim says, in any words, that he's leaving, that he's back, or to pause or stop the work, read `docs/away.md` and follow it.** While `build/orchestrator/away_log.md` exists in the main checkout, he's away.
-- **Ask Jim before any long or full-load GPU job.** His card has already crashed once. The one exception: a normal light bake may start without asking when the PC is quiet. Only through `tools/bake.sh`, which checks that, and tells him when it starts and ends.
+- **Ask Jim before any long or full-load GPU job.** His card has already crashed once. The one exception: a normal light bake may start without asking when the PC is quiet. Only through `tools/bake.sh`, which checks that, and tells him when it starts and ends. **Whenever bakes are coming up, remind him to turn on the "Fan Brrr" profile in CoreCtrl.**
 - Never close a copy of the game that Jim is running, and don't start a second one.
 - Judge visual changes from real renders, and measure speed over a whole lap.
 - This repository is public. Keep private details out of code, docs and commits.
