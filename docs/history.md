@@ -13,6 +13,7 @@ Begun on 1 January 2027, not finished yet.
 - [x] **A much harder Hard bot** (1 January 2027). It uses each of the player's abilities once a race, where they gain most, and slows down for oil it can see. In simulated races of 3 laps, a careful player with abilities who used none lost every race, by 0.9 to 5.6 seconds. One who used them well won all four races on most levels, two of four in the Back Yard and three of four in the Living Room. Oil at 16 places on each level made it crash in 7 races, against 31 before. Without abilities it drives as before. Not yet played by Jim.
 - [x] **New menus** (1 January 2027): "Difficulty" before "Choose a Map", Settings and Next Song in the pause menu, and "Now Playing" on every paused screen. Not yet tried with Jim's songs, or between two real PCs.
 - [x] **Small fixes** (1 January 2027): a shadow on the reward screen's text, no line over the lap count, more room beside "Total", the living room's sky on Low, the book under its climb, and the Back Yard's trowel. `land_on_the_roof` in `tools/test_two_pcs.py` now lands every time: it took the car's own heading, which the ridge's random spin had already turned.
+- [x] **The Garage's blue supports no longer poke through the track** (1 January 2027). Their slanted tops reached up to 1 mm above the plastic, most at 43% and 46% of the lap. `tools/test_tracks.gd` now allows only 0.5 mm. Checked in stills on High.
 
 ## The fifth round
 
