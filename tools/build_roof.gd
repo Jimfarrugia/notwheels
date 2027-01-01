@@ -238,10 +238,10 @@ func _supports(lanes: int) -> void:
 		for i in range(first, mini(first + 6, n)):
 			for side: float in [-0.5, 0.5]:
 				var p := track.pose(track.length * i / n, side * (0.4 + 0.45 * lanes))
-				if _blocked(track, p.origin, lanes):
+				if p.basis.y.y < 0.5 or _blocked(track, p.origin, lanes):   # not in a loop
 					continue
 				var head := p * Vector3(0, -0.08, 0)
-				var foot := RoofLayout.ground(head.x, head.z) - 0.1
+				var foot := _ground(head) - 0.1
 				if head.y - foot < 0.14:
 					continue
 				var post := CylinderMesh.new()
@@ -256,9 +256,8 @@ func _supports(lanes: int) -> void:
 			_mesh(posts.commit(), Transform3D.IDENTITY, holder, "Posts", false, mats.clip)
 
 
-func _collisions() -> void:
-	super()
-	room.get_node("Shell/Road").get_child(-1).add_to_group("floor", true)
+func _ground(under: Vector3) -> float:
+	return RoofLayout.ground(under.x, under.z)
 
 
 func _lights() -> void:
