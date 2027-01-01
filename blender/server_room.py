@@ -357,7 +357,7 @@ tray = [((-4, 24.5, z), (86, 0.9, 0.12)) for z in (BACK + 1.6, BACK + 4.9)] + [(
 tray += [((x, 24.5, 15), (0.12, 0.9, 94)) for x in (LEFT + 1.6, LEFT + 4.9)] + [((LEFT + 3.25, 24.5, z), (3.3, 0.15, 0.25)) for z in range(-30, 62, 2)]
 tray += [((x, 21, BACK + 3.25), (0.25, 3.5, 0.25)) for x in ()] + [((x, 23.9, BACK + 2.5), (0.4, 0.5, 5)) for x in range(-40, 39, 13)] + [((LEFT + 2.5, 23.9, z), (5, 0.5, 0.4)) for z in range(-24, 62, 14)]
 boxes("Tray", "steel", *tray, bevel=0)
-boxes("TrayShade", "steel", ((-4, 24.5, BACK + 2.5), (88, 0.5, 5)), ((LEFT + 2.5, 24.5, 15), (5, 0.5, 97)), bevel=0)   # throws the shadow of it all. Only that is seen of it
+boxes("TrayShade", "steel", ((-4, 24.5, BACK + 2.8), (88, 0.5, 5.6)), ((LEFT + 2, 24.5, 15), (4, 0.5, 97)), bevel=0)   # throws the shadow of it all, and only that is seen. Just so wide that the shadow ends in the blue band, which hides its rough edge
 for k in range(8):
     o = k * 0.36
     cable(k // 2, ((38, 24.95, BACK + 1.95 + o), (10, 25.0, BACK + 1.9 + o), (-20, 24.95, BACK + 2.0 + o), (-44, 24.95, BACK + 2.3 + o), (LEFT + 2.0 + o, 24.95, BACK + 6), (LEFT + 2.0 + o, 25, 10), (LEFT + 1.9 + o, 24.95, 62)), 0.17, 6, "TrayCables")
