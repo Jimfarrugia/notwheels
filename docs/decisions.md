@@ -215,6 +215,11 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | In the Server Room the track runs through the patch cabinets, with cables all round. Neither may get in the way of the track and cars during the race. In the replay that's fine | Jim, 2 January 2027 |
 | In the Server Room the person who types ideally sits in front of the monitor with the code on its screen. Claude had suggested a small desk of their own, as they might hide the track | Jim, 2 January 2027 |
 | On Uluru the track may touch the rock. Claude had suggested supports in front of it, as the Anangu ask people not to climb the real one | Jim, 2 January 2027: "It's fine for the track to touch the rock in our game" |
+| The Recording Studio's look, from stills. On Low, the barrier that can't be seen under the drums waits for the light bake | Jim, 2 January 2027: "The sheet looks good" |
+| The crash cymbal is counted in by four kicks of the bass drum in two beats, and then crashes. **Replaces** four clicks of the sticks in four beats. The crash itself is unchanged | Jim, 2 January 2027, by ear |
+| The crash cymbal comes in half of the laps, and the front of the Recording Studio has a door, a sofa and flight cases | Jim, 2 January 2027: "keep it", "yes" |
+| The Server Room's door is one rack further along than in the sketch, as a car couldn't stop before it | Jim, 2 January 2027: "I agree" |
+| Uluru unlocks the Ute, a dusty white pickup with an aerial on a spring. It may come later. **Replaces** Claude's idea of a car with a magpie | Jim, 2 January 2027. His description is under "New cars" in the backlog |
 | The suds, spanner, football and their sounds are right as they are | Jim, 2 January 2027, after playing them: "All tested and good" |
 | The flat blue plate on the floor under the living room's loop stays as it is | Jim, 2 January 2027: "Leave it" |
 | The medal times in the Garage and on the Roof get no extra time for the spanner and football, at least for now | Jim, 2 January 2027 |

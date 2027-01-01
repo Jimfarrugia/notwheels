@@ -172,7 +172,7 @@ Grass and plants are the hardest on older cards.
 - [x] **Roof: the football** lands on the roof and rolls across the track. See [roof.md](roof.md#the-football).
 - [x] **Laundry: suds** spill onto the track. See [laundry.md](laundry.md#the-suds).
 
-Jim's two levels of 1 January 2027. The Server Room opens after the Park (Jim). Where Uluru opens and what it unlocks isn't settled. Claude suggests after the Theme Park:
+Jim's two levels of 1 January 2027. The Server Room opens after the Park (Jim). Uluru unlocks the Ute (Jim, 2 January 2027), and opens after the Theme Park, as Claude suggested:
 
 - [ ] **Server Room.** Unlocks KITT.
   - **The lap:** counter-clockwise round the room. Gain some speed, then up to the computer desk, round the back of the desktop PC, and back to the front between monitor and keyboard. Wires come out of the PC above the track, but aren't obstacles. Then down to the floor past a server rack full of patch cables and blinking lights, and across to the other side of the room, past a row of server racks on the right of the track.
@@ -184,7 +184,7 @@ Jim's two levels of 1 January 2027. The Server Room opens after the Park (Jim). 
   - **The lap:** it starts on top of the rock, runs over a smaller rock, into a loop, then through four or five hard S-bends in a row ("SSSS"), and downhill to the ground at the foot.
   - **In the way:** perhaps a kangaroo, or a magpie or kookaburra, which Jim thinks may make more sense. Claude suggests a magpie that swoops across the track, with its call as the warning.
   - **To settle:** how the track gets back up to the start, since it's a closed lap. And how fast cars get on such a long way down: see the note on slopes under "What comes next".
-  - **What it could unlock:** a toy car with a magpie riding on the roof, which spreads its wings and flaps near top speed. Suggested by Claude. Jim finds it really interesting and wants to come back to it for this level. Then the animal in the way might be better as another one.
+  - **Unlocks the [Ute](#new-cars)** (Jim, 2 January 2027). Until that's built, a win gives only the cup and medals. This replaces Claude's idea of a car with a magpie riding on its roof.
   - **It's the real Uluru** (Jim): as an Australian it's sacred to him too, and the level is there to celebrate it. So make it recognisable, and treat it with care. The track may touch the rock (Jim, 2 January 2027).
 
 **Only ideas so far** (Jim, 1 January 2027). They need fleshing out with him before anyone sketches them:
@@ -233,6 +233,7 @@ Win a 3-lap race against a level's robot to earn what it unlocks, and to open th
 | 9 | Server Room | KITT |
 | 10 | Recording Studio | Tour Bus |
 | 11 | Theme Park | Clown Car |
+| 12 | Uluru | Ute, once it's built |
 
 - **Agreed with Jim on 28 December 2026:**
   - The Not Rod, Kind Man Van and Great Scoot are locked at once, and so is the Garage in single player. The cars of levels that don't exist yet stay free.
@@ -257,6 +258,11 @@ Made from Jim's photos in `docs/images/`. **Those photos are only on Jim's PC:**
   - **Snub Nose:** a wheelie when it pulls away, and brake lights when it slows down (2 January 2027). In direct sun on High, the bloom of the yellow body turns the lights orange. Hard to notice from behind, and any higher would put its floor in the track. Jim is fine with that.
   - **Firebird:** a jet flame out of the back near top speed.
   - **Chomper:** jaws that snap near top speed. Its own driver only sees them in the replay. Jim is fine with that.
+- [ ] **Ute** (Jim, 2 January 2027): won on Uluru. It can wait until after round ten.
+  - A white pickup truck, like a Toyota Hilux of the 1990s.
+  - Dusty, as if driven through the red sand of the Australian desert, but not covered in it.
+  - A big aerial near the left side of the bonnet, on a spring base. That's a popular change to these trucks in Australia, so that the aerial folds back when they drive through trees and bushes.
+  - **Its effect:** the aerial gradually leans back, turning at the spring, as the car nears top speed.
 - [x] **Clown Car** (Jim, 29 December 2026, and his notes of 1 January 2027): won in the Theme Park.
   - **Modelled,** and approved by Jim on 2 January 2027. Merged with its effect, sound and prize in the tenth round. Free until its level exists.
   - **Something unique,** inspired by `clown-car-inspiration-1` to `-5` in `docs/images/`, not a copy of any of them.

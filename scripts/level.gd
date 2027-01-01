@@ -20,6 +20,7 @@ static var all: Array[Level] = [
 	Level.new("baggage_claim", "Baggage Claim", BaggageClaimLayout, BagGrab),
 	Level.new("park", "Park", ParkLayout, Swing),
 	Level.new("server_room", "Server Room", ServerRoomLayout, RackDoor),
+	Level.new("recording_studio", "Recording Studio", RecordingStudioLayout, CrashCymbal),
 ]
 
 var id: String
