@@ -33,7 +33,7 @@ var _knock := _shots("crash", 5.0)
 var _backfire := _shots("backfire", 5.0)
 var _slam := _add(load("res://assets/sounds/slam.ogg"), 5.0)
 var _flames := 0.0         # how strongly it was backfiring last tick...
-var _puff := 0.0           # ...or blowing confetti
+var _blown := false        # has the party horn had its go, this time round?
 var _ringing := 0.0        # how loud the chimes are, from 0 to 1...
 var _tune := 0.0           # ...and where in the tune they fell silent
 
@@ -93,7 +93,7 @@ func hush() -> void:
 	throttle = 0
 	squeal = 0
 	_flames = 0
-	_puff = 0
+	_blown = false
 	_ringing = 0
 	_tune = 0
 	_was = 0
@@ -130,11 +130,11 @@ func follow(car: RaceCar, velocity: Vector3) -> void:
 	_play(_squeal, squeal * 0.4, (0.92 + 0.08 * squeal + 0.15 * car.tip) * _voice)
 	var effect := (get_parent() as Racer).car._effect
 	if effect is SpeedEffect.NeonSign:
-		_play(_neon, effect.lit * 0.16, 1)
+		_play(_neon, effect.lit * 0.08, 1)
 	elif effect is SpeedEffect.Dashboard:
 		_play(_chatter, effect.strength * 0.085, 1)
 	elif effect is SpeedEffect.Confetti and can_process():
-		_blow(effect.puff)
+		_blow(effect.strength)
 	elif effect is SpeedEffect.TimeTravel:
 		_play(_lightning, effect.strength * 0.3, 1)
 	elif effect is SpeedEffect.Backfire and can_process():
@@ -161,13 +161,16 @@ func _bang(flames: float, pitch: float) -> void:
 	_flames = flames
 
 
-## One toot as a puff of confetti begins, unless the last one is still going.
-func _blow(puff: float) -> void:
-	if puff > _puff and not _horn.playing:
-		_horn.volume_linear = 0.5
+## One toot as the confetti starts, cut off if it stops. A wreck hides the car, and that hushes it.
+func _blow(strength: float) -> void:
+	if strength > 0.3 and not _blown:
+		_blown = true
+		_horn.volume_linear = 0.25
 		_horn.max_db = _horn.volume_db
 		_horn.play()
-	_puff = puff
+	elif strength == 0:
+		_blown = false
+		_horn.stop()
 
 
 ## The rear coming down after a jump, louder after a harder landing.
@@ -182,7 +185,7 @@ func slam(force: float) -> void:
 ## The chimes fade in and out, and carry on from the same note when the car has only slowed down for a moment.
 func _ring(on: bool, delta: float) -> void:
 	_ringing = move_toward(_ringing, float(on), delta / 0.4)
-	_chimes.volume_linear = _ringing * 0.36
+	_chimes.volume_linear = _ringing * 0.18
 	_chimes.max_db = _chimes.volume_db
 	if _ringing > 0 and not _chimes.playing:
 		_chimes.play(_tune)

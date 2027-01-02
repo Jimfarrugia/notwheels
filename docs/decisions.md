@@ -209,6 +209,8 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The look of the Clown Car and the Tour Bus | Jim, from stills, 2 January 2027 |
 | The load on the Tour Bus's roof is a jumble, and similar things needn't be together | Jim, 2 January 2027: the first was too well organised and symmetrical |
 | The Clown Car's effect sounds like the recording of a party horn that he picked, not the three party blowers that were made | Jim, 2 January 2027, after hearing them |
+| The party horn plays once as the Clown Car's effect starts, never loops, and stops at once if the effect stops. The confetti puffs as before | Jim, 2 January 2027, after playing |
+| The Ice Cream Van's chimes, the Tour Bus's neon buzz and the party horn are half as loud | Jim, 2 January 2027: "too loud" |
 | The effects of the Clown Car, Tour Bus and KITT, from stills, and the Tour Bus's neon buzz | Jim, 2 January 2027: "The new cars look good from the pictures", "The neon sound is fine" |
 | KITT beeps like a heartless robot reading out data: flat tones without pauses, warbles or slides, at the speed called "Slower" | Jim, 2 January 2027, by ear, after several versions. Warbles and slides were "too cute" |
 | The suds look too much like snow. How they drive is fine | Jim, 2 January 2027, later than "All tested and good" below |
@@ -225,6 +227,8 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The slam after a jump uses Jim's own clip, which he made with AI and owns. The rest of the landing stays as it was in the Jump Test | Jim, 2 January 2027: "Jump Test looks great but needs the slam sound replaced" |
 | The suds' new look, like wet foam. **Replaces** "too much like snow" above | Jim, 2 January 2027, from stills |
 | The looks of the Server Room, Uluru and the Theme Park, from stills | Jim, 2 January 2027: "All of the stills look good" |
+| The drop tower's ring comes down with 1 second left of its drop sound: both sounds start that much earlier than the impact | Jim, 2 January 2027: "The sounds should play earlier" |
+| The crackle of the sparks at the Theme Park's gaps is twice as loud | Jim, 2 January 2027 |
 | Cars that explode on Uluru leave a scorch mark on the rock. Claude had left it out | Jim, 2 January 2027: "They should leave a scorch mark" |
 | The layouts of the Server Room, the Recording Studio, the Theme Park and Uluru, from sketches | Jim, 2 January 2027. Of the last two: "Both are right" |
 | Uluru's magpie swoops right at the bend round the oak, a bit further along than in the sketch, as no car can stop before that spot | Jim, 2 January 2027 |

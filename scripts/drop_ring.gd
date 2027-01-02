@@ -5,7 +5,7 @@ extends Node3D
 ## the room, in the group "moves". This only says how high it is.
 
 const CLIMBS := "res://assets/sounds/tower_climb.ogg"   # the clacking climb: the warning.
-const DROPS := "res://assets/sounds/tower_drop.ogg"     # from the moment it lets go.
+const DROPS := "res://assets/sounds/tower_drop.ogg"     # starts as the climb's ends. The ring is down 1 second before it's over
 const SEEN_FROM := 30.0    # how far off a careful driver lets go: enough to stop from top speed
 const R := 6.1             # from the tower's middle to the middle of the tube it ends in at the bottom. As in blender/theme_park.py
 const TUBE := 0.3
@@ -13,7 +13,8 @@ const REST := 7.0          # how high its underside is when nothing happens...
 const TOP := 23.0          # ...where it hangs, below the tower's head...
 const DOWN := ThemeParkLayout.LO + Track.RAIL_H + 0.02   # ...and at the bottom, just above the rails
 const CLIMB := 2.4         # seconds
-const HANG := 0.6          # the two make the 3 seconds of the climb's sound
+const HANG := 1.85         # it's down this and DROP after CLIMB, 1 second before the drop's sound ends
+const LETS_GO := 3.0       # when the drop's sound starts, as the climb's ends. It still hangs a while
 const DROP := 0.6
 const HOLD := 1.4          # at the bottom
 const RISE := 1.4          # back to REST
@@ -110,7 +111,7 @@ func catches(clock: float, gap: float, speed: float) -> bool:
 	return false
 
 
-## Call on the PC that decides, every tick of a race. It sets off when a car is some four seconds away, so it's down, or about to be,
+## Call on the PC that decides, every tick of a race. It sets off when a car is some five seconds away, so it's down, or about to be,
 ## as the car arrives. `plan` comes from think_ahead().
 func decide(clock: float, plan: Array, racers: Array[Racer]) -> void:
 	for lap: Array in plan:
@@ -125,7 +126,7 @@ static func think_ahead(track: Track, laps: int) -> Array:
 	var which := range(1, laps)
 	which.shuffle()
 	return which.slice(0, maxi(1, int(laps / 2.0 + randf()))).map(func(lap: int) -> Array:
-		return [place_on(track) + lap * track.length - randf_range(60, 100), randi() % 4])
+		return [place_on(track) + lap * track.length - randf_range(85, 125), randi() % 4])
 
 
 ## Is a car here about to run into it?
@@ -147,8 +148,8 @@ func show_at(clock: float, _watching: Vector3, _delta := INF) -> void:
 	var sounds := 0
 	var late := 0.0
 	if p.since < crossing_time():
-		sounds = 1 if p.since < CLIMB + HANG else 2
-		late = p.since if sounds == 1 else p.since - CLIMB - HANG
+		sounds = 1 if p.since < LETS_GO else 2
+		late = p.since if sounds == 1 else p.since - LETS_GO
 	var heard := Vector2i(p.number, sounds)
 	var clip := CLIMBS if sounds == 1 else DROPS
 	if sounds and heard != _heard and late < 0.8 and ResourceLoader.exists(clip):   # the other PC may hear of it a little late

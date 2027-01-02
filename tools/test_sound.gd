@@ -211,7 +211,7 @@ func _effects() -> void:
 		_follow(racer, 17, 0)
 		_check(not chimes.playing, "%s is silent below its speed" % whose)
 		_follow(racer, 22, 0)
-		_check(chimes.playing and chimes.volume_linear > 0.3, "and plays its tune near top speed")
+		_check(chimes.playing and chimes.volume_linear > 0.15, "and plays its tune near top speed")
 		await create_timer(1).timeout
 		var at := chimes.get_playback_position()
 		for speed in [18, 22]:     # slowing down for a moment
@@ -234,6 +234,20 @@ func _effects() -> void:
 				_follow(racer, 22, 0)
 			if player.stream:     # the horn isn't in git
 				_check(player.playing and player.volume_linear > 0.05, "and is heard near top speed")
+	me.wear(cars.find("Clown Car"))
+	me.sound.hush()
+	var horn := me.sound._horn
+	if horn.stream:     # not in git
+		_follow(me, 22, 0)
+		_check(horn.playing, "the party horn plays as the effect starts")
+		await create_timer(horn.stream.get_length() + 0.2).timeout
+		_follow(me, 22, 0)
+		_check(not horn.playing, "only once while the effect lasts")
+		_follow(me, 17, 0)
+		_follow(me, 22, 0)
+		_check(horn.playing, "and again the next time")
+		_follow(me, 17, 0)
+		_check(not horn.playing, "cut off when the car slows down")
 	me.sound.hush()
 	game.set_physics_process(true)
 	rival.wear(cars.find("Green"))

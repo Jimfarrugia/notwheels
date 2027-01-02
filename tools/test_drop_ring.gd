@@ -10,6 +10,9 @@ var failed := false
 func _initialize() -> void:
 	var ring := DropRing.create()
 	root.add_child(ring)
+	var left := (load(DropRing.DROPS) as AudioStream).get_length() - 1.0
+	var down := DropRing.LETS_GO + left
+	_check(is_equal_approx(DropRing.height(down), DropRing.DOWN) and DropRing.height(down - 0.05) > DropRing.DOWN + 0.01, "it's down with 1 s of the drop's sound left (%.2f s after it sets off)" % down)
 	await _touches_nothing()
 	for lanes in [1, 2, 3, 4]:
 		print("--- %d lane%s" % [lanes, "" if lanes == 1 else "s"])
@@ -98,7 +101,7 @@ func _sets_off(ring: DropRing) -> void:
 	for i in 3000:
 		var plan := DropRing.think_ahead(track, 3)
 		count += plan.size()
-		fine = fine and plan.size() in [1, 2] and DropRing.think_ahead(track, 1).is_empty() and plan.all(func(lap: Array) -> bool: return lap[0] > track.length - 100 + DropRing.place_on(track))
+		fine = fine and plan.size() in [1, 2] and DropRing.think_ahead(track, 1).is_empty() and plan.all(func(lap: Array) -> bool: return lap[0] > track.length - 125 + DropRing.place_on(track))
 	_check(fine and count > 4200 and count < 4800, "once or twice in a race of three laps, never in the first or in a race of one (%.2f)" % (count / 3000.0))
 	ring.crossings = []
 	for i in 1000:
@@ -123,12 +126,12 @@ func _bots(ring: DropRing) -> void:
 		place = DropRing.place_on(track)
 		for care: float in [0.5, 0.6, 0.65, 0.9, INF]:   # the last never looks at the ring
 			var pilot := Autopilot.new(track, minf(care, 0.9))
-			for ahead in range(45, 125, 4):
+			for ahead in range(70, 150, 4):
 				var lane: int = ahead / 4 % lanes
 				var took := []
 				for counts: bool in [false, true]:
 					var car := RaceCar.new(track, Track.lane_offset(lanes, lane))
-					car.put_at(track.length + place - 130)
+					car.put_at(track.length + place - 155)
 					car.speed = 14
 					ring.crossings = []
 					var clock := 0.0
