@@ -21,7 +21,7 @@ const ICON := 44    # how wide the picture in front of a line is...
 const MEDAL := 60   # ...and a medal, which is round and has more to make out
 const LINES := 10   # of maps at a time. More of them scroll
 ## Every ability, and what it does. Unlocks says where each is won. In the order of RaceCar.Ability. Their pictures are in assets/abilities/.
-const ABILITIES := {"Rocket Boost": "A short burst of super speed.", "Sticky Tyres": "For a few seconds, nothing can throw you off the track.",
+const ABILITIES := {"Rocket Boost": "A short burst of super speed.", "Sticky Tyres": "For a few seconds, no bend can throw you off the track.",
 	"Oil Slick": "Oils rivals' lanes, so letting go barely slows them."}
 
 # What has been chosen

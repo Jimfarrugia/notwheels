@@ -245,8 +245,9 @@ func _wreck(track: Track, lanes: int, holder: Node3D, which: int) -> void:
 		crackle.stream = load(CRACKLE)
 		(crackle.stream as AudioStreamOggVorbis).loop = true
 		crackle.bus = "Cars"   # so only in a race
-		crackle.unit_size = 4   # heard close by only
-		crackle.max_distance = 30
+		crackle.unit_size = 8   # less, and the engine drowns it
+		crackle.max_db = 0
+		crackle.max_distance = 60
 		crackle.process_mode = Node.PROCESS_MODE_PAUSABLE
 		crackle.autoplay = true
 		crackle.position = corner.origin

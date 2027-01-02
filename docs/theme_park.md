@@ -57,7 +57,7 @@ How jumps work is in [code.md](code.md#jumps). Jim wants the broken ends like to
 
 | | |
 |---|---|
-| What it does | It climbs for 2.4 seconds with a clacking, hangs for 1.85, drops in 0.6 over every lane, stays down for 1.4 and rises again. Once or twice in 3 laps, and in every race of two laps or more |
+| What it does | It climbs for 2.4 seconds with a clacking, hangs for 2, drops in 0.6 over every lane, stays down for 1.4 and rises again. Once or twice in 3 laps, and in every race of two laps or more |
 | Never in the first lap | The start is only 19 units before it, too close for a warning |
 | A car that hits it | The same as with the Park's swing |
 | Under it | 21.7 to 32.4 along the track |

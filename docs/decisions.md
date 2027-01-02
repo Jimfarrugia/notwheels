@@ -229,8 +229,8 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The slam after a jump uses Jim's own clip, which he made with AI and owns. The rest of the landing stays as it was in the Jump Test | Jim, 2 January 2027: "Jump Test looks great but needs the slam sound replaced" |
 | The suds' new look, like wet foam. **Replaces** "too much like snow" above | Jim, 2 January 2027, from stills |
 | The looks of the Server Room, Uluru and the Theme Park, from stills | Jim, 2 January 2027: "All of the stills look good" |
-| The drop tower's ring comes down with 1 second left of its drop sound: both sounds start that much earlier than the impact | Jim, 2 January 2027: "The sounds should play earlier" |
-| The crackle of the sparks at the Theme Park's gaps is twice as loud | Jim, 2 January 2027 |
+| The drop tower's ring hits the track 2 seconds into its drop sound, and hangs at the top for that. **Replaces** 1 second before the sound's end | Jim, 2 January 2027, after playing: he had thought the clip was longer |
+| The crackle of the sparks at the Theme Park's gaps is loud enough to hear over the engine. **Replaces** twice as loud as at first, which the engine still drowned | Jim, 2 January 2027, after playing: "they're very quiet" |
 | Cars that explode on Uluru leave a scorch mark on the rock. Claude had left it out | Jim, 2 January 2027: "They should leave a scorch mark" |
 | The layouts of the Server Room, the Recording Studio, the Theme Park and Uluru, from sketches | Jim, 2 January 2027. Of the last two: "Both are right" |
 | Uluru's magpie swoops right at the bend round the oak, a bit further along than in the sketch, as no car can stop before that spot | Jim, 2 January 2027 |
