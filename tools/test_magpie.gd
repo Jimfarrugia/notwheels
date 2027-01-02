@@ -148,7 +148,7 @@ func _bots(bird: Magpie) -> void:
 	_check(reckless >= 2, "but a driver who doesn't look gets hit (%d of 20)" % reckless)
 
 
-## In the real game: it sits, swoops, and throws a car off.
+## In the real game: it sits, swoops, and wrecks a fast car.
 func _in_the_game() -> void:
 	print("--- in the game")
 	Menu.settings = "user://test_magpie.cfg"
@@ -177,14 +177,17 @@ func _in_the_game() -> void:
 	_check(bird.position.distance_to(Magpie.PERCHES[1]) < 0.01, "then it sits in the inner oak")
 	bird.crossings = [game.race.clock]
 	var off := 0.0
+	var flew := false
 	for i in 60 * 2:
 		if not off:   # always just driving under it
 			game.racer.rules.put_at(game.cat_place)
 			game.racer.rules.speed = 15
 		await physics_frame
+		flew = flew or game.racer.rules.state == RaceCar.State.FLYING
 		if not off and game.racer.rules.state != RaceCar.State.DRIVING:
+			_check(game.racer.rules.state == RaceCar.State.WRECKED and not game.racer.visible, "it explodes on the spot")
 			off = game.race.clock - bird.crossings[0]
-	_check(off > Magpie.SKIMS and off < Magpie.CLIMBS, "one that drives into it flies off, %.2f s after it calls" % off)
+	_check(off > Magpie.SKIMS and off < Magpie.CLIMBS and not flew, "one that drives into it explodes without flying off, %.2f s after it calls" % off)
 	DirAccess.remove_absolute(Menu.settings)
 	game.queue_free()
 	await process_frame

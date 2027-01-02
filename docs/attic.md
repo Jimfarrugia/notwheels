@@ -25,7 +25,7 @@ It crosses itself once, so left and right turns cancel out. Changing one bend me
 | Where | On the front straight, about 6 before the finish line |
 | When | Once a race, always in the first lap. It rustles, and sets off when the first car is about 4 seconds away |
 | Size | About 20 cm across its legs. A real house spider is about 7 |
-| A car that touches it | Flies off, as with the cat's paws. A crawling or sticky car stops. The bot lets go for it from 30 units away, enough to stop from top speed. At 20, the Hard bot on Sticky Tyres sometimes arrived too fast and was thrown off |
+| A car that touches it | Explodes on the spot, even with Sticky Tyres. Under half of top speed it only stops (Jim, 2 January 2027). The bot lets go for it from 30 units away, enough to stop from top speed. At 20, the Hard bot on Sticky Tyres sometimes arrived too fast and was hit |
 | The web | Appears behind it across all lanes, and stays for the rest of the race |
 | What it does | Drags a car towards a speed of 8 for 2 seconds, each time it crosses. With space held it settles at about 12, half the usual top speed. It can't get stuck |
 | What it costs | 0.7 to 0.8 seconds a crossing |

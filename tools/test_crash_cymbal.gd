@@ -164,7 +164,7 @@ func _bots(cymbal: CrashCymbal) -> void:
 	_check(reckless >= 2, "but a driver who doesn't look gets hit (%d of 20)" % reckless)
 
 
-## In the real game: the parts in the room move, it counts in, and it throws a car off.
+## In the real game: the parts in the room move, it counts in, and it wrecks a fast car.
 func _in_the_game() -> void:
 	print("--- in the game")
 	Menu.settings = "user://test_cymbal.cfg"
@@ -191,6 +191,7 @@ func _in_the_game() -> void:
 	_check(game.cat._voice.playing, "then the kicks count in, even if the news of it comes late")
 	Engine.time_scale = 4   # the same ticks, only sooner
 	var off := 0.0
+	var flew := false
 	var apart := 0.0
 	game.racer.rules.put_at(game.cat_place - 3.7)
 	for i in 60 * 5:
@@ -204,10 +205,12 @@ func _in_the_game() -> void:
 		await physics_frame
 		var edge := Vector3(0, -CrashCymbal.BOW, -CrashCymbal.RADIUS)
 		apart = maxf(apart, (brass.global_transform * edge).distance_to(game.cat.global_transform * edge))
+		flew = flew or game.racer.rules.state == RaceCar.State.FLYING
 		if not off and game.racer.rules.state != RaceCar.State.DRIVING:
+			_check(game.racer.rules.state == RaceCar.State.WRECKED and not game.racer.visible, "it explodes on the spot")
 			off = game.race.clock - game.cat.crossings[0]
 	_check(apart < 0.01, "what you see is where it hits (%.3f off)" % apart)
-	_check(off > CrashCymbal.CRASHES and off < CrashCymbal.CRASHES + 0.5, "one that drives into it flies off, %.2f s after the first kick" % off)
+	_check(off > CrashCymbal.CRASHES and off < CrashCymbal.CRASHES + 0.5 and not flew, "one that drives into it explodes without flying off, %.2f s after the first kick" % off)
 	DirAccess.remove_absolute(Menu.settings)
 	game.queue_free()
 	await process_frame

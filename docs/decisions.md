@@ -70,7 +70,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The order of work: sound, then the laptop and graphics levels, then the single-lane and four-lane tracks together, then apps for each PC | Proposed by Claude, agreed by Jim |
 | The Garage's layout, from a sketch: up round a stack of tyres, through the mess on the workbench, and down round an oil drum. No vertical loop and no animal | Jim: "I like it." The plan is in [garage.md](garage.md) |
 | The Back Yard's layout, from a sketch: a figure-eight under a swing, along the monkey bars, down the slide and straight across the pool | Jim: "it looks good to me". The plan is in [back_yard.md](back_yard.md) |
-| In the Back Yard, a car that hits the dog's tennis ball flies off, as with the cat's paws | Suggested by Claude, agreed by Jim |
+| In the Back Yard, a car that hits the dog's tennis ball ~~flies off, as with the cat's paws~~ **Replaced:** it explodes, by the blanket rule for obstacles of 2 January 2027 | Suggested by Claude, agreed by Jim |
 | The dog is a realistic German Shepherd, a free model from Blendkit | Jim approved it from its picture. The other free ones with a skeleton were a cartoon husky and an unpainted, low-detail dog |
 | Effects for the five new cars: the Batmobile spits flames like the Not Rod, 007 trails bubbles with its propellers spinning, Snub Nose does a wheelie as it pulls away, the Firebird has a jet flame near top speed, and Chomper's jaws snap near top speed | Jim's choice, from the ideas the car sessions had. He changed the Batmobile's: it was an afterburner near top speed |
 | The abilities stay locked in normal play until levels unlock them, with a test switch to try them | Proposed by Claude, agreed by Jim |
@@ -80,7 +80,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The Not Rod's backfire is a modern car's antilag, and the Great Scoot's lightning is sparks from a high-voltage supply | Jim picked them by ear from three of each |
 | The Batmobile backfires too, with a deeper sound | Suggested by Claude, agreed by Jim. After hearing it: "Sounds right" |
 | The font is Rubik, and the logo keeps its own lettering | Jim picked it from four free ones, shown in the real menu and race screen. The others were Fredoka, Exo 2 and Saira |
-| Sticky and oily wheels leave green or black lines behind them, the row of abilities goes once you finish, and a sticky car stops dead at a cat's paw | Proposed by Claude. Jim played it: "they seem good to me" |
+| Sticky and oily wheels leave green or black lines behind them, the row of abilities goes once you finish, and ~~a sticky car stops dead at a cat's paw~~ **Replaced:** Sticky Tyres don't help against obstacles (2 January 2027) | Proposed by Claude. Jim played it: "they seem good to me" |
 | The Roof's layout, from a sketch: along the gutter, slanting up over the ridge, down the back, and over again on a bridge | Jim: "Layout is good". The plan is in [roof.md](roof.md) |
 | On the Roof, a car that misses the track falls in a way that makes sense, and explodes after the usual time | Jim's choice |
 | 007 trails bubbles whenever it moves, Snub Nose's wheelie stays small, and Chomper's jaws can only be seen from the front | Suggested by Claude, agreed by Jim from stills |
@@ -197,7 +197,8 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | A locked map says "Win the Attic race to unlock." (or whichever it is) in orange to the right of its name, only while it's lit up. **Replaces** the line under the list, "Beat the bot on a map to open the next one" | Jim, 2 January 2027. Orange was his choice over white |
 | On the reward screen for a car, the car stands alone: no trophies, no empty plinths and no glow. The same goes for the list of cars before a race, which is called "Choose a Vehicle". Only the screen for a trophy and the Collection keep them | Jim, 2 January 2027: "The vehicle/unlocks should be the sole focus on that screen". The list of cars and its title came later the same day: this page had wrongly said it keeps them |
 | Off the track and past the finish line, the engine winds down to idle, most of the way in about half a second, even with space held. A car that rolls back idles too, at any time in a race | Jim, 2 January 2027: it kept revving. How fast, and rolling back during the race, is Claude's choice |
-| In Baggage Claim, a car that hits the bag at half of top speed or more explodes at once, even with Sticky Tyres. A slower one just stops at it until the bag is past. The cat, the ball and the swing still throw a car off | Jim, 2 January 2027: "Vehicles should explode if they collide with the bag", and not "if they're moving slow (less than half speed)". That Sticky Tyres don't help, and that a slow car stops, is Claude's reading |
+| In Baggage Claim, a car that hits the bag at half of top speed or more explodes at once, even with Sticky Tyres. A slower one just stops at it until the bag is past. ~~The cat, the ball and the swing still throw a car off~~ **Replaced:** see the next row | Jim, 2 January 2027: "Vehicles should explode if they collide with the bag", and not "if they're moving slow (less than half speed)". That Sticky Tyres don't help, and that a slow car stops, is Claude's reading |
+| **Every obstacle a car can run into on the track works like the bag:** at half of top speed or more the car explodes on the spot, even with Sticky Tyres, and a slower one just stops. The cat, dog's ball, swing, spanner, football, spider, magpie, crash cymbal, drop tower and all the rest. The web, suds, oil and the Roof's ridges don't change. **Replaces** that the others throw a car off | Jim, 2 January 2027, after playing: "Let's make this a blanket rule for every obstacle that a player's vehicle can collide with on the track" |
 | Everything heard from another car, its explosion too, is a third quieter than from your own, before distance makes it quieter still | Jim, 2 January 2027: the player's own sounds should always be louder |
 | A win that earns a better cup on that level than before shows it large beside the results: "You won the Silver Cup!", "You beat the bot on Normal". No cup shows if it adds nothing new. A trophy's own screen says why too: "You beat the bot on every level, on Normal or harder" | Jim, 2 January 2027: it should show that they earned it, and why. The layout is Claude's, as after a Time Trial: "Looks good" |
 | "Race Again" against the bot asks for the difficulty first, with the last one lit up. Escape goes back to the results. The level, laps and car stay | Jim, 2 January 2027 |
@@ -420,7 +421,7 @@ Made by Claude on 28 December 2026. Jim hasn't seen it in a race yet.
 | It walks half an oval each time, so it always ends up sitting on the other side, facing the track | It never has to walk backwards or jump back to its place |
 | It sets off when a car is about four seconds away | Its paws are then on the track as the car arrives. A car that never lifts is hit about a third of the time |
 | Only paws are in the way. Cars fit under its belly | Threading between its legs is half the fun |
-| A car moving at walking pace stops at a paw instead of flying off | Nobody should explode at a crawl |
+| ~~A car moving at walking pace stops at a paw instead of flying off~~ **Replaced:** under half of top speed it stops, and a faster one explodes (2 January 2027) | Nobody should explode at a crawl |
 | It sits beside the long straight before the hairpin by the window | Cars see it from far off, and it has room on both sides on every track |
 | Its fur is thin layers drawn over the skin | Real hair would be far too heavy for these cards |
 | The first player still in the race sends the cat, and the others copy it | A race can carry on without the host |
@@ -541,7 +542,7 @@ Made by Claude on 28 December 2026. Jim approved the Back Yard from stills ("Loo
 | Choice | Why |
 |---|---|
 | The ball comes about 3 seconds after the dog barks, and the robot lets go for it from 30 units away | Time to react on a long, fast straight |
-| Only the ball can knock a car off, not the dog's paws | Its paws are wider than a lane, so they always clear the track |
+| Only the ball can ~~knock a car off~~ **Replaced:** wreck a car (2 January 2027), not the dog's paws | Its paws are wider than a lane, so they always clear the track |
 | A car that lands in the pool explodes on the water, and its pieces float | It can't sink out of sight |
 | Beyond the yard's fences are modelled hedges, trees and lawn | The sky's picture showed a giant garden |
 | A clean landing on the Roof is tilted by at most 25°, turned by at most 20°, and within 1.2 cm of the middle of the car's own lane | Tried with hundreds of flights. Jim was told and didn't object |
@@ -603,7 +604,7 @@ By Claude, 2 January 2027. **Jim hasn't judged any of them yet.**
 
 | Decision | Why |
 |---|---|
-| The spanner and the football come once in every race, on any lap. A car that hits one flies off | So that no race goes without |
+| The spanner and the football come once in every race, on any lap. ~~A car that hits one flies off~~ **Replaced:** it explodes, or a slow one stops (2 January 2027) | So that no race goes without |
 | In a Free Ride, the spanner and suds come once in 10 laps | The spanner has to be back on its hook |
 | The football crosses on the back of the roof, and the robot lets go for it from 36 units, before the ridge | On the front it couldn't reach a gutter. Past the ridge a car can't stop |
 | Suds fizz away within a lap, unlike the web, and make a car slip for 2 seconds, not oil's 4 | So nobody meets them twice, and it's over before the washer's door |

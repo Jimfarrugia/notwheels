@@ -88,6 +88,7 @@ func _race() -> void:
 	game.menu.laps = 1
 	var full := 0
 	var hidden := 0.0
+	var flown := 0.0
 	for try in 20:
 		game.menu.mode = Menu.Mode.FREE_RIDE
 		game._line_up()
@@ -103,15 +104,30 @@ func _race() -> void:
 			await physics_frame
 			if game.racer.rules.state != RaceCar.State.DRIVING:
 				full += 1
-				var blind := 0.0
-				while game.racer.rules.state == RaceCar.State.FLYING:
-					await physics_frame
-					blind = 0.0 if game._sees(game.cam.position, game.racer.position) and not game._by_the_cat(game.cam.position, 2.0) else blind + TICK
-					hidden = maxf(hidden, blind)
 				break
 			if game.racer.rules.dist > game.cat_place + 3:   # past it. The hairpin comes next
 				break
-	_check(hidden < 0.2, "the crash camera sees the car nearly all the time (hidden %.2f s at most)" % hidden)
+	for try in 20:   # the paws no longer throw a car, so send one off the track beside the cat as a bend would
+		game._start_race()
+		game.race.clock = 0
+		game.driver = func() -> bool: return true
+		await _ticks(2)
+		game.cat_plan = []
+		game.cat.crossings = [game.race.clock - Cat.NOTICE - 1.2 + try * 0.1]
+		var rules: RaceCar = game.racer.rules
+		rules.put_at(game.cat_place)
+		rules.speed = 18
+		rules.strain = 1 if try % 2 else -1
+		rules._leave()
+		game.racer._take_off()
+		var blind := 0.0
+		while rules.state == RaceCar.State.FLYING:
+			await physics_frame
+			flown += TICK
+			blind = 0.0 if game._sees(game.cam.position, game.racer.position) and not game._by_the_cat(game.cam.position, 2.0) else blind + TICK
+			hidden = maxf(hidden, blind)
+	print("      flew %.1f s in all" % flown)
+	_check(flown > 5 and hidden < 0.2, "the crash camera sees the car nearly all the time (hidden %.2f s at most)" % hidden)
 	_check(full >= 3 and full < 15, "holding space past the cat ends badly some of the time (%d of 20)" % full)
 
 	AudioServer.add_bus()   # to hear the cat without the engines

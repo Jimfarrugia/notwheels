@@ -134,7 +134,7 @@ func _bots(swing: Swing) -> void:
 	_check(reckless >= 2, "but a driver who doesn't look gets hit (%d of 20)" % reckless)
 
 
-## In the real game: the parts in the room move, it creaks, and it throws a car off.
+## In the real game: the parts in the room move, it creaks, and it wrecks a fast car.
 func _in_the_game() -> void:
 	print("--- in the game")
 	Menu.settings = "user://test_swing.cfg"
@@ -161,6 +161,7 @@ func _in_the_game() -> void:
 	_check(game.cat._voice.playing, "then creaks, even if the news of it comes late")
 	Engine.time_scale = 4   # the same ticks, only sooner
 	var off := 0.0
+	var flew := false
 	var apart := 0.0
 	game.racer.rules.put_at(game.cat_place)
 	for i in 60 * 5:
@@ -174,10 +175,23 @@ func _in_the_game() -> void:
 		await physics_frame
 		var under: Vector3 = seat.global_transform * (Vector3.DOWN * Swing.LONG)
 		apart = maxf(apart, under.distance_to(game.cat.global_position))
+		flew = flew or game.racer.rules.state == RaceCar.State.FLYING
 		if not off and game.racer.rules.state != RaceCar.State.DRIVING:
+			_check(game.racer.rules.state == RaceCar.State.WRECKED and not game.racer.visible, "it explodes on the spot")
 			off = game.race.clock - game.cat.crossings[0]
 	_check(apart < 0.01, "what you see is where it hits (%.3f off)" % apart)
-	_check(off > 1.5 and off < Swing.FIRST, "one that drives into it flies off, %.1f s after the first creak" % off)
+	_check(off > 1.5 and off < Swing.FIRST and not flew, "one that drives into it explodes without flying off, %.1f s after the first creak" % off)
+	for i in 60 * 5:   # until it's back, and the swing has settled
+		await physics_frame
+	game.cat.crossings = [game.race.clock]
+	var stopped := false
+	for i in 60 * 5:
+		if not stopped:
+			game.racer.rules.put_at(game.cat_place)
+			game.racer.rules.speed = RaceCar.TOP_SPEED / 2 - 1
+		await physics_frame
+		stopped = stopped or game.racer.rules.speed == 0
+	_check(stopped and game.racer.rules.state == RaceCar.State.DRIVING and game.racer.visible, "a car under half of top speed only stops at it")
 	DirAccess.remove_absolute(Menu.settings)
 	game.queue_free()
 	await process_frame

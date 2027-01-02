@@ -49,7 +49,7 @@ How it works (the gaps of [code.md](code.md#jumps) are something else):
 It no longer lies in the gutter from the start. It drops onto the back slope at (5, -7) with a thud, rolls down across the way down the back at about z -18, and comes to rest in the back gutter, past the end of the track. Built on 2 January 2027 (`scripts/football.gd`).
 
 - Once in every race, in a random lap. In a Free Ride, once in each stretch that is planned.
-- It sets off when a car is some 4 seconds away. A car that hits it flies off.
+- It sets off when a car is some 4 seconds away. A car that hits it explodes on the spot, even with Sticky Tyres, or only stops under half of top speed (Jim, 2 January 2027).
 - **A careful driver lets go from 36 units** (`SEEN_FROM`), before the ridge: past it the track runs downhill and a car can't stop. A player has to let go there too, on hearing the thud.
 - It crosses on the back, not the front, where the track would close it in short of a gutter.
 - The replay camera sees it, right of the results.

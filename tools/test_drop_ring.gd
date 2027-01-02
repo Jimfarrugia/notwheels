@@ -143,7 +143,7 @@ func _bots(ring: DropRing) -> void:
 							ring.crossings = [clock]
 						var lets_go := care < 1 and ring.in_the_way(clock) and gap > 1.2 and gap < DropRing.SEEN_FROM and ring.catches(clock, gap, car.speed)   # as game.gd's _cat_ahead()
 						car.step(1.0 / 60, pilot.gas(car) and not lets_go)
-						off = ring.trips(clock, track.pose(car.dist, car.offset)) and absf(car.speed) >= 4
+						off = ring.trips(clock, track.pose(car.dist, car.offset)) and absf(car.speed) >= RaceCar.TOP_SPEED / 2
 					took.append(clock)
 					if care < 1:
 						hurt += int(off)
@@ -157,7 +157,7 @@ func _bots(ring: DropRing) -> void:
 	_check(reckless >= 4, "but a driver who doesn't look gets hit (%d of 40)" % reckless)
 
 
-## In the real game: the seats in the room move, and it throws a car off.
+## In the real game: the seats in the room move, and it wrecks a fast car.
 func _in_the_game() -> void:
 	print("--- in the game")
 	Menu.settings = "user://test_drop_ring.cfg"
@@ -182,6 +182,7 @@ func _in_the_game() -> void:
 	Engine.time_scale = 4   # the same ticks, only sooner
 	game.cat.crossings = [game.race.clock]
 	var off := 0.0
+	var flew := false
 	var apart := 0.0
 	await _ticks(2)
 	_check(game.cat._voice.playing == ResourceLoader.exists(DropRing.CLIMBS), "the climb is heard, if its sound is here")
@@ -193,10 +194,12 @@ func _in_the_game() -> void:
 			game.racer.rules.speed = 15
 		await physics_frame
 		apart = maxf(apart, absf(seats.position.y - game.cat.position.y))
+		flew = flew or game.racer.rules.state == RaceCar.State.FLYING
 		if not off and game.racer.rules.state != RaceCar.State.DRIVING:
+			_check(game.racer.rules.state == RaceCar.State.WRECKED and not game.racer.visible, "it explodes on the spot")
 			off = game.race.clock - game.cat.crossings[0]
 	_check(apart < 0.01, "what you see is where it hits (%.3f off)" % apart)
-	_check(off > DropRing.CLIMB + DropRing.HANG and off < DropRing.CLIMB + DropRing.HANG + DropRing.DROP + 0.2, "one that drives into it flies off, %.2f s after it sets off" % off)
+	_check(off > DropRing.CLIMB + DropRing.HANG and off < DropRing.CLIMB + DropRing.HANG + DropRing.DROP + 0.2 and not flew, "one that drives into it explodes without flying off, %.2f s after it sets off" % off)
 	DirAccess.remove_absolute(Menu.settings)
 	game.queue_free()
 	await process_frame

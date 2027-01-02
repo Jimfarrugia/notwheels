@@ -17,7 +17,7 @@ No vertical loop. It crosses itself once, so left and right turns cancel out and
 
 ## The dog
 
-Decided by Jim: it gets up and rolls a tennis ball across the track, as the cat walks across in the living room. **A car that hits the ball flies off,** like one that hits the cat's paws.
+Decided by Jim: it gets up and rolls a tennis ball across the track, as the cat walks across in the living room. **A car that hits the ball explodes,** like one that hits the cat's paws, even with Sticky Tyres. Under half of top speed it only stops (Jim, 2 January 2027).
 
 Claude suggests: it pushes the ball across with its nose, steps over the track after it, and settles there until the next time. That way it never has to bring the ball back. Like the cat, everything must follow from the race clock and `crossings`.
 

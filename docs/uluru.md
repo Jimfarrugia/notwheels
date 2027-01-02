@@ -50,7 +50,7 @@ With the game's own `Track`, `RaceCar` and `Autopilot`:
 | | |
 |---|---|
 | What it does | It calls from the oak outside the bend, takes off after 1.4 seconds, is down by the lanes at 2.8, and flaps low across all of them until 4.4. It lands on the inside oak, and flies home high up later. Once or twice in 3 laps |
-| A car that hits it | Is knocked off the track, as by the cat |
+| A car that hits it | Explodes on the spot, even with Sticky Tyres. Under half of top speed it only stops (Jim, 2 January 2027) |
 | Crosses at | 222 along the track, just as the bend round the oak begins. **Not at about 203 as in the sketch:** once a car is past 150, it can't stop before 212 |
 | `SEEN_FROM` | 44. A car then stops between 213 and 219. With 36 it stops as late as 221.6 |
 | Its call | Jim's clip, with two calls: on the perch, and as it dives. The sitting bird is out of the racing camera's view, so the call is the first warning |

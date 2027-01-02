@@ -130,7 +130,7 @@ static func think_ahead(track: Track, laps: int) -> Array:
 		return [place_on(track) + lap * track.length - randf_range(40, 80), randi() % 4])
 
 
-## Is a car here about to be knocked off by an edge?
+## Is a car here running into an edge?
 func trips(clock: float, car: Transform3D) -> bool:
 	var since: float = _progress(clock).since
 	if since < CRASHES or since > crossing_time():

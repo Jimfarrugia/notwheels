@@ -163,17 +163,6 @@ func launch() -> Vector3:
 	return -at.basis.z * speed - at.basis.x * signf(strain) * 2.5 + Vector3.UP * (4 + speed * 0.25)
 
 
-## Something is in the way on the track. A crawling or sticky car stops at it, a faster one is thrown off. True if it was.
-func trip() -> bool:
-	if absf(speed) < 4 or sticky:
-		speed = 0
-		return false
-	speed *= 0.45
-	strain = 1 if randf() < 0.5 else -1
-	_leave()
-	return true
-
-
 ## Call on each tick of a flight. If the car is about to come down cleanly on its lane, it drives on. True if it does.
 func touch_down(at: Transform3D, velocity: Vector3, spin: Vector3, delta: float) -> bool:
 	if track.ridges.is_empty():

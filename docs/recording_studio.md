@@ -23,7 +23,7 @@ Chosen by Jim, because it can be seen well in advance. How it behaves was Claude
 |---|---|
 | When | In half of the laps, by chance, and at least once. It begins when a car is 40 to 80 units before the cymbal |
 | What it does | Four quick kicks of the bass drum in two beats (0.9 seconds), then it crashes and rocks along the track for 3 seconds, one edge and then the other down to the rails |
-| A car it hits | Flies off. One that has stopped is spared |
+| A car it hits | Explodes on the spot, even with Sticky Tyres. Under half of top speed it only stops (Jim, 2 January 2027) |
 | Bots | Work out whether an edge will be down as they arrive (`catches()`), and go while it's up. 4 hits in 80 tries, when the count began with a car about 17 to 23 units away, too near to stop. 2.2 seconds lost at worst |
 | A driver who never looks | Is hit 9 times in 20 |
 

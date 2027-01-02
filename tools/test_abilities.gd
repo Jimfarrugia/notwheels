@@ -64,9 +64,6 @@ func _sticky(track: Track, lanes: int) -> void:
 				tried += 1
 				held += int(car.state in [RaceCar.State.DRIVING, RaceCar.State.JUMPING] and car.tip == 0)
 		_check(held == tried, "%d lanes, lane %d: a sticky car can't come off anywhere, even with a boost (%d of %d)" % [lanes, lane + 1, held, tried])
-	var car := _car(track, 10, 20)
-	car.sticky = true
-	_check(not car.trip() and car.state == RaceCar.State.DRIVING and car.speed == 0, "it stops at a paw instead of flying off")
 
 
 ## Sticky Tyres used on the very last tick before a take-off still hold, though the car moves before anything else happens.

@@ -23,7 +23,7 @@ A swing sweeps across the track (suggested by Claude, chosen by Jim, 1 January 2
 |---|---|
 | When | About once in a three-lap race, when a car is 50 to 85 units away. Never in the first lap, because the start line is only 40 before it, so a race of one lap never has it |
 | What it does | Creaks, swings back, and is over the track 2.5 seconds after the first creak. Three sweeps, 4.3 seconds apart, then it dies down. It creaks at every turning point: one creak rises as it swings towards the track, the other is lower and falls as it swings away |
-| A car it hits | Flies off. One slower than 4 is only stopped, as with the other animals |
+| A car it hits | Explodes on the spot, even with Sticky Tyres. Under half of top speed it only stops (Jim, 2 January 2027) |
 | Bots | Work out whether they'd arrive under the seat (`catches()`), and go between two sweeps. 4 hits in 720 tries |
 | A driver who never looks | Is hit about 1 time in 5 |
 

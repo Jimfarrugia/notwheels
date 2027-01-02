@@ -120,13 +120,7 @@ func drive(delta: float, gas: bool) -> void:
 	sound.follow(rules, linear_velocity)
 
 
-## Something on the track is in the way.
-func trip() -> void:
-	if rules.trip():
-		_take_off()
-
-
-## Run into something heavy: explode on the spot, with any ability, or from under half of top speed just stop at it.
+## Run into something in the way: explode on the spot, with any ability, or from under half of top speed just stop at it.
 func crash() -> void:
 	if absf(rules.speed) < RaceCar.TOP_SPEED / 2:
 		rules.speed = 0

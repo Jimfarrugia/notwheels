@@ -19,7 +19,7 @@ No vertical loop and no animal: Jim doesn't need them here. Since 1 January 2027
 
 A combination wrench on the pegboard shakes loose, clangs down on its end behind the track, topples, and hops across. It rests on the front of the bench. Built on 2 January 2027 (`scripts/spanner.gd`).
 
-- Over the track from about 2.1 to 3.1 seconds after it shakes loose. A car that hits it flies off. A flying car goes through it.
+- Over the track from about 2.1 to 3.1 seconds after it shakes loose. A car that hits it explodes on the spot, even with Sticky Tyres, or only stops under half of top speed (Jim, 2 January 2027). A flying car goes through it.
 - Once in every race, Time Trial too, on any lap. In a Free Ride once in 10 laps, back on its hook each time.
 - It falls when a car is some 4 seconds away. A careful driver lets go from 30 units.
 - The clatter is the warning.
