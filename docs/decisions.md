@@ -209,7 +209,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The look of the Clown Car and the Tour Bus | Jim, from stills, 2 January 2027 |
 | The load on the Tour Bus's roof is a jumble, and similar things needn't be together | Jim, 2 January 2027: the first was too well organised and symmetrical |
 | The Clown Car's effect sounds like the recording of a party horn that he picked, not the three party blowers that were made | Jim, 2 January 2027, after hearing them |
-| The party horn plays once as the Clown Car's effect starts, never loops, and stops at once if the effect stops. The confetti puffs as before | Jim, 2 January 2027, after playing |
+| The party horn plays once as the Clown Car's effect starts, and never loops. It fades in and out with the effect, like the Ice Cream Van's chimes. The confetti puffs as before | Jim, 2 January 2027, after playing |
 | The Ice Cream Van's chimes, the Tour Bus's neon buzz and the party horn are half as loud | Jim, 2 January 2027: "too loud" |
 | The effects of the Clown Car, Tour Bus and KITT, from stills, and the Tour Bus's neon buzz | Jim, 2 January 2027: "The new cars look good from the pictures", "The neon sound is fine" |
 | KITT beeps like a heartless robot reading out data: flat tones without pauses, warbles or slides, at the speed called "Slower" | Jim, 2 January 2027, by ear, after several versions. Warbles and slides were "too cute" |

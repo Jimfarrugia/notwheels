@@ -33,7 +33,8 @@ var _knock := _shots("crash", 5.0)
 var _backfire := _shots("backfire", 5.0)
 var _slam := _add(load("res://assets/sounds/slam.ogg"), 5.0)
 var _flames := 0.0         # how strongly it was backfiring last tick...
-var _blown := false        # has the party horn had its go, this time round?
+var _blown := false        # has the party horn had its go, this time round...
+var _blowing := 0.0        # ...and how loud it is, from 0 to 1
 var _ringing := 0.0        # how loud the chimes are, from 0 to 1...
 var _tune := 0.0           # ...and where in the tune they fell silent
 
@@ -94,6 +95,7 @@ func hush() -> void:
 	squeal = 0
 	_flames = 0
 	_blown = false
+	_blowing = 0
 	_ringing = 0
 	_tune = 0
 	_was = 0
@@ -134,7 +136,7 @@ func follow(car: RaceCar, velocity: Vector3) -> void:
 	elif effect is SpeedEffect.Dashboard:
 		_play(_chatter, effect.strength * 0.085, 1)
 	elif effect is SpeedEffect.Confetti and can_process():
-		_blow(effect.strength)
+		_blow(effect.strength > (0.0 if _blown else 0.3), delta)
 	elif effect is SpeedEffect.TimeTravel:
 		_play(_lightning, effect.strength * 0.3, 1)
 	elif effect is SpeedEffect.Backfire and can_process():
@@ -161,14 +163,15 @@ func _bang(flames: float, pitch: float) -> void:
 	_flames = flames
 
 
-## One toot as the confetti starts, cut off if it stops. A wreck hides the car, and that hushes it.
-func _blow(strength: float) -> void:
-	if strength > 0.3 and not _blown:
+## One toot as the confetti starts, which fades in and out like the chimes. A wreck hides the car, and that hushes it.
+func _blow(on: bool, delta: float) -> void:
+	_blowing = move_toward(_blowing, float(on), delta / 0.4)
+	_horn.volume_linear = _blowing * 0.25
+	_horn.max_db = _horn.volume_db
+	if _blowing > 0 and not _blown:
 		_blown = true
-		_horn.volume_linear = 0.25
-		_horn.max_db = _horn.volume_db
 		_horn.play()
-	elif strength == 0:
+	elif _blowing == 0:
 		_blown = false
 		_horn.stop()
 
