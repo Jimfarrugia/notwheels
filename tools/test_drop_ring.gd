@@ -10,8 +10,8 @@ var failed := false
 func _initialize() -> void:
 	var ring := DropRing.create()
 	root.add_child(ring)
-	var down := DropRing.LETS_GO + 1.75
-	_check(is_equal_approx(DropRing.height(down), DropRing.DOWN) and DropRing.height(down - 0.05) > DropRing.DOWN + 0.01, "it's down 1.75 s into the drop's sound (%.2f s after it sets off)" % down)
+	var down := DropRing.LETS_GO + 2.0
+	_check(is_equal_approx(DropRing.height(down), DropRing.DOWN) and DropRing.height(down - 0.05) > DropRing.DOWN + 0.01, "it's down 2 s into the drop's sound (%.2f s after it sets off)" % down)
 	await _touches_nothing()
 	for lanes in [1, 2, 3, 4]:
 		print("--- %d lane%s" % [lanes, "" if lanes == 1 else "s"])

@@ -5,7 +5,7 @@ extends Node3D
 ## the room, in the group "moves". This only says how high it is.
 
 const CLIMBS := "res://assets/sounds/tower_climb.ogg"   # the clacking climb: the warning.
-const DROPS := "res://assets/sounds/tower_drop.ogg"     # starts as the climb's ends. The ring is down 1.75 seconds into it
+const DROPS := "res://assets/sounds/tower_drop.ogg"     # starts as the climb's ends. The ring is down 2 seconds into it
 const SEEN_FROM := 30.0    # how far off a careful driver lets go: enough to stop from top speed
 const R := 6.1             # from the tower's middle to the middle of the tube it ends in at the bottom. As in blender/theme_park.py
 const TUBE := 0.3
@@ -13,7 +13,7 @@ const REST := 7.0          # how high its underside is when nothing happens...
 const TOP := 23.0          # ...where it hangs, below the tower's head...
 const DOWN := ThemeParkLayout.LO + Track.RAIL_H + 0.02   # ...and at the bottom, just above the rails
 const CLIMB := 2.4         # seconds
-const HANG := 1.75         # it's down this and DROP after CLIMB, 1.75 seconds into the drop's sound
+const HANG := 2.0          # it's down this and DROP after CLIMB, 2 seconds into the drop's sound
 const LETS_GO := 3.0       # when the drop's sound starts, as the climb's ends. It still hangs a while
 const DROP := 0.6
 const HOLD := 1.4          # at the bottom
