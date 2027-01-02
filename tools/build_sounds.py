@@ -456,7 +456,7 @@ if HORN.exists():
     ONCE["party_horn"] = party_horn
 for name, make in {"tower_climb": lambda: cut("tower_climb", 0, 3.0, 0.05),
                    "tower_drop": lambda: [s * 0.5 for s in cut("tower_drop", 0.15, 2.85, 0.5)],   # from where it starts. Jim's is very loud
-                   "sparks": lambda: [s * 0.9 for s in cut("gap_sparks", 0, 3.0, 0.02, "volume=30dB,alimiter=limit=0.9:level=false")]}.items():   # goes round and round. Its pops are held back, or the engine drowns the rest
+                   "sparks": lambda: [s * 0.9 for s in cut("gap_sparks", 0.1, 2.6, 0.02, "volume=30dB,alimiter=limit=0.9:level=false")]}.items():   # goes round and round, as its .import says loop=true. Its pops are held back, or the engine drowns the rest
     if THEME_PARK.get(name, THEME_PARK["gap_sparks"]).exists():
         ONCE[name] = make
 

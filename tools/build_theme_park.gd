@@ -242,10 +242,9 @@ func _wreck(track: Track, lanes: int, holder: Node3D, which: int) -> void:
 	if lanes == 2 and ResourceLoader.exists(CRACKLE):   # one for all the tracks: their corners are too close to tell apart by ear
 		var crackle := AudioStreamPlayer3D.new()
 		crackle.name = "Crackle%d" % which
-		crackle.stream = load(CRACKLE)
-		(crackle.stream as AudioStreamOggVorbis).loop = true
+		crackle.stream = load(CRACKLE)   # its .import says loop=true. Set here, it wouldn't be saved with the room
 		crackle.bus = "Cars"   # so only in a race
-		crackle.unit_size = 8   # less, and the engine drowns it
+		crackle.unit_size = 14   # about how far the camera is. Less, and the engine drowns it
 		crackle.max_db = 0
 		crackle.max_distance = 60
 		crackle.process_mode = Node.PROCESS_MODE_PAUSABLE
