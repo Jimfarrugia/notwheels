@@ -65,7 +65,7 @@ Jim left the choice of round to Claude: everything is in the sixth, except the D
 
 - [x] **Bug: a car could fly off the track with Sticky Tyres on** (fixed 1 January 2027): see [history.md](history.md#the-sixth-round). Jim hasn't tried the ridge again yet. The recording `docs/images/sticky-tyres-fail.webp`, only on Jim's PC, can go once he has.
 - [x] **The reward screen's shadow, Settings and Next Song in the pause menu, Now Playing, and Difficulty before a race** (1 January 2027): see [history.md](history.md#the-sixth-round).
-  - Jim's songs have corrected titles on his PC only. Dad's PC and the laptop get those files together with the new songs Jim wants to add later.
+  - Jim's songs have corrected titles on his PC only, and he added five songs there on 2 January 2027. Dad's PC and the laptop get the whole music folder at their next update (Jim).
 - [x] **Trophies for beating the bot on every level** (1 January 2027): see [history.md](history.md#the-seventh-round). Still open:
   - **The fresh start:** wins from before the trophies give no cup, and Jim wants the cars, abilities and levels already won locked again. "Reset Progress" in the Developer menu does that. **Ask before clearing it on each PC.**
   - **Perhaps later** (tentative): a small plaque at the foot of each trophy with a subtle engraving, such as "Defeated 6/7 vs Hard". Each plinth has a flat front for it.
