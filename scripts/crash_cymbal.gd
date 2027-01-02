@@ -12,7 +12,7 @@ const BOW := 0.28          # how far its edge lies below its middle
 const BEAT := 0.45         # seconds. Two kicks to each
 const CRASHES := 2 * BEAT  # from the first kick
 const ROCKS := 3.0         # from the crash until it no longer comes down to the cars
-const TURN := 1.5          # seconds to rock there and back
+const TURN := 2.0          # seconds to rock there and back
 const TILT := 0.3488       # how far it tips, in radians: its edge just clears the rails
 const DIES := 3.0          # from then until it hangs still again
 const AGAIN := 12.0        # the soonest it counts in once more
@@ -67,9 +67,9 @@ static func _angle(since: float) -> float:
 	var t := since - CRASHES
 	if t <= 0 or t >= ROCKS + DIES:
 		return 0.0
-	# It would swing further than the rails let it, so it lies on them for a moment
-	var big := 1.7 if t < ROCKS else 0.8 * (1 - (t - ROCKS) / DIES) ** 2
-	return TILT * sin(PI / 2 * clampf(big * sin(TAU * t / TURN), -1, 1))
+	# A plain swing. ROCKS is a whole number of half turns, so it starts to die as it passes level, without a jerk
+	var big := 1.0 if t < ROCKS else (1 - (t - ROCKS) / DIES) ** 2
+	return TILT * big * sin(TAU * t / TURN)
 
 
 ## Its middle, tipped this far.

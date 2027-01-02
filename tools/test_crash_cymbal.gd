@@ -11,6 +11,7 @@ func _initialize() -> void:
 	var cymbal := CrashCymbal.create()
 	root.add_child(cymbal)
 	await _touches_nothing()
+	_swings()
 	for lanes in [1, 2, 3, 4]:
 		print("--- %d lane%s" % [lanes, "" if lanes == 1 else "s"])
 		cymbal.use_track(level.track(lanes), lanes)
@@ -46,6 +47,21 @@ func _touches_nothing() -> void:
 					through[str((hit.collider as Node).get_parent().name)] = out
 	_check(through.is_empty(), "it touches nothing in the room, nor four lanes %s" % [through])
 	room.free()
+
+
+## Back and forth without resting at an end, and no jerk where it starts to die.
+func _swings() -> void:
+	var longest := 0
+	var run := 0
+	for tick in int((CrashCymbal.crossing_time() + CrashCymbal.DIES) * 1000):
+		run = run + 1 if absf(CrashCymbal._angle(tick / 1000.0)) > 0.99 * CrashCymbal.TILT else 0
+		longest = maxi(longest, run)
+	var plain := CrashCymbal.TURN * acos(0.99) / PI
+	_check(longest / 1000.0 < plain + 0.01, "it never rests at an end (within 1%% of full tilt for %.2f s, a plain swing %.2f s)" % [longest / 1000.0, plain])
+	const H := 0.001
+	var ends := CrashCymbal.crossing_time()
+	var jerk := absf(CrashCymbal._angle(ends + H) - 2 * CrashCymbal._angle(ends) + CrashCymbal._angle(ends - H)) / H
+	_check(jerk < 0.05, "its speed doesn't jerk as it starts to die (%.3f)" % jerk)
 
 
 ## How far its edge is above the rails at this moment, where it's lowest.
@@ -89,8 +105,8 @@ func _rocks(cymbal: CrashCymbal, lanes: int) -> void:
 					first = minf(first, clock)
 					last = clock
 	_check(clear > 0.0 and clear < 0.06, "its edge comes down to just above the rails (%.3f)" % clear)
-	var all := blocked.map(func(lane: Array) -> float: return lane[0] + lane[1])
-	_check(blocked.all(func(lane: Array) -> bool: return lane[0] > 0.5 and lane[1] > 0.5) and all.max() - all.min() < 0.25, "it blocks every lane alike, before and behind: %s s" % [all.map(func(s: float) -> float: return snappedf(s, 0.01))])
+	var all := blocked.map(func(lane: Array) -> float: return lane[0] + lane[1])   # each edge only briefly: a slow swing is down once or twice at each end
+	_check(blocked.all(func(lane: Array) -> bool: return lane[0] > 0.15 and lane[1] > 0.15) and all.max() - all.min() < 0.25, "it blocks every lane alike, before and behind: %s s" % [all.map(func(s: float) -> float: return snappedf(s, 0.01))])
 	_check(first - START > 1.0, "but not until %.1f s after the first kick" % (first - START))
 	_check(last - START - CrashCymbal.CRASHES < 3.0, "nor longer than 3 seconds after the crash (%.1f)" % (last - START - CrashCymbal.CRASHES))
 	_check(jump < 0.075, "it never jumps (%.3f a tick)" % jump)

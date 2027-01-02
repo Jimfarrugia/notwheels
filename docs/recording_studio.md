@@ -22,10 +22,10 @@ Chosen by Jim, because it can be seen well in advance. How it behaves was Claude
 | | |
 |---|---|
 | When | In half of the laps, by chance, and at least once. It begins when a car is 40 to 80 units before the cymbal |
-| What it does | Four quick kicks of the bass drum in two beats (0.9 seconds), then it crashes and rocks along the track for 3 seconds, one edge and then the other down to the rails |
+| What it does | Four quick kicks of the bass drum in two beats (0.9 seconds), then it crashes and rocks smoothly along the track, there and back every 2 seconds, one edge and then the other down to the rails. It swings like that for 3 seconds, then dies away |
 | A car it hits | Explodes on the spot, even with Sticky Tyres. Under half of top speed it only stops (Jim, 2 January 2027) |
-| Bots | Work out whether an edge will be down as they arrive (`catches()`), and go while it's up. 4 hits in 80 tries, when the count began with a car about 17 to 23 units away, too near to stop. 2.2 seconds lost at worst |
-| A driver who never looks | Is hit 9 times in 20 |
+| Bots | Work out whether an edge will be down as they arrive (`catches()`), and go while it's up. 2 hits in 80 tries, when the count began with a car about 20 units away, too near to stop. 1.5 seconds lost at worst |
+| A driver who never looks | Is hit 3 times in 20 |
 
 - **It hangs right over the middle of the track,** so it dips the same for every lane.
 - It follows from the race clock and `crossings`, the same on every PC.
