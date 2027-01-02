@@ -230,7 +230,7 @@ Everything here was decided on 28 December 2026 unless it says otherwise. Add ne
 | The suds' new look, like wet foam. **Replaces** "too much like snow" above | Jim, 2 January 2027, from stills |
 | The looks of the Server Room, Uluru and the Theme Park, from stills | Jim, 2 January 2027: "All of the stills look good" |
 | The drop tower's ring hits the track 2 seconds into its drop sound, and hangs at the top until then | Jim, 2 January 2027, by ear, after trying 1.85 and 1.75 |
-| The crackle of the sparks at the Theme Park's gaps goes on all through the race, as quietly as it was first made. Loud enough to beat the engine was "much too loud" | Jim, 2 January 2027. He hadn't heard it at first because it stopped after 3 seconds, not because it was quiet |
+| The crackle of the sparks at the Theme Park's gaps goes on all through the race, as quietly as it was first made, but heard from twice as far away (3 January). Loud enough to beat the engine was "much too loud" | Jim, 2 January 2027. He hadn't heard it at first because it stopped after 3 seconds, not because it was quiet |
 | Cars that explode on Uluru leave a scorch mark on the rock. Claude had left it out | Jim, 2 January 2027: "They should leave a scorch mark" |
 | The layouts of the Server Room, the Recording Studio, the Theme Park and Uluru, from sketches | Jim, 2 January 2027. Of the last two: "Both are right" |
 | Uluru's magpie swoops right at the bend round the oak, a bit further along than in the sketch, as no car can stop before that spot | Jim, 2 January 2027 |

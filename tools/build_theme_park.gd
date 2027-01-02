@@ -244,8 +244,9 @@ func _wreck(track: Track, lanes: int, holder: Node3D, which: int) -> void:
 		crackle.name = "Crackle%d" % which
 		crackle.stream = load(CRACKLE)   # its .import says loop=true. Set here, it wouldn't be saved with the room
 		crackle.bus = "Cars"   # so only in a race
-		crackle.unit_size = 4   # heard close by only
-		crackle.max_distance = 30
+		crackle.unit_size = 8   # heard from some way off...
+		crackle.max_db = -8     # ...but no louder close by
+		crackle.max_distance = 60
 		crackle.process_mode = Node.PROCESS_MODE_PAUSABLE
 		crackle.autoplay = true
 		crackle.position = corner.origin
