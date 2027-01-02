@@ -5,10 +5,12 @@ Moved here from the [backlog](backlog.md) to keep that short. Newest round first
 ## The tenth round
 
 - [x] **The Recording Studio** (2 January 2027): through and round a rock band's drum kit, with a crash cymbal that rocks down onto the track. Jim approved the look. The light isn't baked. Not tried on the laptop or Dad's PC. See [recording_studio.md](recording_studio.md).
-- [x] **The Server Room, the Theme Park and Uluru** (2 January 2027): twelve levels now. Jim approved the looks. No light is baked, and none is tried on the laptop or Dad's PC. The Theme Park's drop tower ring and Uluru's magpie are still to come. See [server_room.md](server_room.md), [theme_park.md](theme_park.md) and [uluru.md](uluru.md).
+- [x] **The Server Room, the Theme Park and Uluru** (2 January 2027): twelve levels now. Jim approved the looks. No light is baked, and none is tried on the laptop or Dad's PC. The Theme Park has its drop tower's ring and Uluru its magpie. See [server_room.md](server_room.md), [theme_park.md](theme_park.md) and [uluru.md](uluru.md).
 - [x] **A landing after a jump:** on the front wheels, then the rear slams down and bounces, with a slam from Jim's own clip. See [code.md](code.md#jumps).
 - [x] **Suds that look like wet foam,** not snow.
 - [x] **The Clown Car, Tour Bus and KITT** have their effects, and levels that give them.
+- [x] **Jim's notes from playing it** (2 January 2027): every obstacle now wrecks a fast car and only stops a slow one, the cymbal rocks smoothly, the ring's sounds start earlier, the gaps' crackle can be heard, and the van, neon and party horn are quieter. All in `decisions.md`.
+- **Races between PCs:** 32 of 33 network checks passed. Four cars on bad Wi-Fi (`four_on_bad_wifi`) failed in 2 of 11 runs: the race clocks seemed 0.3 and 0.4 s apart at the end, against a limit of 0.2. All times and places still agreed. The check counts how old the last message is as well, so lost messages are the likely cause, not proven. Not tried between two real PCs.
 
 ## The ninth round
 

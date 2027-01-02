@@ -56,6 +56,10 @@ The Laundry and the Attic, the same way, on 29 December 2026, with their baked l
 | Low, Theme Park (before the bake) | 60 FPS | 17.5 ms | not noted |
 | High, Uluru (before the bake) | 60 FPS | 19.1 ms | 19.4 ms |
 | Low, Uluru (before the bake) | 60 FPS | 25.2 ms | 24.4 ms |
+| High, Theme Park with the drop tower's ring, 125 W | 60 FPS | 18.3 ms | 27.1 ms, in a crash |
+| Low, Theme Park with the ring, 125 W | 60 FPS | 19.1 ms | 18.2 ms |
+| High, Uluru with the magpie, 125 W | 60 FPS | 17.2 ms | 18.1 ms |
+| Low, Uluru with the magpie, 125 W | 60 FPS | 17.7 ms | 17.6 ms |
 
 The built app is as fast as the project version: 60 FPS throughout, slowest frame 24 ms in a lap, the same GPU load, and the same picture.
 
